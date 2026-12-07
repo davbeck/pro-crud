@@ -306,6 +306,7 @@ if [[ -z "$loro_license" ]]; then
 	exit 1
 fi
 cp "$loro_license" "$staging_directory/LICENSE-Loro.txt"
+cp "$project_root/Sources/CBLAKE3/LICENSE.txt" "$staging_directory/LICENSE-BLAKE3.txt"
 cp "$project_root/Sources/CXXHash/LICENSE.txt" "$staging_directory/LICENSE-xxHash.txt"
 
 reported_version="$version ($(git rev-parse --short HEAD))"
@@ -374,6 +375,7 @@ install -m 644 \
 	"$staging_directory/LICENSE-SwiftArgumentParser.txt" \
 	"$staging_directory/LICENSE-SwiftProtobuf.txt" \
 	"$staging_directory/LICENSE-Loro.txt" \
+	"$staging_directory/LICENSE-BLAKE3.txt" \
 	"$staging_directory/LICENSE-xxHash.txt" \
 	"$package_license_directory/"
 mkdir -p "$package_scripts"
@@ -421,6 +423,7 @@ required_package_files=(
 	"usr/local/share/doc/pro-crud/LICENSE-SwiftArgumentParser.txt"
 	"usr/local/share/doc/pro-crud/LICENSE-SwiftProtobuf.txt"
 	"usr/local/share/doc/pro-crud/LICENSE-Loro.txt"
+	"usr/local/share/doc/pro-crud/LICENSE-BLAKE3.txt"
 	"usr/local/share/doc/pro-crud/LICENSE-xxHash.txt"
 )
 for required_resource_bundle_path in "${required_resource_bundle_paths[@]}"; do

@@ -84,7 +84,13 @@ public enum DocumentCompatibility {
 
 	public static func analyze(_ document: ProPresenterDocument, target: ProPresenterTargetVersion = .v22) throws -> DocumentCompatibilityReport {
 		let source = sourceApplicationMajorVersion(document.payload)
-		var analyzer = try Analyzer(schema: ProtobufSchema.bundled(), target: target, source: source)
+		let embeddedPaths: Set<String>
+		if document.kind == .presentation, case .archive = document.origin {
+			embeddedPaths = Set(document.embeddedAssetPaths)
+		} else {
+			embeddedPaths = []
+		}
+		var analyzer = try Analyzer(schema: ProtobufSchema.bundled(), target: target, source: source, bundledMediaPaths: embeddedPaths)
 		if document.kind == .theme, !document.themeEntries.isEmpty {
 			for entry in document.themeEntries {
 				try analyzer.inspect(entry.document.serializedData(), message: Rv_Data_Template.Document.protoMessageName, path: entry.relativePath)
@@ -123,14 +129,16 @@ public enum DocumentCompatibility {
 		let baseline21: ProtobufSchema
 		let native22: ProtobufSchema
 		let workspaceDependencies: Bool
+		let bundledMediaPaths: Set<String>
 		var issues: [DocumentCompatibilityIssue] = []
 		private var enumCache: [String: Set<Int32>] = [:]
 
-		init(schema: ProtobufSchema, target: ProPresenterTargetVersion, source: UInt32?, workspaceDependencies: Bool = false) throws {
+		init(schema: ProtobufSchema, target: ProPresenterTargetVersion, source: UInt32?, workspaceDependencies: Bool = false, bundledMediaPaths: Set<String> = []) throws {
 			self.schema = schema
 			self.target = target
 			self.source = source
 			self.workspaceDependencies = workspaceDependencies
+			self.bundledMediaPaths = bundledMediaPaths
 			baseline21 = try .baseline21()
 			native22 = try .bundled(version: .v22)
 		}
@@ -140,7 +148,10 @@ public enum DocumentCompatibility {
 			if message == "rv.data.Action.MediaType", target == .v22 {
 				nativeHLS = try NativeHLSInterchange.qualifiesAction(data)
 			} else if message == "rv.data.Media" {
-				nativeHLS = try (nativeHLS && NativeHLSInterchange.qualifiesMedia(data)) || (target == .v22 && NativePortableMedia.qualifies(data, root: workspaceDependencies ? 10 : 12))
+				nativeHLS = try (nativeHLS && NativeHLSInterchange.qualifiesMedia(data)) || (target == .v22 && (
+					NativePortableMedia.qualifies(data, root: workspaceDependencies ? 10 : 12)
+						|| NativePortableMedia.qualifiesBundledExport(data, embeddedPaths: bundledMediaPaths)
+				))
 			}
 			let selectedSchema: ProtobufSchema
 			switch (nativeHLS || workspaceDependencies, message) {

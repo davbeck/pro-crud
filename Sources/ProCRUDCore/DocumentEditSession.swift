@@ -8,6 +8,8 @@ public final class DocumentEditSession {
 	private let archiveWorkspaceOwner: TemporaryDirectoryOwner?
 	private let archiveSourceURL: URL?
 	private let payloadRelativePath: String?
+	private let presentationBundleEdit: PresentationBundleEdit?
+	private let presentationBundleSnapshot: ArchiveFileIO.Snapshot?
 	private let originalMediaIdentifiers: Set<String>
 	private let originalDocumentKind: DocumentKind
 	private let archiveLimits: ArchiveLimits
@@ -16,6 +18,7 @@ public final class DocumentEditSession {
 		_ inputURL: URL,
 		archiveLimits: ArchiveLimits = .default,
 	) throws -> DocumentEditSession {
+		let sourceSnapshot = inputURL.pathExtension.lowercased() == "probundle" ? try ArchiveFileIO.snapshot(of: inputURL) : nil
 		let source = try DocumentLoader.load(from: inputURL, archiveLimits: archiveLimits)
 		try DocumentCompatibility.analyze(source).requireSupported()
 		let archiveExtensions = Set(["probundle", "proplaylist", "protheme"])
@@ -25,11 +28,17 @@ public final class DocumentEditSession {
 				throw DocumentLoadError.unsupportedInput(inputURL)
 			}
 			let payloadRelativePath = try payloadPath(for: document, in: workspace)
+			let presentationBundleEdit = try PresentationBundleEdit(document: document, in: workspace, presentationPath: payloadRelativePath)
+			if presentationBundleEdit != nil, try sourceSnapshot != ArchiveFileIO.snapshot(of: inputURL) {
+				throw ArchiveError.integrityCheckFailed(inputURL.path)
+			}
 			return DocumentEditSession(
 				document: document,
 				archiveWorkspace: workspace,
 				archiveSourceURL: inputURL,
 				payloadRelativePath: payloadRelativePath,
+				presentationBundleEdit: presentationBundleEdit,
+				presentationBundleSnapshot: presentationBundleEdit == nil ? nil : sourceSnapshot,
 				archiveLimits: archiveLimits,
 			)
 		}
@@ -45,6 +54,8 @@ public final class DocumentEditSession {
 		archiveWorkspace: URL? = nil,
 		archiveSourceURL: URL? = nil,
 		payloadRelativePath: String? = nil,
+		presentationBundleEdit: PresentationBundleEdit? = nil,
+		presentationBundleSnapshot: ArchiveFileIO.Snapshot? = nil,
 		archiveLimits: ArchiveLimits,
 	) {
 		self.document = document
@@ -52,6 +63,8 @@ public final class DocumentEditSession {
 		archiveWorkspaceOwner = document.temporaryResourceOwner
 		self.archiveSourceURL = archiveSourceURL
 		self.payloadRelativePath = payloadRelativePath
+		self.presentationBundleEdit = presentationBundleEdit
+		self.presentationBundleSnapshot = presentationBundleSnapshot
 		self.archiveLimits = archiveLimits
 		originalDocumentKind = document.kind
 		originalMediaIdentifiers = Self.mediaIdentifiers(in: document.payload)
@@ -93,22 +106,32 @@ public final class DocumentEditSession {
 		}
 
 		let budget = ArchiveCopyBudget(limits: archiveLimits, deadline: deadline)
+		let manifestPath = presentationBundleEdit?.existingManifestPath
 		for file in try Self.workspaceFiles(in: archiveWorkspace, deadline: deadline) {
 			let relativePath = try DocumentLoader.relativePath(of: file, in: archiveWorkspace)
-			if relativePath != payloadRelativePath {
+			if relativePath != payloadRelativePath, relativePath != manifestPath {
 				try budget.accountExisting(file, entry: relativePath)
 			}
 		}
-		try materializeTemplateMedia(
-			materializingTemplateMediaURLs,
-			in: archiveWorkspace,
-			budget: budget,
-		)
-		try includeNewMedia(in: archiveWorkspace, budget: budget)
+		if presentationBundleEdit == nil {
+			try materializeTemplateMedia(
+				materializingTemplateMediaURLs,
+				in: archiveWorkspace,
+				budget: budget,
+			)
+			try includeNewMedia(in: archiveWorkspace, budget: budget)
+		}
 		let payloadData = try document.payload.serializedData()
 		try deadline.check()
 		_ = try DocumentLoader.decode(payloadData, as: document.kind, location: outputURL.path)
 		try budget.account(size: UInt64(payloadData.count), entry: payloadRelativePath)
+		var editedEntries = [payloadRelativePath]
+		let manifestData = try presentationBundleEdit?.updatedManifest(for: document.payload, bytes: payloadData)
+		if let manifestPath, let manifestData {
+			try budget.account(size: UInt64(manifestData.count), entry: manifestPath)
+			try manifestData.write(to: archiveWorkspace.appendingPathComponent(manifestPath), options: .atomic)
+			editedEntries.append(manifestPath)
+		}
 		let payloadURL = archiveWorkspace.appendingPathComponent(payloadRelativePath)
 		try payloadData.write(to: payloadURL, options: .atomic)
 		try deadline.check()
@@ -117,13 +140,16 @@ public final class DocumentEditSession {
 			.map { try DocumentLoader.relativePath(of: $0, in: archiveWorkspace) }
 		let originalExtractedEntries = Set(document.archiveEntries.map(Self.extractedPath(for:)))
 		let newFileEntries = fileEntries.filter { !originalExtractedEntries.contains($0) }
-		let updatedEntries = Array(Set(newFileEntries + [payloadRelativePath])).sorted()
+		let updatedEntries = Array(Set(newFileEntries + editedEntries)).sorted()
 		try fileManager.createDirectory(at: outputURL.deletingLastPathComponent(), withIntermediateDirectories: true)
 		let temporaryURL = outputURL.deletingLastPathComponent()
 			.appendingPathComponent(".\(UUID().uuidString)-\(outputURL.lastPathComponent)")
 		var ownsTemporaryFile = false
 		do {
 			let sourceSnapshot = try ArchiveFileIO.snapshot(of: archiveSourceURL)
+			if let presentationBundleSnapshot, presentationBundleSnapshot != sourceSnapshot {
+				throw ArchiveError.integrityCheckFailed(archiveSourceURL.path)
+			}
 			try ArchiveFileIO.copyRegularFile(
 				from: archiveSourceURL,
 				to: temporaryURL,
@@ -131,6 +157,9 @@ public final class DocumentEditSession {
 				deadline: deadline,
 			)
 			ownsTemporaryFile = true
+			if let presentationBundleSnapshot, try presentationBundleSnapshot != ArchiveFileIO.snapshot(of: archiveSourceURL) {
+				throw ArchiveError.integrityCheckFailed(archiveSourceURL.path)
+			}
 			try ZIPArchive.update(
 				from: archiveWorkspace,
 				entries: updatedEntries,

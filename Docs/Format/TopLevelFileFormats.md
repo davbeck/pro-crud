@@ -390,8 +390,16 @@ Single-presentation output naming is unchanged. Single-document inspection and
 editing APIs reject an ambiguous bundle; use `expand`, then select the exact
 `.pro` file to inspect or edit. `bundle DIRECTORY` packages every root `.pro`
 after validating all of them; an invalid later document leaves an existing
-output unchanged. Native media identity and configuration-manifest repackaging
-still require their qualified adapters; use ProPresenter export for those cases.
+output unchanged.
+
+For a ProPresenter 22 Presentation Bundle, validation recognizes schema-1 file
+media with distinct occurrence and asset UUIDs and consistent `ROOT_SHOW`
+paths whose exact `Media/...` entries are in the bundle. Edit a single exported
+Presentation Bundle directly. Saving retains the embedded files and surviving
+media identities, updates the document byte count and BLAKE3 checksum in the
+version-1 export manifest, and updates or removes affected media-reference
+entries. An edit that adds a media reference or changes an existing media
+identity or locator is rejected before publishing the bundle.
 
 ## Legacy Workspace Layout
 

@@ -32,6 +32,17 @@ let package = Package(
 			plugins: [.plugin(name: "SwiftLintBuildToolPlugin", package: "SwiftLintPlugins")],
 		),
 		.systemLibrary(name: "CSQLite"),
+		.target(
+			name: "CBLAKE3",
+			exclude: ["README.md", "LICENSE.txt"],
+			cSettings: [
+				.define("BLAKE3_NO_SSE2"),
+				.define("BLAKE3_NO_SSE41"),
+				.define("BLAKE3_NO_AVX2"),
+				.define("BLAKE3_NO_AVX512"),
+				.define("BLAKE3_USE_NEON", to: "0"),
+			],
+		),
 		.target(name: "CXXHash", exclude: ["README.md", "LICENSE.txt"]),
 		.target(
 			name: "ProPresenterProto",
@@ -43,6 +54,7 @@ let package = Package(
 			name: "ProCRUDCore",
 			dependencies: [
 				"ProPresenterProto",
+				"CBLAKE3",
 				"CSQLite",
 				"CXXHash",
 				.product(name: "Loro", package: "loro-swift"),
@@ -128,7 +140,7 @@ let package = Package(
 )
 
 for target in package.targets {
-	guard target.type != .plugin, target.type != .system, target.name != "CXXHash" else { continue }
+	guard target.type != .plugin, target.type != .system, target.name != "CXXHash", target.name != "CBLAKE3" else { continue }
 	var settings = target.swiftSettings ?? []
 	settings.append(contentsOf: [
 		.enableUpcomingFeature("NonisolatedNonsendingByDefault"),

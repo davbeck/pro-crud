@@ -3,8 +3,14 @@ import Darwin
 import Foundation
 
 enum ArchiveFileIO {
-	struct Snapshot {
+	struct Snapshot: Equatable {
 		let size: UInt64
+		let device: dev_t
+		let inode: ino_t
+		let modifiedSeconds: Int
+		let modifiedNanoseconds: Int
+		let changedSeconds: Int
+		let changedNanoseconds: Int
 	}
 
 	static func path(_ proposedPath: String, addingNumericSuffix suffix: Int) -> String {
@@ -28,7 +34,16 @@ enum ArchiveFileIO {
 		guard opened.information.st_size >= 0 else {
 			throw ArchiveError.invalidEntry(url.path)
 		}
-		return Snapshot(size: UInt64(opened.information.st_size))
+		let info = opened.information
+		return Snapshot(
+			size: UInt64(info.st_size),
+			device: info.st_dev,
+			inode: info.st_ino,
+			modifiedSeconds: info.st_mtimespec.tv_sec,
+			modifiedNanoseconds: info.st_mtimespec.tv_nsec,
+			changedSeconds: info.st_ctimespec.tv_sec,
+			changedNanoseconds: info.st_ctimespec.tv_nsec,
+		)
 	}
 
 	static func sha256(of url: URL, deadline: ArchiveDeadline) throws -> String {
