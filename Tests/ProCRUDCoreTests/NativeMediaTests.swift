@@ -270,36 +270,16 @@ struct NativeMediaTests {
 
 	@Test func editedNativeBundleRefreshesItsManifestAndPreservesTheRemainingMedia() throws {
 		let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-		let source = directory.appendingPathComponent("source")
+		defer { try? FileManager.default.removeItem(at: directory) }
+		let (archive, fixture, references) = try nativeBundle(in: directory)
+		var presentation = fixture
 		let presentationPath = "NativeBundle.pro"
 		let mediaPath = "Media/Assets/SharedRectangle.png"
 		let manifestPath = PresentationBundleEdit.manifestPath
-		for path in [mediaPath, manifestPath] {
-			try FileManager.default.createDirectory(at: source.appendingPathComponent(path).deletingLastPathComponent(), withIntermediateDirectories: true)
-		}
-		defer { try? FileManager.default.removeItem(at: directory) }
-		let fixture = try Data(contentsOf: interchange.appendingPathComponent(presentationPath))
-		var presentation = try Rv_Data_Presentation(serializedBytes: fixture)
-		// Insert an empty action ahead of the second cue's media action so
-		// removing it during the edit exercises manifest path rebasing.
-		presentation.cues[1].actions.insert(.with { $0.uuid.string = "22EDFA68-015E-4FB0-B2BA-D9CC607984DA" }, at: 1)
-		let original = try presentation.serializedData()
-		try original.write(to: source.appendingPathComponent(presentationPath))
 		let asset = try Data(contentsOf: interchange.appendingPathComponent(mediaPath))
-		try asset.write(to: source.appendingPathComponent(mediaPath))
-		let references = try MediaReference.collect(protobuf: original, messageType: Rv_Data_Presentation.protoMessageName)
-		try writeBundleManifest(presentation: presentation, byteCount: original.count, references: references, to: source.appendingPathComponent(manifestPath))
-		let archive = directory.appendingPathComponent("Source.probundle")
-		try ZIPArchive.create(from: source, entries: [presentationPath, mediaPath, manifestPath], to: archive)
 		let sourceBytes = try Data(contentsOf: archive)
-
 		let session = try DocumentEditSession.open(archive)
-		let before = session.document
 		let output = directory.appendingPathComponent("Edited.probundle")
-		_ = try DocumentEditor.duplicate(&session.document, at: ComponentPath("/cues[index=0]"))
-		#expect(throws: (any Error).self) { try session.write(to: output) }
-		#expect(!FileManager.default.fileExists(atPath: output.path))
-		session.document = before
 
 		let survivingCue = presentation.cues[1].uuid.string
 		try DocumentEditor.removeAction(in: &presentation, at: ComponentPath("/cues[uuid=\"\(survivingCue)\"]/actions[index=1]"))
@@ -324,6 +304,82 @@ struct NativeMediaTests {
 		#expect(try Data(contentsOf: archive) == sourceBytes)
 	}
 
+	@Test func nativeBundleCopiesOccurrencesAndPackagesReplacementFiles() throws {
+		let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+		defer { try? FileManager.default.removeItem(at: directory) }
+		let (archive, presentation, original) = try nativeBundle(in: directory)
+		let session = try DocumentEditSession.open(archive)
+		let duplicate = directory.appendingPathComponent("Copied.probundle")
+		let cue = presentation.cues[0].uuid.string
+		let path = try ComponentPath("/cues[uuid=\"\(cue)\"]")
+		_ = try DocumentEditor.duplicate(&session.document, at: path)
+		try session.write(to: duplicate)
+		let copied = try DocumentLoader.load(from: duplicate)
+		let copiedReferences = try MediaReference.collect(protobuf: copied.payload.serializedData(), messageType: Rv_Data_Presentation.protoMessageName)
+		let copiedIDs = Set(copiedReferences.map(\.referenceID))
+		#expect(copiedIDs.count == 3)
+		#expect(Set(original.map(\.referenceID)).isSubset(of: copiedIDs))
+		#expect(Set(copiedReferences.map(\.assetID)) == Set(original.map(\.assetID)))
+		#expect(copied.archiveEntries == session.document.archiveEntries)
+
+		let replacement = try DocumentEditSession.open(duplicate)
+		let source = directory.appendingPathComponent("SharedRectangle.png")
+		try FileManager.default.copyItem(at: fixtures.deletingLastPathComponent().appendingPathComponent("ProPresenter/Media/LogoTransparent.png"), to: source)
+		let media = try ComponentPath("\(path)/actions[index=1]/media/element")
+		let output = directory.appendingPathComponent("Replaced.probundle")
+		try DocumentEditor.setMedia(&replacement.document, at: media, sourceURL: source, preserveUUID: true)
+		#expect(throws: DocumentEditError.self) { try replacement.write(to: output) }
+		#expect(!FileManager.default.fileExists(atPath: output.path))
+		try DocumentEditor.setMedia(&replacement.document, at: media, sourceURL: source)
+		_ = try DocumentEditor.duplicate(&replacement.document, at: path)
+		try replacement.write(to: output)
+
+		let result = try DocumentLoader.load(from: output)
+		let root = try #require(result.resourceDirectory)
+		let manifestData = try Data(contentsOf: root.appendingPathComponent(PresentationBundleEdit.manifestPath))
+		let manifest = try #require(JSONSerialization.jsonObject(with: manifestData) as? [String: Any])
+		let references = try #require(manifest["media_references"] as? [[String: Any]])
+		let replacementPath = "Media/Assets/SharedRectangle-1.png"
+		let newReferences = references.filter { $0["output_path"] as? String == replacementPath }
+		let newReference = try #require(newReferences.first {
+			$0["occurrence_path"] as? String == "/root/cues/\(cue)/actions/1/ActionTypeData/media/element"
+		})
+		let assets = try #require(manifest["media"] as? [[String: Any]])
+		let newAsset = try #require(assets.first { $0["output_path"] as? String == replacementPath })
+		#expect(references.count == 4 && assets.count == 2)
+		#expect(newReferences.count == 2)
+		#expect(Set(newReferences.compactMap { $0["reference_id"] as? String }).count == 2)
+		#expect(Set(newReferences.compactMap { $0["asset_id"] as? String }).count == 1)
+		#expect(newReference["reference_id"] as? String != original[0].referenceID)
+		#expect(newReference["asset_id"] as? String != original[0].assetID)
+		#expect(newAsset["byte_count"] as? Int == 32916)
+		#expect(newAsset["blake3"] as? String == "b4b59cc2405f18703d755343b4903d8c7efc07b14c14cbbf09a73ed16deeaa03")
+		#expect(try Data(contentsOf: root.appendingPathComponent(replacementPath)) == Data(contentsOf: source))
+		#expect(DocumentValidator.validate(result).diagnostics.isEmpty)
+	}
+
+	private func nativeBundle(in directory: URL) throws -> (URL, Rv_Data_Presentation, [MediaReference]) {
+		let source = directory.appendingPathComponent("source")
+		let presentationPath = "NativeBundle.pro"
+		let mediaPath = "Media/Assets/SharedRectangle.png"
+		let manifestPath = PresentationBundleEdit.manifestPath
+		for path in [mediaPath, manifestPath] {
+			try FileManager.default.createDirectory(at: source.appendingPathComponent(path).deletingLastPathComponent(), withIntermediateDirectories: true)
+		}
+		let fixture = try Data(contentsOf: interchange.appendingPathComponent(presentationPath))
+		var presentation = try Rv_Data_Presentation(serializedBytes: fixture)
+		// Insert a removable action to exercise rebasing an existing reference.
+		presentation.cues[1].actions.insert(.with { $0.uuid.string = "22EDFA68-015E-4FB0-B2BA-D9CC607984DA" }, at: 1)
+		let original = try presentation.serializedData()
+		try original.write(to: source.appendingPathComponent(presentationPath))
+		try FileManager.default.copyItem(at: interchange.appendingPathComponent(mediaPath), to: source.appendingPathComponent(mediaPath))
+		let references = try MediaReference.collect(protobuf: original, messageType: Rv_Data_Presentation.protoMessageName)
+		try writeBundleManifest(presentation: presentation, byteCount: original.count, references: references, to: source.appendingPathComponent(manifestPath))
+		let archive = directory.appendingPathComponent("Source.probundle")
+		try ZIPArchive.create(from: source, entries: [presentationPath, mediaPath, manifestPath], to: archive)
+		return (archive, presentation, references)
+	}
+
 	private func writeBundleManifest(presentation: Rv_Data_Presentation, byteCount: Int, references: [MediaReference], to url: URL) throws {
 		let document: [String: Any] = [
 			"output_path": "NativeBundle.pro",
@@ -341,8 +397,13 @@ struct NativeMediaTests {
 				"output_path": "Media/Assets/SharedRectangle.png",
 			]
 		}
+		let asset: [String: Any] = [
+			"output_path": "Media/Assets/SharedRectangle.png",
+			"byte_count": 8051,
+			"blake3": "9bcbc2c03e7e46d077e6854fa9c79fd6f30f4c69a38109db067a571fd42301de",
+		]
 		let manifest: [String: Any] = [
-			"version": 1, "target_contract": "presentation_bundle", "documents": [document], "media_references": rows, "future_field": "retained",
+			"version": 1, "target_contract": "presentation_bundle", "documents": [document], "media": [asset], "media_references": rows, "future_field": "retained",
 		]
 		try JSONSerialization.data(withJSONObject: manifest).write(to: url)
 	}

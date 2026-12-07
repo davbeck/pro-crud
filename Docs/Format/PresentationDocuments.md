@@ -81,10 +81,12 @@ editing commands are not supported.
 
 ### Replacing Media Safely
 
-In legacy-style interchange media, a UUID identifies the asset, not merely the
-stored URL. Native 22 separates occurrence references and asset UUIDs; native
-editing/packaging requires its identity adapter and remains gated. Changing only
-`rv.data.Media.url` can leave the document pointing at one file while
+In legacy-style interchange media, a UUID identifies the asset. ProPresenter
+22 separates occurrence references and asset UUIDs. In a single exported 22
+Presentation Bundle, `set-media --source` packages a new file with separate
+occurrence and asset UUIDs, and updates the export manifest. Duplicating a cue
+creates fresh occurrence UUIDs while sharing its existing embedded assets.
+Changing only `rv.data.Media.url` can leave the document pointing at one file while
 ProPresenter's media registry associates the UUID with another. `edit patch`
 therefore rejects URL-only media changes unless `--allow-url-only` is passed for
 an intentional relocation of the same asset.
@@ -109,6 +111,8 @@ pro-crud edit set-media Themes/Series/Theme \
 
 `--source` constructs a complete media message and generates a new UUID by
 default. `--preserve-uuid` is available only for relocating the same asset.
+For a 22 Presentation Bundle, it retains both UUIDs after checking that the
+supplied file matches the embedded asset byte for byte.
 
 To reuse an asset already registered by a ProPresenter media playlist, copy its
 complete canonical media message rather than reconstructing it from a path:
@@ -121,8 +125,9 @@ pro-crud edit set-media Welcome.pro \
   --item 'CV_Welcome'
 ```
 
-This retains the playlist UUID, URL variants, dimensions, metadata, drawing
-properties, and unknown protobuf fields. The same options can be used in an
+Legacy edits retain the playlist UUID, URL variants, dimensions, metadata,
+drawing properties, and unknown protobuf fields. A 22 Presentation Bundle
+resolves the file and writes bundle-relative locators. The same options can be used in an
 atomic `edit apply` batch for presentations and themes with JSON keys
 `from-playlist`, `playlist`, and `item`.
 

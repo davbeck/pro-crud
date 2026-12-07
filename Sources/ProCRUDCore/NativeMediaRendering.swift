@@ -13,7 +13,7 @@ enum NativeMediaRendering {
 
 	static func resolvedFile(_ media: Rv_Data_Media, contextRoot: URL?, path: String = "/media") throws -> URL {
 		let reference = try MediaReference(media: media, path: path)
-		guard reference.dependencyKind == .file, ["image", "video"].contains(reference.kind) else {
+		guard reference.dependencyKind == .file, ["image", "video", "audio"].contains(reference.kind) else {
 			throw NativeSemanticError.unsupportedNode(path: path, kind: "static preview of \(reference.kind ?? "unknown") / \(reference.dependencyKind.rawValue)")
 		}
 		guard reference.identitySchemaVersion == "1", UUID(uuidString: reference.referenceID) != nil, reference.assetID.flatMap(UUID.init(uuidString:)) != nil else {
@@ -113,7 +113,10 @@ enum NativeMediaRendering {
 			case ("rv.data.FileProperties.RemoteProperties.ProContent", "download_identifier"):
 				guard wire.payload?.isEmpty == true else { throw NativeSemanticError.unsupportedNode(path: fieldPath, kind: "ProContent provider association") }
 				omit = false
-			default: omit = ["rv.data.Media.ImageTypeProperties", "rv.data.Media.VideoTypeProperties"].contains(message) && ["file", "source"].contains(field.protoName)
+			default:
+				omit = [
+					"rv.data.Media.ImageTypeProperties", "rv.data.Media.VideoTypeProperties", "rv.data.Media.AudioTypeProperties",
+				].contains(message) && ["file", "source"].contains(field.protoName)
 			}
 			if field.isMessage, let nested = field.typeName, let payload = wire.payload {
 				let result = try stripMediaFields(payload, message: nested, path: fieldPath)

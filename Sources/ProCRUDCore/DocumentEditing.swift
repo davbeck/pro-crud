@@ -1531,11 +1531,14 @@ public enum DocumentEditor {
 		var media = Rv_Data_Media()
 		media.uuid = DocumentFactory.uuid()
 		media.url.absoluteString = sourceURL.absoluteString
-		media.metadata.format = sourceURL.pathExtension.lowercased()
-		let contentType = sourceURL.pathExtension.isEmpty ? nil : UTType(filenameExtension: sourceURL.pathExtension)
+		let fileExtension = sourceURL.pathExtension.lowercased()
+		media.metadata.format = fileExtension
+		let contentType = fileExtension.isEmpty ? nil : UTType(filenameExtension: fileExtension)
 		let image = NSImage(contentsOf: sourceURL)
 		let imageExtensions: Set = ["bmp", "gif", "heic", "jpeg", "jpg", "png", "tif", "tiff", "webp"]
-		if image != nil || contentType?.conforms(to: .image) == true || imageExtensions.contains(sourceURL.pathExtension.lowercased()) {
+		let movieExtensions: Set = ["avi", "m4v", "mov", "mp4", "mpeg", "mpg", "webm"]
+		let audioExtensions: Set = ["aac", "aif", "aiff", "caf", "flac", "m4a", "mp3", "wav"]
+		if image != nil || contentType?.conforms(to: .image) == true || imageExtensions.contains(fileExtension) {
 			var properties = Rv_Data_Media.ImageTypeProperties()
 			guard let representation = image?.representations.max(by: {
 				$0.pixelsWide * $0.pixelsHigh < $1.pixelsWide * $1.pixelsHigh
@@ -1545,9 +1548,9 @@ public enum DocumentEditor {
 			properties.drawing.naturalSize.width = Double(representation.pixelsWide)
 			properties.drawing.naturalSize.height = Double(representation.pixelsHigh)
 			media.image = properties
-		} else if contentType?.conforms(to: .movie) == true {
+		} else if contentType?.conforms(to: .movie) == true || movieExtensions.contains(fileExtension) {
 			media.video = Rv_Data_Media.VideoTypeProperties()
-		} else if contentType?.conforms(to: .audio) == true {
+		} else if contentType?.conforms(to: .audio) == true || audioExtensions.contains(fileExtension) {
 			media.audio = Rv_Data_Media.AudioTypeProperties()
 		} else {
 			throw DocumentEditError.unsupportedPatchValue("Unsupported media type for \(sourceURL.lastPathComponent).")

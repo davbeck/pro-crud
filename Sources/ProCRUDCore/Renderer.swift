@@ -1222,6 +1222,9 @@ public final class PresentationRenderer {
 	}
 
 	private func draw(media: Rv_Data_Media, in destination: CGRect) {
+		if case .audio? = media.typeProperties {
+			return
+		}
 		guard let mediaURL = resolvedURL(for: media) else { return }
 
 		let isVideo: Bool

@@ -113,24 +113,35 @@ public final class DocumentEditSession {
 				try budget.accountExisting(file, entry: relativePath)
 			}
 		}
-		if presentationBundleEdit == nil {
+		let staged = try presentationBundleEdit?.stagingMedia(in: archiveWorkspace, budget: budget)
+		defer { staged?.discardStagedFiles() }
+		let payloadData: Data
+		if let presentationBundleEdit, let staged {
+			payloadData = try presentationBundleEdit.prepare(document.payload, with: staged)
+		} else {
 			try materializeTemplateMedia(
 				materializingTemplateMediaURLs,
 				in: archiveWorkspace,
 				budget: budget,
 			)
 			try includeNewMedia(in: archiveWorkspace, budget: budget)
+			payloadData = try document.payload.serializedData()
 		}
-		let payloadData = try document.payload.serializedData()
 		try deadline.check()
-		_ = try DocumentLoader.decode(payloadData, as: document.kind, location: outputURL.path)
+		let prepared = try DocumentLoader.decode(payloadData, as: document.kind, location: outputURL.path)
 		try budget.account(size: UInt64(payloadData.count), entry: payloadRelativePath)
 		var editedEntries = [payloadRelativePath]
-		let manifestData = try presentationBundleEdit?.updatedManifest(for: document.payload, bytes: payloadData)
-		if let manifestPath, let manifestData {
-			try budget.account(size: UInt64(manifestData.count), entry: manifestPath)
-			try manifestData.write(to: archiveWorkspace.appendingPathComponent(manifestPath), options: .atomic)
-			editedEntries.append(manifestPath)
+		if let presentationBundleEdit, let staged, case let .presentation(presentation) = prepared {
+			var output = document
+			output.payload = prepared
+			output.archiveEntries.append(contentsOf: staged.addedAssets.keys)
+			try DocumentCompatibility.analyze(output).requireSupported()
+			let manifestData = try presentationBundleEdit.updatedManifest(for: presentation, bytes: payloadData, staged: staged)
+			if let manifestPath, let manifestData {
+				try budget.account(size: UInt64(manifestData.count), entry: manifestPath)
+				try manifestData.write(to: archiveWorkspace.appendingPathComponent(manifestPath), options: .atomic)
+				editedEntries.append(manifestPath)
+			}
 		}
 		let payloadURL = archiveWorkspace.appendingPathComponent(payloadRelativePath)
 		try payloadData.write(to: payloadURL, options: .atomic)

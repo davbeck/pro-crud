@@ -398,8 +398,11 @@ paths whose exact `Media/...` entries are in the bundle. Edit a single exported
 Presentation Bundle directly. Saving retains the embedded files and surviving
 media identities, updates the document byte count and BLAKE3 checksum in the
 version-1 export manifest, and updates or removes affected media-reference
-entries. An edit that adds a media reference or changes an existing media
-identity or locator is rejected before publishing the bundle.
+entries. Cue copies get distinct media reference UUIDs and share their
+original embedded assets. Use `edit set-media --source` to package a local
+image, video, or audio file for an action or slide element. New files are
+stored under `Media/Assets/` with their own asset UUID and checksum. A filename
+collision receives a numeric suffix.
 
 ## Legacy Workspace Layout
 

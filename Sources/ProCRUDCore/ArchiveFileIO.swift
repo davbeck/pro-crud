@@ -1,3 +1,4 @@
+import CBLAKE3
 import CryptoKit
 import Darwin
 import Foundation
@@ -61,6 +62,23 @@ enum ArchiveFileIO {
 		}
 		guard count == opened.information.st_size else { throw ArchiveError.integrityCheckFailed(url.path) }
 		return hash.finalize().map { String(format: "%02x", $0) }.joined()
+	}
+
+	static func blake3(of url: URL, deadline: ArchiveDeadline) throws -> String {
+		let opened = try openRegularFile(url)
+		defer { try? opened.handle.close() }
+		var digest = ArchiveBLAKE3()
+		var size: Int64 = 0
+		while true {
+			try deadline.check()
+			let data = try read(upToCount: 64 * 1024, from: opened.handle)
+			guard !data.isEmpty else { break }
+			size += Int64(data.count)
+			guard size <= opened.information.st_size else { throw ArchiveError.integrityCheckFailed(url.path) }
+			digest.update(data)
+		}
+		guard size == opened.information.st_size else { throw ArchiveError.integrityCheckFailed(url.path) }
+		return digest.hexadecimal
 	}
 
 	static func copyRegularFile(
@@ -200,6 +218,27 @@ enum ArchiveFileIO {
 			throw ArchiveError.unsupportedEntryType(entry: url.path)
 		}
 		return (FileHandle(fileDescriptor: descriptor, closeOnDealloc: true), information)
+	}
+}
+
+struct ArchiveBLAKE3 {
+	private var hasher = blake3_hasher()
+
+	init() {
+		blake3_hasher_init(&hasher)
+	}
+
+	mutating func update(_ bytes: Data) {
+		bytes.withUnsafeBytes { buffer in
+			blake3_hasher_update(&hasher, buffer.baseAddress, buffer.count)
+		}
+	}
+
+	var hexadecimal: String {
+		var hasher = hasher
+		var output = [UInt8](repeating: 0, count: Int(BLAKE3_OUT_LEN))
+		blake3_hasher_finalize(&hasher, &output, output.count)
+		return output.map { String(format: "%02x", $0) }.joined()
 	}
 }
 

@@ -20,9 +20,9 @@ point-in-time snapshots. The retained older workspace is independent; editing
 it does not update the active native workspace. Select a document inside a
 legacy workspace rather than treating the whole workspace as one archive.
 Presentation Bundles can contain several presentations. `render` loads each
-with shared media and separate output folders. For a document edit, expand the
-bundle and select its exact `.pro` payload; single-document operations reject
-ambiguous collections. Re-bundle an extracted directory of supported root
+with shared media and separate output folders. Edit a single-presentation
+bundle directly. For a collection, expand the bundle and select its exact
+`.pro` payload. Re-bundle an extracted directory of supported root
 presentations with `bundle DIRECTORY --output FILE.probundle`; all payloads are
 validated before output changes. Native media/configuration capability gates
 still apply.
@@ -532,8 +532,11 @@ copied or rendered; do not ignore it.
 ## Media identity
 
 Supported legacy-style interchange media uses its UUID as the asset identity.
-Native 22 separates occurrence UUID and asset UUID; inspect those roles with
-`workspace media` and retain the native editing/packaging gates. Never use
+Native 22 separates occurrence UUID and asset UUID. In a single-presentation
+`.probundle` export, `edit set-media --source FILE` packages a local file and
+updates the export manifest. Duplicated cues share the embedded asset and
+receive fresh media occurrence UUIDs. Inspect live workspace identities with
+`workspace media`. Never use
 `edit patch` to change only `rv.data.Media.url` when replacing content.
 
 - Use `edit set-media --source FILE` for a new local asset. It generates a new
