@@ -519,8 +519,9 @@ those faces and verify the result in ProPresenter before delivery.
 For a registered local native 22 workspace, use `workspace set-text ROOT
 --stream PRESENTATION_UUID --action SLIDE_ACTION_UUID --element ELEMENT_UUID
 --registry PATH` with exactly one of `--text TEXT` or `--rtf FILE`. Select the
-slide action and element by UUID; stop ProPresenter and its workspace helpers
-before writing. Plain text uses the element's default formatting. Matching plain
+slide action and element by UUID. Keep ProPresenter closed during the write.
+The background Workspaces service and its Snapshots child can stay running.
+Plain text uses the element's default formatting. Matching plain
 text preserves existing rich formatting and makes no change. Full replacement
 clears old custom ranges, updates the first-run font metadata and preserves the
 existing native containers and history. Native delivery and element builds are

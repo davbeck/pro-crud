@@ -128,9 +128,13 @@ pro-crud workspace set-copyright-title /exact/native/root \
   --title 'Song title'
 ```
 
-Select the shared stream UUID from `workspace inventory`. ProPresenter and its
-workspace helpers must be stopped; the command reports active writers when
-necessary. It verifies the exact local registration, retains native Loro history,
+Select the shared stream UUID from `workspace inventory`. Quit ProPresenter and
+keep it closed until the command finishes. For local document edits, your
+background Workspaces service and its Snapshots child can stay running.
+The CLI reports any other ProPresenter processes that block the write.
+This exception does not cover Cloud workspaces or direct MediaStore writes.
+
+The command verifies the exact local registration, retains native Loro history,
 and commits the snapshot, version vector, integrity metadata and operation
 receipt in one SQLite transaction. A concurrent revision change fails without
 publishing the edit. A matching title is a no-op. JSON output includes the
@@ -150,7 +154,7 @@ Presentation's plain metadata `notes` field. Use `--rtf FILE` instead of `--text
 for complete rich-text replacement. Plain text retains the first existing
 character's formatting; new notes use Helvetica Neue at 24 points (system font
 fallback) and white text. Matching plain text preserves formatting and makes no
-change; empty text clears the notes. The same stopped-writer, registration,
+change. Empty text clears the notes. The same process, registration,
 history, transaction and conflict rules apply.
 
 Move an existing native cue after another cue in the same group with:
@@ -192,8 +196,8 @@ ROOT --stream UUID --arrangement ARRANGEMENT_UUID --group GROUP_UUID
 --group GROUP_UUID --registry PATH`. Supply `--group` once for each ordered
 occurrence, including repeats, or use `--clear` for an empty arrangement.
 Existing occurrence identities are reused during moves; the arrangement's name,
-identity and selected state are preserved. These commands use the same local,
-stopped-writer transaction rules. Other native edits still use native export/import.
+identity and selected state are preserved. These commands use the same local
+transaction rules. Other native edits still use native export/import.
 
 Apply supported edits across existing native Presentations atomically with:
 
@@ -221,7 +225,7 @@ local playlist links, so an arrangement created in this batch can be selected by
 an item in the same batch. Any invalid operation prevents the
 entire batch from publishing, and conflicts roll back every affected stream.
 An entirely matching batch makes no change. The manifest version is independent
-of the application version. The same stopped-writer/local-registration rules apply.
+of the application version. The same process and local registration checks apply.
 
 | `op` | Additional fields |
 | --- | --- |

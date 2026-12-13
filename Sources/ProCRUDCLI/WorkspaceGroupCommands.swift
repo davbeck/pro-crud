@@ -3,7 +3,7 @@ import Foundation
 import ProCRUDCore
 
 struct WorkspaceRenameCueGroup: ParsableCommand {
-	static let configuration = CommandConfiguration(commandName: "rename-cue-group", abstract: "Rename an existing native cue group without changing its identity, color, hotkey or arrangements. Quit ProPresenter and stop workspace helpers first.")
+	static let configuration = CommandConfiguration(commandName: "rename-cue-group", abstract: "Rename an existing native cue group without changing its identity, color, hotkey or arrangements. Keep ProPresenter closed during the write.")
 	@Argument(help: "Exact registered local native workspace root.") var input: String
 	@Option(help: "Shared Presentation stream UUID.") var stream: String
 	@Option(help: "Existing native cue-group UUID.") var group: String
@@ -30,7 +30,7 @@ struct WorkspaceRenameCueGroup: ParsableCommand {
 }
 
 struct WorkspaceSetArrangementGroups: ParsableCommand {
-	static let configuration = CommandConfiguration(commandName: "set-arrangement-groups", abstract: "Set an existing native arrangement's ordered group occurrences, retaining repeated groups and native history. Quit ProPresenter and stop workspace helpers first.")
+	static let configuration = CommandConfiguration(commandName: "set-arrangement-groups", abstract: "Set an existing native arrangement's ordered group occurrences, retaining repeated groups and native history. Keep ProPresenter closed during the write.")
 	@Argument(help: "Exact registered local native workspace root.") var input: String
 	@Option(help: "Shared Presentation stream UUID.") var stream: String
 	@Option(help: "Existing arrangement UUID.") var arrangement: String
@@ -63,7 +63,7 @@ struct WorkspaceSetArrangementGroups: ParsableCommand {
 }
 
 struct WorkspaceTransferCue: ParsableCommand {
-	static let configuration = CommandConfiguration(commandName: "transfer-cue", abstract: "Move an existing cue into a native group, preserving cue/placement identity. An emptied source group and its arrangement occurrences are removed. Quit ProPresenter and stop workspace helpers first.")
+	static let configuration = CommandConfiguration(commandName: "transfer-cue", abstract: "Move an existing cue into a native group, preserving cue/placement identity. An emptied source group and its arrangement occurrences are removed. Keep ProPresenter closed during the write.")
 	@Argument(help: "Exact registered local native workspace root.") var input: String
 	@Option(help: "Shared Presentation stream UUID.") var stream: String
 	@Option(help: "Existing cue UUID.") var cue: String

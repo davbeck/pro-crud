@@ -20,6 +20,10 @@ unresolved hypotheses, experiment procedures, and progress history here.
 - [Local persistence acceptance](Research/Format/ProPresenter22LocalPersistence.md):
   native update/receipt hashing, atomic local metadata writes, restart, continued
   native editing, re-export and rollback fixtures.
+- [External writes while ProPresenter is open](Research/Format/ProPresenter22LiveWrites.md)
+  covers stale output and lost slide notes on 22.2. The
+  [background helper trials](Research/Format/ProPresenter22BackgroundHelpers.md)
+  examine local document writes after normal quit.
 - ProPresenter 22 investigation: [storage and migration](Research/Format/ProPresenter22Storage.md),
   [code audit](Research/Format/ProPresenter22CodeAudit.md),
   [public/API/schema audit](Research/Format/ProPresenter22Public.md), and

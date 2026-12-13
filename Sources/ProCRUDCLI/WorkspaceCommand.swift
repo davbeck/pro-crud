@@ -5,12 +5,13 @@ import ProCRUDCore
 struct WorkspaceCommand: ParsableCommand {
 	static let configuration = CommandConfiguration(
 		commandName: "workspace", abstract: "Inspect, export, and apply supported local edits to an explicitly selected ProPresenter workspace.",
+		discussion: "Keep ProPresenter closed during local edits. Your background Workspaces service and its Snapshots child can stay running.",
 		subcommands: [WorkspaceExportDependencies.self, WorkspacePlanningCenterSequence.self, WorkspaceArrangementReferences.self, WorkspaceApply.self, WorkspaceInspect.self, WorkspaceInventory.self, WorkspaceContents.self, WorkspaceConfiguration.self, WorkspaceMedia.self, WorkspaceExport.self, WorkspaceExportPlaylist.self, WorkspaceSetCopyrightTitle.self, WorkspaceSetSlideNotes.self, WorkspaceSetText.self, WorkspaceMoveCue.self, WorkspaceTransferCue.self, WorkspaceRenameCueGroup.self, WorkspaceSetArrangementGroups.self, WorkspaceDump.self, WorkspaceDiscover.self],
 	)
 }
 
 struct WorkspaceMoveCue: ParsableCommand {
-	static let configuration = CommandConfiguration(commandName: "move-cue", abstract: "Move an existing native cue after another cue in the same group. Quit ProPresenter and stop workspace helpers first.")
+	static let configuration = CommandConfiguration(commandName: "move-cue", abstract: "Move an existing native cue after another cue in the same group. Keep ProPresenter closed during the write.")
 	@Argument(help: "Exact registered local native workspace root.") var input: String
 	@Option(help: "Shared Presentation stream UUID.") var stream: String
 	@Option(help: "Cue UUID from workspace contents.") var cue: String
@@ -37,7 +38,7 @@ struct WorkspaceMoveCue: ParsableCommand {
 }
 
 struct WorkspaceSetSlideNotes: ParsableCommand {
-	static let configuration = CommandConfiguration(commandName: "set-slide-notes", abstract: "Set native local Slide Notes by exact slide-action UUID. Quit ProPresenter and stop workspace helpers first.")
+	static let configuration = CommandConfiguration(commandName: "set-slide-notes", abstract: "Set native local Slide Notes by exact slide-action UUID. Keep ProPresenter closed during the write.")
 	@Argument(help: "Exact registered local native workspace root.") var input: String
 	@Option(help: "Shared Presentation stream UUID.") var stream: String
 	@Option(help: "Exact Presentation slide-action UUID from workspace export/dump.") var action: String
@@ -91,7 +92,7 @@ struct WorkspaceExportPlaylist: ParsableCommand {
 struct WorkspaceSetCopyrightTitle: ParsableCommand {
 	static let configuration = CommandConfiguration(
 		commandName: "set-copyright-title",
-		abstract: "Set a native local Presentation's CCLI song title atomically. Quit ProPresenter and stop its workspace helpers first.",
+		abstract: "Set a native local Presentation's CCLI song title atomically. Keep ProPresenter closed during the write.",
 	)
 	@Argument(help: "Exact registered local native workspace root.") var input: String
 	@Option(help: "Exact shared Presentation stream UUID from workspace inventory.") var stream: String

@@ -3,7 +3,7 @@ import Foundation
 import ProCRUDCore
 
 struct WorkspacePlanningCenterSequence: ParsableCommand {
-	static let configuration = CommandConfiguration(commandName: "planning-center-sequence", abstract: "Create/update a local arrangement from a stored Planning Center song sequence and link/select it atomically. No service requests are made.")
+	static let configuration = CommandConfiguration(commandName: "planning-center-sequence", abstract: "Create/update a local arrangement from a stored Planning Center song sequence and link/select it atomically. No service requests are made. Quit ProPresenter before applying.")
 	@Argument(help: "Exact registered local native workspace root.") var input: String
 	@Option(help: "Shared PlaylistLibrary stream UUID.") var stream: String
 	@Option(help: "Outer Planning Center item UUID.") var item: String
@@ -12,7 +12,7 @@ struct WorkspacePlanningCenterSequence: ParsableCommand {
 	@Option(help: "Local arrangement name.") var name: String
 	@Option(help: "Stable nested item UUID, used only when linking an unlinked item.") var linkedItem: String
 	@Option(help: "Exact local registry-v1.sqlite3 path. Required when applying.") var registry: String?
-	@Flag(help: "Inspect the exact sequence/group mapping without writing. Does not require stopped writers.") var dryRun = false
+	@Flag(help: "Inspect the exact sequence/group mapping without writing. Can run while ProPresenter is open.") var dryRun = false
 
 	func run() throws {
 		guard let stream = UUID(uuidString: stream), let item = UUID(uuidString: item), let presentation = UUID(uuidString: presentation), let arrangement = UUID(uuidString: arrangement), let linkedItem = UUID(uuidString: linkedItem) else { throw ValidationError("Stream, item, Presentation, arrangement and linked-item values must be UUIDs.") }

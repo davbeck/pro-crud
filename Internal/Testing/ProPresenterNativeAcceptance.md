@@ -86,10 +86,12 @@ swift run NativeTestHarness --profile /private/local-test-profile.json \
   --set-copyright-title 'Local persistence acceptance'
 ```
 
-Use only an explicitly disposable local Presentation. The production `workspace set-copyright-title` command now uses this same
-qualified writer; the harness retains the additional pinned environment checks
-for contributor experiments. The writer checks local registration
-and stopped writers again before commit, rejects changed source revisions, and
+Use only an explicitly disposable local Presentation. The production
+`workspace set-copyright-title` command uses this same writer. The harness
+requires every helper to stop for the pinned preflight. The production writer
+allows the [per-user Workspaces service and its Snapshots child](../Research/Format/ProPresenter22BackgroundHelpers.md)
+to remain running. It checks local registration and blocking processes again
+before commit, rejects changed source revisions, and
 preserves client streams, logical location, shared-version bookkeeping and all
 unrelated fields/history. Retries recognize their existing operation receipt;
 a matching value creates no patch or receipt. Cloud roots are rejected.
