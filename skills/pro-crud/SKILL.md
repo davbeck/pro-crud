@@ -100,10 +100,14 @@ Use `workspace discover --preferences PLIST_PATH` for legacy macOS registration
 hints, including custom or unavailable roots. Inspect the chosen root explicitly:
 an active preference or minimum-version hint can still describe a retained copy
 after upgrade. Pass one discovery source at a time.
+For native document edits, verify the local workspace registration and keep
+ProPresenter closed until the command finishes. The current user's background
+Workspaces service and its Snapshots child can stay running. Other ProPresenter
+writers block the edit. Cloud workspace edits and direct MediaStore writes
+are unsupported.
 For a registered local native workspace, `workspace set-copyright-title ROOT
 --stream UUID --registry PATH --title TEXT` atomically edits the existing
-Presentation's CCLI song title. Select the shared Presentation stream UUID;
-stop ProPresenter and its workspace helpers before this operation. An empty
+Presentation's CCLI song title. Select the shared Presentation stream UUID. An empty
 string clears the title, and a matching title makes no change. This preserves
 native history and local registration.
 Use `workspace set-slide-notes ROOT --stream UUID --action SLIDE_ACTION_UUID

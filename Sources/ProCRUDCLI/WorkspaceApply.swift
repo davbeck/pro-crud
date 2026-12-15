@@ -3,7 +3,7 @@ import Foundation
 import ProCRUDCore
 
 struct WorkspaceApply: ParsableCommand {
-	static let configuration = CommandConfiguration(commandName: "apply", abstract: "Apply a JSON batch of supported native document edits atomically. Quit ProPresenter and stop workspace helpers first.")
+	static let configuration = CommandConfiguration(commandName: "apply", abstract: "Apply a JSON batch of supported native document edits atomically. Keep ProPresenter closed during the write.")
 	@Argument(help: "Exact registered local native workspace root.") var input: String
 	@Option(help: "Version-1 native edit manifest. All operations are prepared before any database write.") var file: String
 	@Option(help: "Exact local registry-v1.sqlite3 path.") var registry: String

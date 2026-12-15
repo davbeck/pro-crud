@@ -11,7 +11,7 @@ public enum NativeWriteError: Error, CustomStringConvertible, Sendable, Equatabl
 
 	public var description: String {
 		switch self {
-		case let .activeWriters(writers): "Quit ProPresenter and stop its workspace helpers before local writes: \(writers.joined(separator: "; "))"
+		case let .activeWriters(writers): "Quit ProPresenter and wait for these processes to exit before retrying the local edit.\n\(writers.joined(separator: "\n"))"
 		case .notRegisteredLocalWorkspace: "Native writes require an explicitly selected, registered local workspace. Cloud workspaces are not supported."
 		case let .conflict(id): "Native document \(id) changed after preparation. Reload before applying the edit."
 		case let .operationCollision(id): "Native operation ID \(id) already has a different receipt."
@@ -137,20 +137,43 @@ public enum NativeLocalWorkspaceWriter {
 	static func requireStoppedWriters() throws {
 		let process = Process()
 		process.executableURL = URL(fileURLWithPath: "/bin/ps")
-		process.arguments = ["-axo", "uid=,pid=,comm="]
+		process.arguments = ["-axww", "-o", "uid=,pid=,ppid=,comm="]
 		let pipe = Pipe()
 		process.standardOutput = pipe
 		try process.run()
 		let data = pipe.fileHandleForReading.readDataToEndOfFile()
 		process.waitUntilExit()
 		guard process.terminationStatus == 0 else { throw NativeWriteError.database(code: process.terminationStatus, message: "Cannot inspect workspace writers.") }
-		let writers = String(decoding: data, as: UTF8.self).split(separator: "\n").filter { line in
-			let columns = line.split(maxSplits: 2, whereSeparator: \.isWhitespace)
-			guard columns.count == 3 else { return false }
-			let path = String(columns[2])
-			let name = URL(fileURLWithPath: path).lastPathComponent
-			return name == "ProPresenter" || name.hasPrefix("ProPresenter Helper (") || path.contains("/Helpers/Workspaces/")
-		}.map(String.init)
+		try requireStoppedWriters(in: String(decoding: data, as: UTF8.self), userID: getuid(), homeDirectory: FileManager.default.homeDirectoryForCurrentUser)
+	}
+
+	static func requireStoppedWriters(in processes: String, userID: uid_t, homeDirectory: URL) throws {
+		let directory = homeDirectory.appendingPathComponent("Library/Application Support/RenewedVision/ProPresenter/Helpers/Workspaces").path
+		let snapshots = "ProPresenter Helper (Snapshots)"
+		var servicePIDs = Set<Substring>()
+		var snapshotProcesses: [(parent: Substring, line: Substring)] = []
+		var writers: [String] = []
+		for line in processes.split(separator: "\n") {
+			let columns = line.split(maxSplits: 3, whereSeparator: \.isWhitespace)
+			guard columns.count == 4 else { continue }
+			let path = columns[3]
+			guard let name = path.split(separator: "/").last,
+			      name == "ProPresenter" || name.hasPrefix("ProPresenter Helper (") || path.contains("/Helpers/Workspaces/")
+			else { continue }
+			let currentUser = columns[0] == String(userID)
+			let pid = columns[1], parent = columns[2]
+			if currentUser, parent == "1", path == "\(directory)/ProPresenter Helper (Workspaces)" {
+				servicePIDs.insert(pid)
+			} else if currentUser, path == snapshots || path == "\(directory)/\(snapshots)" {
+				// macOS can report only the child's name. Match its parent regardless of ps row order.
+				snapshotProcesses.append((parent, line))
+			} else {
+				writers.append(String(line))
+			}
+		}
+		for child in snapshotProcesses where !servicePIDs.contains(child.parent) {
+			writers.append(String(child.line))
+		}
 		guard writers.isEmpty else { throw NativeWriteError.activeWriters(writers) }
 	}
 

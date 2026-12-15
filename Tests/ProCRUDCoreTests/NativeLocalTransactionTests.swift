@@ -7,6 +7,47 @@ import Testing
 
 @Suite("Native local SQLite transactions")
 struct NativeLocalTransactionTests {
+	private let home = URL(fileURLWithPath: "/Users/Test User")
+	private let service = "  501 63308     1 /Users/Test User/Library/Application Support/RenewedVision/ProPresenter/Helpers/Workspaces/ProPresenter Helper (Workspaces)"
+	private let child = "  501 63313 63308 ProPresenter Helper (Snapshots)"
+	private let app = "  501 69627     1 /Applications/ProPresenter.app/Contents/MacOS/ProPresenter"
+
+	@Test func backgroundWorkspaceServiceAndItsSnapshotsChildCanStayRunning() throws {
+		let fullPathChild = "501 63313 63308 /Users/Test User/Library/Application Support/RenewedVision/ProPresenter/Helpers/Workspaces/ProPresenter Helper (Snapshots)"
+		for processes in ["501 42 1 /bin/zsh", service, "\(child)\n\(service)", "\(service)\n\(fullPathChild)"] {
+			try NativeLocalWorkspaceWriter.requireStoppedWriters(in: processes, userID: 501, homeDirectory: home)
+		}
+	}
+
+	@Test func reportsOnlyBlockingProcessesAlongsideBackgroundHelpers() {
+		let network = "501 69744 69627 /Applications/ProPresenter.app/Contents/MacOS/ProPresenter Helper (Network)"
+		let processes = [service, app, child, network].joined(separator: "\n")
+		#expect(throws: NativeWriteError.activeWriters([app, network])) {
+			try NativeLocalWorkspaceWriter.requireStoppedWriters(in: processes, userID: 501, homeDirectory: home)
+		}
+	}
+
+	@Test func helperNamesAloneCannotExemptOtherWriters() {
+		let directory = "/Users/Test User/Library/Application Support/RenewedVision/ProPresenter/Helpers/Workspaces"
+		for unexpected in [
+			"501 12 1 ProPresenter Helper (Workspaces)",
+			"501 12 1 /other/Helpers/Workspaces/ProPresenter Helper (Workspaces)",
+			"502 12 1 \(directory)/ProPresenter Helper (Workspaces)",
+			"501 12 42 \(directory)/ProPresenter Helper (Workspaces)",
+			"501 12 1 \(directory)/Unknown",
+			"501 12 42 ProPresenter Helper (Snapshots)",
+			"502 12 63308 ProPresenter Helper (Snapshots)",
+			"501 12 63308 /other/ProPresenter Helper (Snapshots)",
+		] {
+			#expect(throws: NativeWriteError.activeWriters([unexpected])) {
+				try NativeLocalWorkspaceWriter.requireStoppedWriters(in: "\(service)\n\(unexpected)", userID: 501, homeDirectory: home)
+			}
+		}
+		#expect(throws: NativeWriteError.activeWriters([child])) {
+			try NativeLocalWorkspaceWriter.requireStoppedWriters(in: child, userID: 501, homeDirectory: home)
+		}
+	}
+
 	@Test func commitRetainsLocationAndSharedBookkeepingAndRetryIsIdempotent() throws {
 		try withDatabase { url, database, streams in
 			let source = try #require(streams.first)
@@ -72,11 +113,13 @@ struct NativeLocalTransactionTests {
 		}
 	}
 
-	@Test func finalEnvironmentFailureRollsBackTheWholeCommit() throws {
+	@Test func appLaunchDetectedBeforeCommitRollsBackTheWholeTransaction() throws {
 		try withDatabase { url, database, streams in
 			let patch = try #require(try NativeLocalPatch.prepare(stream: streams[0], edit: .notes("Changed")))
-			#expect(throws: NativeWriteError.activeWriters(["writer resumed"])) {
-				try NativeLocalWorkspaceWriter.commitPrepared([patch], database: url) { throw NativeWriteError.activeWriters(["writer resumed"]) }
+			#expect(throws: NativeWriteError.activeWriters([app])) {
+				try NativeLocalWorkspaceWriter.commitPrepared([patch], database: url) {
+					try NativeLocalWorkspaceWriter.requireStoppedWriters(in: "\(service)\n\(child)\n\(app)", userID: 501, homeDirectory: home)
+				}
 			}
 			#expect(try snapshot(database, id: streams[0].identity.documentID) == streams[0].snapshot)
 			#expect(try scalar(database, "SELECT count(*) FROM workspace_operation_receipts") == 0)
