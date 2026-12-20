@@ -436,6 +436,18 @@ struct TemplateCommandTests {
 			}
 			#expect(FileManager.default.fileExists(atPath: createDirectory.appendingPathComponent(createdRelativePath).path))
 
+			let native = directory.appendingPathComponent("Native")
+			let store = native.appendingPathComponent("DocumentStore")
+			try FileManager.default.createDirectory(at: store, withIntermediateDirectories: true)
+			try Data("sqlite-v1".utf8).write(to: store.appendingPathComponent("workspace-storage-v1"))
+			let blocked = native.appendingPathComponent("Slides/Created.pro")
+			#expect(throws: WorkspaceInspectionError.self) {
+				try CreatePresentation.parse([
+					"--output", blocked.path, "--theme", archiveURL.path, "--template", "Body Template",
+				]).run()
+			}
+			#expect(!FileManager.default.fileExists(atPath: blocked.deletingLastPathComponent().path))
+
 			let batchURL = directory.appendingPathComponent("batch.json")
 			let batch = [[
 				"command": "apply-template",

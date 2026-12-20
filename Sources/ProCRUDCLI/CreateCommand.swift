@@ -58,6 +58,7 @@ struct CreatePresentation: ParsableCommand {
 		guard outputURL.pathExtension.lowercased() == "pro" else {
 			throw ValidationError("Presentation output must use a .pro extension.")
 		}
+		try WorkspaceInspector.requireLegacyAccess(at: outputURL)
 		var presentation = try DocumentFactory.presentation(name: name, canvasSize: DocumentFactory.canvasSize(size), targetVersion: target.targetVersion)
 		var templateMediaURLs: Set<String> = []
 		var retainedTemplateCandidates: [ThemeTemplateSource.Candidate] = []

@@ -4,44 +4,63 @@ import ProPresenterProto
 /// Keep the selected SourceInfo, FileProperties and legacy URL in sync while
 /// a template moves from its own resource directory to a presentation.
 enum NativeTemplateMedia {
-	static func rebase(_ media: Rv_Data_Media, in directory: URL) throws -> Rv_Data_Media? {
-		guard try NativePortableMedia.qualifies(media.serializedData()) else { return nil }
-		let file = try NativeMediaRendering.resolvedFile(media, contextRoot: directory)
-		return try relocating(media, to: .with { $0.absoluteString = file.absoluteString })
+	static func rebase(_ media: inout Rv_Data_Media, in directory: URL) throws -> Bool {
+		guard try NativePortableMedia.qualifies(media.serializedData()) else { return false }
+		do {
+			let file = try NativeMediaRendering.resolvedFile(media, contextRoot: directory)
+			media = try relocating(media, to: .with { $0.absoluteString = file.absoluteString })
+			return true
+		} catch {
+			// A relative locator left on the transient slide would silently
+			// select a different file under the presentation's resource root.
+			media = try relocating(media, to: .init())
+			throw error
+		}
 	}
 
 	/// Prepare the final graph before copying so target checks (including
 	/// downgrade failures) still run before any destination files are created.
-	static func prepare(_ presentation: inout Rv_Data_Presentation, absoluteURLs: Set<String>) throws -> [String: URL] {
+	static func prepare(_ presentation: inout Rv_Data_Presentation, absoluteURLs: Set<String>, existingIDs: Set<UUID>, budget: ArchiveCopyBudget) throws -> [String: URL] {
 		guard !absoluteURLs.isEmpty else { return [:] }
-		var files: [String: URL] = [:]
+		var assets: [UUID: (path: String, source: URL)] = [:]
+		var occurrenceIDs = existingIDs
 		let data = try NativeDependencyWire.rewrite(presentation.serializedData(), message: Rv_Data_Presentation.protoMessageName, path: "") { bytes, message, _ in
 			guard message == Rv_Data_Media.protoMessageName else { return nil }
-			let media = try Rv_Data_Media(serializedBytes: bytes)
+			var media = try Rv_Data_Media(serializedBytes: bytes)
 			guard case let .absoluteString(value)? = media.url.storage, absoluteURLs.contains(value),
 			      let file = URL(string: value), file.isFileURL,
 			      try NativeMediaRendering.requiresAdapter(media)
 			else { return bytes }
 			let reference = try MediaReference(media: media)
-			guard let asset = reference.assetID.flatMap(UUID.init(uuidString:)),
+			guard let occurrence = UUID(uuidString: reference.referenceID),
+			      let asset = reference.assetID.flatMap(UUID.init(uuidString:)),
 			      reference.locators.allSatisfy({ $0.absolute == value && $0.localPath == nil })
 			else { return bytes }
-			let path = "Media/\(asset.uuidString.lowercased())/\(file.lastPathComponent)"
-			try DocumentArchive.validateWorkspacePath(path, limits: .default)
-			if let existing = files[path], existing != file {
-				throw DocumentArchiveError.assetCollision(path)
+			if !occurrenceIDs.insert(occurrence).inserted {
+				media.uuid.string = UUID().uuidString
 			}
-			files[path] = file
+			// Each batch operation can extract the same Theme into a different directory.
+			let path: String
+			if let existing = assets[asset] {
+				guard try ArchiveFileIO.contentsEqual(existing.source, file, deadline: budget.deadline) else {
+					throw DocumentArchiveError.assetCollision(existing.path)
+				}
+				path = existing.path
+			} else {
+				path = "Media/\(asset.uuidString.lowercased())/\(file.lastPathComponent)"
+				try DocumentArchive.validateWorkspacePath(path, limits: budget.limits)
+				assets[asset] = (path, file)
+			}
 			return try relocating(media, to: .with {
 				$0.relativePath = path
 				$0.local.root = .currentResource
 				$0.local.path = path
 			}).serializedData()
 		}
-		if !files.isEmpty {
+		if !assets.isEmpty {
 			presentation = try Rv_Data_Presentation(serializedBytes: data)
 		}
-		return files
+		return Dictionary(uniqueKeysWithValues: assets.values.map { ($0.path, $0.source) })
 	}
 
 	static func copy(_ files: [String: URL], to directory: URL, budget: ArchiveCopyBudget) throws {

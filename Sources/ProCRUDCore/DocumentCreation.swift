@@ -420,20 +420,21 @@ public enum TemplateMediaMaterializer {
 		archiveBudget: ArchiveCopyBudget?,
 		targetVersion: ProPresenterTargetVersion? = nil,
 	) throws {
-		var prepared = presentation
-		let files = try NativeTemplateMedia.prepare(&prepared, absoluteURLs: absoluteURLs)
-		if targetVersion != nil || !files.isEmpty {
-			try DocumentCompatibility.analyze(.init(payload: .presentation(prepared), origin: .raw(destinationDirectory)), target: targetVersion ?? .v22).requireSupported()
-		}
-		guard !absoluteURLs.isEmpty else { return }
-		try validateMediaIdentities(
+		let budget = archiveBudget ?? ArchiveCopyBudget(limits: .default, deadline: .init(timeout: .seconds(30)))
+		let existingIDs = try validateMediaIdentities(
 			in: presentation,
 			introducedAbsoluteURLs: absoluteURLs,
 			destinationDirectory: destinationDirectory,
 			archiveBudget: archiveBudget,
 		)
+		var prepared = presentation
+		let files = try NativeTemplateMedia.prepare(&prepared, absoluteURLs: absoluteURLs, existingIDs: existingIDs, budget: budget)
+		if targetVersion != nil || !files.isEmpty {
+			try DocumentCompatibility.analyze(.init(payload: .presentation(prepared), origin: .raw(destinationDirectory)), target: targetVersion ?? .v22).requireSupported()
+		}
+		guard !absoluteURLs.isEmpty else { return }
 		try FileManager.default.createDirectory(at: destinationDirectory, withIntermediateDirectories: true)
-		try NativeTemplateMedia.copy(files, to: destinationDirectory, budget: archiveBudget ?? ArchiveCopyBudget(limits: .default, deadline: .init(timeout: .seconds(30))))
+		try NativeTemplateMedia.copy(files, to: destinationDirectory, budget: budget)
 		presentation = prepared
 		var included: [String: String] = [:]
 		for cueIndex in presentation.cues.indices {
@@ -454,17 +455,22 @@ public enum TemplateMediaMaterializer {
 		introducedAbsoluteURLs: Set<String>,
 		destinationDirectory: URL,
 		archiveBudget: ArchiveCopyBudget?,
-	) throws {
+	) throws -> Set<UUID> {
+		guard !introducedAbsoluteURLs.isEmpty else { return [] }
 		var mediaValues: [Rv_Data_Media] = []
 		for cue in presentation.cues {
 			for action in cue.actions {
 				collectMedia(in: action, into: &mediaValues)
 			}
 		}
-		let introduced = mediaValues.filter {
-			isIntroduced($0.url, absoluteURLs: introducedAbsoluteURLs) && !$0.uuid.string.isEmpty
-		}
-		for introducedMedia in introduced {
+		var existingIDs = Set<UUID>()
+		for introducedMedia in mediaValues where !introducedMedia.uuid.string.isEmpty {
+			guard isIntroduced(introducedMedia.url, absoluteURLs: introducedAbsoluteURLs) else {
+				if let id = UUID(uuidString: introducedMedia.uuid.string) {
+					existingIDs.insert(id)
+				}
+				continue
+			}
 			for existing in mediaValues where existing.uuid == introducedMedia.uuid {
 				guard try sameAsset(
 					introducedMedia.url,
@@ -477,6 +483,7 @@ public enum TemplateMediaMaterializer {
 				}
 			}
 		}
+		return existingIDs
 	}
 
 	private static func isIntroduced(_ value: Rv_Data_URL, absoluteURLs: Set<String>) -> Bool {
@@ -1012,8 +1019,7 @@ enum TemplateMediaResolver {
 		preferredAbsoluteMediaURLs: inout Set<String>,
 	) {
 		do {
-			if let rebased = try NativeTemplateMedia.rebase(media, in: roots.theme) {
-				media = rebased
+			if try NativeTemplateMedia.rebase(&media, in: roots.theme) {
 				preferredAbsoluteMediaURLs.insert(media.url.absoluteString)
 				return
 			}

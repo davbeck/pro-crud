@@ -60,6 +60,73 @@ struct NativeThemeExporterTests {
 		#expect(try Data(contentsOf: NativeMediaRendering.resolvedFile(packaged, contextRoot: bundled.mediaDirectory)) == bytes)
 	}
 
+	@Test func repeatedTemplateApplicationsShareOneAssetAcrossExtractions() throws {
+		let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+		defer { try? FileManager.default.removeItem(at: root) }
+		let archive = try exportTheme(in: root)
+		let first = try #require(ThemeTemplateSource.candidates(from: archive).first)
+		let second = try #require(ThemeTemplateSource.candidates(from: archive).first)
+		var presentation = try DocumentFactory.applying(template: first.slide, to: DocumentFactory.presentation(name: "Batch"))
+		try DocumentEditor.addBlankSlide(to: &presentation, groupPath: ComponentPath("/cue_groups[index=0]"), template: second.slide)
+		let destination = root.appendingPathComponent("Batch")
+		let urls = first.preferredAbsoluteMediaURLs.union(second.preferredAbsoluteMediaURLs)
+		try withExtendedLifetime((first, second)) {
+			try TemplateMediaMaterializer.materialize(in: &presentation, absoluteURLs: urls, destinationDirectory: destination)
+		}
+		let references = try MediaReference.collect(protobuf: presentation.serializedData(), messageType: Rv_Data_Presentation.protoMessageName)
+		#expect(Set(references.map(\.referenceID)).count == 2)
+		#expect(Set(references.compactMap(\.assetID)).count == 1)
+		#expect(try DocumentLoader.recursiveFiles(in: destination).count == 1)
+
+		// A later edit must preserve both existing occurrences, even when the
+		// new slide is encountered first.
+		try withExtendedLifetime(first) {
+			try DocumentEditor.addBlankSlide(to: &presentation, groupPath: ComponentPath("/cue_groups[index=0]"), template: first.slide)
+			presentation.cues.swapAt(0, 2)
+			try TemplateMediaMaterializer.materialize(in: &presentation, absoluteURLs: first.preferredAbsoluteMediaURLs, destinationDirectory: destination)
+		}
+		let edited = try MediaReference.collect(protobuf: presentation.serializedData(), messageType: Rv_Data_Presentation.protoMessageName)
+		#expect(Set(edited.map(\.referenceID)).count == 3)
+		#expect(edited[2].referenceID == references[0].referenceID)
+	}
+
+	@Test func rebundlingRequiresTheNamedThemesOwnMedia() throws {
+		let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+		defer { try? FileManager.default.removeItem(at: root) }
+		let archive = try exportTheme(in: root)
+		let saved = try Data(contentsOf: archive)
+		let expanded = try DocumentArchive.expand(archive)
+		try FileManager.default.moveItem(at: expanded.appendingPathComponent("Series/Media"), to: expanded.appendingPathComponent("Media"))
+		#expect(throws: DocumentArchiveError.self) { try DocumentArchive.bundle(expanded, to: archive, replace: true) }
+		#expect(try Data(contentsOf: archive) == saved)
+
+		let candidate = try #require(ThemeTemplateSource.candidates(from: expanded).first)
+		#expect(!candidate.mediaWarnings.isEmpty)
+		let blank = DocumentFactory.presentation(name: "Blank")
+		let presentation = try DocumentFactory.applying(template: candidate.slide, to: blank)
+		let fill = presentation.cues[0].actions[0].slide.presentation.baseSlide.elements[0].element.fill.media
+		#expect(throws: RenderError.self) { try NativeMediaRendering.resolvedFile(fill, contextRoot: expanded) }
+
+		let raw = root.appendingPathComponent("Slides.pro")
+		try DocumentWriter.writeRaw(.init(payload: .presentation(blank), origin: .raw(raw)), to: raw)
+		let bundle = try DocumentArchive.bundle(raw)
+		let original = try Data(contentsOf: bundle)
+		let session = try DocumentEditSession.open(bundle)
+		session.document.payload = .presentation(presentation)
+		#expect(throws: DocumentCompatibilityError.self) {
+			try session.write(to: bundle, replace: true, materializingTemplateMediaURLs: candidate.preferredAbsoluteMediaURLs)
+		}
+		#expect(try Data(contentsOf: bundle) == original)
+	}
+
+	private func exportTheme(in root: URL) throws -> URL {
+		let source = root.appendingPathComponent("Media/Assets/Blank.png")
+		try FileManager.default.createDirectory(at: source.deletingLastPathComponent(), withIntermediateDirectories: true)
+		try Data("test image content".utf8).write(to: source)
+		let snapshot = NativeWorkspaceSnapshot(root: root, workspaceID: UUID(), metadata: [:], streams: [])
+		return try NativeThemeExporter.bundle(theme(), from: snapshot, to: root.appendingPathComponent("Test.proTheme")).archiveURL
+	}
+
 	@Test func rejectsUnsafeThemeDirectoryBeforeStaging() throws {
 		let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
 		let snapshot = NativeWorkspaceSnapshot(root: root, workspaceID: UUID(), metadata: [:], streams: [])
