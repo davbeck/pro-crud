@@ -72,3 +72,35 @@ Final validation: **423 core + 93 CLI + one harness test pass**, with the same
 nine known rendering issues. SwiftFormat and SwiftLint pass. The source
 precondition error reports the component path and selected locator while
 retaining the underlying file-resolution error.
+
+## Theme import and re-export in 22.2
+
+December 20, 2026, ProPresenter **22.2 (369229837)** on macOS **27.0.1**.
+Used a separate local test workspace. Imported the CLI's Songs and Livestream
+Theme archives through File → Import → File without sibling media. The app
+copied the images into Media/Assets and assigned new asset and occurrence
+UUIDs. The imported gradient matched its source bytes.
+
+Applied Songs → Lyrics OBS Gradient in the app to two blank 1920 × 1080
+slides. Also imported a CLI-built bundle containing two applications of the
+same layout. The Theme and four slides shared one ready asset with five
+distinct media references. File → Export → Slide Images (PNG, no slide
+background, media actions included) gave the same decoded RGBA pixels for
+all four slides as the CLI preview. The app's Presentation Bundle export
+also rendered identically.
+
+File → Export → Themes with both Themes selected wrote ROOT_SHOW paths
+under Media/Assets at the archive root. The CLI's ROOT_CURRENT_RESOURCE
+paths were relative to each named Theme. After resolving these separately,
+all four layouts rendered from the app export. A new CLI presentation made
+from the re-exported gradient again matched the native PNGs. The Livestream
+layout's missing Projector screen link displayed yellow hatching in the app
+and a blue placeholder in the preview. This comparison covers file media
+only.
+
+A second CLI bundle used Series → Scripture on two 3840 × 2160 slides.
+The native exports showed the background, while Core Image returned no
+enlarged bitmap in the sandbox. Drawing the original bitmap with the same
+transform restored the background for raw and bundled previews. Both
+matched the native center pixel (#2B4F69FF), with differences at the edges.
+These local assets and exports are diagnostic only.

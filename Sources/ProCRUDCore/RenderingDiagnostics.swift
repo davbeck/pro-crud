@@ -307,7 +307,7 @@ public extension PresentationDocument {
 				return [.init(code: .unsupportedRuntimeMedia, severity: .error, componentPath: path, message: "Static rendering does not support HLS stream playback.")]
 			}
 			if try NativeMediaRendering.requiresAdapter(media) {
-				_ = try NativeMediaRendering.compatibilityMedia(media, contextRoot: nativeMediaDirectory, path: path)
+				_ = try NativeMediaRendering.compatibilityMedia(media, contextRoot: mediaDirectory, resourceRoot: themeResourceDirectory, path: path)
 				return []
 			}
 		} catch {

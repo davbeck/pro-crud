@@ -402,7 +402,7 @@ public final class PresentationRenderer {
 	}
 
 	private func requireSupported(_ presentation: Rv_Data_Presentation) throws {
-		try DocumentCompatibility.analyze(ProPresenterDocument(payload: .presentation(NativeMediaRendering.compatibilityView(presentation, contextRoot: document.nativeMediaDirectory)), origin: .raw(URL(fileURLWithPath: "/")))).requireSupported()
+		try DocumentCompatibility.analyze(ProPresenterDocument(payload: .presentation(NativeMediaRendering.compatibilityView(presentation, contextRoot: document.mediaDirectory, resourceRoot: document.themeResourceDirectory)), origin: .raw(URL(fileURLWithPath: "/")))).requireSupported()
 	}
 
 	private func textDescription(
@@ -1346,7 +1346,9 @@ public final class PresentationRenderer {
 			// enlargement leaves harder color boundaries than the native export.
 			guard let cgImage = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return }
 			let resampled = CIImage(cgImage: cgImage).transformed(by: CGAffineTransform(scaleX: scaleX, y: scaleY))
-			guard let sampled = CIContext(options: [.workingColorSpace: NSNull()]).createCGImage(resampled, from: resampled.extent) else { return }
+			// If Core Image can't produce the enlarged image, let Core Graphics
+			// scale the original bitmap using the same crop and transform.
+			let sampled = CIContext(options: [.workingColorSpace: NSNull()]).createCGImage(resampled, from: resampled.extent) ?? cgImage
 			context?.draw(sampled, in: CGRect(
 				x: -sourceRect.width / 2 - sourceRect.minX,
 				y: -sourceRect.height / 2 - sourceRect.minY,
@@ -2428,7 +2430,7 @@ public final class PresentationRenderer {
 
 	private func resolvedURL(for media: Rv_Data_Media) -> URL? {
 		if (try? NativeMediaRendering.requiresAdapter(media)) == true {
-			return try? NativeMediaRendering.resolvedFile(media, contextRoot: document.nativeMediaDirectory)
+			return try? NativeMediaRendering.resolvedFile(media, contextRoot: document.mediaDirectory, resourceRoot: document.themeResourceDirectory)
 		}
 		let url = media.url
 		let renderPath = url.renderPath

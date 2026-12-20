@@ -57,12 +57,9 @@ public enum PresentationArrangementError: Error, CustomStringConvertible, Sendab
 public struct PresentationDocument: Sendable {
 	public var presentation: Rv_Data_Presentation
 	public var mediaDirectory: URL?
-	// A named Theme owns its ROOT_CURRENT_RESOURCE files. Legacy archive
-	// paths continue to resolve against the enclosing archive directory.
+	/// A named Theme owns its ROOT_CURRENT_RESOURCE files. ROOT_SHOW and legacy archive
+	/// paths continue to resolve against the enclosing archive directory.
 	var themeResourceDirectory: URL?
-	var nativeMediaDirectory: URL? {
-		themeResourceDirectory ?? mediaDirectory
-	}
 
 	public var embeddedMediaFiles: [String]?
 	/// A render-only selection supplied by a playlist item or caller. When nil,

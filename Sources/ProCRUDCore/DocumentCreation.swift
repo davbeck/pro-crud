@@ -238,6 +238,7 @@ public enum ThemeTemplateSource {
 			)
 		}
 		var candidates: [Candidate] = []
+		let embeddedPaths = Set(loaded.embeddedAssetPaths)
 		for entry in selectedEntries {
 			let fallbackPrefix = url.deletingLastPathComponent().lastPathComponent
 			let sourcePrefix = if usesFallbackEntry, !fallbackPrefix.isEmpty {
@@ -251,6 +252,7 @@ public enum ThemeTemplateSource {
 					resourceDirectory: loaded.resourceDirectory,
 					themeDocumentPath: entry.relativePath,
 					showRoot: showRoot,
+					embeddedPaths: embeddedPaths,
 				)
 				return Candidate(
 					name: originalSlide.name,
@@ -834,6 +836,7 @@ enum TemplateMediaResolver {
 		var theme: URL
 		var resource: URL
 		var show: URL?
+		var embeddedPaths: Set<String>
 
 		var fallback: [URL] {
 			var values = [theme, resource]
@@ -855,6 +858,7 @@ enum TemplateMediaResolver {
 		resourceDirectory: URL?,
 		themeDocumentPath: String,
 		showRoot: URL?,
+		embeddedPaths: Set<String> = [],
 	) -> Result {
 		guard let resourceDirectory else {
 			let references = ThemeTemplateSource.mediaReferences(in: template)
@@ -873,7 +877,7 @@ enum TemplateMediaResolver {
 		let themeDirectory = resourceDirectory
 			.appendingPathComponent(themeDocumentPath)
 			.deletingLastPathComponent()
-		let roots = ResourceRoots(theme: themeDirectory, resource: resourceDirectory, show: showRoot)
+		let roots = ResourceRoots(theme: themeDirectory, resource: resourceDirectory, show: showRoot, embeddedPaths: embeddedPaths)
 		for index in result.baseSlide.elements.indices {
 			var element = result.baseSlide.elements[index].element
 			rebase(
@@ -1019,7 +1023,7 @@ enum TemplateMediaResolver {
 		preferredAbsoluteMediaURLs: inout Set<String>,
 	) {
 		do {
-			if try NativeTemplateMedia.rebase(&media, in: roots.theme) {
+			if try NativeTemplateMedia.rebase(&media, in: roots.theme, archiveRoot: roots.resource, embeddedPaths: roots.embeddedPaths) {
 				preferredAbsoluteMediaURLs.insert(media.url.absoluteString)
 				return
 			}

@@ -4,10 +4,13 @@ import ProPresenterProto
 /// Keep the selected SourceInfo, FileProperties and legacy URL in sync while
 /// a template moves from its own resource directory to a presentation.
 enum NativeTemplateMedia {
-	static func rebase(_ media: inout Rv_Data_Media, in directory: URL) throws -> Bool {
-		guard try NativePortableMedia.qualifies(media.serializedData()) else { return false }
+	static func rebase(_ media: inout Rv_Data_Media, in directory: URL, archiveRoot: URL, embeddedPaths: Set<String>) throws -> Bool {
+		let reference = try MediaReference(media: media)
+		guard try NativePortableMedia.resourcePath(for: reference) != nil
+			|| NativePortableMedia.bundledExportPath(for: reference, embeddedPaths: embeddedPaths) != nil
+		else { return false }
 		do {
-			let file = try NativeMediaRendering.resolvedFile(media, contextRoot: directory)
+			let file = try NativeMediaRendering.resolvedFile(media, contextRoot: archiveRoot, resourceRoot: directory)
 			media = try relocating(media, to: .with { $0.absoluteString = file.absoluteString })
 			return true
 		} catch {

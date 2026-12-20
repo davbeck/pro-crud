@@ -11,7 +11,7 @@ enum NativeMediaRendering {
 		try MediaWireMessage(media.serializedData()).fields.contains { (9 ... 13).contains($0.number) }
 	}
 
-	static func resolvedFile(_ media: Rv_Data_Media, contextRoot: URL?, path: String = "/media") throws -> URL {
+	static func resolvedFile(_ media: Rv_Data_Media, contextRoot: URL?, resourceRoot: URL? = nil, path: String = "/media") throws -> URL {
 		let reference = try MediaReference(media: media, path: path)
 		guard reference.dependencyKind == .file, ["image", "video", "audio"].contains(reference.kind) else {
 			throw NativeSemanticError.unsupportedNode(path: path, kind: "static preview of \(reference.kind ?? "unknown") / \(reference.dependencyKind.rawValue)")
@@ -27,20 +27,20 @@ enum NativeMediaRendering {
 		do {
 			// Only the coherent portable form selects archive-local context here.
 			// An arbitrary native ROOT_CURRENT_RESOURCE still needs its own owner.
-			let resourceRoot = try NativePortableMedia.qualifies(media.serializedData()) ? contextRoot : nil
-			return try NativeMediaInventory.resolve(locator, workspaceRoot: contextRoot ?? URL(fileURLWithPath: "/"), resourceRoot: resourceRoot)
+			let portableRoot = try NativePortableMedia.resourcePath(for: reference) == nil ? nil : (resourceRoot ?? contextRoot)
+			return try NativeMediaInventory.resolve(locator, workspaceRoot: contextRoot ?? URL(fileURLWithPath: "/"), resourceRoot: portableRoot)
 		} catch {
 			throw RenderError.nativeMediaFile(path: "\(path)/\(locator.field)", source: locator.localPath ?? locator.relative ?? locator.absolute ?? "", underlyingError: error)
 		}
 	}
 
-	static func compatibilityView(_ presentation: Rv_Data_Presentation, contextRoot: URL?) throws -> Rv_Data_Presentation {
+	static func compatibilityView(_ presentation: Rv_Data_Presentation, contextRoot: URL?, resourceRoot: URL? = nil) throws -> Rv_Data_Presentation {
 		let schema = try ProtobufSchema.bundled()
 		func visit(_ data: Data, message: String, path: String) throws -> Data {
 			if message == Rv_Data_Media.protoMessageName {
 				let media = try Rv_Data_Media(serializedBytes: data)
 				guard try requiresAdapter(media) else { return data }
-				return try compatibilityMedia(media, contextRoot: contextRoot, path: path).serializedData()
+				return try compatibilityMedia(media, contextRoot: contextRoot, resourceRoot: resourceRoot, path: path).serializedData()
 			}
 			let descriptor = try schema.message(named: message)
 			let wire = try MediaWireMessage(data)
@@ -77,8 +77,8 @@ enum NativeMediaRendering {
 		return try Rv_Data_Presentation(serializedBytes: visit(presentation.serializedData(), message: Rv_Data_Presentation.protoMessageName, path: ""))
 	}
 
-	static func compatibilityMedia(_ media: Rv_Data_Media, contextRoot: URL?, path: String) throws -> Rv_Data_Media {
-		let file = try resolvedFile(media, contextRoot: contextRoot, path: path)
+	static func compatibilityMedia(_ media: Rv_Data_Media, contextRoot: URL?, resourceRoot: URL? = nil, path: String) throws -> Rv_Data_Media {
+		let file = try resolvedFile(media, contextRoot: contextRoot, resourceRoot: resourceRoot, path: path)
 		let cleaned = try stripMediaFields(media.serializedData(), message: Rv_Data_Media.protoMessageName, path: path)
 		let report = try DocumentCompatibility.analyze(protobuf: cleaned, messageType: Rv_Data_Media.protoMessageName, target: .v21)
 		if let issue = report.issues.first(where: { $0.severity == .error }) {

@@ -387,6 +387,13 @@ imports of a root `Theme` entry targeted the workspace path `Themes/Theme`,
 collided independently of the archive filename, and did not appear as a normal
 named theme in the API inventory.
 
+For schema-1 file media, Theme previews and template application resolve
+`ROOT_CURRENT_RESOURCE` inside the named Theme directory. ProPresenter 22.2
+can export several Themes with shared `ROOT_SHOW` files under `Media/Assets/`
+at the archive root. Template application uses the exact embedded path and
+copies the asset into the new presentation's resources. Direct editing of
+these native Theme archives with shared media remains unsupported.
+
 Native 22 Presentation Bundle export can contain several independent `.pro`
 payloads with shared media. `render` loads every presentation, uses separate
 output subdirectories for a collection, and retains the shared asset context.
@@ -589,6 +596,8 @@ shared stream outside the workspace. Exports default to target 22.
   asset UUIDs, and rewrites file locators to matching `ROOT_CURRENT_RESOURCE`
   paths. Missing files, inconsistent MediaStore associations and unsupported
   dependencies block publication. Target 21 cannot downgrade these identities.
+  ProPresenter 22.2 can assign new occurrence and asset UUIDs on import.
+  Check the receiving workspace for the imported identities.
 
 Unmapped content and unsupported conversions block publication. Existing
 output requires `--replace`. The source Loro history and client state remain untouched.

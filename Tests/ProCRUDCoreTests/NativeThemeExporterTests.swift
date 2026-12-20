@@ -33,7 +33,7 @@ struct NativeThemeExporterTests {
 		#expect(loaded.embeddedAssetPaths == ["Series/Media/\(path)/Blank.png"])
 		let preview = try #require(PresentationLoader.loadPresentations(from: output).first).document
 		let fill = preview.presentation.cues[0].actions[0].slide.presentation.baseSlide.elements[0].element.fill.media
-		#expect(try Data(contentsOf: NativeMediaRendering.resolvedFile(fill, contextRoot: preview.nativeMediaDirectory)) == bytes)
+		#expect(try Data(contentsOf: NativeMediaRendering.resolvedFile(fill, contextRoot: preview.mediaDirectory, resourceRoot: preview.themeResourceDirectory)) == bytes)
 
 		let candidate = try #require(ThemeTemplateSource.candidates(from: output).first)
 		#expect(candidate.mediaWarnings.isEmpty)
@@ -58,6 +58,38 @@ struct NativeThemeExporterTests {
 		let packaged = bundled.presentation.cues[0].actions[0].slide.presentation.baseSlide.elements[0].element.fill.media
 		#expect(try MediaReference(media: packaged) == reference)
 		#expect(try Data(contentsOf: NativeMediaRendering.resolvedFile(packaged, contextRoot: bundled.mediaDirectory)) == bytes)
+	}
+
+	@Test func nativeShowMediaUsesTheArchiveRootForPreviewAndApplication() throws {
+		let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+		defer { try? FileManager.default.removeItem(at: root) }
+		let archive = root.appendingPathComponent("Native.proTheme")
+		let bytes = Data("shared asset".utf8)
+		let files = try [
+			"Series/Theme": theme(matchingLocators: true).protobuf,
+			"Media/Assets/Blank.png": bytes,
+			"Series/Media/Assets/Blank.png": Data("wrong asset".utf8),
+		]
+		for (path, data) in files {
+			let file = root.appendingPathComponent(path)
+			try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+			try data.write(to: file)
+		}
+		try ZIPArchive.create(from: root, entries: files.keys.sorted(), to: archive)
+		let preview = try #require(PresentationLoader.loadPresentations(from: archive).first).document
+		let fill = preview.presentation.cues[0].actions[0].slide.presentation.baseSlide.elements[0].element.fill.media
+		let source = try NativeMediaRendering.resolvedFile(fill, contextRoot: preview.mediaDirectory, resourceRoot: preview.themeResourceDirectory)
+		#expect(try Data(contentsOf: source) == bytes)
+
+		let candidate = try #require(ThemeTemplateSource.candidates(from: archive).first)
+		#expect(candidate.mediaWarnings.isEmpty)
+		var presentation = try DocumentFactory.applying(template: candidate.slide, to: DocumentFactory.presentation(name: "Test"))
+		let destination = root.appendingPathComponent("Destination")
+		try withExtendedLifetime(candidate) {
+			try TemplateMediaMaterializer.materialize(in: &presentation, absoluteURLs: candidate.preferredAbsoluteMediaURLs, destinationDirectory: destination)
+		}
+		let copied = presentation.cues[0].actions[0].slide.presentation.baseSlide.elements[0].element.fill.media
+		#expect(try Data(contentsOf: NativeMediaRendering.resolvedFile(copied, contextRoot: destination)) == bytes)
 	}
 
 	@Test func repeatedTemplateApplicationsShareOneAssetAcrossExtractions() throws {
@@ -137,11 +169,11 @@ struct NativeThemeExporterTests {
 		#expect(!FileManager.default.fileExists(atPath: root.path))
 	}
 
-	private func theme(path: String = "Series/Theme") throws -> NativeProtobufProjection {
+	private func theme(path: String = "Series/Theme", matchingLocators: Bool = false) throws -> NativeProtobufProjection {
 		let identity = NativeWorkspaceStream.Identity(documentID: UUID(), scope: .shared, kind: "Theme", corePath: path, availability: .available, byteCount: 0, sha256: nil, updatedAtMilliseconds: 0)
 		let url: NativeWorkspaceValue = .map(["RelativeFilePath": .map(["__tag": .string("local"), "local": .map(["root": .integer(10), "path": .string("Media/Assets/Blank.png")])])])
 		let image: NativeWorkspaceValue = .map([
-			"file": .map(["local_url": .map([:])]),
+			"file": .map(["local_url": matchingLocators ? url : .map([:])]),
 			"source": .map(["SourceType": .map(["__tag": .string("file"), "file": .map(["url": url])])]),
 		])
 		let media: NativeWorkspaceValue = .map([
