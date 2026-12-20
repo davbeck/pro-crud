@@ -142,6 +142,16 @@ public enum DocumentArchive {
 				try validateWorkspacePath(relative, limits: limits)
 				let destination = workspace.appendingPathComponent(relative)
 				try copyBudget.copy(from: inputURL, to: destination, entry: relative)
+				if inputURL.pathExtension.lowercased() == "pro" || relative == "Theme" {
+					let type = relative == "Theme" ? Rv_Data_Template.Document.protoMessageName : Rv_Data_Presentation.protoMessageName
+					let references = try MediaReference.collect(protobuf: Data(contentsOf: destination), messageType: type)
+					let root = inputURL.deletingLastPathComponent()
+					for path in try Set(references.compactMap { try NativePortableMedia.resourcePath(for: $0) }) {
+						let source = root.appendingPathComponent(path)
+						guard try DocumentLoader.relativePath(of: source, in: root) == path else { throw DocumentArchiveError.unsafeWorkspaceEntry(path) }
+						try copyBudget.copy(from: source, to: workspace.appendingPathComponent(path), entry: path)
+					}
+				}
 			}
 			let warnings = try makePresentationMediaPortable(
 				in: workspace,
@@ -235,7 +245,7 @@ public enum DocumentArchive {
 		case .media, .foregroundMedia, .backgroundMedia:
 			var mediaType = action.media
 			var media = mediaType.element
-			guard try MediaReference(media: media).dependencyKind != .remoteStream else { return }
+			guard try needsLegacyRewrite(media) else { return }
 			try rewrite(
 				mediaURL: &media.url,
 				sourceRoot: sourceRoot,
@@ -276,7 +286,7 @@ public enum DocumentArchive {
 		for elementIndex in slide.elements.indices {
 			var element = slide.elements[elementIndex].element
 			if case var .media(media)? = element.fill.fillType {
-				guard try MediaReference(media: media).dependencyKind != .remoteStream else { continue }
+				guard try needsLegacyRewrite(media) else { continue }
 				try rewrite(
 					mediaURL: &media.url,
 					sourceRoot: sourceRoot,
@@ -290,6 +300,13 @@ public enum DocumentArchive {
 				slide.elements[elementIndex].element = element
 			}
 		}
+	}
+
+	/// Portable 22 media is copied with its resource tree. Rewriting just the
+	/// root URL would leave it inconsistent with FileProperties and SourceInfo.
+	private static func needsLegacyRewrite(_ media: Rv_Data_Media) throws -> Bool {
+		let reference = try MediaReference(media: media)
+		return try reference.dependencyKind != .remoteStream && NativePortableMedia.resourcePath(for: reference) == nil
 	}
 
 	private static func rewrite(

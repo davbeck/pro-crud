@@ -402,7 +402,7 @@ public final class PresentationRenderer {
 	}
 
 	private func requireSupported(_ presentation: Rv_Data_Presentation) throws {
-		try DocumentCompatibility.analyze(ProPresenterDocument(payload: .presentation(NativeMediaRendering.compatibilityView(presentation, contextRoot: document.mediaDirectory)), origin: .raw(URL(fileURLWithPath: "/")))).requireSupported()
+		try DocumentCompatibility.analyze(ProPresenterDocument(payload: .presentation(NativeMediaRendering.compatibilityView(presentation, contextRoot: document.nativeMediaDirectory)), origin: .raw(URL(fileURLWithPath: "/")))).requireSupported()
 	}
 
 	private func textDescription(
@@ -2428,7 +2428,7 @@ public final class PresentationRenderer {
 
 	private func resolvedURL(for media: Rv_Data_Media) -> URL? {
 		if (try? NativeMediaRendering.requiresAdapter(media)) == true {
-			return try? NativeMediaRendering.resolvedFile(media, contextRoot: document.mediaDirectory)
+			return try? NativeMediaRendering.resolvedFile(media, contextRoot: document.nativeMediaDirectory)
 		}
 		let url = media.url
 		let renderPath = url.renderPath

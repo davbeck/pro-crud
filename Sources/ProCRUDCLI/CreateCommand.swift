@@ -87,12 +87,12 @@ struct CreatePresentation: ParsableCommand {
 		guard replace || !FileManager.default.fileExists(atPath: outputURL.path) else {
 			throw CocoaError(.fileWriteFileExists)
 		}
-		try DocumentCompatibility.analyze(ProPresenterDocument(payload: .presentation(presentation), origin: .raw(outputURL)), target: target.targetVersion).requireSupported()
 		try withExtendedLifetime(retainedTemplateCandidates) {
 			try TemplateMediaMaterializer.materialize(
 				in: &presentation,
 				absoluteURLs: templateMediaURLs,
 				destinationDirectory: outputURL.deletingLastPathComponent(),
+				targetVersion: target.targetVersion,
 			)
 			try CreateOptions(output: output, name: name, replace: replace, targetVersion: target.targetVersion, json: json).write(.presentation(presentation))
 		}

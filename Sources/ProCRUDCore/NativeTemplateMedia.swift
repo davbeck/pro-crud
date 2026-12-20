@@ -1,0 +1,79 @@
+import Foundation
+import ProPresenterProto
+
+/// Keep the selected SourceInfo, FileProperties and legacy URL in sync while
+/// a template moves from its own resource directory to a presentation.
+enum NativeTemplateMedia {
+	static func rebase(_ media: Rv_Data_Media, in directory: URL) throws -> Rv_Data_Media? {
+		guard try NativePortableMedia.qualifies(media.serializedData()) else { return nil }
+		let file = try NativeMediaRendering.resolvedFile(media, contextRoot: directory)
+		return try relocating(media, to: .with { $0.absoluteString = file.absoluteString })
+	}
+
+	/// Prepare the final graph before copying so target checks (including
+	/// downgrade failures) still run before any destination files are created.
+	static func prepare(_ presentation: inout Rv_Data_Presentation, absoluteURLs: Set<String>) throws -> [String: URL] {
+		guard !absoluteURLs.isEmpty else { return [:] }
+		var files: [String: URL] = [:]
+		let data = try NativeDependencyWire.rewrite(presentation.serializedData(), message: Rv_Data_Presentation.protoMessageName, path: "") { bytes, message, _ in
+			guard message == Rv_Data_Media.protoMessageName else { return nil }
+			let media = try Rv_Data_Media(serializedBytes: bytes)
+			guard case let .absoluteString(value)? = media.url.storage, absoluteURLs.contains(value),
+			      let file = URL(string: value), file.isFileURL,
+			      try NativeMediaRendering.requiresAdapter(media)
+			else { return bytes }
+			let reference = try MediaReference(media: media)
+			guard let asset = reference.assetID.flatMap(UUID.init(uuidString:)),
+			      reference.locators.allSatisfy({ $0.absolute == value && $0.localPath == nil })
+			else { return bytes }
+			let path = "Media/\(asset.uuidString.lowercased())/\(file.lastPathComponent)"
+			try DocumentArchive.validateWorkspacePath(path, limits: .default)
+			if let existing = files[path], existing != file {
+				throw DocumentArchiveError.assetCollision(path)
+			}
+			files[path] = file
+			return try relocating(media, to: .with {
+				$0.relativePath = path
+				$0.local.root = .currentResource
+				$0.local.path = path
+			}).serializedData()
+		}
+		if !files.isEmpty {
+			presentation = try Rv_Data_Presentation(serializedBytes: data)
+		}
+		return files
+	}
+
+	static func copy(_ files: [String: URL], to directory: URL, budget: ArchiveCopyBudget) throws {
+		for (path, source) in files {
+			var destination = directory
+			for component in path.split(separator: "/") {
+				destination.appendPathComponent(String(component))
+				if (try? FileManager.default.destinationOfSymbolicLink(atPath: destination.path)) != nil {
+					throw DocumentArchiveError.unsafeWorkspaceEntry(path)
+				}
+			}
+			if FileManager.default.fileExists(atPath: destination.path) {
+				guard try ArchiveFileIO.contentsEqual(source, destination, deadline: budget.deadline) else { throw DocumentArchiveError.assetCollision(path) }
+			} else {
+				try budget.copy(from: source, to: destination, entry: path)
+			}
+		}
+	}
+
+	private static func relocating(_ media: Rv_Data_Media, to location: Rv_Data_URL) throws -> Rv_Data_Media {
+		let fields = try Set(MediaReference(media: media).locators.map(\.field))
+		let data = try NativeDependencyWire.rewrite(media.serializedData(), message: Rv_Data_Media.protoMessageName, path: "") { bytes, message, path in
+			guard message == Rv_Data_URL.protoMessageName, fields.contains(String(path.dropFirst())) else { return nil }
+			var url = try Rv_Data_URL(serializedBytes: bytes)
+			url.storage = location.storage
+			url.relativeFilePath = location.relativeFilePath
+			return try url.serializedData()
+		}
+		var result = try Rv_Data_Media(serializedBytes: data)
+		if !result.hasURL {
+			result.url = location
+		}
+		return result
+	}
+}

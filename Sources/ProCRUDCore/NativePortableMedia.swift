@@ -3,13 +3,17 @@ import ProPresenterProto
 
 enum NativePortableMedia {
 	static func qualifies(_ data: Data, root: Int = 12) throws -> Bool {
-		let reference = try MediaReference(media: Rv_Data_Media(serializedBytes: data))
+		try resourcePath(for: MediaReference(media: Rv_Data_Media(serializedBytes: data)), root: root) != nil
+	}
+
+	static func resourcePath(for reference: MediaReference, root: Int = 12) throws -> String? {
 		guard hasFileIdentity(reference),
 		      let selected = reference.activeLocators.first, reference.activeLocators.count == 1, let path = selected.relative,
 		      selected.localRoot == root, selected.localPath == path, path.hasPrefix("Media/")
-		else { return false }
+		else { return nil }
 		try DocumentArchive.validateWorkspacePath(path, limits: .default)
-		return reference.locators.allSatisfy { $0.relative == path && $0.localPath == path && $0.localRoot == root }
+		guard reference.locators.allSatisfy({ $0.relative == path && $0.localPath == path && $0.localRoot == root }) else { return nil }
+		return path
 	}
 
 	static func qualifiesBundledExport(_ data: Data, embeddedPaths: Set<String>) throws -> Bool {

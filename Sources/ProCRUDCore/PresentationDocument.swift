@@ -57,6 +57,13 @@ public enum PresentationArrangementError: Error, CustomStringConvertible, Sendab
 public struct PresentationDocument: Sendable {
 	public var presentation: Rv_Data_Presentation
 	public var mediaDirectory: URL?
+	// A named Theme owns its ROOT_CURRENT_RESOURCE files. Legacy archive
+	// paths continue to resolve against the enclosing archive directory.
+	var themeResourceDirectory: URL?
+	var nativeMediaDirectory: URL? {
+		themeResourceDirectory ?? mediaDirectory
+	}
+
 	public var embeddedMediaFiles: [String]?
 	/// A render-only selection supplied by a playlist item or caller. When nil,
 	/// rendering uses the presentation's stored selection, then Master when no
@@ -438,24 +445,25 @@ public enum PresentationLoader {
 		}
 
 		if case let .theme(theme) = loaded.payload {
-			let entries: [(name: String, document: Rv_Data_Template.Document)]
+			let entries: [(name: String, document: Rv_Data_Template.Document, directory: URL?)]
 			if loaded.themeEntries.isEmpty {
 				let fallbackName = url.pathExtension.lowercased() == "protheme"
 					? url.deletingPathExtension().lastPathComponent
 					: url.deletingLastPathComponent().lastPathComponent
-				entries = [(fallbackName.isEmpty ? "Theme" : fallbackName, theme)]
+				entries = [(fallbackName.isEmpty ? "Theme" : fallbackName, theme, loaded.resourceDirectory)]
 			} else {
 				entries = loaded.themeEntries.map { entry in
 					let parent = URL(fileURLWithPath: entry.relativePath).deletingLastPathComponent().lastPathComponent
 					let fallback = url.deletingPathExtension().lastPathComponent
-					return (parent.isEmpty ? fallback : parent, entry.document)
+					let directory = loaded.resourceDirectory?.appendingPathComponent(entry.relativePath).deletingLastPathComponent()
+					return (parent.isEmpty ? fallback : parent, entry.document, directory)
 				}
 			}
 			let usesSubdirectory = entries.count > 1
 			return try entries.map { entry in
 				try LoadedPresentationDocument(
 					sourceName: safeDirectoryName(entry.name),
-					document: presentationDocument(from: entry.document, name: entry.name, loaded: loaded, source: url),
+					document: presentationDocument(from: entry.document, name: entry.name, directory: entry.directory, loaded: loaded, source: url),
 					usesOutputSubdirectory: usesSubdirectory,
 				)
 			}
@@ -499,6 +507,7 @@ public enum PresentationLoader {
 	private static func presentationDocument(
 		from theme: Rv_Data_Template.Document,
 		name: String,
+		directory: URL?,
 		loaded: ProPresenterDocument,
 		source: URL,
 	) throws -> PresentationDocument {
@@ -534,6 +543,7 @@ public enum PresentationLoader {
 			mediaDirectory: loaded.resourceDirectory,
 			embeddedMediaFiles: loaded.archiveEntries.isEmpty ? nil : loaded.embeddedAssetPaths,
 		)
+		result.themeResourceDirectory = directory
 		result.temporaryResourceOwners = [loaded.temporaryResourceOwner].compactMap(\.self)
 		return result
 	}

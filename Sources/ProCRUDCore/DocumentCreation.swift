@@ -402,12 +402,14 @@ public enum TemplateMediaMaterializer {
 		in presentation: inout Rv_Data_Presentation,
 		absoluteURLs: Set<String>,
 		destinationDirectory: URL,
+		targetVersion: ProPresenterTargetVersion = .v22,
 	) throws {
 		try materialize(
 			in: &presentation,
 			absoluteURLs: absoluteURLs,
 			destinationDirectory: destinationDirectory,
 			archiveBudget: nil,
+			targetVersion: targetVersion,
 		)
 	}
 
@@ -416,7 +418,13 @@ public enum TemplateMediaMaterializer {
 		absoluteURLs: Set<String>,
 		destinationDirectory: URL,
 		archiveBudget: ArchiveCopyBudget?,
+		targetVersion: ProPresenterTargetVersion? = nil,
 	) throws {
+		var prepared = presentation
+		let files = try NativeTemplateMedia.prepare(&prepared, absoluteURLs: absoluteURLs)
+		if targetVersion != nil || !files.isEmpty {
+			try DocumentCompatibility.analyze(.init(payload: .presentation(prepared), origin: .raw(destinationDirectory)), target: targetVersion ?? .v22).requireSupported()
+		}
 		guard !absoluteURLs.isEmpty else { return }
 		try validateMediaIdentities(
 			in: presentation,
@@ -425,6 +433,8 @@ public enum TemplateMediaMaterializer {
 			archiveBudget: archiveBudget,
 		)
 		try FileManager.default.createDirectory(at: destinationDirectory, withIntermediateDirectories: true)
+		try NativeTemplateMedia.copy(files, to: destinationDirectory, budget: archiveBudget ?? ArchiveCopyBudget(limits: .default, deadline: .init(timeout: .seconds(30))))
+		presentation = prepared
 		var included: [String: String] = [:]
 		for cueIndex in presentation.cues.indices {
 			for actionIndex in presentation.cues[cueIndex].actions.indices {
@@ -1001,6 +1011,16 @@ enum TemplateMediaResolver {
 		warnings: inout [String],
 		preferredAbsoluteMediaURLs: inout Set<String>,
 	) {
+		do {
+			if let rebased = try NativeTemplateMedia.rebase(media, in: roots.theme) {
+				media = rebased
+				preferredAbsoluteMediaURLs.insert(media.url.absoluteString)
+				return
+			}
+		} catch {
+			warnings.append("Cannot resolve native template media: \(error)")
+			return
+		}
 		let value = media.url.renderPath
 		guard !value.isEmpty else { return }
 		if hasUnsafeScopedPath(media.url) {
