@@ -55,9 +55,10 @@ screen dimensions from its local display bindings. Qualified HLS
 sources stay remote. This does not enable native media-store writes.
 For supported content, export an exact
 shared stream with `workspace export ROOT --stream UUID --output PATH`; output
-is a separate `.pro` or `Theme` file and defaults to target 22. Media identity
-conversions remain gated; this command does not copy assets. Use native export
-when a capability diagnostic requires it.
+defaults to target 22. For a Theme with media, use `--output Series.proTheme`
+to package supported file assets with the named Theme. Raw `.pro` and `Theme`
+outputs do not copy assets. Use native export when a capability diagnostic
+requires it.
 Shared and client streams are separate. Diagnostic output is not editable
 protobuf JSON; use native export/import for unsupported edits and media writes.
 Preview a supported native Presentation directly with

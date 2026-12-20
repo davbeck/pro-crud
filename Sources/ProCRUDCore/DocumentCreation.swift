@@ -238,6 +238,7 @@ public enum ThemeTemplateSource {
 			)
 		}
 		var candidates: [Candidate] = []
+		let embeddedPaths = Set(loaded.embeddedAssetPaths)
 		for entry in selectedEntries {
 			let fallbackPrefix = url.deletingLastPathComponent().lastPathComponent
 			let sourcePrefix = if usesFallbackEntry, !fallbackPrefix.isEmpty {
@@ -251,6 +252,7 @@ public enum ThemeTemplateSource {
 					resourceDirectory: loaded.resourceDirectory,
 					themeDocumentPath: entry.relativePath,
 					showRoot: showRoot,
+					embeddedPaths: embeddedPaths,
 				)
 				return Candidate(
 					name: originalSlide.name,
@@ -402,12 +404,14 @@ public enum TemplateMediaMaterializer {
 		in presentation: inout Rv_Data_Presentation,
 		absoluteURLs: Set<String>,
 		destinationDirectory: URL,
+		targetVersion: ProPresenterTargetVersion = .v22,
 	) throws {
 		try materialize(
 			in: &presentation,
 			absoluteURLs: absoluteURLs,
 			destinationDirectory: destinationDirectory,
 			archiveBudget: nil,
+			targetVersion: targetVersion,
 		)
 	}
 
@@ -416,15 +420,24 @@ public enum TemplateMediaMaterializer {
 		absoluteURLs: Set<String>,
 		destinationDirectory: URL,
 		archiveBudget: ArchiveCopyBudget?,
+		targetVersion: ProPresenterTargetVersion? = nil,
 	) throws {
-		guard !absoluteURLs.isEmpty else { return }
-		try validateMediaIdentities(
+		let budget = archiveBudget ?? ArchiveCopyBudget(limits: .default, deadline: .init(timeout: .seconds(30)))
+		let existingIDs = try validateMediaIdentities(
 			in: presentation,
 			introducedAbsoluteURLs: absoluteURLs,
 			destinationDirectory: destinationDirectory,
 			archiveBudget: archiveBudget,
 		)
+		var prepared = presentation
+		let files = try NativeTemplateMedia.prepare(&prepared, absoluteURLs: absoluteURLs, existingIDs: existingIDs, budget: budget)
+		if targetVersion != nil || !files.isEmpty {
+			try DocumentCompatibility.analyze(.init(payload: .presentation(prepared), origin: .raw(destinationDirectory)), target: targetVersion ?? .v22).requireSupported()
+		}
+		guard !absoluteURLs.isEmpty else { return }
 		try FileManager.default.createDirectory(at: destinationDirectory, withIntermediateDirectories: true)
+		try NativeTemplateMedia.copy(files, to: destinationDirectory, budget: budget)
+		presentation = prepared
 		var included: [String: String] = [:]
 		for cueIndex in presentation.cues.indices {
 			for actionIndex in presentation.cues[cueIndex].actions.indices {
@@ -444,17 +457,22 @@ public enum TemplateMediaMaterializer {
 		introducedAbsoluteURLs: Set<String>,
 		destinationDirectory: URL,
 		archiveBudget: ArchiveCopyBudget?,
-	) throws {
+	) throws -> Set<UUID> {
+		guard !introducedAbsoluteURLs.isEmpty else { return [] }
 		var mediaValues: [Rv_Data_Media] = []
 		for cue in presentation.cues {
 			for action in cue.actions {
 				collectMedia(in: action, into: &mediaValues)
 			}
 		}
-		let introduced = mediaValues.filter {
-			isIntroduced($0.url, absoluteURLs: introducedAbsoluteURLs) && !$0.uuid.string.isEmpty
-		}
-		for introducedMedia in introduced {
+		var existingIDs = Set<UUID>()
+		for introducedMedia in mediaValues where !introducedMedia.uuid.string.isEmpty {
+			guard isIntroduced(introducedMedia.url, absoluteURLs: introducedAbsoluteURLs) else {
+				if let id = UUID(uuidString: introducedMedia.uuid.string) {
+					existingIDs.insert(id)
+				}
+				continue
+			}
 			for existing in mediaValues where existing.uuid == introducedMedia.uuid {
 				guard try sameAsset(
 					introducedMedia.url,
@@ -467,6 +485,7 @@ public enum TemplateMediaMaterializer {
 				}
 			}
 		}
+		return existingIDs
 	}
 
 	private static func isIntroduced(_ value: Rv_Data_URL, absoluteURLs: Set<String>) -> Bool {
@@ -817,6 +836,7 @@ enum TemplateMediaResolver {
 		var theme: URL
 		var resource: URL
 		var show: URL?
+		var embeddedPaths: Set<String>
 
 		var fallback: [URL] {
 			var values = [theme, resource]
@@ -838,6 +858,7 @@ enum TemplateMediaResolver {
 		resourceDirectory: URL?,
 		themeDocumentPath: String,
 		showRoot: URL?,
+		embeddedPaths: Set<String> = [],
 	) -> Result {
 		guard let resourceDirectory else {
 			let references = ThemeTemplateSource.mediaReferences(in: template)
@@ -856,7 +877,7 @@ enum TemplateMediaResolver {
 		let themeDirectory = resourceDirectory
 			.appendingPathComponent(themeDocumentPath)
 			.deletingLastPathComponent()
-		let roots = ResourceRoots(theme: themeDirectory, resource: resourceDirectory, show: showRoot)
+		let roots = ResourceRoots(theme: themeDirectory, resource: resourceDirectory, show: showRoot, embeddedPaths: embeddedPaths)
 		for index in result.baseSlide.elements.indices {
 			var element = result.baseSlide.elements[index].element
 			rebase(
@@ -1001,6 +1022,15 @@ enum TemplateMediaResolver {
 		warnings: inout [String],
 		preferredAbsoluteMediaURLs: inout Set<String>,
 	) {
+		do {
+			if try NativeTemplateMedia.rebase(&media, in: roots.theme, archiveRoot: roots.resource, embeddedPaths: roots.embeddedPaths) {
+				preferredAbsoluteMediaURLs.insert(media.url.absoluteString)
+				return
+			}
+		} catch {
+			warnings.append("Cannot resolve native template media: \(error)")
+			return
+		}
 		let value = media.url.renderPath
 		guard !value.isEmpty else { return }
 		if hasUnsafeScopedPath(media.url) {

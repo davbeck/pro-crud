@@ -58,6 +58,7 @@ struct CreatePresentation: ParsableCommand {
 		guard outputURL.pathExtension.lowercased() == "pro" else {
 			throw ValidationError("Presentation output must use a .pro extension.")
 		}
+		try WorkspaceInspector.requireLegacyAccess(at: outputURL)
 		var presentation = try DocumentFactory.presentation(name: name, canvasSize: DocumentFactory.canvasSize(size), targetVersion: target.targetVersion)
 		var templateMediaURLs: Set<String> = []
 		var retainedTemplateCandidates: [ThemeTemplateSource.Candidate] = []
@@ -87,12 +88,12 @@ struct CreatePresentation: ParsableCommand {
 		guard replace || !FileManager.default.fileExists(atPath: outputURL.path) else {
 			throw CocoaError(.fileWriteFileExists)
 		}
-		try DocumentCompatibility.analyze(ProPresenterDocument(payload: .presentation(presentation), origin: .raw(outputURL)), target: target.targetVersion).requireSupported()
 		try withExtendedLifetime(retainedTemplateCandidates) {
 			try TemplateMediaMaterializer.materialize(
 				in: &presentation,
 				absoluteURLs: templateMediaURLs,
 				destinationDirectory: outputURL.deletingLastPathComponent(),
+				targetVersion: target.targetVersion,
 			)
 			try CreateOptions(output: output, name: name, replace: replace, targetVersion: target.targetVersion, json: json).write(.presentation(presentation))
 		}

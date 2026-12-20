@@ -259,7 +259,9 @@ ProPresenter 21.4 exports at 0.99 pixel and 0.99 perceptual precision.
 
 ## Media Sampling
 
-Enlarged image media uses linear texture sampling before placement. Reducing
+Enlarged image media uses linear texture sampling before placement. If Core
+Image cannot produce the enlarged bitmap, Core Graphics scales the original
+image during drawing. Edge sampling can differ in that case. Reducing
 media retains the AppKit sampling path; video-fill sampling still differs from
 the native reference.
 

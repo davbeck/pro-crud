@@ -131,11 +131,15 @@ public final class DocumentEditSession {
 		let prepared = try DocumentLoader.decode(payloadData, as: document.kind, location: outputURL.path)
 		try budget.account(size: UInt64(payloadData.count), entry: payloadRelativePath)
 		var editedEntries = [payloadRelativePath]
-		if let presentationBundleEdit, let staged, case let .presentation(presentation) = prepared {
+		if case .presentation = prepared {
 			var output = document
 			output.payload = prepared
-			output.archiveEntries.append(contentsOf: staged.addedAssets.keys)
+			if let staged {
+				output.archiveEntries.append(contentsOf: staged.addedAssets.keys)
+			}
 			try DocumentCompatibility.analyze(output).requireSupported()
+		}
+		if let presentationBundleEdit, let staged, case let .presentation(presentation) = prepared {
 			let manifestData = try presentationBundleEdit.updatedManifest(for: presentation, bytes: payloadData, staged: staged)
 			if let manifestPath, let manifestData {
 				try budget.account(size: UInt64(manifestData.count), entry: manifestPath)

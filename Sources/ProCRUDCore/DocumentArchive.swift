@@ -7,6 +7,7 @@ public enum DocumentArchiveError: Error, CustomStringConvertible, Sendable {
 	case outputExists(URL)
 	case unsafeWorkspaceEntry(String)
 	case assetCollision(String)
+	case missingAsset(String)
 
 	public var description: String {
 		switch self {
@@ -15,6 +16,7 @@ public enum DocumentArchiveError: Error, CustomStringConvertible, Sendable {
 		case let .outputExists(url): "Output already exists: \(url.path). Use --replace to overwrite it."
 		case let .unsafeWorkspaceEntry(entry): "Unsafe workspace entry: \(entry)"
 		case let .assetCollision(path): "Multiple media assets would occupy the archive path \(path)."
+		case let .missingAsset(path): "Missing native media asset: \(path)"
 		}
 	}
 }
@@ -146,6 +148,7 @@ public enum DocumentArchive {
 			let warnings = try makePresentationMediaPortable(
 				in: workspace,
 				sourceRoot: inputValues.isDirectory == true ? inputURL : inputURL.deletingLastPathComponent(),
+				isRawPresentation: inputValues.isDirectory != true,
 				limits: limits,
 				copyBudget: copyBudget,
 			)
@@ -156,9 +159,36 @@ public enum DocumentArchive {
 		}
 	}
 
+	/// Directory inputs already contain their resource trees. A standalone .pro
+	/// needs its referenced files copied from beside the original document.
+	private static func stageNativeMedia(
+		_ data: Data,
+		messageType: String,
+		in directory: URL,
+		copyingFrom root: URL? = nil,
+		budget: ArchiveCopyBudget,
+	) throws {
+		let references = try MediaReference.collect(protobuf: data, messageType: messageType)
+		for path in try Set(references.compactMap { try NativePortableMedia.resourcePath(for: $0) }) {
+			let destination = directory.appendingPathComponent(path)
+			do {
+				if let root {
+					let source = root.appendingPathComponent(path)
+					guard try DocumentLoader.relativePath(of: source, in: root) == path else { throw DocumentArchiveError.unsafeWorkspaceEntry(path) }
+					try budget.copy(from: source, to: destination, entry: path)
+				} else {
+					_ = try ArchiveFileIO.snapshot(of: destination)
+				}
+			} catch let error as POSIXError where error.code == .ENOENT {
+				throw DocumentArchiveError.missingAsset(path)
+			}
+		}
+	}
+
 	private static func makePresentationMediaPortable(
 		in workspace: URL,
 		sourceRoot: URL,
+		isRawPresentation: Bool,
 		limits: ArchiveLimits,
 		copyBudget: ArchiveCopyBudget,
 	) throws -> [String] {
@@ -168,7 +198,9 @@ public enum DocumentArchive {
 		var copiedAssets: [String: URL] = [:]
 		for proURL in rootPros {
 			try copyBudget.deadline.check()
-			var presentation = try Rv_Data_Presentation(serializedBytes: Data(contentsOf: proURL))
+			let data = try Data(contentsOf: proURL)
+			try stageNativeMedia(data, messageType: Rv_Data_Presentation.protoMessageName, in: workspace, copyingFrom: isRawPresentation ? sourceRoot : nil, budget: copyBudget)
+			var presentation = try Rv_Data_Presentation(serializedBytes: data)
 			for cueIndex in presentation.cues.indices {
 				for actionIndex in presentation.cues[cueIndex].actions.indices {
 					try copyBudget.deadline.check()
@@ -189,7 +221,9 @@ public enum DocumentArchive {
 		}
 		for themeURL in try DocumentLoader.recursiveFiles(in: workspace).filter({ $0.lastPathComponent == "Theme" }) {
 			try copyBudget.deadline.check()
-			var theme = try Rv_Data_Template.Document(serializedBytes: Data(contentsOf: themeURL))
+			let data = try Data(contentsOf: themeURL)
+			try stageNativeMedia(data, messageType: Rv_Data_Template.Document.protoMessageName, in: themeURL.deletingLastPathComponent(), budget: copyBudget)
+			var theme = try Rv_Data_Template.Document(serializedBytes: data)
 			for index in theme.slides.indices {
 				try copyBudget.deadline.check()
 				var template = theme.slides[index]
@@ -235,7 +269,7 @@ public enum DocumentArchive {
 		case .media, .foregroundMedia, .backgroundMedia:
 			var mediaType = action.media
 			var media = mediaType.element
-			guard try MediaReference(media: media).dependencyKind != .remoteStream else { return }
+			guard try needsLegacyRewrite(media) else { return }
 			try rewrite(
 				mediaURL: &media.url,
 				sourceRoot: sourceRoot,
@@ -276,7 +310,7 @@ public enum DocumentArchive {
 		for elementIndex in slide.elements.indices {
 			var element = slide.elements[elementIndex].element
 			if case var .media(media)? = element.fill.fillType {
-				guard try MediaReference(media: media).dependencyKind != .remoteStream else { continue }
+				guard try needsLegacyRewrite(media) else { continue }
 				try rewrite(
 					mediaURL: &media.url,
 					sourceRoot: sourceRoot,
@@ -290,6 +324,13 @@ public enum DocumentArchive {
 				slide.elements[elementIndex].element = element
 			}
 		}
+	}
+
+	/// Portable 22 media is copied with its resource tree. Rewriting just the
+	/// root URL would leave it inconsistent with FileProperties and SourceInfo.
+	private static func needsLegacyRewrite(_ media: Rv_Data_Media) throws -> Bool {
+		let reference = try MediaReference(media: media)
+		return try reference.dependencyKind != .remoteStream && NativePortableMedia.resourcePath(for: reference) == nil
 	}
 
 	private static func rewrite(

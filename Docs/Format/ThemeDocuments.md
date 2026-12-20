@@ -351,6 +351,11 @@ Materialization fails instead of silently choosing when one nonempty media UUID
 would identify different files, or when a previously resolved source disappears
 before the write.
 
+For portable ProPresenter 22 file media, repeated applications share the asset
+UUID and file. Each occurrence in the presentation has its own UUID. If the
+selected template uses a missing native file, the preview and write fail.
+Rebundling also requires the file at its declared Theme-relative path.
+
 `ROOT_CURRENT_RESOURCE` is resolved against the selected Theme directory.
 `ROOT_SHOW` requires a user-workspace root; it is available when resolving a
 persisted Look, but a direct standalone `--theme` command has no show root to

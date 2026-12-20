@@ -148,7 +148,7 @@ struct WorkspaceExport: ParsableCommand {
 	static let configuration = CommandConfiguration(commandName: "export", abstract: "Export a supported native Presentation or Theme stream as protobuf interchange to a separate destination.")
 	@Argument(help: "Exact native workspace root.") var input: String
 	@Option(help: "Exact shared native document UUID.") var stream: String
-	@Option(help: "Separate raw .pro or Theme output path. Native workspaces cannot be output destinations.") var output: String
+	@Option(help: "Separate raw .pro or Theme path, or .proTheme archive with supported media. Native workspaces cannot be output destinations.") var output: String
 	@OptionGroup var target: TargetVersionOptions
 	@Flag(help: "Replace an existing output file atomically.") var replace = false
 
@@ -158,9 +158,14 @@ struct WorkspaceExport: ParsableCommand {
 		guard let source = snapshot.streams.first(where: { $0.identity.documentID == id && $0.identity.scope == .shared }) else { throw ValidationError("No shared native stream matches \(stream).") }
 		let projection = try source.protobufProjection()
 		let url = URL(fileURLWithPath: output)
-		let document = try ProPresenterDocument(payload: projection.payload(), origin: .raw(url))
-		let compatibility = try DocumentCompatibility.analyze(document, target: target.targetVersion)
-		try DocumentWriter.writeRaw(document, to: url, replace: replace, targetVersion: target.targetVersion)
+		let compatibility: DocumentCompatibilityReport
+		if url.pathExtension.lowercased() == "protheme" {
+			compatibility = try NativeThemeExporter.bundle(projection, from: snapshot, to: url, replace: replace, targetVersion: target.targetVersion).compatibility
+		} else {
+			let document = try ProPresenterDocument(payload: projection.payload(), origin: .raw(url))
+			compatibility = try DocumentCompatibility.analyze(document, target: target.targetVersion)
+			try DocumentWriter.writeRaw(document, to: url, replace: replace, targetVersion: target.targetVersion)
+		}
 		try print(prettyJSON(Result(path: url.path, sourceDocumentID: id, compatibility: compatibility, retainedNativeMetadata: projection.retainedMetadataPaths)))
 	}
 
