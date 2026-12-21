@@ -90,11 +90,13 @@ Use only an explicitly disposable local Presentation. The production
 `workspace set-copyright-title` command uses this same writer. The harness
 requires every helper to stop for the pinned preflight. The production writer
 allows the [per-user Workspaces service and its Snapshots child](../Research/Format/ProPresenter22BackgroundHelpers.md)
-to remain running. It checks local registration and blocking processes again
+to remain running. It checks workspace registration and blocking processes again
 before commit, rejects changed source revisions, and
 preserves client streams, logical location, shared-version bookkeeping and all
 unrelated fields/history. Retries recognize their existing operation receipt;
-a matching value creates no patch or receipt. Cloud roots are rejected.
+a matching value creates no patch or receipt. This harness remains
+local-only. For the separate, explicitly authorized Cloud CLI trial, see
+[Cloud document sync](../Research/Format/ProPresenter22CloudSync.md).
 
 Explicit writer setup may initialize SQLite's normal WAL sidecars while holding
 ordinary SQLite handles; it does not bypass locks or run a migration/repair.

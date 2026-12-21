@@ -52,6 +52,10 @@ public struct NativeWorkspaceStream: Sendable {
 	public let lastSharedVersionVector: Data?
 
 	public func decodedValue() throws -> NativeWorkspaceValue {
+		try NativeWorkspaceValue(verifiedDocument().getDeepValue())
+	}
+
+	func verifiedDocument() throws -> LoroDoc {
 		guard let snapshot else { throw NativeWorkspaceError.unavailableStream(identity.documentID.uuidString) }
 		let document = LoroDoc()
 		let status = try document.import(bytes: snapshot)
@@ -61,7 +65,7 @@ public struct NativeWorkspaceStream: Sendable {
 		guard let versionVector, try document.oplogVv().eq(other: VersionVector.decode(bytes: versionVector)) else {
 			throw NativeWorkspaceError.invalidStream("Loro history and stored version vector disagree for \(identity.documentID).")
 		}
-		return try NativeWorkspaceValue(document.getDeepValue())
+		return document
 	}
 }
 
@@ -75,7 +79,7 @@ public struct NativeWorkspaceSnapshot: Sendable {
 	public let metadata: [String: String]
 	public let streams: [NativeWorkspaceStream]
 
-	public static func read(from root: URL) throws -> Self {
+	static func openStore(at root: URL) throws -> (UUID, WorkspaceDatabase) {
 		let inspection = try WorkspaceInspector.inspect(root)
 		guard inspection.storage == .nativeLoro, inspection.storageMarker == "sqlite-v1" else {
 			throw NativeWorkspaceError.unsupportedStorage(inspection.storageMarker ?? "missing workspace-storage-v1")
@@ -89,6 +93,11 @@ public struct NativeWorkspaceSnapshot: Sendable {
 		guard version == schemaVersion, application == applicationID else {
 			throw NativeWorkspaceError.unsupportedSchema(applicationID: application, version: version)
 		}
+		return (id, database)
+	}
+
+	public static func read(from root: URL) throws -> Self {
+		let (id, database) = try openStore(at: root)
 		let metadataRows = try database.query("SELECT key, value FROM workspace_metadata ORDER BY key") { row in
 			(WorkspaceDatabase.text(row, 0) ?? "", WorkspaceDatabase.text(row, 1) ?? "")
 		}

@@ -4,11 +4,12 @@ import ProCRUDCore
 
 struct WorkspaceSetText: ParsableCommand {
 	static let configuration = CommandConfiguration(commandName: "set-text", abstract: "Replace a native slide element's plain text or RTF. Keep ProPresenter closed during the write.")
-	@Argument(help: "Exact registered local native workspace root.") var input: String
+	@Argument(help: "Exact registered native workspace root.") var input: String
 	@Option(help: "Shared Presentation stream UUID.") var stream: String
 	@Option(help: "Exact Presentation slide-action UUID.") var action: String
 	@Option(help: "Exact element UUID within the slide action.") var element: String
 	@Option(help: "Exact local registry-v1.sqlite3 path.") var registry: String
+	@OptionGroup var cloud: WorkspaceCloudOptions
 	@Option(help: "Complete replacement plain text, using the element's existing default formatting.") var text: String?
 	@Option(help: "RTF file containing the complete replacement text and formatting.") var rtf: String?
 
@@ -27,7 +28,7 @@ struct WorkspaceSetText: ParsableCommand {
 		} else {
 			throw ValidationError("Provide --text or --rtf.")
 		}
-		let receipts = try NativeLocalWorkspaceWriter.edit(.slideText(actionID: actionID, elementID: elementID, content: content), documentID: streamID, in: URL(fileURLWithPath: input), registry: URL(fileURLWithPath: registry))
+		let receipts = try NativeLocalWorkspaceWriter.edit(.slideText(actionID: actionID, elementID: elementID, content: content), documentID: streamID, in: URL(fileURLWithPath: input), registry: URL(fileURLWithPath: registry), cloudID: cloud.cloudID)
 		try print(prettyJSON(Result(documentID: streamID, actionID: actionID, elementID: elementID, changed: !receipts.isEmpty, receipts: receipts)))
 	}
 

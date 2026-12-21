@@ -101,39 +101,52 @@ Use `workspace discover --preferences PLIST_PATH` for legacy macOS registration
 hints, including custom or unavailable roots. Inspect the chosen root explicitly:
 an active preference or minimum-version hint can still describe a retained copy
 after upgrade. Pass one discovery source at a time.
-For native document edits, verify the local workspace registration and keep
+For native document edits, verify the exact workspace registration and keep
 ProPresenter closed until the command finishes. The current user's background
 Workspaces service and its Snapshots child can stay running. Other ProPresenter
-writers block the edit. Cloud workspace edits and direct MediaStore writes
-are unsupported.
-For a registered local native workspace, `workspace set-copyright-title ROOT
+writers block the edit. Direct MediaStore writes remain unsupported.
+
+For a local workspace, omit `--cloud-id`. For a Cloud workspace (registry
+schema `22.9.0`), match the authorized root and local ID from `workspace
+discover --registry PATH`. Append `--cloud-id UUID` using that entry's
+`cloudID` to every write command below. Availability `local` also describes
+downloaded Cloud workspaces. Only change existing, fully synced shared
+documents. Group related changes in one batch and coordinate with other
+editors. A Cloud receipt with `cloudSync` set to `pending` records a local
+commit. Open that workspace in ProPresenter to sync. Check each receipt with
+`workspace sync-status ROOT --operation OPERATION_UUID` using its `operationID`.
+`confirmed` means this Mac's last shared history includes the operation.
+Verify the final field values separately. For `pending` or `unverified` results,
+check sync in ProPresenter before editing the document again.
+
+For a registered native workspace, `workspace set-copyright-title ROOT
 --stream UUID --registry PATH --title TEXT` atomically edits the existing
 Presentation's CCLI song title. Select the shared Presentation stream UUID. An empty
 string clears the title, and a matching title makes no change. This preserves
-native history and local registration.
+native history and workspace registration.
 Use `workspace set-slide-notes ROOT --stream UUID --action SLIDE_ACTION_UUID
 --registry PATH --text TEXT` for native Slide Notes, or `--rtf FILE` for rich
 text. The action UUID identifies the Presentation slide action, distinct from
 the cue and base-slide UUIDs. Matching text is a no-op; empty text clears notes.
-The same offline/local checks apply.
+The same offline checks apply.
 Use `workspace set-text ROOT --stream UUID --action SLIDE_ACTION_UUID
 --element ELEMENT_UUID --registry PATH --text TEXT` to replace a static native
 slide element's text using its default formatting, or `--rtf FILE` to supply
 complete rich text. Matching plain text preserves existing rich formatting.
 Replacing content clears old range attributes and updates the first-run font
 metadata. Native elements with delivery or element builds are currently rejected.
-The same offline/local checks apply.
+The same offline checks apply.
 Use `workspace move-cue ROOT --stream UUID --cue CUE_UUID --after ANCHOR_CUE_UUID
 --registry PATH` to move an existing cue after another in the same group. This
 retains the existing cue and placement identities, content and arrangements.
-The same offline/local checks apply; self/already-after moves make no change.
+The same offline checks apply; self/already-after moves make no change.
 Use `workspace rename-cue-group ROOT --stream UUID --group GROUP_UUID --name TEXT
 --registry PATH` to rename an existing group while preserving its identity,
 color, hotkey and arrangements.
 Use `workspace set-arrangement-groups ROOT --stream UUID --arrangement UUID
 --group GROUP_UUID --group GROUP_UUID --registry PATH` to set explicit ordered
 group occurrences; repeat `--group` for each occurrence or use `--clear` for an
-empty arrangement. Both use the same offline/local checks and retain native
+empty arrangement. Both use the same offline checks and retain native
 history. For several supported operations, use `workspace apply ROOT --file
 NATIVE_EDITS.json --registry PATH`. Its version-1 manifest contains `operations`
 with explicit shared document `stream` UUID and `op` fields; see the installed format reference
@@ -203,8 +216,7 @@ Use `workspace transfer-cue ROOT --stream UUID --cue CUE_UUID --group GROUP_UUID
 append or name a cue in the destination group. Cue and placement identities are
 retained. Moving the last cue removes the emptied group and its arrangement
 occurrences, matching native 22 behavior; unmapped content blocks that deletion.
-The same offline/local checks apply. Cloud editing and other native edit families
-remain unsupported.
+The same offline checks apply. Other native edit families remain unsupported.
 
 New creation and bundle exports default to target 22. Use `--target-version 21`
 on `create presentation`, `create theme`, `create playlist`, or `bundle` for a

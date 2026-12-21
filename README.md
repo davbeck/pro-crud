@@ -9,11 +9,14 @@ It works directly with documents on disk using a reverse-engineered implementati
 ProPresenter 21 protobuf documents and selected ProPresenter 22 beta exports
 are supported. Run `pro-crud workspace inspect /exact/root` before choosing
 workspace paths. Native 22 SQLite/Loro inspection, supported static rendering
-(including local image/video files), media-free exports, and selected local
+(including local image/video files), media-free exports, and selected
 metadata/group/arrangement edits are available.
-Native edit batches commit atomically in registered local workspaces. Quit
-ProPresenter and keep it closed until the write finishes. Your background
-Workspaces service and its Snapshots child can stay running.
+Native edits commit atomically on disk in registered local and Cloud workspaces.
+Quit ProPresenter and keep it closed until the write finishes. Your background
+Workspaces service and its Snapshots child can stay running. For an existing,
+fully synced Cloud document, pass `--cloud-id UUID` from `workspace discover`.
+Open that workspace in ProPresenter afterward to sync, then check each receipt
+with `workspace sync-status ROOT --operation UUID`.
 Other native workflows use ProPresenter's export/import path.
 See the [storage compatibility reference](Docs/Format/TopLevelFileFormats.md).
 

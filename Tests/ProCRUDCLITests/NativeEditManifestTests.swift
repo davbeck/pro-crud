@@ -6,6 +6,15 @@ import Testing
 
 @Suite("Native edit manifest")
 struct NativeEditManifestTests {
+	@Test func cloudEditingRequiresAnExplicitUUIDOption() throws {
+		let base = ["/tmp/Exact", "--file", "/tmp/native-edits.json", "--registry", "/tmp/registry-v1.sqlite3"]
+		let id = UUID()
+		#expect(try WorkspaceApply.parse(base).cloud.cloudID == nil)
+		#expect(try WorkspaceApply.parse(base + ["--cloud-id", id.uuidString]).cloud.cloudID == id)
+		#expect(throws: (any Error).self) { try WorkspaceApply.parse(base + ["--cloud-id", "a name"]) }
+		#expect(try ProCRUD.parseAsRoot(["workspace", "sync-status", "/tmp/Exact", "--operation", id.uuidString]) is WorkspaceSyncStatus)
+	}
+
 	@Test func nativePlaylistAndTemplateOperationsRequireScopedIdentitiesAndExplicitOverlayValues() throws {
 		let stream = UUID(), node = UUID(), parent = UUID(), target = UUID(), linked = UUID(), element = UUID()
 		let instructions: [[String: Any]] = [

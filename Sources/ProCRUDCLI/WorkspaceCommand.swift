@@ -4,19 +4,20 @@ import ProCRUDCore
 
 struct WorkspaceCommand: ParsableCommand {
 	static let configuration = CommandConfiguration(
-		commandName: "workspace", abstract: "Inspect, export, and apply supported local edits to an explicitly selected ProPresenter workspace.",
-		discussion: "Keep ProPresenter closed during local edits. Your background Workspaces service and its Snapshots child can stay running.",
-		subcommands: [WorkspaceExportDependencies.self, WorkspacePlanningCenterSequence.self, WorkspaceArrangementReferences.self, WorkspaceApply.self, WorkspaceInspect.self, WorkspaceInventory.self, WorkspaceContents.self, WorkspaceConfiguration.self, WorkspaceMedia.self, WorkspaceExport.self, WorkspaceExportPlaylist.self, WorkspaceSetCopyrightTitle.self, WorkspaceSetSlideNotes.self, WorkspaceSetText.self, WorkspaceMoveCue.self, WorkspaceTransferCue.self, WorkspaceRenameCueGroup.self, WorkspaceSetArrangementGroups.self, WorkspaceDump.self, WorkspaceDiscover.self],
+		commandName: "workspace", abstract: "Inspect, export, and apply supported offline edits to an explicitly selected ProPresenter workspace.",
+		discussion: "Keep ProPresenter closed during edits. Your background Workspaces service and its Snapshots child can stay running. Cloud edits require --cloud-id and remain pending until you open that workspace in ProPresenter and it syncs.",
+		subcommands: [WorkspaceExportDependencies.self, WorkspacePlanningCenterSequence.self, WorkspaceArrangementReferences.self, WorkspaceApply.self, WorkspaceInspect.self, WorkspaceInventory.self, WorkspaceContents.self, WorkspaceConfiguration.self, WorkspaceMedia.self, WorkspaceExport.self, WorkspaceExportPlaylist.self, WorkspaceSetCopyrightTitle.self, WorkspaceSetSlideNotes.self, WorkspaceSetText.self, WorkspaceMoveCue.self, WorkspaceTransferCue.self, WorkspaceRenameCueGroup.self, WorkspaceSetArrangementGroups.self, WorkspaceDump.self, WorkspaceDiscover.self, WorkspaceSyncStatus.self],
 	)
 }
 
 struct WorkspaceMoveCue: ParsableCommand {
 	static let configuration = CommandConfiguration(commandName: "move-cue", abstract: "Move an existing native cue after another cue in the same group. Keep ProPresenter closed during the write.")
-	@Argument(help: "Exact registered local native workspace root.") var input: String
+	@Argument(help: "Exact registered native workspace root.") var input: String
 	@Option(help: "Shared Presentation stream UUID.") var stream: String
 	@Option(help: "Cue UUID from workspace contents.") var cue: String
 	@Option(help: "Anchor cue UUID in the same group.") var after: String
 	@Option(help: "Exact local registry-v1.sqlite3 path.") var registry: String
+	@OptionGroup var cloud: WorkspaceCloudOptions
 
 	func validate() throws {
 		guard [stream, cue, after].allSatisfy({ UUID(uuidString: $0) != nil }) else { throw ValidationError("--stream, --cue and --after require UUIDs.") }
@@ -24,7 +25,7 @@ struct WorkspaceMoveCue: ParsableCommand {
 
 	func run() throws {
 		guard let streamID = UUID(uuidString: stream), let cueID = UUID(uuidString: cue), let anchorID = UUID(uuidString: after) else { throw ValidationError("--stream, --cue and --after require UUIDs.") }
-		let receipts = try NativeLocalWorkspaceWriter.edit(.moveCue(cueID, after: anchorID), documentID: streamID, in: URL(fileURLWithPath: input), registry: URL(fileURLWithPath: registry))
+		let receipts = try NativeLocalWorkspaceWriter.edit(.moveCue(cueID, after: anchorID), documentID: streamID, in: URL(fileURLWithPath: input), registry: URL(fileURLWithPath: registry), cloudID: cloud.cloudID)
 		try print(prettyJSON(Result(documentID: streamID, cueID: cueID, afterCueID: anchorID, changed: !receipts.isEmpty, receipts: receipts)))
 	}
 
@@ -38,11 +39,12 @@ struct WorkspaceMoveCue: ParsableCommand {
 }
 
 struct WorkspaceSetSlideNotes: ParsableCommand {
-	static let configuration = CommandConfiguration(commandName: "set-slide-notes", abstract: "Set native local Slide Notes by exact slide-action UUID. Keep ProPresenter closed during the write.")
-	@Argument(help: "Exact registered local native workspace root.") var input: String
+	static let configuration = CommandConfiguration(commandName: "set-slide-notes", abstract: "Set native Slide Notes by exact slide-action UUID. Keep ProPresenter closed during the write.")
+	@Argument(help: "Exact registered native workspace root.") var input: String
 	@Option(help: "Shared Presentation stream UUID.") var stream: String
 	@Option(help: "Exact Presentation slide-action UUID from workspace export/dump.") var action: String
 	@Option(help: "Exact local registry-v1.sqlite3 path.") var registry: String
+	@OptionGroup var cloud: WorkspaceCloudOptions
 	@Option(help: "Replacement plain text; retains the first existing character's formatting. Empty text clears notes.") var text: String?
 	@Option(help: "RTF file containing the complete replacement notes, including formatting.") var rtf: String?
 
@@ -61,7 +63,7 @@ struct WorkspaceSetSlideNotes: ParsableCommand {
 		} else {
 			throw ValidationError("Provide --text or --rtf.")
 		}
-		let receipts = try NativeLocalWorkspaceWriter.edit(.slideNotes(actionID: actionID, content: content), documentID: streamID, in: URL(fileURLWithPath: input), registry: URL(fileURLWithPath: registry))
+		let receipts = try NativeLocalWorkspaceWriter.edit(.slideNotes(actionID: actionID, content: content), documentID: streamID, in: URL(fileURLWithPath: input), registry: URL(fileURLWithPath: registry), cloudID: cloud.cloudID)
 		try print(prettyJSON(Result(documentID: streamID, actionID: actionID, changed: !receipts.isEmpty, receipts: receipts)))
 	}
 
@@ -92,11 +94,12 @@ struct WorkspaceExportPlaylist: ParsableCommand {
 struct WorkspaceSetCopyrightTitle: ParsableCommand {
 	static let configuration = CommandConfiguration(
 		commandName: "set-copyright-title",
-		abstract: "Set a native local Presentation's CCLI song title atomically. Keep ProPresenter closed during the write.",
+		abstract: "Set a native Presentation's CCLI song title atomically. Keep ProPresenter closed during the write.",
 	)
-	@Argument(help: "Exact registered local native workspace root.") var input: String
+	@Argument(help: "Exact registered native workspace root.") var input: String
 	@Option(help: "Exact shared Presentation stream UUID from workspace inventory.") var stream: String
-	@Option(help: "Exact registry-v1.sqlite3 path containing this local workspace registration.") var registry: String
+	@Option(help: "Exact local registry-v1.sqlite3 path.") var registry: String
+	@OptionGroup var cloud: WorkspaceCloudOptions
 	@Option(help: "CCLI song title; an empty string clears the title.") var title: String
 
 	func validate() throws {
@@ -106,7 +109,7 @@ struct WorkspaceSetCopyrightTitle: ParsableCommand {
 	func run() throws {
 		guard let id = UUID(uuidString: stream) else { throw ValidationError("--stream requires a UUID.") }
 		let root = URL(fileURLWithPath: input).resolvingSymlinksInPath()
-		let receipts = try NativeLocalWorkspaceWriter.edit(.copyrightTitle(title), documentID: id, in: root, registry: URL(fileURLWithPath: registry))
+		let receipts = try NativeLocalWorkspaceWriter.edit(.copyrightTitle(title), documentID: id, in: root, registry: URL(fileURLWithPath: registry), cloudID: cloud.cloudID)
 		try print(prettyJSON(Result(root: root.path, documentID: id, changed: receipts.contains { !$0.alreadyApplied }, receipts: receipts)))
 	}
 

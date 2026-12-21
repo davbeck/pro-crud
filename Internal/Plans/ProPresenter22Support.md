@@ -481,10 +481,11 @@ remapping policies to new features before allowing duplication/deletion.
 
 For Cloud workspaces, independently prove offline edits, reconnect merges,
 concurrent writers, deletes/tombstones, paused sync and unavailable content in a
-disposable Cloud workspace. Cloud testing requires a suitable account/workspace;
-this investigation does not claim it happened. If those conditions are not met,
-release an explicit local/offline write boundary. Do not invent private HTTP
-endpoints or modify sync/account credentials to bypass that boundary.
+disposable Cloud workspace. The [22.1 experiment](../Research/Format/ProPresenter22CloudSync.md)
+covers offline edits, native confirmation of CLI receipts and a same-machine
+divergent merge. Limit Cloud editing to offline patches against existing
+confirmed documents. Leave delivery and reconciliation to ProPresenter.
+Independent-device conflict and recovery behavior still needs qualification.
 
 ### 7. Cover every new feature and changed rendering behavior
 

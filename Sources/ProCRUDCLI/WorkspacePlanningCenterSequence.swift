@@ -4,7 +4,7 @@ import ProCRUDCore
 
 struct WorkspacePlanningCenterSequence: ParsableCommand {
 	static let configuration = CommandConfiguration(commandName: "planning-center-sequence", abstract: "Create/update a local arrangement from a stored Planning Center song sequence and link/select it atomically. No service requests are made. Quit ProPresenter before applying.")
-	@Argument(help: "Exact registered local native workspace root.") var input: String
+	@Argument(help: "Exact registered native workspace root.") var input: String
 	@Option(help: "Shared PlaylistLibrary stream UUID.") var stream: String
 	@Option(help: "Outer Planning Center item UUID.") var item: String
 	@Option(help: "Exact local Presentation stream UUID.") var presentation: String
@@ -12,6 +12,7 @@ struct WorkspacePlanningCenterSequence: ParsableCommand {
 	@Option(help: "Local arrangement name.") var name: String
 	@Option(help: "Stable nested item UUID, used only when linking an unlinked item.") var linkedItem: String
 	@Option(help: "Exact local registry-v1.sqlite3 path. Required when applying.") var registry: String?
+	@OptionGroup var cloud: WorkspaceCloudOptions
 	@Flag(help: "Inspect the exact sequence/group mapping without writing. Can run while ProPresenter is open.") var dryRun = false
 
 	func run() throws {
@@ -22,7 +23,7 @@ struct WorkspacePlanningCenterSequence: ParsableCommand {
 			try print(prettyJSON(Preview(groupNames: plan.groupNames, groupIDs: plan.groupIDs, operationCount: plan.operations.count)))
 		} else {
 			guard let registry else { throw ValidationError("--registry is required when applying a local sequence.") }
-			let receipts = try NativeLocalWorkspaceWriter.applyPlanningCenterSequence(in: root, registry: URL(fileURLWithPath: registry), playlistStreamID: stream, itemID: item, presentationID: presentation, arrangementID: arrangement, name: name, linkedItemID: linkedItem)
+			let receipts = try NativeLocalWorkspaceWriter.applyPlanningCenterSequence(in: root, registry: URL(fileURLWithPath: registry), cloudID: cloud.cloudID, playlistStreamID: stream, itemID: item, presentationID: presentation, arrangementID: arrangement, name: name, linkedItemID: linkedItem)
 			try print(prettyJSON(receipts))
 		}
 	}

@@ -185,6 +185,8 @@ one local cue group. Repeated names produce repeated occurrences; missing or
 ambiguous labels fail before any write. Omit `--dry-run` and provide `--registry
 /exact/path/registry-v1.sqlite3` to apply with ProPresenter closed. The background
 Workspaces service and its Snapshots child can stay running.
+For Cloud edits, also pass `--cloud-id UUID` and follow the
+[offline sync checks](TopLevelFileFormats.md#offline-native-edits).
 The arrangement UUID identifies the definition to create or update; its stored
 Presentation selection stays unchanged. The item selects this arrangement
 locally. An existing link must target the explicitly selected Presentation;

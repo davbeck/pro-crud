@@ -13,8 +13,11 @@ unresolved hypotheses, experiment procedures, and progress history here.
 
 - [ProPresenter 22 support plan](Plans/ProPresenter22Support.md): staged
   interchange, native workspace, schema, media, rendering and release work.
-- [Implementation status](Plans/ProPresenter22ImplementationStatus.md): completed
-  stages, validation and remaining local implementation; Cloud is deferred.
+- [Implementation status](Plans/ProPresenter22ImplementationStatus.md) covers
+  completed stages, validation and remaining implementation.
+- [Cloud document sync](Research/Format/ProPresenter22CloudSync.md) traces
+  the 22.1 protocol, closed-app edits, recovery from an older local copy and
+  a divergent Presentation merge. It also records CLI sync acceptance.
 - [Native reader evidence](Research/Format/ProPresenter22Reader.md) and
   [versioned native acceptance](Testing/ProPresenterNativeAcceptance.md).
 - [Local persistence acceptance](Research/Format/ProPresenter22LocalPersistence.md):

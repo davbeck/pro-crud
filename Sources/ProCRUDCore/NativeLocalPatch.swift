@@ -73,9 +73,8 @@ public struct NativeLocalPatch: Sendable {
 			throw NativeSemanticError.invalidValue(path: stream.identity.documentID.uuidString, expected: "shared native document stream")
 		}
 		guard let original = stream.snapshot, let vector = stream.versionVector else { throw NativeWorkspaceError.unavailableStream(stream.identity.documentID.uuidString) }
-		let document = LoroDoc()
-		_ = try document.import(bytes: original)
-		let originalVersion = try VersionVector.decode(bytes: vector)
+		let document = try stream.verifiedDocument()
+		let originalVersion = document.oplogVv()
 		for edit in edits {
 			let value = try NativeWorkspaceValue(document.getDeepValue())
 			switch edit {

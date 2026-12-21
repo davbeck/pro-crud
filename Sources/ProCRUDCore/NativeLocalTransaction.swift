@@ -4,6 +4,10 @@ import Foundation
 public enum NativeWriteError: Error, CustomStringConvertible, Sendable, Equatable {
 	case activeWriters([String])
 	case notRegisteredLocalWorkspace
+	case cloudIDRequired
+	case cloudRegistrationMismatch
+	case invalidCloudImprint
+	case unconfirmedCloudDocument(UUID)
 	case conflict(UUID)
 	case operationCollision(UUID)
 	case database(code: Int32, message: String)
@@ -12,7 +16,11 @@ public enum NativeWriteError: Error, CustomStringConvertible, Sendable, Equatabl
 	public var description: String {
 		switch self {
 		case let .activeWriters(writers): "Quit ProPresenter and wait for these processes to exit before retrying the local edit.\n\(writers.joined(separator: "\n"))"
-		case .notRegisteredLocalWorkspace: "Native writes require an explicitly selected, registered local workspace. Cloud workspaces are not supported."
+		case .notRegisteredLocalWorkspace: "Native writes require one matching, locally available native workspace registration."
+		case .cloudIDRequired: "This is a Cloud workspace. Verify its cloudID with workspace discover and pass --cloud-id UUID to edit it."
+		case .cloudRegistrationMismatch: "The selected workspace, Cloud ID or registry schema does not match the expected registration."
+		case .invalidCloudImprint: "Missing, changed or inconsistent Cloud catalog. Open the workspace in ProPresenter and verify sync before retrying."
+		case let .unconfirmedCloudDocument(id): "Cloud document \(id) has no matching confirmed history. Open this workspace in ProPresenter, let it sync, then quit before retrying."
 		case let .conflict(id): "Native document \(id) changed after preparation. Reload before applying the edit."
 		case let .operationCollision(id): "Native operation ID \(id) already has a different receipt."
 		case let .database(code, message): "Cannot commit native workspace transaction (SQLite \(code)): \(message)"
@@ -26,6 +34,18 @@ public struct NativeLocalCommitReceipt: Codable, Sendable, Equatable {
 	public let documentID: UUID
 	public let versionVector: Data
 	public let alreadyApplied: Bool
+	/// A new Cloud edit is durable locally. Only ProPresenter can confirm sync.
+	public let cloudID: UUID?
+	public let cloudSync: NativeCloudSyncStatus.Status?
+
+	init(patch: NativeLocalPatch, alreadyApplied: Bool, cloudID: UUID?) {
+		operationID = patch.operationID
+		documentID = patch.identity.documentID
+		versionVector = patch.versionVector
+		self.alreadyApplied = alreadyApplied
+		self.cloudID = cloudID
+		cloudSync = cloudID == nil ? nil : (alreadyApplied ? .unverified : .pending)
+	}
 }
 
 public struct NativePresentationOperation: Sendable, Equatable {
@@ -39,13 +59,18 @@ public struct NativePresentationOperation: Sendable, Equatable {
 }
 
 public enum NativeLocalWorkspaceWriter {
-	public static func applyPlanningCenterSequence(in root: URL, registry: URL, playlistStreamID: UUID, itemID: UUID, presentationID: UUID, arrangementID: UUID, name: String, linkedItemID: UUID) throws -> [NativeLocalCommitReceipt] {
-		try withOfflineWriteAccess(to: root, registry: registry) { snapshot in
+	private struct PreparedWrite {
+		let patches: [NativeLocalPatch]
+		var referenceReadSet: [NativeWorkspaceStream]?
+		var deletionContext: NativeWorkspaceSnapshot?
+	}
+
+	public static func applyPlanningCenterSequence(in root: URL, registry: URL, cloudID: UUID? = nil, playlistStreamID: UUID, itemID: UUID, presentationID: UUID, arrangementID: UUID, name: String, linkedItemID: UUID) throws -> [NativeLocalCommitReceipt] {
+		try write(to: root, registry: registry, cloudID: cloudID) { snapshot in
 			let sequence = try NativePlanningCenterSequence(snapshot: snapshot, playlistStreamID: playlistStreamID, itemID: itemID, presentationID: presentationID, arrangementID: arrangementID, name: name, linkedItemID: linkedItemID)
-			let prepared = try prepareTransaction(sequence.operations, in: snapshot)
-			return try commitPrepared(prepared.patches, expectedReferenceStreams: snapshot.streams, database: root.appendingPathComponent("DocumentStore/workspace-v1.sqlite3")) {
-				try verifyLocalWorkspace(root.resolvingSymlinksInPath(), registry: registry)
-			}
+			var prepared = try prepareTransaction(sequence.operations, in: snapshot)
+			prepared.referenceReadSet = snapshot.streams
+			return prepared
 		}
 	}
 
@@ -53,35 +78,38 @@ public enum NativeLocalWorkspaceWriter {
 	/// sidecars; ordinary read-only inspection never takes this path. The normal
 	/// handles remain open while the consistent reader and transaction run.
 	public static func withOfflineWriteAccess<T>(to root: URL, registry: URL, body: (NativeWorkspaceSnapshot) throws -> T) throws -> T {
+		try withOfflineWorkspace(to: root, registry: registry, cloudID: nil) { snapshot, _ in try body(snapshot) }
+	}
+
+	private static func withOfflineWorkspace<T>(to root: URL, registry: URL, cloudID: UUID?, body: (NativeWorkspaceSnapshot, NativeWriteRegistration) throws -> T) throws -> T {
 		try requireStoppedWriters()
 		let root = root.resolvingSymlinksInPath()
 		let inspection = try WorkspaceInspector.inspect(root)
 		guard inspection.storage == .nativeLoro, inspection.storageMarker == "sqlite-v1" else { throw NativeWriteError.notRegisteredLocalWorkspace }
 		let registryContext = try NativeTransactionDatabase(url: registry)
 		_ = try registryContext.query("PRAGMA user_version") { sqlite3_column_int64($0, 0) }
-		try verifyLocalWorkspace(root, registry: registry)
+		let registration = try NativeWriteRegistration(root: root, registry: registry, cloudID: cloudID)
 		let workspaceContext = try NativeTransactionDatabase(url: root.appendingPathComponent("DocumentStore/workspace-v1.sqlite3"))
 		_ = try workspaceContext.query("PRAGMA user_version") { sqlite3_column_int64($0, 0) }
 		return try withExtendedLifetime((registryContext, workspaceContext)) {
-			try body(NativeWorkspaceSnapshot.read(from: root))
+			let snapshot = try NativeWorkspaceSnapshot.read(from: root)
+			guard snapshot.workspaceID == registration.workspaceID else { throw NativeWriteError.notRegisteredLocalWorkspace }
+			return try body(snapshot, registration)
 		}
 	}
 
-	/// Qualified local/offline Presentation operations retain existing history.
+	/// Offline Presentation operations retain existing history.
 	/// Media files, library locations, client streams and shared-version
 	/// bookkeeping are not replaced.
-	public static func edit(_ edit: NativePresentationEdit, documentID: UUID, in root: URL, registry: URL) throws -> [NativeLocalCommitReceipt] {
-		try apply([.init(documentID: documentID, edit: edit)], in: root, registry: registry)
+	public static func edit(_ edit: NativePresentationEdit, documentID: UUID, in root: URL, registry: URL, cloudID: UUID? = nil) throws -> [NativeLocalCommitReceipt] {
+		try apply([.init(documentID: documentID, edit: edit)], in: root, registry: registry, cloudID: cloudID)
 	}
 
 	/// Prepare every operation against one consistent snapshot, then publish all
 	/// changed documents and their receipts in one transaction.
-	public static func apply(_ operations: [NativePresentationOperation], in root: URL, registry: URL) throws -> [NativeLocalCommitReceipt] {
-		try withOfflineWriteAccess(to: root, registry: registry) { snapshot in
-			let prepared = try prepareTransaction(operations, in: snapshot)
-			return try commitPrepared(prepared.patches, expectedReferenceStreams: prepared.referenceReadSet, database: root.appendingPathComponent("DocumentStore/workspace-v1.sqlite3")) {
-				try verifyLocalWorkspace(root.resolvingSymlinksInPath(), registry: registry)
-			}
+	public static func apply(_ operations: [NativePresentationOperation], in root: URL, registry: URL, cloudID: UUID? = nil) throws -> [NativeLocalCommitReceipt] {
+		try write(to: root, registry: registry, cloudID: cloudID) { snapshot in
+			try prepareTransaction(operations, in: snapshot)
 		}
 	}
 
@@ -89,7 +117,7 @@ public enum NativeLocalWorkspaceWriter {
 		try prepareTransaction(operations, in: snapshot).patches
 	}
 
-	private static func prepareTransaction(_ operations: [NativePresentationOperation], in snapshot: NativeWorkspaceSnapshot) throws -> (patches: [NativeLocalPatch], referenceReadSet: [NativeWorkspaceStream]?) {
+	private static func prepareTransaction(_ operations: [NativePresentationOperation], in snapshot: NativeWorkspaceSnapshot) throws -> PreparedWrite {
 		var order: [UUID] = []
 		var grouped: [UUID: [NativePresentationEdit]] = [:]
 		for operation in operations {
@@ -114,24 +142,24 @@ public enum NativeLocalWorkspaceWriter {
 		let patches = order.compactMap { prepared[$0] }
 		let readSet = try NativeArrangementDeletion.validate(patches, in: snapshot)
 		_ = try NativePlaylistDeletion.validate(patches, in: snapshot)
-		return (patches, patches.contains { $0.identity.kind != "Presentation" } ? snapshot.streams : readSet)
+		return PreparedWrite(patches: patches, referenceReadSet: patches.contains { $0.identity.kind != "Presentation" } ? snapshot.streams : readSet)
 	}
 
-	public static func commit(_ patches: [NativeLocalPatch], to root: URL, registry: URL) throws -> [NativeLocalCommitReceipt] {
-		try withOfflineWriteAccess(to: root, registry: registry) { snapshot in
-			try commitPrepared(patches, arrangementReferenceSnapshot: snapshot, database: root.appendingPathComponent("DocumentStore/workspace-v1.sqlite3")) {
-				try verifyLocalWorkspace(root.resolvingSymlinksInPath(), registry: registry)
-			}
+	public static func commit(_ patches: [NativeLocalPatch], to root: URL, registry: URL, cloudID: UUID? = nil) throws -> [NativeLocalCommitReceipt] {
+		try write(to: root, registry: registry, cloudID: cloudID) { snapshot in
+			PreparedWrite(patches: patches, deletionContext: snapshot)
 		}
 	}
 
-	private static func verifyLocalWorkspace(_ root: URL, registry: URL) throws {
-		try requireStoppedWriters()
-		let inspection = try WorkspaceInspector.inspect(root)
-		let entries = try WorkspaceRegistry.read(from: registry).filter { URL(fileURLWithPath: $0.root).resolvingSymlinksInPath() == root }
-		guard inspection.storage == .nativeLoro, entries.count == 1, let entry = entries.first,
-		      entry.cloudID == nil, entry.availability == "local", entry.localID.lowercased() == inspection.workspaceID?.lowercased()
-		else { throw NativeWriteError.notRegisteredLocalWorkspace }
+	private static func write(to root: URL, registry: URL, cloudID: UUID?, prepare: (NativeWorkspaceSnapshot) throws -> PreparedWrite) throws -> [NativeLocalCommitReceipt] {
+		try withOfflineWorkspace(to: root, registry: registry, cloudID: cloudID) { snapshot, registration in
+			let batch = try prepare(snapshot)
+			let database = snapshot.root.appendingPathComponent("DocumentStore/workspace-v1.sqlite3")
+			return try commitPrepared(batch.patches, expectedReferenceStreams: batch.referenceReadSet, arrangementReferenceSnapshot: batch.deletionContext, database: database, cloud: registration.cloud) {
+				try registration.revalidate(root: snapshot.root, registry: registry)
+				try requireStoppedWriters()
+			}
+		}
 	}
 
 	static func requireStoppedWriters() throws {
@@ -193,6 +221,7 @@ public enum NativeLocalWorkspaceWriter {
 		}
 		for original in expected {
 			guard let actual = byID[key(original)], actual.snapshot == original.snapshot, actual.versionVector == original.versionVector,
+			      actual.lastSharedVersionVector == original.lastSharedVersionVector,
 			      actual.identity.kind == original.identity.kind, actual.identity.corePath == original.identity.corePath,
 			      actual.identity.availability == original.identity.availability
 			else { throw NativeWriteError.conflict(original.identity.documentID) }
@@ -200,8 +229,8 @@ public enum NativeLocalWorkspaceWriter {
 	}
 
 	/// Internal transaction primitive also used with isolated schema-9 fixtures.
-	/// The public entry point always checks live writers and local registration.
-	static func commitPrepared(_ patches: [NativeLocalPatch], expectedReferenceStreams: [NativeWorkspaceStream]? = nil, arrangementReferenceSnapshot: NativeWorkspaceSnapshot? = nil, database url: URL, beforeCommit: () throws -> Void = {}) throws -> [NativeLocalCommitReceipt] {
+	/// The public entry point always checks live writers and the selected registration.
+	static func commitPrepared(_ patches: [NativeLocalPatch], expectedReferenceStreams: [NativeWorkspaceStream]? = nil, arrangementReferenceSnapshot: NativeWorkspaceSnapshot? = nil, database url: URL, cloud: NativeCloudWorkspace? = nil, beforeCommit: () throws -> Void = {}) throws -> [NativeLocalCommitReceipt] {
 		guard !patches.isEmpty else { return [] }
 		guard Set(patches.map(\.operationID)).count == patches.count, Set(patches.map(\.identity.documentID)).count == patches.count else { throw NativeWriteError.invalidBatch }
 		let database = try NativeTransactionDatabase(url: url)
@@ -243,15 +272,19 @@ public enum NativeLocalWorkspaceWriter {
 			}.first
 			if let existing {
 				guard existing.0 == id, existing.1 == 0, existing.2 == "patch", existing.3 == patch.payloadFingerprint, existing.4 == patch.versionVector else { throw NativeWriteError.operationCollision(patch.operationID) }
-				receipts.append(.init(operationID: patch.operationID, documentID: patch.identity.documentID, versionVector: patch.versionVector, alreadyApplied: true))
+				receipts.append(.init(patch: patch, alreadyApplied: true, cloudID: cloud?.id))
 				continue
 			}
-			let current = try database.query("SELECT snapshot, version_vector, core_path, kind, availability FROM workspace_streams WHERE document_id=? AND scope=0", [.blob(id)]) { row in
-				(WorkspaceDatabase.data(row, 0), WorkspaceDatabase.data(row, 1), WorkspaceDatabase.text(row, 2), WorkspaceDatabase.text(row, 3), sqlite3_column_int(row, 4))
-			}.first
-			guard let current, current.0 == patch.originalSnapshot, current.1 == patch.originalVersionVector,
-			      current.2 == patch.identity.corePath, current.3 == patch.identity.kind, current.4 == 0
+			let current = try database.query("""
+			SELECT document_id, scope, kind, core_path, availability, snapshot,
+			       version_vector, sha256, byte_count, updated_at_ms,
+			       CASE WHEN last_shared_version_vector_absence_reason IS NULL THEN last_shared_version_vector END, location_type
+			FROM workspace_streams WHERE document_id=? AND scope=0
+			""", [.blob(id)], row: NativeWorkspaceSnapshot.readStream).first
+			guard let current, current.snapshot == patch.originalSnapshot, current.versionVector == patch.originalVersionVector,
+			      current.identity.corePath == patch.identity.corePath, current.identity.kind == patch.identity.kind, current.identity.availability == .available
 			else { throw NativeWriteError.conflict(patch.identity.documentID) }
+			try cloud?.verify(current)
 			try database.execute("""
 			UPDATE workspace_streams SET snapshot=?, version_vector=?, sha256=?, byte_count=?, updated_at_ms=?
 			WHERE document_id=? AND scope=0
@@ -263,7 +296,7 @@ public enum NativeLocalWorkspaceWriter {
 			payload_fingerprint,disposition,durable_version_vector,created_at_ms,operation_context_fingerprint)
 			VALUES(?,'patch',0,?,0,?,0,?,?,zeroblob(32))
 			""", [.blob(operation), .blob(id), .blob(patch.payloadFingerprint), .blob(patch.versionVector), .integer(patch.timestampMilliseconds)])
-			receipts.append(.init(operationID: patch.operationID, documentID: patch.identity.documentID, versionVector: patch.versionVector, alreadyApplied: false))
+			receipts.append(.init(patch: patch, alreadyApplied: false, cloudID: cloud?.id))
 		}
 		try beforeCommit()
 		try database.execute("COMMIT")

@@ -1,0 +1,131 @@
+import Foundation
+import Loro
+
+/// Pin the selected workspace across preparation and the final process check.
+/// A document ID can occur in several different workspaces.
+struct NativeWriteRegistration {
+	let workspaceID: UUID
+	let cloud: NativeCloudWorkspace?
+
+	init(root: URL, registry: URL, cloudID: UUID?) throws {
+		let inspection = try WorkspaceInspector.inspect(root)
+		let entries = try WorkspaceRegistry.read(from: registry).filter { URL(fileURLWithPath: $0.root).resolvingSymlinksInPath() == root }
+		guard inspection.storage == .nativeLoro, inspection.storageMarker == "sqlite-v1",
+		      let workspaceID = inspection.workspaceID.flatMap(UUID.init(uuidString:)),
+		      entries.count == 1, let entry = entries.first, entry.availability == "local",
+		      UUID(uuidString: entry.localID) == workspaceID
+		else { throw NativeWriteError.notRegisteredLocalWorkspace }
+		self.workspaceID = workspaceID
+		let imprint = root.appendingPathComponent("imprint.cloud")
+		if let registeredID = entry.cloudID {
+			guard let cloudID else { throw NativeWriteError.cloudIDRequired }
+			guard UUID(uuidString: registeredID) == cloudID, entry.schemaVersion == "22.9.0" else { throw NativeWriteError.cloudRegistrationMismatch }
+			cloud = try NativeCloudWorkspace(id: cloudID, imprint: imprint)
+		} else {
+			guard cloudID == nil, !FileManager.default.fileExists(atPath: imprint.path) else { throw NativeWriteError.cloudRegistrationMismatch }
+			cloud = nil
+		}
+	}
+
+	func revalidate(root: URL, registry: URL) throws {
+		let current = try Self(root: root, registry: registry, cloudID: cloud?.id)
+		guard current.workspaceID == workspaceID else { throw NativeWriteError.notRegisteredLocalWorkspace }
+		guard current.cloud?.imprintData == cloud?.imprintData else { throw NativeWriteError.invalidCloudImprint }
+	}
+}
+
+struct NativeCloudWorkspace {
+	private struct Imprint: Decodable {
+		struct Entry: Decodable {
+			let uploaded: Bool
+			let path: String
+		}
+
+		struct Documents: Decodable {
+			let presentations: [String: Entry]
+			let themes: [String: Entry]
+		}
+
+		let timestamp: Int64
+		let documents: Documents
+	}
+
+	let id: UUID
+	// Include unrecognized catalog fields in the pre-commit comparison.
+	fileprivate let imprintData: Data
+	private let imprint: Imprint
+
+	init(id: UUID, imprint url: URL) throws {
+		guard let data = try? Data(contentsOf: url),
+		      let imprint = try? JSONDecoder().decode(Imprint.self, from: data), imprint.timestamp > 0
+		else { throw NativeWriteError.invalidCloudImprint }
+		self.id = id
+		imprintData = data
+		self.imprint = imprint
+	}
+
+	/// Called with the SQLite write lock held, only for new patches. The local
+	/// commit must leave the last confirmed vector behind for native sync.
+	func verify(_ stream: NativeWorkspaceStream) throws {
+		let identity = stream.identity
+		let key = identity.documentID.uuidString.lowercased()
+		guard identity.scope == .shared, identity.availability == .available,
+		      let current = stream.versionVector, let shared = stream.lastSharedVersionVector,
+		      let currentVector = try? VersionVector.decode(bytes: current),
+		      let sharedVector = try? VersionVector.decode(bytes: shared),
+		      currentVector.eq(other: sharedVector)
+		else { throw NativeWriteError.unconfirmedCloudDocument(identity.documentID) }
+
+		let entry: Imprint.Entry?
+		switch identity.kind {
+		case "Presentation": entry = imprint.documents.presentations[key]
+		case "Theme": entry = imprint.documents.themes[key]
+		case "PlaylistLibrary", "PlaylistMedia", "PlaylistAudio":
+			guard identity.corePath == nil else { throw NativeWriteError.invalidCloudImprint }
+			// Intrinsic playlist streams have no entry in the collection catalog.
+			return
+		default: throw NativeWriteError.invalidCloudImprint
+		}
+		guard let entry, entry.uploaded, entry.path == identity.corePath else { throw NativeWriteError.invalidCloudImprint }
+	}
+}
+
+/// A later merge can advance both vectors past the durable edit. Compare
+/// histories by inclusion, never by byte equality or a catalog timestamp.
+public struct NativeCloudSyncStatus: Encodable, Sendable {
+	public enum Status: String, Codable, Sendable { case pending, confirmed, unverified }
+
+	public let workspaceID: UUID
+	public let documentID: UUID
+	public let operationID: UUID
+	public let cloudSync: Status
+
+	public static func read(operationID: UUID, in root: URL) throws -> Self {
+		let (workspaceID, database) = try NativeWorkspaceSnapshot.openStore(at: root)
+		let hex = operationID.uuidString.replacingOccurrences(of: "-", with: "")
+		let rows = try database.query("""
+		SELECT s.document_id, s.scope, s.kind, s.core_path, s.availability, s.snapshot,
+		       s.version_vector, s.sha256, s.byte_count, s.updated_at_ms,
+		       CASE WHEN s.last_shared_version_vector_absence_reason IS NULL THEN s.last_shared_version_vector END,
+		       s.location_type, r.durable_version_vector
+		FROM workspace_operation_receipts r JOIN workspace_streams s USING (document_id, scope)
+		WHERE r.operation_id=X'\(hex)' AND r.operation_kind='patch' AND r.scope=0 AND r.disposition=0
+		""") { row in
+			try (NativeWorkspaceSnapshot.readStream(row), WorkspaceDatabase.data(row, 12))
+		}
+		guard let (stream, bytes) = rows.first, let bytes else {
+			throw NativeWorkspaceError.invalidStream("No shared patch receipt and document for operation \(operationID) in this workspace.")
+		}
+		let current = try stream.verifiedDocument().oplogVv()
+		let edit = try VersionVector.decode(bytes: bytes)
+		let status: Status
+		if let shared = stream.lastSharedVersionVector, let confirmed = try? VersionVector.decode(bytes: shared),
+		   current.includesVv(other: confirmed), current.includesVv(other: edit)
+		{
+			status = confirmed.includesVv(other: edit) ? .confirmed : .pending
+		} else {
+			status = .unverified
+		}
+		return Self(workspaceID: workspaceID, documentID: stream.identity.documentID, operationID: operationID, cloudSync: status)
+	}
+}
