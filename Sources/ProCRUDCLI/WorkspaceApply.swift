@@ -7,13 +7,12 @@ struct WorkspaceApply: ParsableCommand {
 	@Argument(help: "Exact registered native workspace root.") var input: String
 	@Option(help: "Version-1 native edit manifest. All operations are prepared before any database write.") var file: String
 	@Option(help: "Exact local registry-v1.sqlite3 path.") var registry: String
-	@OptionGroup var cloud: WorkspaceCloudOptions
 
 	func run() throws {
 		let manifest = URL(fileURLWithPath: file)
 		let operations = try NativeEditManifest.decode(Data(contentsOf: manifest), relativeTo: manifest.deletingLastPathComponent())
 		let root = URL(fileURLWithPath: input).resolvingSymlinksInPath()
-		let receipts = try NativeLocalWorkspaceWriter.apply(operations, in: root, registry: URL(fileURLWithPath: registry), cloudID: cloud.cloudID)
+		let receipts = try NativeLocalWorkspaceWriter.apply(operations, in: root, registry: URL(fileURLWithPath: registry))
 		try print(prettyJSON(Result(root: root.path, operationCount: operations.count, changed: !receipts.isEmpty, receipts: receipts)))
 	}
 

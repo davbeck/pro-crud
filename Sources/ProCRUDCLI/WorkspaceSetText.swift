@@ -9,7 +9,6 @@ struct WorkspaceSetText: ParsableCommand {
 	@Option(help: "Exact Presentation slide-action UUID.") var action: String
 	@Option(help: "Exact element UUID within the slide action.") var element: String
 	@Option(help: "Exact local registry-v1.sqlite3 path.") var registry: String
-	@OptionGroup var cloud: WorkspaceCloudOptions
 	@Option(help: "Complete replacement plain text, using the element's existing default formatting.") var text: String?
 	@Option(help: "RTF file containing the complete replacement text and formatting.") var rtf: String?
 
@@ -28,7 +27,7 @@ struct WorkspaceSetText: ParsableCommand {
 		} else {
 			throw ValidationError("Provide --text or --rtf.")
 		}
-		let receipts = try NativeLocalWorkspaceWriter.edit(.slideText(actionID: actionID, elementID: elementID, content: content), documentID: streamID, in: URL(fileURLWithPath: input), registry: URL(fileURLWithPath: registry), cloudID: cloud.cloudID)
+		let receipts = try NativeLocalWorkspaceWriter.edit(.slideText(actionID: actionID, elementID: elementID, content: content), documentID: streamID, in: URL(fileURLWithPath: input), registry: URL(fileURLWithPath: registry))
 		try print(prettyJSON(Result(documentID: streamID, actionID: actionID, elementID: elementID, changed: !receipts.isEmpty, receipts: receipts)))
 	}
 

@@ -12,7 +12,6 @@ struct WorkspacePlanningCenterSequence: ParsableCommand {
 	@Option(help: "Local arrangement name.") var name: String
 	@Option(help: "Stable nested item UUID, used only when linking an unlinked item.") var linkedItem: String
 	@Option(help: "Exact local registry-v1.sqlite3 path. Required when applying.") var registry: String?
-	@OptionGroup var cloud: WorkspaceCloudOptions
 	@Flag(help: "Inspect the exact sequence/group mapping without writing. Can run while ProPresenter is open.") var dryRun = false
 
 	func run() throws {
@@ -23,7 +22,7 @@ struct WorkspacePlanningCenterSequence: ParsableCommand {
 			try print(prettyJSON(Preview(groupNames: plan.groupNames, groupIDs: plan.groupIDs, operationCount: plan.operations.count)))
 		} else {
 			guard let registry else { throw ValidationError("--registry is required when applying a local sequence.") }
-			let receipts = try NativeLocalWorkspaceWriter.applyPlanningCenterSequence(in: root, registry: URL(fileURLWithPath: registry), cloudID: cloud.cloudID, playlistStreamID: stream, itemID: item, presentationID: presentation, arrangementID: arrangement, name: name, linkedItemID: linkedItem)
+			let receipts = try NativeLocalWorkspaceWriter.applyPlanningCenterSequence(in: root, registry: URL(fileURLWithPath: registry), playlistStreamID: stream, itemID: item, presentationID: presentation, arrangementID: arrangement, name: name, linkedItemID: linkedItem)
 			try print(prettyJSON(receipts))
 		}
 	}

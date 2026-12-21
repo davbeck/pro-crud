@@ -106,11 +106,11 @@ ProPresenter closed until the command finishes. The current user's background
 Workspaces service and its Snapshots child can stay running. Other ProPresenter
 writers block the edit. Direct MediaStore writes remain unsupported.
 
-For a local workspace, omit `--cloud-id`. For a Cloud workspace (registry
-schema `22.9.0`), match the authorized root and local ID from `workspace
-discover --registry PATH`. Append `--cloud-id UUID` using that entry's
-`cloudID` to every write command below. Availability `local` also describes
-downloaded Cloud workspaces. Only change existing, fully synced shared
+Local and Cloud edits use the same commands. Match the authorized root and
+local ID from `workspace discover --registry PATH`. The writer reads the
+`cloudID` from that registration automatically on each write. Downloaded
+Cloud workspaces also report availability `local`. For Cloud workspaces
+(registry schema `22.9.0`), only change existing, fully synced shared
 documents. Group related changes in one batch and coordinate with other
 editors. A Cloud receipt with `cloudSync` set to `pending` records a local
 commit. Open that workspace in ProPresenter to sync. Check each receipt with

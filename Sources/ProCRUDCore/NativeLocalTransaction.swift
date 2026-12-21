@@ -4,7 +4,7 @@ import Foundation
 public enum NativeWriteError: Error, CustomStringConvertible, Sendable, Equatable {
 	case activeWriters([String])
 	case notRegisteredLocalWorkspace
-	case cloudIDRequired
+	case localWorkspaceRequired
 	case cloudRegistrationMismatch
 	case invalidCloudImprint
 	case unconfirmedCloudDocument(UUID)
@@ -17,8 +17,8 @@ public enum NativeWriteError: Error, CustomStringConvertible, Sendable, Equatabl
 		switch self {
 		case let .activeWriters(writers): "Quit ProPresenter and wait for these processes to exit before retrying the local edit.\n\(writers.joined(separator: "\n"))"
 		case .notRegisteredLocalWorkspace: "Native writes require one matching, locally available native workspace registration."
-		case .cloudIDRequired: "This is a Cloud workspace. Verify its cloudID with workspace discover and pass --cloud-id UUID to edit it."
-		case .cloudRegistrationMismatch: "The selected workspace, Cloud ID or registry schema does not match the expected registration."
+		case .localWorkspaceRequired: "This operation requires a local workspace without Cloud sync."
+		case .cloudRegistrationMismatch: "The Cloud registration changed, is inconsistent with the workspace, or uses an unsupported schema."
 		case .invalidCloudImprint: "Missing, changed or inconsistent Cloud catalog. Open the workspace in ProPresenter and verify sync before retrying."
 		case let .unconfirmedCloudDocument(id): "Cloud document \(id) has no matching confirmed history. Open this workspace in ProPresenter, let it sync, then quit before retrying."
 		case let .conflict(id): "Native document \(id) changed after preparation. Reload before applying the edit."
@@ -65,8 +65,8 @@ public enum NativeLocalWorkspaceWriter {
 		var deletionContext: NativeWorkspaceSnapshot?
 	}
 
-	public static func applyPlanningCenterSequence(in root: URL, registry: URL, cloudID: UUID? = nil, playlistStreamID: UUID, itemID: UUID, presentationID: UUID, arrangementID: UUID, name: String, linkedItemID: UUID) throws -> [NativeLocalCommitReceipt] {
-		try write(to: root, registry: registry, cloudID: cloudID) { snapshot in
+	public static func applyPlanningCenterSequence(in root: URL, registry: URL, playlistStreamID: UUID, itemID: UUID, presentationID: UUID, arrangementID: UUID, name: String, linkedItemID: UUID) throws -> [NativeLocalCommitReceipt] {
+		try write(to: root, registry: registry) { snapshot in
 			let sequence = try NativePlanningCenterSequence(snapshot: snapshot, playlistStreamID: playlistStreamID, itemID: itemID, presentationID: presentationID, arrangementID: arrangementID, name: name, linkedItemID: linkedItemID)
 			var prepared = try prepareTransaction(sequence.operations, in: snapshot)
 			prepared.referenceReadSet = snapshot.streams
@@ -74,21 +74,23 @@ public enum NativeLocalWorkspaceWriter {
 		}
 	}
 
-	/// Explicit offline writer setup. SQLite may initialize its normal WAL
-	/// sidecars; ordinary read-only inspection never takes this path. The normal
-	/// handles remain open while the consistent reader and transaction run.
+	/// Local-only offline setup for the contributor harness. SQLite may initialize
+	/// WAL sidecars. Ordinary read-only inspection never takes this path.
 	public static func withOfflineWriteAccess<T>(to root: URL, registry: URL, body: (NativeWorkspaceSnapshot) throws -> T) throws -> T {
-		try withOfflineWorkspace(to: root, registry: registry, cloudID: nil) { snapshot, _ in try body(snapshot) }
+		try withOfflineWorkspace(to: root, registry: registry, localOnly: true) { snapshot, _ in try body(snapshot) }
 	}
 
-	private static func withOfflineWorkspace<T>(to root: URL, registry: URL, cloudID: UUID?, body: (NativeWorkspaceSnapshot, NativeWriteRegistration) throws -> T) throws -> T {
+	private static func withOfflineWorkspace<T>(to root: URL, registry: URL, localOnly: Bool, body: (NativeWorkspaceSnapshot, NativeWriteRegistration) throws -> T) throws -> T {
 		try requireStoppedWriters()
 		let root = root.resolvingSymlinksInPath()
 		let inspection = try WorkspaceInspector.inspect(root)
 		guard inspection.storage == .nativeLoro, inspection.storageMarker == "sqlite-v1" else { throw NativeWriteError.notRegisteredLocalWorkspace }
 		let registryContext = try NativeTransactionDatabase(url: registry)
 		_ = try registryContext.query("PRAGMA user_version") { sqlite3_column_int64($0, 0) }
-		let registration = try NativeWriteRegistration(root: root, registry: registry, cloudID: cloudID)
+		let registration = try NativeWriteRegistration(root: root, registry: registry)
+		if localOnly {
+			try registration.requireLocal()
+		}
 		let workspaceContext = try NativeTransactionDatabase(url: root.appendingPathComponent("DocumentStore/workspace-v1.sqlite3"))
 		_ = try workspaceContext.query("PRAGMA user_version") { sqlite3_column_int64($0, 0) }
 		return try withExtendedLifetime((registryContext, workspaceContext)) {
@@ -101,14 +103,22 @@ public enum NativeLocalWorkspaceWriter {
 	/// Offline Presentation operations retain existing history.
 	/// Media files, library locations, client streams and shared-version
 	/// bookkeeping are not replaced.
-	public static func edit(_ edit: NativePresentationEdit, documentID: UUID, in root: URL, registry: URL, cloudID: UUID? = nil) throws -> [NativeLocalCommitReceipt] {
-		try apply([.init(documentID: documentID, edit: edit)], in: root, registry: registry, cloudID: cloudID)
+	public static func edit(_ edit: NativePresentationEdit, documentID: UUID, in root: URL, registry: URL) throws -> [NativeLocalCommitReceipt] {
+		try apply([.init(documentID: documentID, edit: edit)], in: root, registry: registry)
+	}
+
+	/// The contributor harness must remain local-only even if the registration
+	/// changed after its preflight.
+	package static func editLocal(_ edit: NativePresentationEdit, documentID: UUID, in root: URL, registry: URL) throws -> [NativeLocalCommitReceipt] {
+		try write(to: root, registry: registry, localOnly: true) { snapshot in
+			try prepareTransaction([.init(documentID: documentID, edit: edit)], in: snapshot)
+		}
 	}
 
 	/// Prepare every operation against one consistent snapshot, then publish all
 	/// changed documents and their receipts in one transaction.
-	public static func apply(_ operations: [NativePresentationOperation], in root: URL, registry: URL, cloudID: UUID? = nil) throws -> [NativeLocalCommitReceipt] {
-		try write(to: root, registry: registry, cloudID: cloudID) { snapshot in
+	public static func apply(_ operations: [NativePresentationOperation], in root: URL, registry: URL) throws -> [NativeLocalCommitReceipt] {
+		try write(to: root, registry: registry) { snapshot in
 			try prepareTransaction(operations, in: snapshot)
 		}
 	}
@@ -145,14 +155,14 @@ public enum NativeLocalWorkspaceWriter {
 		return PreparedWrite(patches: patches, referenceReadSet: patches.contains { $0.identity.kind != "Presentation" } ? snapshot.streams : readSet)
 	}
 
-	public static func commit(_ patches: [NativeLocalPatch], to root: URL, registry: URL, cloudID: UUID? = nil) throws -> [NativeLocalCommitReceipt] {
-		try write(to: root, registry: registry, cloudID: cloudID) { snapshot in
+	public static func commit(_ patches: [NativeLocalPatch], to root: URL, registry: URL) throws -> [NativeLocalCommitReceipt] {
+		try write(to: root, registry: registry) { snapshot in
 			PreparedWrite(patches: patches, deletionContext: snapshot)
 		}
 	}
 
-	private static func write(to root: URL, registry: URL, cloudID: UUID?, prepare: (NativeWorkspaceSnapshot) throws -> PreparedWrite) throws -> [NativeLocalCommitReceipt] {
-		try withOfflineWorkspace(to: root, registry: registry, cloudID: cloudID) { snapshot, registration in
+	private static func write(to root: URL, registry: URL, localOnly: Bool = false, prepare: (NativeWorkspaceSnapshot) throws -> PreparedWrite) throws -> [NativeLocalCommitReceipt] {
+		try withOfflineWorkspace(to: root, registry: registry, localOnly: localOnly) { snapshot, registration in
 			let batch = try prepare(snapshot)
 			let database = snapshot.root.appendingPathComponent("DocumentStore/workspace-v1.sqlite3")
 			return try commitPrepared(batch.patches, expectedReferenceStreams: batch.referenceReadSet, arrangementReferenceSnapshot: batch.deletionContext, database: database, cloud: registration.cloud) {

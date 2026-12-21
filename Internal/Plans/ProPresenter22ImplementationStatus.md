@@ -15,8 +15,9 @@ bundles, using fresh URL/asset import and actual CLI bundle import/re-export.
 Native media-store writes, other HLS variants and playback remain unqualified.
 The [22.1 Cloud investigation](../Research/Format/ProPresenter22CloudSync.md)
 verified closed-app edits and same-machine recovery in a disposable Cloud
-workspace. Existing, confirmed shared documents accept offline edits with
-an explicit `--cloud-id`. Use `workspace sync-status` to check each receipt.
+workspace. The writer infers the Cloud ID from the registry and accepts
+offline edits to existing, confirmed shared documents. Use
+`workspace sync-status` to check each receipt.
 
 `../Research/Format/ProPresenter22MediaStore.md` reconstructs the current frozen
 native MediaStore from its manifest, checksum-verified SST tables and WAL, and

@@ -13,9 +13,9 @@ workspace paths. Native 22 SQLite/Loro inspection, supported static rendering
 metadata/group/arrangement edits are available.
 Native edits commit atomically on disk in registered local and Cloud workspaces.
 Quit ProPresenter and keep it closed until the write finishes. Your background
-Workspaces service and its Snapshots child can stay running. For an existing,
-fully synced Cloud document, pass `--cloud-id UUID` from `workspace discover`.
-Open that workspace in ProPresenter afterward to sync, then check each receipt
+Workspaces service and its Snapshots child can stay running. The CLI detects
+Cloud workspaces from the registry and edits existing, fully synced documents.
+Open the edited Cloud workspace in ProPresenter to sync, then check each receipt
 with `workspace sync-status ROOT --operation UUID`.
 Other native workflows use ProPresenter's export/import path.
 See the [storage compatibility reference](Docs/Format/TopLevelFileFormats.md).

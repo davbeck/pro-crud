@@ -265,8 +265,8 @@ extension NativeLocalTransactionTests {
 			root.appendingPathComponent("DocumentStore/workspace-v1.sqlite3")
 		}
 
-		func registration(_ cloudID: UUID?) throws -> NativeWriteRegistration {
-			try NativeWriteRegistration(root: root, registry: registry, cloudID: cloudID)
+		func registration() throws -> NativeWriteRegistration {
+			try NativeWriteRegistration(root: root, registry: registry)
 		}
 	}
 
@@ -294,30 +294,62 @@ extension NativeLocalTransactionTests {
 		}
 	}
 
-	@Test func cloudRegistrationRequiresExactConsentAndConsistentLocalEvidence() throws {
+	@Test func registrationInfersCloudIdentityAndRejectsInconsistentEvidence() throws {
 		try withCloudWorkspace { fixture, database in
-			#expect(throws: NativeWriteError.cloudIDRequired) { try fixture.registration(nil) }
-			#expect(throws: NativeWriteError.cloudRegistrationMismatch) { try fixture.registration(UUID()) }
-			let registration = try fixture.registration(fixture.id)
+			let registration = try fixture.registration()
 			#expect(registration.cloud?.id == fixture.id)
+			#expect(throws: NativeWriteError.localWorkspaceRequired) { try registration.requireLocal() }
 			try execute("UPDATE registry.workspaces SET availability='unavailable'", database)
-			#expect(throws: NativeWriteError.notRegisteredLocalWorkspace) { try fixture.registration(fixture.id) }
-			try execute("UPDATE registry.workspaces SET availability='local',cloud_uuid=NULL", database)
-			#expect(throws: NativeWriteError.cloudRegistrationMismatch) { try registration.revalidate(root: fixture.root, registry: fixture.registry) }
-			#expect(throws: NativeWriteError.cloudRegistrationMismatch) { try fixture.registration(nil) }
+			#expect(throws: NativeWriteError.notRegisteredLocalWorkspace) { try fixture.registration() }
+			try execute("UPDATE registry.workspaces SET availability='local',cloud_uuid='invalid'", database)
+			#expect(throws: NativeWriteError.cloudRegistrationMismatch) { try fixture.registration() }
+			try execute("UPDATE registry.workspaces SET cloud_uuid='\(fixture.id)',schema_version='unknown'", database)
+			#expect(throws: NativeWriteError.cloudRegistrationMismatch) { try fixture.registration() }
+			try execute("UPDATE registry.workspaces SET schema_version='22.9.0',cloud_uuid=NULL", database)
+			#expect(throws: NativeWriteError.cloudRegistrationMismatch) { try fixture.registration() }
 			try FileManager.default.removeItem(at: fixture.imprint)
-			#expect(try fixture.registration(nil).cloud == nil)
-			#expect(throws: NativeWriteError.cloudRegistrationMismatch) { try fixture.registration(fixture.id) }
+			let local = try fixture.registration()
+			#expect(local.cloud == nil)
+			try local.requireLocal()
+			#expect(throws: NativeWriteError.cloudRegistrationMismatch) { try registration.revalidate(root: fixture.root, registry: fixture.registry) }
 			try execute("UPDATE registry.workspaces SET cloud_uuid='\(fixture.id)'", database)
-			#expect(throws: NativeWriteError.invalidCloudImprint) { try fixture.registration(fixture.id) }
+			#expect(throws: NativeWriteError.invalidCloudImprint) { try fixture.registration() }
 			try Data("invalid".utf8).write(to: fixture.imprint)
-			#expect(throws: NativeWriteError.invalidCloudImprint) { try fixture.registration(fixture.id) }
+			#expect(throws: NativeWriteError.invalidCloudImprint) { try fixture.registration() }
+		}
+	}
+
+	@Test func conversionAppliesOnTheNextWriteAndCloudIdentityChangesRollBack() throws {
+		try withCloudWorkspace { fixture, database in
+			let imprint = try Data(contentsOf: fixture.imprint)
+			try FileManager.default.removeItem(at: fixture.imprint)
+			try execute("UPDATE registry.workspaces SET cloud_uuid=NULL", database)
+			let local = try fixture.registration()
+			#expect(local.cloud == nil)
+
+			try execute("UPDATE registry.workspaces SET cloud_uuid='\(fixture.id)'", database)
+			try imprint.write(to: fixture.imprint)
+			#expect(throws: NativeWriteError.cloudRegistrationMismatch) { try local.revalidate(root: fixture.root, registry: fixture.registry) }
+			let converted = try fixture.registration()
+			#expect(converted.cloud?.id == fixture.id)
+			let stream = fixture.streams[0]
+			let patch = try #require(try NativeLocalPatch.prepare(stream: stream, edit: .copyrightTitle("After conversion")))
+			let replacement = UUID()
+			#expect(throws: NativeWriteError.cloudRegistrationMismatch) {
+				try NativeLocalWorkspaceWriter.commitPrepared([patch], database: fixture.database, cloud: converted.cloud) {
+					try execute("UPDATE registry.workspaces SET cloud_uuid='\(replacement)'", database)
+					try converted.revalidate(root: fixture.root, registry: fixture.registry)
+				}
+			}
+			#expect(try snapshot(database, id: stream.identity.documentID) == stream.snapshot)
+			#expect(try scalar(database, "SELECT count(*) FROM workspace_operation_receipts") == 0)
+			#expect(try fixture.registration().cloud?.id == replacement)
 		}
 	}
 
 	@Test func cloudCommitPreservesConfirmationAndReportsInclusionAfterLaterEdits() throws {
 		try withCloudWorkspace { fixture, database in
-			let cloud = try #require(try fixture.registration(fixture.id).cloud)
+			let cloud = try #require(try fixture.registration().cloud)
 			let source = fixture.streams[0]
 			let original = try #require(source.versionVector)
 			let patch = try #require(try NativeLocalPatch.prepare(stream: source, edit: .copyrightTitle("First edit")))
@@ -358,7 +390,7 @@ extension NativeLocalTransactionTests {
 				let entry: [String: Any] = ["uploaded": uploaded, "path": storedPath]
 				let data = try JSONSerialization.data(withJSONObject: ["timestamp": 1, "documents": ["presentations": [key: entry], "themes": [:]]])
 				try data.write(to: fixture.imprint)
-				let cloud = try #require(try fixture.registration(fixture.id).cloud)
+				let cloud = try #require(try fixture.registration().cloud)
 				#expect(throws: NativeWriteError.invalidCloudImprint) { try cloud.verify(source) }
 				var identity = source.identity
 				identity.kind = "PlaylistLibrary"
@@ -370,7 +402,7 @@ extension NativeLocalTransactionTests {
 
 	@Test func cloudBatchRollsBackIfConfirmationOrImprintChanges() throws {
 		try withCloudWorkspace { fixture, database in
-			let registration = try fixture.registration(fixture.id)
+			let registration = try fixture.registration()
 			let cloud = try #require(registration.cloud)
 			let first = fixture.streams[0], second = fixture.streams[1]
 			let patches = try fixture.streams.map { try #require(try NativeLocalPatch.prepare(stream: $0, edit: .copyrightTitle("Atomic"))) }
@@ -395,7 +427,7 @@ extension NativeLocalTransactionTests {
 			#expect(try snapshot(database, id: second.identity.documentID) == second.snapshot)
 			#expect(try scalar(database, "SELECT count(*) FROM workspace_operation_receipts") == 0)
 			try Data(#"{"timestamp":2,"documents":{"presentations":{},"themes":{}}}"#.utf8).write(to: fixture.imprint)
-			let missing = try #require(try fixture.registration(fixture.id).cloud)
+			let missing = try #require(try fixture.registration().cloud)
 			#expect(throws: NativeWriteError.invalidCloudImprint) { try missing.verify(first) }
 		}
 	}

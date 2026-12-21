@@ -7,7 +7,7 @@ struct NativeWriteRegistration {
 	let workspaceID: UUID
 	let cloud: NativeCloudWorkspace?
 
-	init(root: URL, registry: URL, cloudID: UUID?) throws {
+	init(root: URL, registry: URL) throws {
 		let inspection = try WorkspaceInspector.inspect(root)
 		let entries = try WorkspaceRegistry.read(from: registry).filter { URL(fileURLWithPath: $0.root).resolvingSymlinksInPath() == root }
 		guard inspection.storage == .nativeLoro, inspection.storageMarker == "sqlite-v1",
@@ -18,18 +18,22 @@ struct NativeWriteRegistration {
 		self.workspaceID = workspaceID
 		let imprint = root.appendingPathComponent("imprint.cloud")
 		if let registeredID = entry.cloudID {
-			guard let cloudID else { throw NativeWriteError.cloudIDRequired }
-			guard UUID(uuidString: registeredID) == cloudID, entry.schemaVersion == "22.9.0" else { throw NativeWriteError.cloudRegistrationMismatch }
+			guard let cloudID = UUID(uuidString: registeredID), entry.schemaVersion == "22.9.0" else { throw NativeWriteError.cloudRegistrationMismatch }
 			cloud = try NativeCloudWorkspace(id: cloudID, imprint: imprint)
 		} else {
-			guard cloudID == nil, !FileManager.default.fileExists(atPath: imprint.path) else { throw NativeWriteError.cloudRegistrationMismatch }
+			guard !FileManager.default.fileExists(atPath: imprint.path) else { throw NativeWriteError.cloudRegistrationMismatch }
 			cloud = nil
 		}
 	}
 
+	func requireLocal() throws {
+		guard cloud == nil else { throw NativeWriteError.localWorkspaceRequired }
+	}
+
 	func revalidate(root: URL, registry: URL) throws {
-		let current = try Self(root: root, registry: registry, cloudID: cloud?.id)
+		let current = try Self(root: root, registry: registry)
 		guard current.workspaceID == workspaceID else { throw NativeWriteError.notRegisteredLocalWorkspace }
+		guard current.cloud?.id == cloud?.id else { throw NativeWriteError.cloudRegistrationMismatch }
 		guard current.cloud?.imprintData == cloud?.imprintData else { throw NativeWriteError.invalidCloudImprint }
 	}
 }

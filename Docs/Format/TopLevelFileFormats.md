@@ -125,14 +125,18 @@ ProPresenter and keep it closed until the command finishes. Your background
 Workspaces service and its Snapshots child can stay running. Other ProPresenter
 writers block the edit. Direct MediaStore changes remain unsupported.
 
-For a local workspace, omit `--cloud-id`. For ProPresenter 22 Cloud workspaces
-with registry schema `22.9.0`, follow these steps for **every** edit command,
-including `apply` and `planning-center-sequence`.
+Local and Cloud edits use the same commands. Each write reads the Cloud ID
+from the selected workspace registration. If you convert a workspace to Cloud,
+existing scripts use Cloud sync on their next edit. If the local or Cloud ID
+changes before the final check, the writer rolls back the transaction.
 
-1. Run `pro-crud workspace discover --registry /exact/path/registry-v1.sqlite3`.
-   Match the root and local workspace ID. Use the separate `cloudID` as
-   `--cloud-id UUID`. A downloaded Cloud workspace also reports availability
-   `local`. Coordinate with other editors before making offline changes.
+For ProPresenter 22 Cloud workspaces with registry schema `22.9.0`, follow
+these steps for every edit, including `apply` and `planning-center-sequence`.
+
+1. Use `pro-crud workspace discover --registry /exact/path/registry-v1.sqlite3`
+   to verify the root and local workspace ID. A downloaded Cloud workspace
+   has a `cloudID` and reports availability `local`. Coordinate with other
+   editors before making offline changes.
 2. Edit only existing, downloaded shared documents. Each changed document's
    current history must match ProPresenter's last confirmed shared version.
    Presentations and Themes also require an uploaded catalog entry at the
@@ -157,8 +161,7 @@ which value won a conflict. Resolve stalled sync in ProPresenter before
 making further changes to that document. Quit the app again before writing.
 
 For example, select the shared stream UUID from `workspace inventory` and
-set an existing Presentation's CCLI song title. For Cloud, append
-`--cloud-id CLOUD_UUID` to this and the following write examples.
+set an existing Presentation's CCLI song title.
 
 ```sh
 pro-crud workspace set-copyright-title /exact/native/root \

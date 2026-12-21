@@ -9,7 +9,6 @@ struct WorkspaceRenameCueGroup: ParsableCommand {
 	@Option(help: "Existing native cue-group UUID.") var group: String
 	@Option(help: "Nonempty replacement group name.") var name: String
 	@Option(help: "Exact local registry-v1.sqlite3 path.") var registry: String
-	@OptionGroup var cloud: WorkspaceCloudOptions
 
 	func validate() throws {
 		guard UUID(uuidString: stream) != nil, UUID(uuidString: group) != nil else { throw ValidationError("--stream and --group require UUIDs.") }
@@ -18,7 +17,7 @@ struct WorkspaceRenameCueGroup: ParsableCommand {
 
 	func run() throws {
 		guard let streamID = UUID(uuidString: stream), let groupID = UUID(uuidString: group) else { throw ValidationError("--stream and --group require UUIDs.") }
-		let receipts = try NativeLocalWorkspaceWriter.edit(.cueGroupName(groupID, name), documentID: streamID, in: URL(fileURLWithPath: input), registry: URL(fileURLWithPath: registry), cloudID: cloud.cloudID)
+		let receipts = try NativeLocalWorkspaceWriter.edit(.cueGroupName(groupID, name), documentID: streamID, in: URL(fileURLWithPath: input), registry: URL(fileURLWithPath: registry))
 		try print(prettyJSON(Result(documentID: streamID, groupID: groupID, changed: !receipts.isEmpty, receipts: receipts)))
 	}
 
@@ -38,7 +37,6 @@ struct WorkspaceSetArrangementGroups: ParsableCommand {
 	@Option(name: .customLong("group"), help: "Group UUID in the desired sequence. Repeat this option for each occurrence, including duplicates.") var groups: [String] = []
 	@Flag(help: "Make the arrangement empty instead of supplying --group options.") var clear = false
 	@Option(help: "Exact local registry-v1.sqlite3 path.") var registry: String
-	@OptionGroup var cloud: WorkspaceCloudOptions
 
 	func validate() throws {
 		guard [stream, arrangement].allSatisfy({ UUID(uuidString: $0) != nil }), groups.allSatisfy({ UUID(uuidString: $0) != nil }) else { throw ValidationError("--stream, --arrangement and every --group require UUIDs.") }
@@ -51,7 +49,7 @@ struct WorkspaceSetArrangementGroups: ParsableCommand {
 			guard let id = UUID(uuidString: value) else { throw ValidationError("Every --group requires a UUID.") }
 			return id
 		}
-		let receipts = try NativeLocalWorkspaceWriter.edit(.arrangementGroups(arrangementID, ids), documentID: streamID, in: URL(fileURLWithPath: input), registry: URL(fileURLWithPath: registry), cloudID: cloud.cloudID)
+		let receipts = try NativeLocalWorkspaceWriter.edit(.arrangementGroups(arrangementID, ids), documentID: streamID, in: URL(fileURLWithPath: input), registry: URL(fileURLWithPath: registry))
 		try print(prettyJSON(Result(documentID: streamID, arrangementID: arrangementID, groupIDs: ids, changed: !receipts.isEmpty, receipts: receipts)))
 	}
 
@@ -72,7 +70,6 @@ struct WorkspaceTransferCue: ParsableCommand {
 	@Option(help: "Destination cue-group UUID.") var group: String
 	@Option(help: "Cue UUID in the destination group to insert after. Omit to append.") var after: String?
 	@Option(help: "Exact local registry-v1.sqlite3 path.") var registry: String
-	@OptionGroup var cloud: WorkspaceCloudOptions
 
 	func validate() throws {
 		guard [stream, cue, group].allSatisfy({ UUID(uuidString: $0) != nil }), after.map({ UUID(uuidString: $0) != nil }) ?? true else { throw ValidationError("--stream, --cue, --group and --after require UUIDs.") }
@@ -81,7 +78,7 @@ struct WorkspaceTransferCue: ParsableCommand {
 	func run() throws {
 		guard let streamID = UUID(uuidString: stream), let cueID = UUID(uuidString: cue), let groupID = UUID(uuidString: group) else { throw ValidationError("--stream, --cue and --group require UUIDs.") }
 		let anchor = after.flatMap(UUID.init(uuidString:))
-		let receipts = try NativeLocalWorkspaceWriter.edit(.transferCue(cueID, to: groupID, after: anchor), documentID: streamID, in: URL(fileURLWithPath: input), registry: URL(fileURLWithPath: registry), cloudID: cloud.cloudID)
+		let receipts = try NativeLocalWorkspaceWriter.edit(.transferCue(cueID, to: groupID, after: anchor), documentID: streamID, in: URL(fileURLWithPath: input), registry: URL(fileURLWithPath: registry))
 		try print(prettyJSON(Result(documentID: streamID, cueID: cueID, groupID: groupID, afterCueID: anchor, changed: !receipts.isEmpty, receipts: receipts)))
 	}
 

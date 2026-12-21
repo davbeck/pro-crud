@@ -521,7 +521,7 @@ For a registered native 22 workspace, use `workspace set-text ROOT
 --registry PATH` with exactly one of `--text TEXT` or `--rtf FILE`. Select the
 slide action and element by UUID. Keep ProPresenter closed during the write.
 The background Workspaces service and its Snapshots child can stay running.
-For Cloud edits, also pass `--cloud-id UUID` and follow the
+For Cloud workspaces, follow the
 [offline sync checks](TopLevelFileFormats.md#offline-native-edits).
 Plain text uses the element's default formatting. Matching plain
 text preserves existing rich formatting and makes no change. Full replacement

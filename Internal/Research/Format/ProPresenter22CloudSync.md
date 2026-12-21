@@ -7,8 +7,8 @@ workspace. Opening the edited Cloud workspace confirmed them. Starting again
 with an older database recovered the changes, including two independent
 edits to the same Presentation.
 
-The CLI accepts an explicit Cloud ID for offline edits to existing, synced
-documents. See the [user workflow](../../../Docs/Format/TopLevelFileFormats.md#offline-native-edits).
+The CLI reads the Cloud ID from the workspace registration for each offline
+edit to existing, synced documents. See the [user workflow](../../../Docs/Format/TopLevelFileFormats.md#offline-native-edits).
 This experiment covers one Mac, one Cloud registration, existing shared
 documents and a working connection. Multi-device conflicts remain untested.
 The [running-app data loss](ProPresenter22LiveWrites.md) still rules out
@@ -326,10 +326,10 @@ and rollback on an app launch detected before commit.
 
 Ran the new `workspace apply` on isolated copies of each sample with separate
 registries. The playlist and template batch changed only the two intended
-shared streams. Repeating it made no changes. Cloud edits rejected missing
-or wrong IDs and a second change to the still-pending Theme. The local
-receipt format, client streams, shared boundaries and Cloud imprint were
-unchanged. SQLite integrity passed.
+shared streams. Repeating it made no changes. This initial build required
+a caller-supplied Cloud ID. It rejected missing or wrong IDs and a second
+change to the still-pending Theme. The local receipt format, client streams,
+shared boundaries and Cloud imprint were unchanged. SQLite integrity passed.
 
 Then used the built CLI with the real sample registration and both helpers
 running. Made two separate `rename-playlist-node` edits. No database swaps
@@ -349,11 +349,23 @@ Both stores passed SQLite integrity and Loro decoding for all 34 shared and
 eight client streams. The first receipt still being confirmed after the name
 was restored illustrates why field verification matters.
 
+### 4. Automatic registration lookup
+
+With the revised CLI, ran the same `workspace apply` command on a disposable
+local copy before and after simulating a completed Cloud conversion. Only the
+copy's registry, catalog and shared boundaries were used for the simulation.
+The local write returned ordinary receipts. After conversion, the next edit
+returned the registered Cloud ID and pending status for both documents.
+A separate copy of the Cloud sample produced the same result. Both copies
+rejected further changes to a pending document and a malformed registry ID.
+This checks automatic detection separately from the native sync trial above.
+
 ## Implementation boundary
 
 - [Registration and confirmation](../../../Sources/ProCRUDCore/NativeCloudWorkspace.swift)
-  require the selected root, local identity, registry Cloud UUID and local
-  availability. The writer checks the catalog again before commit. The
+  require the selected root, local identity and local availability. The writer
+  now infers the Cloud UUID from the registry, then checks both identities and
+  the catalog again before commit. The
   [transaction](../../../Sources/ProCRUDCore/NativeLocalTransaction.swift)
   checks each changed document's confirmed history under the SQLite write
   lock, preserves sync metadata and repeats the process check. An existing
