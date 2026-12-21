@@ -133,7 +133,7 @@ struct NativeTestHarness: AsyncParsableCommand {
 		if let documentID, let id = UUID(uuidString: documentID), let title = setCopyrightTitle, checks.allSatisfy(\.passed) {
 			do {
 				guard configuration.storage == .nativeLoro, let registry = configuration.registryPath else { throw ValidationError("The metadata experiment requires a registered native local workspace.") }
-				committedOperations = try NativeLocalWorkspaceWriter.edit(.copyrightTitle(title), documentID: id, in: root, registry: URL(fileURLWithPath: registry))
+				committedOperations = try NativeLocalWorkspaceWriter.editLocal(.copyrightTitle(title), documentID: id, in: root, registry: URL(fileURLWithPath: registry))
 				if !committedOperations.isEmpty {
 					check("native-metadata-commit", true, "Committed targeted Loro operations and a durable receipt; native reopen/edit acceptance remains a separate check.")
 				} else {

@@ -4,7 +4,7 @@ import ProCRUDCore
 
 struct WorkspacePlanningCenterSequence: ParsableCommand {
 	static let configuration = CommandConfiguration(commandName: "planning-center-sequence", abstract: "Create/update a local arrangement from a stored Planning Center song sequence and link/select it atomically. No service requests are made. Quit ProPresenter before applying.")
-	@Argument(help: "Exact registered local native workspace root.") var input: String
+	@Argument(help: "Exact registered native workspace root.") var input: String
 	@Option(help: "Shared PlaylistLibrary stream UUID.") var stream: String
 	@Option(help: "Outer Planning Center item UUID.") var item: String
 	@Option(help: "Exact local Presentation stream UUID.") var presentation: String

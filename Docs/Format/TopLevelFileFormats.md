@@ -118,8 +118,50 @@ exported documents. A Legacy Workspace export is a point-in-time snapshot;
 later native edits do not update it. The preserved `UserWorkspaces` copy is a
 separate branch of content and writing there does not update the native store.
 
-For a registered local schema-9 workspace, set an existing Presentation's CCLI
-song title with:
+## Offline native edits
+
+Select a registered schema-9 workspace by exact root and registry. Quit
+ProPresenter and keep it closed until the command finishes. Your background
+Workspaces service and its Snapshots child can stay running. Other ProPresenter
+writers block the edit. Direct MediaStore changes remain unsupported.
+
+Local and Cloud edits use the same commands. Each write reads the Cloud ID
+from the selected workspace registration. If you convert a workspace to Cloud,
+existing scripts use Cloud sync on their next edit. If the local or Cloud ID
+changes before the final check, the writer rolls back the transaction.
+
+For ProPresenter 22 Cloud workspaces with registry schema `22.9.0`, follow
+these steps for every edit, including `apply` and `planning-center-sequence`.
+
+1. Use `pro-crud workspace discover --registry /exact/path/registry-v1.sqlite3`
+   to verify the root and local workspace ID. A downloaded Cloud workspace
+   has a `cloudID` and reports availability `local`. Coordinate with other
+   editors before making offline changes.
+2. Edit only existing, downloaded shared documents. Each changed document's
+   current history must match ProPresenter's last confirmed shared version.
+   Presentations and Themes also require an uploaded catalog entry at the
+   matching path. Group changes to the same document in one batch.
+3. Save each receipt's `operationID`. A new Cloud receipt reports
+   `cloudSync` as `pending`. Open the **edited workspace** in ProPresenter to
+   let it sync. Each document syncs separately even after an atomic local batch.
+4. Run `pro-crud workspace sync-status /exact/native/root --operation UUID`
+   for each receipt. This read-only check works with the app open. It reads
+   this Mac's database and never contacts the service.
+
+| `cloudSync` | What this Mac can verify |
+| --- | --- |
+| `pending` | The local history includes the edit. The last shared version does not yet include it. |
+| `confirmed` | ProPresenter's last shared version includes the edit, possibly alongside later changes. |
+| `unverified` | The available history cannot establish confirmation. A replayed receipt also requires a fresh status check. |
+
+If the receipt or document is missing, the command reports an error. Check
+the actual field values after sync, especially if someone else edited the
+same document. Confirmation cannot establish what another device shows or
+which value won a conflict. Resolve stalled sync in ProPresenter before
+making further changes to that document. Quit the app again before writing.
+
+For example, select the shared stream UUID from `workspace inventory` and
+set an existing Presentation's CCLI song title.
 
 ```sh
 pro-crud workspace set-copyright-title /exact/native/root \
@@ -128,13 +170,7 @@ pro-crud workspace set-copyright-title /exact/native/root \
   --title 'Song title'
 ```
 
-Select the shared stream UUID from `workspace inventory`. Quit ProPresenter and
-keep it closed until the command finishes. For local document edits, your
-background Workspaces service and its Snapshots child can stay running.
-The CLI reports any other ProPresenter processes that block the write.
-This exception does not cover Cloud workspaces or direct MediaStore writes.
-
-The command verifies the exact local registration, retains native Loro history,
+The command verifies the exact workspace registration, retains native Loro history,
 and commits the snapshot, version vector, integrity metadata and operation
 receipt in one SQLite transaction. A concurrent revision change fails without
 publishing the edit. A matching title is a no-op. JSON output includes the
@@ -167,7 +203,7 @@ pro-crud workspace move-cue /exact/native/root \
 
 This moves the existing placement-tree node and retains cue content, identities,
 group metadata and arrangements. Selecting itself or its current predecessor
-makes no change. For ownership transfers use `transfer-cue` below. The same offline/local
+makes no change. For ownership transfers use `transfer-cue` below. The same offline
 transaction rules apply. Structural edits reject parallel legacy arrays that
 would become stale.
 
@@ -225,7 +261,7 @@ local playlist links, so an arrangement created in this batch can be selected by
 an item in the same batch. Any invalid operation prevents the
 entire batch from publishing, and conflicts roll back every affected stream.
 An entirely matching batch makes no change. The manifest version is independent
-of the application version. The same process and local registration checks apply.
+of the application version. The same process and workspace registration checks apply.
 
 | `op` | Additional fields |
 | --- | --- |
@@ -270,8 +306,8 @@ retains the canvas, element identity, actions and every unrelated native field.
 All edits retain client streams and media-store data.
 
 Use `workspace planning-center-sequence --dry-run` to inspect a stored song
-sequence's exact local group mapping. Applying it requires `--registry` and stopped
-writers; it atomically creates/updates an explicit local arrangement and links or
+sequence's exact local group mapping. Applying it requires the same offline write checks.
+It atomically creates/updates an explicit local arrangement and links or
 selects it on the connected item. See [Planning Center playlists](PlanningCenterPlaylists.md).
 
 Splitting requires a cue after the first cue of its current group. It creates a
@@ -358,7 +394,7 @@ selected slides while also checking global ordering dependencies.
 
 The fixture CI matrix exercises independent 21 and 22 exports and native
 snapshot reading. Full native delivery, downgrade, new-feature rendering,
-Cloud writing, and newer beta/build qualification require separate native
+multi-device Cloud conflict handling and newer beta/build qualification require separate native
 acceptance. These profiles do not imply full-version feature parity.
 
 User-facing import/export containers are ZIP archives with protobuf documents

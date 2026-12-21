@@ -516,11 +516,13 @@ Run `pro-crud validate OUTPUT.pro` and render the edited document. Font warnings
 include the component path, requested declaration, and decoded face list. Check
 those faces and verify the result in ProPresenter before delivery.
 
-For a registered local native 22 workspace, use `workspace set-text ROOT
+For a registered native 22 workspace, use `workspace set-text ROOT
 --stream PRESENTATION_UUID --action SLIDE_ACTION_UUID --element ELEMENT_UUID
 --registry PATH` with exactly one of `--text TEXT` or `--rtf FILE`. Select the
 slide action and element by UUID. Keep ProPresenter closed during the write.
 The background Workspaces service and its Snapshots child can stay running.
+For Cloud workspaces, follow the
+[offline sync checks](TopLevelFileFormats.md#offline-native-edits).
 Plain text uses the element's default formatting. Matching plain
 text preserves existing rich formatting and makes no change. Full replacement
 clears old custom ranges, updates the first-run font metadata and preserves the

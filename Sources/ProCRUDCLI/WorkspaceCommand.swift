@@ -4,15 +4,15 @@ import ProCRUDCore
 
 struct WorkspaceCommand: ParsableCommand {
 	static let configuration = CommandConfiguration(
-		commandName: "workspace", abstract: "Inspect, export, and apply supported local edits to an explicitly selected ProPresenter workspace.",
-		discussion: "Keep ProPresenter closed during local edits. Your background Workspaces service and its Snapshots child can stay running.",
-		subcommands: [WorkspaceExportDependencies.self, WorkspacePlanningCenterSequence.self, WorkspaceArrangementReferences.self, WorkspaceApply.self, WorkspaceInspect.self, WorkspaceInventory.self, WorkspaceContents.self, WorkspaceConfiguration.self, WorkspaceMedia.self, WorkspaceExport.self, WorkspaceExportPlaylist.self, WorkspaceSetCopyrightTitle.self, WorkspaceSetSlideNotes.self, WorkspaceSetText.self, WorkspaceMoveCue.self, WorkspaceTransferCue.self, WorkspaceRenameCueGroup.self, WorkspaceSetArrangementGroups.self, WorkspaceDump.self, WorkspaceDiscover.self],
+		commandName: "workspace", abstract: "Inspect, export, and apply supported offline edits to an explicitly selected ProPresenter workspace.",
+		discussion: "Keep ProPresenter closed during edits. Your background Workspaces service and its Snapshots child can stay running. The registry identifies Cloud workspaces automatically. Open the edited Cloud workspace in ProPresenter afterward to sync.",
+		subcommands: [WorkspaceExportDependencies.self, WorkspacePlanningCenterSequence.self, WorkspaceArrangementReferences.self, WorkspaceApply.self, WorkspaceInspect.self, WorkspaceInventory.self, WorkspaceContents.self, WorkspaceConfiguration.self, WorkspaceMedia.self, WorkspaceExport.self, WorkspaceExportPlaylist.self, WorkspaceSetCopyrightTitle.self, WorkspaceSetSlideNotes.self, WorkspaceSetText.self, WorkspaceMoveCue.self, WorkspaceTransferCue.self, WorkspaceRenameCueGroup.self, WorkspaceSetArrangementGroups.self, WorkspaceDump.self, WorkspaceDiscover.self, WorkspaceSyncStatus.self],
 	)
 }
 
 struct WorkspaceMoveCue: ParsableCommand {
 	static let configuration = CommandConfiguration(commandName: "move-cue", abstract: "Move an existing native cue after another cue in the same group. Keep ProPresenter closed during the write.")
-	@Argument(help: "Exact registered local native workspace root.") var input: String
+	@Argument(help: "Exact registered native workspace root.") var input: String
 	@Option(help: "Shared Presentation stream UUID.") var stream: String
 	@Option(help: "Cue UUID from workspace contents.") var cue: String
 	@Option(help: "Anchor cue UUID in the same group.") var after: String
@@ -38,8 +38,8 @@ struct WorkspaceMoveCue: ParsableCommand {
 }
 
 struct WorkspaceSetSlideNotes: ParsableCommand {
-	static let configuration = CommandConfiguration(commandName: "set-slide-notes", abstract: "Set native local Slide Notes by exact slide-action UUID. Keep ProPresenter closed during the write.")
-	@Argument(help: "Exact registered local native workspace root.") var input: String
+	static let configuration = CommandConfiguration(commandName: "set-slide-notes", abstract: "Set native Slide Notes by exact slide-action UUID. Keep ProPresenter closed during the write.")
+	@Argument(help: "Exact registered native workspace root.") var input: String
 	@Option(help: "Shared Presentation stream UUID.") var stream: String
 	@Option(help: "Exact Presentation slide-action UUID from workspace export/dump.") var action: String
 	@Option(help: "Exact local registry-v1.sqlite3 path.") var registry: String
@@ -92,11 +92,11 @@ struct WorkspaceExportPlaylist: ParsableCommand {
 struct WorkspaceSetCopyrightTitle: ParsableCommand {
 	static let configuration = CommandConfiguration(
 		commandName: "set-copyright-title",
-		abstract: "Set a native local Presentation's CCLI song title atomically. Keep ProPresenter closed during the write.",
+		abstract: "Set a native Presentation's CCLI song title atomically. Keep ProPresenter closed during the write.",
 	)
-	@Argument(help: "Exact registered local native workspace root.") var input: String
+	@Argument(help: "Exact registered native workspace root.") var input: String
 	@Option(help: "Exact shared Presentation stream UUID from workspace inventory.") var stream: String
-	@Option(help: "Exact registry-v1.sqlite3 path containing this local workspace registration.") var registry: String
+	@Option(help: "Exact local registry-v1.sqlite3 path.") var registry: String
 	@Option(help: "CCLI song title; an empty string clears the title.") var title: String
 
 	func validate() throws {

@@ -4,7 +4,7 @@ import ProCRUDCore
 
 struct WorkspaceSetText: ParsableCommand {
 	static let configuration = CommandConfiguration(commandName: "set-text", abstract: "Replace a native slide element's plain text or RTF. Keep ProPresenter closed during the write.")
-	@Argument(help: "Exact registered local native workspace root.") var input: String
+	@Argument(help: "Exact registered native workspace root.") var input: String
 	@Option(help: "Shared Presentation stream UUID.") var stream: String
 	@Option(help: "Exact Presentation slide-action UUID.") var action: String
 	@Option(help: "Exact element UUID within the slide action.") var element: String
