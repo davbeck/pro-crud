@@ -88,17 +88,6 @@ to get started.
 See [the format reference](Docs/Format/README.md) for the documented protobuf roots,
 archive layouts, and path semantics.
 
-## Requirements
-
-- macOS 26 or newer
-- A Swift 6.3 or newer toolchain with the macOS 26 SDK, such as an Xcode release
-  that includes Swift 6.3
-
-The release downloads contain a universal binary for Apple silicon and Intel
-Macs. ThinkUltimate LLC signs the binary and installer package, and Apple
-notarizes both. The installer includes a stapled ticket for offline Gatekeeper
-verification.
-
 ## Installation
 
 1. [Download pro-crud for macOS](https://github.com/davbeck/pro-crud/releases/download/v0.5.0/pro-crud-0.5.0-macos-universal.pkg).
@@ -136,45 +125,6 @@ pro-crud --version
 pro-crud skill install --force
 ```
 
-To build and install the current source instead:
-
-```sh
-git clone https://github.com/davbeck/pro-crud.git
-cd pro-crud
-cp .env.example .env
-```
-
-For OAuth sign-in, set `PLANNING_CENTER_CLIENT_ID` in `.env` to a public Planning
-Center OAuth application's client ID. Register
-`http://127.0.0.1:49173/oauth/callback` as its callback. SecretsManager generates
-the compiled configuration; `.env` is ignored by Git. No client secret is used.
-Keep the `PLANNING_CENTER_CLIENT_ID` declaration from `.env.example`; an empty
-value builds with personal access token support. A missing `.env` or declaration
-is a build configuration error.
-SecretsManager embeds all exported `.env` values. Supply personal access tokens
-at runtime through the login prompt or environment, rather than exporting them
-in this build configuration.
-
-Then build and install:
-
-```sh
-swift build -c release
-sudo install -m 755 \
-  "$(swift build -c release --show-bin-path)/pro-crud" \
-  /usr/local/bin/pro-crud
-sudo /bin/rm -rf -- \
-  /usr/local/bin/ProCRUD_ProCRUDCore.bundle \
-  /usr/local/bin/ProCRUD_ProCRUDCLI.bundle \
-  /usr/local/bin/ProCRUD_ProCRUDResources.bundle
-sudo ditto \
-  "$(swift build -c release --show-bin-path)/ProCRUD_ProCRUDCore.bundle" \
-  /usr/local/bin/ProCRUD_ProCRUDCore.bundle
-sudo ditto \
-  "$(swift build -c release --show-bin-path)/ProCRUD_ProCRUDCLI.bundle" \
-  /usr/local/bin/ProCRUD_ProCRUDCLI.bundle
-pro-crud skill install --force
-```
-
 Keep `pro-crud`, `ProCRUD_ProCRUDCore.bundle`, and
 `ProCRUD_ProCRUDCLI.bundle` in the same directory. The executable resolves its
 schema from the Core bundle and its documentation and skills from the CLI
@@ -183,30 +133,6 @@ copying the new ones so resources deleted by the release do not linger. The
 commands above also remove the obsolete combined bundle used by earlier builds.
 
 ## Quick start
-
-### Planning Center Services
-
-```sh
-pro-crud planning-center login
-# Or: pro-crud planning-center login --personal-access-token
-pro-crud planning-center list songs --title 'Amazing Grace'
-pro-crud planning-center list arrangements --song 789
-pro-crud planning-center attachments upload 'Amazing Grace.pro' \
-  --song 789 --arrangement 234 --dry-run
-```
-
-For a sermon, announcement, or other plan item, use an exact item destination:
-
-```sh
-pro-crud planning-center attachments upload 'Sermon.pro' \
-  --service-type 123 --plan 456 --item 567 --dry-run
-```
-
-Upload creates an attachment on the specified arrangement or plan item for
-ProPresenter's Planning Center integration to discover. See the
-[authentication and transfer guide](skills/pro-crud/references/planning-center-api.md)
-for uploads, downloads, Keychain storage, and integration settings. These commands
-do not control a running ProPresenter instance or synchronize slide media.
 
 ### Commands
 
@@ -222,7 +148,7 @@ The main commands are:
 | `validate`          | Check document structure, rendering, and media integrity   |
 | `docs`              | Print or export the bundled format and protobuf references |
 | `skill install`     | Link the bundled agent skills into supported agents        |
-| `planning-center`   | Authenticate, find Services IDs, and transfer attachments |
+| `planning-center`   | Authenticate, find Services IDs, and transfer attachments  |
 
 Inspect a document as text or semantic JSON, or print its known-schema protobuf JSON:
 
@@ -546,13 +472,33 @@ pro-crud skill install
 pro-crud skill install --agent codex --agent cursor
 ```
 
+### Planning Center Services
+
+```sh
+pro-crud planning-center login
+# Or: pro-crud planning-center login --personal-access-token
+pro-crud planning-center list songs --title 'Amazing Grace'
+pro-crud planning-center list arrangements --song 789
+pro-crud planning-center attachments upload 'Amazing Grace.pro' \
+  --song 789 --arrangement 234 --dry-run
+```
+
+For a sermon, announcement, or other plan item, use an exact item destination:
+
+```sh
+pro-crud planning-center attachments upload 'Sermon.pro' \
+  --service-type 123 --plan 456 --item 567 --dry-run
+```
+
+Upload creates an attachment on the specified arrangement or plan item for
+ProPresenter's Planning Center integration to discover. See the
+[authentication and transfer guide](skills/pro-crud/references/planning-center-api.md)
+for uploads, downloads, Keychain storage, and integration settings. These commands
+do not control a running ProPresenter instance or synchronize slide media.
+
 ## License
 
 `pro-crud` is available under the [MIT License](LICENSE).
-
-Native workspace inspection uses the official [Loro Swift binding](https://github.com/loro-dev/loro-swift)
-and its [MIT license](https://github.com/loro-dev/loro-swift/blob/1.13.3/LICENSE).
-The pinned binary includes macOS arm64 and x86_64 slices. SQLite is supplied by macOS.
 
 The vendored ProPresenter Protocol Buffer definitions retain their upstream
 [MIT license and attribution](Vendor/ProPresenter7Proto/LICENSE).
