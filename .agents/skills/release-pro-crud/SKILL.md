@@ -160,24 +160,15 @@ Preserve the repository's lightweight-tag convention:
 git tag v<version>
 ```
 
-Confirm that `v<version>^{commit}` equals `HEAD`, then build the signed and notarized universal archive and installer:
+Confirm that `v<version>^{commit}` equals `HEAD`. Use a Mac with Xcode and XcodeGen installed, signed in to Xcode with access to ThinkUltimate LLC (team `7TR2B85D62`). The Developer ID Application and Developer ID Installer identities must be available in the login Keychain. Use Xcode's existing account for notarization. If macOS prompts for signing access, let the user approve it in Keychain.
 
 ```sh
-CODESIGN_IDENTITY='Developer ID Application: ThinkUltimate LLC (7TR2B85D62)' \
-INSTALLER_IDENTITY='Developer ID Installer: ThinkUltimate LLC (7TR2B85D62)' \
-NOTARYTOOL_PROFILE='pro-crud-notary' \
-  bin/build-release
+bin/build-release
 ```
 
-Require the ThinkUltimate LLC Developer ID Application and Developer ID Installer certificates and the `pro-crud-notary` Keychain profile. If the profile is missing, ask the user to provision it once with an app-specific password; never request or handle that password:
+The script signs the universal CLI and installer and uses XcodeGen to stage a macOS installer app containing the signed package and zipped CLI. Xcode's Developer ID workflow requires an app archive. The script uploads it once with `xcodebuild -exportArchive` and waits for `-exportNotarizedApp` to succeed. If Xcode reports that Apple is still processing the upload, let the script finish. For a signing or account error, check the selected team in Xcode Settings → Accounts and the relevant signing identity.
 
-```sh
-xcrun notarytool store-credentials pro-crud-notary \
-  --apple-id '<apple-id>' \
-  --team-id 7TR2B85D62
-```
-
-Let `bin/build-release` enforce the clean tagged `HEAD`, universal architectures, hardened runtime, secure timestamps, code and installer identities, binary version, package contents, two accepted notarizations without issues, stapling, and Gatekeeper assessment.
+The script checks the exported payloads against the originals, verifies notarization for both CLI architectures, staples and validates the installer ticket, and runs Gatekeeper before calculating checksums. The temporary app, ZIP, and Xcode archive are build intermediates.
 
 Require these exact ignored artifacts in `dist/`:
 

@@ -6,6 +6,7 @@ ProPresenter is presentations software, primarily designed for use in churches. 
 - `planning-center` commands use the public Planning Center Services API for authentication, discovery, and attachment transfer. Keep that client in `PlanningCenterKit`, independent of document parsing and the local ProPresenter API skill.
 - The CLI embeds and installs two independent agent skills: `pro-crud` for document workflows and `propresenter-api` for the official API. They are included together because file preparation and live control are often used alongside each other.
 - `.agents/skills/propresenter-computer-use` and `.agents/skills/release-pro-crud` are project-only contributor skills. Keep them outside `skills/` so they are not embedded or installed by the CLI.
+- For releases, follow [release-pro-crud](.agents/skills/release-pro-crud/SKILL.md). Run `bin/build-release` with the ThinkUltimate LLC account signed in to Xcode for Developer ID distribution.
 - Keep the `propresenter-api` skill self-contained and grounded in official API documentation. It must not depend on or refer to `pro-crud` or this repository.
 
 ### Fixtures and rendering tests

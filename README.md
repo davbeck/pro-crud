@@ -95,8 +95,9 @@ archive layouts, and path semantics.
   that includes Swift 6.3
 
 The release downloads contain a universal binary for Apple silicon and Intel
-Macs. The binary and installer package are signed by ThinkUltimate LLC,
-notarized by Apple, and stapled for offline Gatekeeper verification.
+Macs. ThinkUltimate LLC signs the binary and installer package, and Apple
+notarizes both. The installer includes a stapled ticket for offline Gatekeeper
+verification.
 
 ## Installation
 

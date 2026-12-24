@@ -25,26 +25,10 @@ if [[ "$tag_commit" != "$head_commit" ]]; then
 	exit 1
 fi
 
-codesign_identity="${CODESIGN_IDENTITY:-}"
-if [[ -z "$codesign_identity" ]]; then
-	echo "CODESIGN_IDENTITY must name the Developer ID Application certificate." >&2
-	exit 1
-fi
-
-installer_identity="${INSTALLER_IDENTITY:-}"
-if [[ -z "$installer_identity" ]]; then
-	echo "INSTALLER_IDENTITY must name the Developer ID Installer certificate." >&2
-	exit 1
-fi
-
-notarytool_profile="${NOTARYTOOL_PROFILE:-}"
-if [[ -z "$notarytool_profile" ]]; then
-	echo "NOTARYTOOL_PROFILE must name a notarytool Keychain profile." >&2
-	exit 1
-fi
-
 release_team_identifier="7TR2B85D62"
 expected_installer_authority="Developer ID Installer: ThinkUltimate LLC ($release_team_identifier)"
+codesign_identity="${CODESIGN_IDENTITY:-Developer ID Application: ThinkUltimate LLC ($release_team_identifier)}"
+installer_identity="${INSTALLER_IDENTITY:-$expected_installer_authority}"
 signing_identities=$(security find-identity -v -p codesigning)
 if [[ "$signing_identities" != *"\"$codesign_identity\""* ]]; then
 	echo "Could not find the code-signing identity: $codesign_identity" >&2
@@ -56,10 +40,8 @@ if [[ "$installer_identities" != *"\"$installer_identity\""* ]]; then
 	exit 1
 fi
 
-if ! xcrun notarytool history \
-	--keychain-profile "$notarytool_profile" \
-	--output-format json >/dev/null; then
-	echo "Could not use notarytool Keychain profile: $notarytool_profile" >&2
+if ! command -v xcodegen >/dev/null; then
+	echo "Install XcodeGen to build the Developer ID archive." >&2
 	exit 1
 fi
 
@@ -100,65 +82,6 @@ archive_checksum="$archive.sha256"
 package="$staging_root/$product_name.pkg"
 package_checksum="$package.sha256"
 mkdir -p "$staging_directory"
-
-last_notarization_id=""
-notarize() {
-	local submission="$1"
-	local label="$2"
-	local result_name="$3"
-	local result="$staging_root/$result_name-result.json"
-	local log="$staging_root/$result_name-log.json"
-	local status
-	local submission_id
-	local issue_count
-
-	if ! xcrun notarytool submit "$submission" \
-		--keychain-profile "$notarytool_profile" \
-		--wait \
-		--output-format json >"$result"; then
-		echo "$label notarization submission failed." >&2
-		cat "$result" >&2
-		if submission_id=$(plutil -extract id raw -o - "$result" 2>/dev/null); then
-			xcrun notarytool log \
-				--keychain-profile "$notarytool_profile" \
-				"$submission_id" "$log" || true
-			if [[ -f "$log" ]]; then
-				cat "$log" >&2
-			fi
-		fi
-		exit 1
-	fi
-
-	status=$(plutil -extract status raw -o - "$result")
-	submission_id=$(plutil -extract id raw -o - "$result")
-	if [[ "$status" != "Accepted" ]]; then
-		echo "$label notarization finished with status: $status" >&2
-		xcrun notarytool log \
-			--keychain-profile "$notarytool_profile" \
-			"$submission_id" "$log" || true
-		if [[ -f "$log" ]]; then
-			cat "$log" >&2
-		fi
-		exit 1
-	fi
-
-	xcrun notarytool log \
-		--keychain-profile "$notarytool_profile" \
-		"$submission_id" "$log"
-	if [[ "$(plutil -extract status raw -o - "$log")" != "Accepted" ]]; then
-		echo "The $label notarization log did not report an accepted submission." >&2
-		exit 1
-	fi
-	issue_count=$(plutil -extract issues raw -o - "$log" 2>/dev/null || echo 0)
-	if [[ "$issue_count" != "0" ]]; then
-		echo "The accepted $label notarization contains issues:" >&2
-		cat "$log" >&2
-		exit 1
-	fi
-
-	last_notarization_id="$submission_id"
-	echo "$label notarization accepted: $submission_id"
-}
 
 arm_triple="arm64-apple-macosx26.0"
 intel_triple="x86_64-apple-macosx26.0"
@@ -349,11 +272,6 @@ for skill_name in "${skill_names[@]}"; do
 	fi
 done
 
-notarization_archive="$staging_root/$product_name-notarization.zip"
-ditto -c -k --keepParent "$binary" "$notarization_archive"
-notarize "$notarization_archive" "Binary" "binary-notarization"
-binary_notarization_id="$last_notarization_id"
-
 package_payload="$staging_root/package-root"
 package_binary_directory="$package_payload/usr/local/bin"
 package_license_directory="$package_payload/usr/local/share/doc/pro-crud"
@@ -485,8 +403,47 @@ if [[ -n "$appledouble_entry" ]]; then
 	exit 1
 fi
 
-notarize "$package" "Installer package" "package-notarization"
-package_notarization_id="$last_notarization_id"
+# Xcode distributes a macOS app archive. Include both signed payloads as
+# resources so the same submission covers the standalone CLI and installer.
+distribution="$staging_root/DeveloperID"
+xcarchive="$distribution/ProCRUDInstaller.xcarchive"
+export_options="$distribution/ExportOptions.plist"
+export_path="$distribution/notarized"
+mkdir "$distribution"
+cp Packaging/ProCRUDInstaller/{project.yml,main.swift} "$distribution/"
+cp "$package" "$distribution/pro-crud.pkg"
+ditto -c -k --keepParent "$binary" "$distribution/pro-crud.zip"
+xcodegen generate --spec "$distribution/project.yml"
+xcodebuild -quiet archive \
+	-project "$distribution/ProCRUDInstaller.xcodeproj" \
+	-scheme ProCRUDInstaller -configuration Release -destination 'generic/platform=macOS' \
+	-archivePath "$xcarchive" -derivedDataPath "$distribution/build" \
+	DEVELOPMENT_TEAM="$release_team_identifier" CODE_SIGN_IDENTITY="$codesign_identity" \
+	MARKETING_VERSION="$version"
+
+plutil -create xml1 "$export_options"
+plutil -insert method -string developer-id "$export_options"
+plutil -insert destination -string upload "$export_options"
+plutil -insert teamID -string "$release_team_identifier" "$export_options"
+plutil -insert signingStyle -string manual "$export_options"
+plutil -insert signingCertificate -string "Developer ID Application" "$export_options"
+xcodebuild -exportArchive -archivePath "$xcarchive" -exportOptionsPlist "$export_options" \
+	-exportPath "$distribution/upload" -allowProvisioningUpdates
+
+# Retry the export only while Apple is processing this upload.
+until export_result=$(xcodebuild -exportNotarizedApp -archivePath "$xcarchive" -exportPath "$export_path" 2>&1); do
+	if [[ "$export_result" != *"is processing and not ready for distribution"* ]]; then
+		echo "$export_result" >&2
+		exit 1
+	fi
+	echo "Apple is processing the Developer ID submission. Checking again in 30 seconds."
+	sleep 30
+done
+
+resources="$export_path/ProCRUDInstaller.app/Contents/Resources"
+cmp "$package" "$resources/pro-crud.pkg"
+cmp "$distribution/pro-crud.zip" "$resources/pro-crud.zip"
+codesign --verify --strict --all-architectures --check-notarization -R='notarized' "$binary"
 xcrun stapler staple "$package"
 xcrun stapler validate "$package"
 pkgutil --check-signature "$package"
@@ -520,8 +477,6 @@ mv "$package" "$published_package"
 mv "$package_checksum" "$published_package_checksum"
 publication_complete=true
 
-echo "Binary notarization accepted: $binary_notarization_id"
-echo "Installer package notarization accepted: $package_notarization_id"
 echo "Created $published_archive"
 echo "Created $published_archive_checksum"
 echo "Created $published_package"

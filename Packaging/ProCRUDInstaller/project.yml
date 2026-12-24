@@ -1,0 +1,23 @@
+name: ProCRUDInstaller
+targets:
+  ProCRUDInstaller:
+    type: application
+    platform: macOS
+    deploymentTarget: "26.0"
+    sources:
+      - main.swift
+      - path: pro-crud.pkg
+        buildPhase: resources
+      - path: pro-crud.zip
+        buildPhase: resources
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.thinkultimate.pro-crud.installer
+      GENERATE_INFOPLIST_FILE: YES
+      INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
+      CURRENT_PROJECT_VERSION: 1
+      CODE_SIGN_STYLE: Manual
+      CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO
+      ENABLE_HARDENED_RUNTIME: YES
+      ENABLE_APP_SANDBOX: NO
+      SWIFT_VERSION: "6.0"
+    scheme: {}
