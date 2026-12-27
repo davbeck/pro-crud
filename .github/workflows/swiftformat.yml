@@ -29,8 +29,16 @@ jobs:
       - name: Configure build environment
         run: cp .env.example .env
 
+      - uses: actions/cache@v6
+        with:
+          path: .build/swiftformat.cache
+          key: swiftformat-${{ github.sha }}
+          restore-keys: swiftformat-
+
+      # SwiftFormat 0.62.1 processes files sequentially in verbose mode,
+      # reducing contention within each rule's wall-clock timeout on cold runs.
       - name: Format Swift
-        run: bin/format
+        run: bin/format --verbose --cache "$GITHUB_WORKSPACE/.build/swiftformat.cache"
 
       - uses: stefanzweifel/git-auto-commit-action@v7
         id: commit

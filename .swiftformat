@@ -124,6 +124,5 @@
 --xcode-indentation disabled
 --xctest-symbols 
 --yoda-swap always
-# This package has no SwiftUI views, and redundantSwiftUIGroup can time out on CI.
---disable andOperator,blankLinesBetweenChainedFunctions,conditionalAssignment,redundantRawValues,redundantSelf,redundantSwiftUIGroup,swiftTestingTestCaseNames,unusedArguments
+--disable andOperator,blankLinesBetweenChainedFunctions,conditionalAssignment,redundantRawValues,redundantSelf,swiftTestingTestCaseNames,unusedArguments
 --enable isEmpty
