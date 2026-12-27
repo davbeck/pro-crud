@@ -7,8 +7,15 @@ enum DumpTextFormatter {
 			"Kind: \(report.kind)",
 			"Source: \(report.source.type) \(report.source.path)",
 		]
-		for issue in report.compatibility.issues {
-			lines.append("\(issue.severity.rawValue.capitalized) [\(issue.feature)] \(issue.componentPath): \(issue.message)")
+		if let streamID = report.source.streamID {
+			lines.append("Shared stream: \(streamID)")
+			if !report.compatibility.issues.isEmpty {
+				lines.append("See --format json for file interchange diagnostics. Native edits check each operation separately.")
+			}
+		} else {
+			for issue in report.compatibility.issues {
+				lines.append("\(issue.severity.rawValue.capitalized) [\(issue.feature)] \(issue.componentPath): \(issue.message)")
+			}
 		}
 		if let presentation = report.presentation {
 			append(presentation, to: &lines)

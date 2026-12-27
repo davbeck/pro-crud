@@ -1,15 +1,27 @@
 # Top-Level ProPresenter File Formats
 
-ProPresenter 21 stores editable library documents as raw protobuf files.
-ProPresenter 22 beta build 369098875 uses a native SQLite/Loro workspace store;
-its Presentation, Presentation Bundle, Playlist, Theme, and Legacy Workspace
-exports use protobuf interchange documents. Support for an interchange document
-does not imply support for the native workspace store.
+ProPresenter 22.x native workspaces use SQLite and Loro. `pro-crud` reads
+schema-9 workspaces and [edits supported documents directly](#offline-native-edits)
+in registered local and Cloud workspaces. No export or import is required.
+Legacy workspaces and interchange files use protobuf documents.
 
 Run `pro-crud workspace inspect /exact/workspace/root` to report storage
 evidence, supported operations, and Legacy Workspace export manifest counts.
-Discovery does not consult the running app or silently select a preserved old
-workspace. An explicitly selected legacy workspace remains usable.
+Choose the exact root before writing. Discovery does not select a workspace.
+
+- `native-loro-sqlite` identifies a native store even when legacy files remain.
+  Inspection checks the database schema and stream records. A `nativeStoreError`
+  leaves only storage inspection available. `native-document-write-offline`
+  describes support for that storage format. Each write still checks the
+  registration, running processes, sync state and selected operation.
+- `legacy-protobuf` identifies the [file layout](#legacy-workspace-layout).
+  An earlier version such as ProPresenter 21 may still use this workspace
+  directly, or it may be awaiting migration. The layout alone establishes
+  neither export provenance nor which version last used it.
+- `legacy-export` identifies a workspace with a Legacy Workspace export
+  manifest. `expanded-export` identifies an extracted export with a manifest
+  but without the workspace layout. An export and its source are independent,
+  as are a retained pre-migration workspace and its migrated counterpart.
 
 Native workspaces contain `DocumentStore/workspace-v1.sqlite3` and storage/ID
 markers. `workspace inventory ROOT` captures a consistent read-only SQLite
@@ -47,6 +59,11 @@ times. Inspection does not migrate, repair, or write the source database. An
 incomplete WAL/shared-memory pair requires a coherent SQLite backup or native
 open before inspection.
 Other database schemas and storage markers are rejected explicitly.
+
+## Optional transfers
+
+Use the following commands to produce separate files for transfer.
+They leave the source workspace unchanged.
 `workspace inventory ROOT --projections` checks native Presentation, Theme and
 playlist protobuf views. Playlist views preserve the shared tree and matching
 client node expansion state separately. Export one playlist with its portable
@@ -105,25 +122,36 @@ ProPresenter can rebuild canvas dimensions from its local display bindings durin
 import. Active Theme scroller forms beyond the qualified inactive left-scrolling
 representation remain explicit errors.
 
-General native document edits and strict media validation require their native
-adapters. Render a supported shared Presentation directly with
+## Offline native edits
+
+Use `workspace discover --registry PATH` to match the exact registered root
+and `localID` with the `workspaceID` from `workspace inspect ROOT`. On macOS
+the usual path is
+`~/Library/Application Support/RenewedVision/ProPresenter/Workspaces/registry-v1.sqlite3`.
+Find a shared stream's `documentID` (`scope` 0) with `workspace inventory ROOT`.
+Use `workspace contents ROOT` for library membership, cue and arrangement
+order, and playlist trees.
+
+`pro-crud dump ROOT --native-stream UUID --format json` reads a supported
+shared Presentation, Theme or playlist directly. The semantic report
+identifies the root and `source.streamID`. Use the UUIDs of the actions,
+elements, templates or playlist nodes within that stream for edits.
+`--path` narrows the report to one component. The compatibility report
+describes interchange files only. The protobuf view omits native history
+and cannot replace a stream. Use `workspace dump` for native diagnostics,
+including separate client state.
+
+Quit ProPresenter and keep it closed until the write finishes. Your background
+Workspaces service and its Snapshots child can stay running. Other ProPresenter
+writers block the edit. Direct MediaStore changes remain unsupported.
+
+After a write, check the receipts and read the same stream again.
+Preview a supported shared Presentation with
 `render ROOT --native-stream UUID --output SEPARATE_PATH`. The native reader
 resolves order and builds from one consistent snapshot. Native schema-1 local
 images/video thumbnails use exact selected-source locators; unsupported native
 media/features and missing assets fail before replacing output. See
-[RenderingBehavior.md](RenderingBehavior.md) for the static preview limits. The qualified local metadata
-operation below and media-free native Look previews have separate support. Use **File → Export → Legacy
-Workspace** or export an individual bundle in ProPresenter, then select the
-exported documents. A Legacy Workspace export is a point-in-time snapshot;
-later native edits do not update it. The preserved `UserWorkspaces` copy is a
-separate branch of content and writing there does not update the native store.
-
-## Offline native edits
-
-Select a registered schema-9 workspace by exact root and registry. Quit
-ProPresenter and keep it closed until the command finishes. Your background
-Workspaces service and its Snapshots child can stay running. Other ProPresenter
-writers block the edit. Direct MediaStore changes remain unsupported.
+[RenderingBehavior.md](RenderingBehavior.md) for the static preview limits.
 
 Local and Cloud edits use the same commands. Each write reads the Cloud ID
 from the selected workspace registration. If you convert a workspace to Cloud,
@@ -184,8 +212,8 @@ pro-crud workspace set-slide-notes /exact/native/root \
   --registry /exact/path/registry-v1.sqlite3 --text 'Slide notes'
 ```
 
-Select the action UUID from a supported `workspace export` or native diagnostic
-`workspace dump`. This edits the selected slide's notes, separate from the
+Select the slide action's `uuid` under `presentation.cues[].actions[]` in
+the semantic dump. This edits the selected slide's notes, separate from the
 Presentation's plain metadata `notes` field. Use `--rtf FILE` instead of `--text`
 for complete rich-text replacement. Plain text retains the first existing
 character's formatting; new notes use Helvetica Neue at 24 points (system font
@@ -233,9 +261,10 @@ ROOT --stream UUID --arrangement ARRANGEMENT_UUID --group GROUP_UUID
 occurrence, including repeats, or use `--clear` for an empty arrangement.
 Existing occurrence identities are reused during moves; the arrangement's name,
 identity and selected state are preserved. These commands use the same local
-transaction rules. Other native edits still use native export/import.
+transaction rules.
 
-Apply supported edits across existing native Presentations atomically with:
+Use one command to apply supported edits across existing native Presentations,
+Themes and playlists atomically.
 
 ```sh
 pro-crud workspace apply /exact/native/root --file native-edits.json \
@@ -254,7 +283,7 @@ For example, `native-edits.json` can contain:
 }
 ```
 
-Use actual UUIDs from workspace inspection. Manifest operations run in order
+Use actual UUIDs from inventory, contents and the semantic dump. Manifest operations run in order
 within each shared document and share one Loro commit; all changed streams
 and receipts publish in one transaction. Presentation definitions prepare before
 local playlist links, so an arrangement created in this batch can be selected by
@@ -453,7 +482,7 @@ collision receives a numeric suffix.
 
 ## Legacy Workspace Layout
 
-A ProPresenter user workspace is organized around these top-level folders:
+A legacy ProPresenter workspace uses these top-level folders.
 
 ```text
 Configuration/

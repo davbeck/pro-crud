@@ -8,7 +8,7 @@ struct NativeWriteRegistration {
 	let cloud: NativeCloudWorkspace?
 
 	init(root: URL, registry: URL) throws {
-		let inspection = try WorkspaceInspector.inspect(root)
+		let inspection = try WorkspaceInspector.detectStorage(root)
 		let entries = try WorkspaceRegistry.read(from: registry).filter { URL(fileURLWithPath: $0.root).resolvingSymlinksInPath() == root }
 		guard inspection.storage == .nativeLoro, inspection.storageMarker == "sqlite-v1",
 		      let workspaceID = inspection.workspaceID.flatMap(UUID.init(uuidString:)),

@@ -83,7 +83,7 @@ public enum NativeLocalWorkspaceWriter {
 	private static func withOfflineWorkspace<T>(to root: URL, registry: URL, localOnly: Bool, body: (NativeWorkspaceSnapshot, NativeWriteRegistration) throws -> T) throws -> T {
 		try requireStoppedWriters()
 		let root = root.resolvingSymlinksInPath()
-		let inspection = try WorkspaceInspector.inspect(root)
+		let inspection = try WorkspaceInspector.detectStorage(root)
 		guard inspection.storage == .nativeLoro, inspection.storageMarker == "sqlite-v1" else { throw NativeWriteError.notRegisteredLocalWorkspace }
 		let registryContext = try NativeTransactionDatabase(url: registry)
 		_ = try registryContext.query("PRAGMA user_version") { sqlite3_column_int64($0, 0) }

@@ -47,7 +47,7 @@ public enum LookResolver {
 		screen screenSelector: String,
 	) throws -> LookTemplateSelection {
 		if (try? input.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true {
-			let inspection = try WorkspaceInspector.inspect(input)
+			let inspection = try WorkspaceInspector.detectStorage(input)
 			if inspection.storage == .nativeLoro, inspection.storageMarker == "sqlite-v1" {
 				return try resolve(snapshot: NativeWorkspaceSnapshot.read(from: input), look: lookSelector, screen: screenSelector)
 			}

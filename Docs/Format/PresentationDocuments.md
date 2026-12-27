@@ -1,6 +1,9 @@
 # Presentation Documents
 
-Presentation documents are raw protobuf files whose root message is `rv.data.Presentation`. They appear as `*.pro` files in libraries and as root entries inside `.probundle` and `.proPlaylist` archives.
+In legacy libraries and interchange archives, Presentations are `.pro`
+files with the protobuf root `rv.data.Presentation`. In ProPresenter 22.x
+native workspaces, select the shared Presentation stream for
+[direct inspection and editing](TopLevelFileFormats.md#offline-native-edits).
 
 ## Object Graph
 
@@ -519,7 +522,9 @@ those faces and verify the result in ProPresenter before delivery.
 For a registered native 22 workspace, use `workspace set-text ROOT
 --stream PRESENTATION_UUID --action SLIDE_ACTION_UUID --element ELEMENT_UUID
 --registry PATH` with exactly one of `--text TEXT` or `--rtf FILE`. Select the
-slide action and element by UUID. Keep ProPresenter closed during the write.
+slide action and element from `dump ROOT --native-stream PRESENTATION_UUID
+--format json`. Use the action's `uuid` under `presentation.cues[].actions[]`
+and its target `slide.elements[].uuid`. Keep ProPresenter closed during the write.
 The background Workspaces service and its Snapshots child can stay running.
 For Cloud workspaces, follow the
 [offline sync checks](TopLevelFileFormats.md#offline-native-edits).

@@ -65,6 +65,7 @@ public enum DocumentOrigin: Sendable, Equatable {
 	case raw(URL)
 	case archive(URL)
 	case workspace(URL)
+	case nativeWorkspace(URL, streamID: UUID)
 }
 
 public struct ProPresenterDocument: Sendable {

@@ -6,7 +6,7 @@ struct WorkspaceSetText: ParsableCommand {
 	static let configuration = CommandConfiguration(commandName: "set-text", abstract: "Replace a native slide element's plain text or RTF. Keep ProPresenter closed during the write.")
 	@Argument(help: "Exact registered native workspace root.") var input: String
 	@Option(help: "Shared Presentation stream UUID.") var stream: String
-	@Option(help: "Exact Presentation slide-action UUID.") var action: String
+	@Option(help: "Presentation slide-action UUID from dump ROOT --native-stream UUID.") var action: String
 	@Option(help: "Exact element UUID within the slide action.") var element: String
 	@Option(help: "Exact local registry-v1.sqlite3 path.") var registry: String
 	@Option(help: "Complete replacement plain text, using the element's existing default formatting.") var text: String?

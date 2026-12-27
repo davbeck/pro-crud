@@ -14,13 +14,33 @@ struct Dump: ParsableCommand {
 		abstract: "Print semantic authoring details or known-schema protobuf JSON for a ProPresenter document.",
 	)
 
-	@Argument(help: "Path to a raw document, workspace directory, or bundle.") var input: String
+	@Argument(help: "Path to a raw document, expanded archive, bundle, or native workspace root with --native-stream.") var input: String
+	@Option(help: "Shared Presentation, Theme, or playlist stream UUID from workspace inventory. Read the document directly to identify targets for workspace edits.") var nativeStream: String?
 	@Option(help: "Output format: text (default), json, or protobuf-json.") var format: Format = .text
 	@Option(help: "Component path to inspect.") var path: String?
 
 	func run() throws {
-		let document = try DocumentLoader.load(from: URL(fileURLWithPath: input))
-		try print(output(document: document))
+		try print(output())
+	}
+
+	func output() throws -> String {
+		let url = URL(fileURLWithPath: input)
+		guard let nativeStream else { return try output(document: DocumentLoader.load(from: url)) }
+		guard let id = UUID(uuidString: nativeStream) else { throw ValidationError("--native-stream requires a UUID.") }
+		let snapshot = try NativeWorkspaceSnapshot.read(from: url)
+		guard let stream = snapshot.streams.first(where: { $0.identity.documentID == id && $0.identity.scope == .shared }) else {
+			throw ValidationError("No shared native stream matches \(nativeStream).")
+		}
+		let payload: DocumentPayload
+		switch stream.identity.kind {
+		case "Presentation", "Theme":
+			payload = try stream.protobufProjection().payload()
+		case "PlaylistLibrary", "PlaylistMedia", "PlaylistAudio":
+			payload = try .playlist(NativePlaylistProjection(shared: stream).document)
+		default:
+			throw ValidationError("Use workspace dump for native \(stream.identity.kind) streams.")
+		}
+		return try output(document: .init(payload: payload, origin: .nativeWorkspace(snapshot.root, streamID: id)))
 	}
 
 	func output(document: ProPresenterDocument) throws -> String {

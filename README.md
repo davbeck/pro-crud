@@ -6,18 +6,15 @@ files.
 
 It works directly with documents on disk using a reverse-engineered implementation.
 
-ProPresenter 21 protobuf documents and selected ProPresenter 22 beta exports
-are supported. Run `pro-crud workspace inspect /exact/root` before choosing
-workspace paths. Native 22 SQLite/Loro inspection, supported static rendering
-(including local image/video files), media-free exports, and selected
-metadata/group/arrangement edits are available.
-Native edits commit atomically on disk in registered local and Cloud workspaces.
-Quit ProPresenter and keep it closed until the write finishes. Your background
-Workspaces service and its Snapshots child can stay running. The CLI detects
-Cloud workspaces from the registry and edits existing, fully synced documents.
-Open the edited Cloud workspace in ProPresenter to sync, then check each receipt
-with `workspace sync-status ROOT --operation UUID`.
-Other native workflows use ProPresenter's export/import path.
+You can [edit ProPresenter 22.x native workspaces directly](#edit-a-native-workspace)
+without exporting. Supported edits include slide text and notes, cue groups,
+arrangements, playlist items, and Theme templates. The CLI also edits raw
+ProPresenter 21 documents and supported interchange files.
+
+Run `pro-crud workspace inspect /exact/root` to identify storage. A legacy
+workspace may still be in use by an older ProPresenter version or awaiting
+migration. Choose the intended workspace and edit individual files there.
+Changes to a separate export or retained workspace stay in that copy.
 See the [storage compatibility reference](Docs/Format/TopLevelFileFormats.md).
 
 ProPresenter is a trademark of Renewed Vision, LLC. pro-crud is an independent, unofficial project and is not affiliated with, endorsed by, or supported by Renewed Vision.
@@ -142,13 +139,47 @@ The main commands are:
 | ------------------- | ---------------------------------------------------------- |
 | `create`            | Create presentations, themes, and playlists                |
 | `dump`              | Inspect semantic document structure or protobuf JSON       |
-| `edit`              | Perform structural, text, media, and JSON edits            |
+| `workspace`         | Inspect storage and edit native 22.x documents directly    |
+| `edit`              | Edit individual files and bundles                          |
 | `expand` / `bundle` | Convert between archives and extracted documents           |
 | `render`            | Produce images, PDF, or effective-rendering JSON           |
 | `validate`          | Check document structure, rendering, and media integrity   |
 | `docs`              | Print or export the bundled format and protobuf references |
 | `skill install`     | Link the bundled agent skills into supported agents        |
 | `planning-center`   | Authenticate, find Services IDs, and transfer attachments  |
+
+### Edit a native workspace
+
+Find the registered workspace and match its root and local ID to the
+inspection result. Replace `ROOT` with that exact path and `STREAM_UUID`
+with the shared Presentation's `documentID` from inventory (`scope` 0).
+
+```sh
+REGISTRY="$HOME/Library/Application Support/RenewedVision/ProPresenter/Workspaces/registry-v1.sqlite3"
+pro-crud workspace discover --registry "$REGISTRY"
+pro-crud workspace inspect ROOT
+pro-crud workspace inventory ROOT
+pro-crud dump ROOT --native-stream STREAM_UUID --format json
+```
+
+For example, to change slide text, find the slide action's `uuid` under
+`presentation.cues[].actions[]` and the text element's `uuid` under its
+`slide.elements[]`. Quit ProPresenter and keep it closed during the write.
+The background Workspaces service and its Snapshots child can stay running.
+
+```sh
+pro-crud workspace set-text ROOT --registry "$REGISTRY" --stream STREAM_UUID \
+  --action SLIDE_ACTION_UUID --element ELEMENT_UUID --text 'Welcome'
+pro-crud dump ROOT --native-stream STREAM_UUID --format json
+```
+
+Use [`workspace apply`](Docs/Format/TopLevelFileFormats.md#offline-native-edits)
+for atomic batches. Native edits require a registered schema-9 workspace.
+For Cloud workspaces, edit only existing, fully synced shared documents.
+Open the edited workspace in ProPresenter to sync, then check each receipt
+with `workspace sync-status ROOT --operation UUID`.
+
+### Work with files and bundles
 
 Inspect a document as text or semantic JSON, or print its known-schema protobuf JSON:
 

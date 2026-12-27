@@ -80,7 +80,7 @@ public struct NativeWorkspaceSnapshot: Sendable {
 	public let streams: [NativeWorkspaceStream]
 
 	static func openStore(at root: URL) throws -> (UUID, WorkspaceDatabase) {
-		let inspection = try WorkspaceInspector.inspect(root)
+		let inspection = try WorkspaceInspector.detectStorage(root)
 		guard inspection.storage == .nativeLoro, inspection.storageMarker == "sqlite-v1" else {
 			throw NativeWorkspaceError.unsupportedStorage(inspection.storageMarker ?? "missing workspace-storage-v1")
 		}

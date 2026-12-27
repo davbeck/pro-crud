@@ -4,9 +4,20 @@ import ProCRUDCore
 
 struct WorkspaceCommand: ParsableCommand {
 	static let configuration = CommandConfiguration(
-		commandName: "workspace", abstract: "Inspect, export, and apply supported offline edits to an explicitly selected ProPresenter workspace.",
-		discussion: "Keep ProPresenter closed during edits. Your background Workspaces service and its Snapshots child can stay running. The registry identifies Cloud workspaces automatically. Open the edited Cloud workspace in ProPresenter afterward to sync.",
-		subcommands: [WorkspaceExportDependencies.self, WorkspacePlanningCenterSequence.self, WorkspaceArrangementReferences.self, WorkspaceApply.self, WorkspaceInspect.self, WorkspaceInventory.self, WorkspaceContents.self, WorkspaceConfiguration.self, WorkspaceMedia.self, WorkspaceExport.self, WorkspaceExportPlaylist.self, WorkspaceSetCopyrightTitle.self, WorkspaceSetSlideNotes.self, WorkspaceSetText.self, WorkspaceMoveCue.self, WorkspaceTransferCue.self, WorkspaceRenameCueGroup.self, WorkspaceSetArrangementGroups.self, WorkspaceDump.self, WorkspaceDiscover.self, WorkspaceSyncStatus.self],
+		commandName: "workspace", abstract: "Inspect workspaces and edit native ProPresenter 22.x documents directly.",
+		discussion: """
+		Use workspace inspect ROOT to identify storage. For native storage, match ROOT and its local ID with workspace discover --registry PATH. Find shared document UUIDs with workspace inventory ROOT and edit targets with dump ROOT --native-stream UUID. Use workspace apply for batches. For legacy storage, use edit on individual document files.
+
+		Keep ProPresenter closed during edits. Your background Workspaces service and its Snapshots child can stay running. The registry identifies Cloud workspaces automatically. Open the edited Cloud workspace in ProPresenter afterward to sync.
+		""",
+		subcommands: [
+			WorkspaceDiscover.self, WorkspaceInspect.self, WorkspaceInventory.self, WorkspaceContents.self,
+			WorkspaceDump.self, WorkspaceConfiguration.self, WorkspaceMedia.self, WorkspaceArrangementReferences.self,
+			WorkspaceApply.self, WorkspaceSetText.self, WorkspaceSetSlideNotes.self, WorkspaceSetCopyrightTitle.self,
+			WorkspaceMoveCue.self, WorkspaceTransferCue.self, WorkspaceRenameCueGroup.self, WorkspaceSetArrangementGroups.self,
+			WorkspacePlanningCenterSequence.self, WorkspaceSyncStatus.self,
+			WorkspaceExport.self, WorkspaceExportPlaylist.self, WorkspaceExportDependencies.self,
+		],
 	)
 }
 
@@ -41,7 +52,7 @@ struct WorkspaceSetSlideNotes: ParsableCommand {
 	static let configuration = CommandConfiguration(commandName: "set-slide-notes", abstract: "Set native Slide Notes by exact slide-action UUID. Keep ProPresenter closed during the write.")
 	@Argument(help: "Exact registered native workspace root.") var input: String
 	@Option(help: "Shared Presentation stream UUID.") var stream: String
-	@Option(help: "Exact Presentation slide-action UUID from workspace export/dump.") var action: String
+	@Option(help: "Presentation slide-action UUID from dump ROOT --native-stream UUID.") var action: String
 	@Option(help: "Exact local registry-v1.sqlite3 path.") var registry: String
 	@Option(help: "Replacement plain text; retains the first existing character's formatting. Empty text clears notes.") var text: String?
 	@Option(help: "RTF file containing the complete replacement notes, including formatting.") var rtf: String?
@@ -304,7 +315,7 @@ struct WorkspaceDiscover: ParsableCommand {
 struct WorkspaceInspect: ParsableCommand {
 	static let configuration = CommandConfiguration(commandName: "inspect", abstract: "Report storage evidence and supported operations without selecting or migrating a workspace.")
 
-	@Argument(help: "Exact workspace root. Retained legacy copies and native workspaces are independent.") var input: String
+	@Argument(help: "Exact workspace root. Legacy storage can be in active use by an older ProPresenter version or awaiting migration.") var input: String
 
 	func run() throws {
 		let report = try WorkspaceInspector.inspect(URL(fileURLWithPath: input))

@@ -62,7 +62,7 @@ public struct RenderConfiguration: Sendable {
 	private let snapshot: NativeWorkspaceSnapshot?
 
 	public init(workspace: URL) throws {
-		let inspection = try WorkspaceInspector.inspect(workspace)
+		let inspection = try WorkspaceInspector.detectStorage(workspace)
 		if inspection.storage == .nativeLoro, inspection.storageMarker == "sqlite-v1" {
 			try self.init(snapshot: NativeWorkspaceSnapshot.read(from: workspace))
 		} else {
