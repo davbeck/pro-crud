@@ -92,7 +92,7 @@ struct PresentationBundleEdit {
 		}
 	}
 
-	func updatedManifest(for presentation: Rv_Data_Presentation, bytes: Data, staged: PresentationBundleMedia) throws -> Data? {
+	func updatedManifest(for presentation: Rv_Data_Presentation, bytes: Data, staged: PresentationBundleMedia, outputPath: String) throws -> Data? {
 		let current = try Self.occurrences(Self.references(in: bytes), in: presentation)
 		guard var manifest else { return nil }
 		guard var records = manifest["documents"] as? [[String: Any]],
@@ -170,6 +170,7 @@ struct PresentationBundleEdit {
 			manifest["media"] = assets
 		}
 		manifest["media_references"] = output
+		records[0]["output_path"] = outputPath
 		records[0]["byte_count"] = bytes.count
 		var digest = ArchiveBLAKE3()
 		digest.update(bytes)

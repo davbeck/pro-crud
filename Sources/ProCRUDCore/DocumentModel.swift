@@ -84,6 +84,8 @@ public struct ProPresenterDocument: Sendable {
 	public var archiveEntries: [String]
 	public var themeEntries: [ThemeEntry]
 	var temporaryResourceOwner: TemporaryDirectoryOwner?
+	/// Only an explicit root rename changes the archive entry on the next session write.
+	var renamedPresentationEntry: String?
 
 	public init(
 		payload: DocumentPayload,

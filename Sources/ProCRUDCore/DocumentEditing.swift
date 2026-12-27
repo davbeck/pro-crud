@@ -218,6 +218,19 @@ public enum DocumentEditor {
 		switch document.payload {
 		case var .presentation(presentation):
 			switch path.segments.first?.field {
+			case nil:
+				guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+					throw DocumentEditError.unsupportedPatchValue("A presentation name cannot be blank.")
+				}
+				if case .archive = document.origin {
+					guard !name.contains("/"), !name.contains(":"), !name.lowercased().hasSuffix(".pro") else {
+						throw DocumentEditError.unsupportedPatchValue("Supply a presentation name without a path or .pro extension.")
+					}
+					let entry = name + ".pro"
+					try DocumentArchive.validateWorkspacePath(entry, limits: .default)
+					document.renamedPresentationEntry = entry
+				}
+				presentation.name = name
 			case "arrangements":
 				try renameArrangement(in: &presentation, at: path, to: name)
 			case "cue_groups":

@@ -591,6 +591,21 @@ The broader Renewed Vision data ecosystem includes files outside the presentatio
 
 The `edit` subcommands accept `.probundle`, `.proPlaylist`, and `.proTheme` files directly in addition to their raw document forms. Archive edits are performed in an owned temporary workspace and written to a validated replacement archive only after the edit succeeds. The replacement normalizes ZIP headers and trailers, stores the edited protobuf entry and new assets, and copies each unchanged compressed byte stream without decompressing or recompressing it. `edit apply` performs this work once for the entire command array.
 
+To name a presentation and its root file together, use a root rename on a single-presentation bundle.
+
+```sh
+pro-crud edit rename Example.probundle --path / --name "Sunday Service" \
+  --output "Sunday Service.probundle"
+```
+
+This sets the presentation name to `Sunday Service`, replaces the root entry with
+`Sunday Service.pro`, and updates the document output path in an existing export
+manifest. Supply a filename stem without the extension or directory. The same
+operation in `edit apply` is `{"command":"rename","path":"/","name":"Sunday Service"}`.
+Use `--output` to choose the outer file's name. Choosing an output path alone
+leaves the root entry unchanged. On a raw `.pro`, a root rename changes only
+the presentation name.
+
 Existing archive entries and media references are preserved rather than passed through the bundler's media-portability rewrite. When an edit introduces a new media UUID backed by a local file, that file is copied into the archive and only the new reference is changed to its archive-relative path. An identical asset already stored at the intended path is reused; a different asset with the same filename receives a `-1`, `-2`, or later numeric suffix.
 
 For `.proPlaylist`, edits address the root `data` playlist document and preserve embedded presentations. For a `.proTheme` containing multiple `*/Theme` documents, the existing `/slides[...]` paths address the first theme in display order while the other theme documents remain unchanged.

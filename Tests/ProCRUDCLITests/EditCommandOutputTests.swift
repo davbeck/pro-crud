@@ -6,6 +6,37 @@ import Testing
 
 @Suite("Edit command paths")
 struct EditCommandOutputTests {
+	@Test func rawRootRenameChangesOnlyThePresentationName() throws {
+		let source = URL(fileURLWithPath: "/tmp/Example.pro")
+		var presentation = DocumentFactory.presentation(name: "Example")
+		var document = ProPresenterDocument(payload: .presentation(presentation), origin: .raw(source))
+		let rename = try EditRename.parse([source.path, "--path", "/", "--name", "Sunday"])
+		_ = try rename.apply(to: &document)
+		presentation.name = "Sunday"
+		#expect(try document.payload.serializedData() == presentation.serializedData())
+	}
+
+	@Test func renamePresentationInBundleAndBatch() throws {
+		let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+		try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+		defer { try? FileManager.default.removeItem(at: directory) }
+		let source = directory.appendingPathComponent("Example.pro")
+		try DocumentFactory.presentation(name: "Example").serializedData().write(to: source)
+		let bundle = try DocumentArchive.bundle(source)
+		let output = directory.appendingPathComponent("Working.probundle")
+		let rename = try EditRename.parse([bundle.path, "--path", "/", "--name", "Sermon", "--output", output.path])
+		try rename.run()
+		#expect(try DocumentLoader.load(from: output).archiveEntries == ["Sermon.pro"])
+
+		let edits = directory.appendingPathComponent("edits.json")
+		try #"[{"command":"rename","path":"/","name":"SERMON"}]"#.write(to: edits, atomically: true, encoding: .utf8)
+		let apply = try EditApply.parse([output.path, "--file", edits.path])
+		try apply.run()
+		let edited = try DocumentLoader.load(from: output)
+		#expect(edited.archiveEntries == ["SERMON.pro"])
+		#expect(try ComponentResolver.resolve(ComponentPath("/"), in: edited).jsonObject["name"] as? String == "SERMON")
+	}
+
 	@Test
 	func duplicateReportsSourceAndCreatedCanonicalPaths() throws {
 		let presentation = DocumentFactory.presentation(name: "Edit paths")

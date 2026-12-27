@@ -27,6 +27,12 @@ media identities against embedded files. If an extracted `.pro` reports
 original bundle with a separate output path. Rebuilding from a protobuf JSON
 dump can silently discard unknown fields. Never use it to bypass these checks.
 
+To create a named deck from a single-presentation bundle, keep the archive
+intact. Run `pro-crud edit rename Example.probundle --path / --name "Sunday Service" --output "Sunday Service.probundle"`
+or include `{"command":"rename","path":"/","name":"Sunday Service"}` in
+`edit apply`. This sets both the presentation name and the root filename
+`Sunday Service.pro`. The outer bundle path comes from `--output`.
+
 For a bundle with several presentations, `render` loads each with shared media
 and separate output folders. Expand a copy to inspect a specific `.pro`.
 If editing requires embedded media verification, export that presentation

@@ -129,6 +129,7 @@ enum ZIPArchive {
 	static func update(
 		from directory: URL,
 		entries: [String],
+		renamedEntries: [String: String] = [:],
 		in archiveURL: URL,
 		limits: ArchiveLimits = .default,
 		deadline: ArchiveDeadline? = nil,
@@ -136,6 +137,7 @@ enum ZIPArchive {
 		try ZIPWriter.update(
 			from: directory,
 			entries: entries,
+			renamedEntries: renamedEntries,
 			in: archiveURL,
 			limits: limits,
 			deadline: deadline,
