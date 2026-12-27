@@ -50,7 +50,7 @@ public struct DocumentCompatibilityReport: Codable, Sendable {
 public struct DocumentCompatibilityError: Error, CustomStringConvertible, Sendable {
 	public let report: DocumentCompatibilityReport
 	public var description: String {
-		(["Cannot write a ProPresenter \(report.profile.targetVersion.rawValue) target without unqualified conversion:"] +
+		(["Cannot safely write this content for ProPresenter \(report.profile.targetVersion.rawValue):"] +
 			report.issues.filter { $0.severity == .error }.map { "[\($0.feature)] \($0.componentPath): \($0.message)" }).joined(separator: "\n")
 	}
 }
@@ -91,6 +91,9 @@ public enum DocumentCompatibility {
 			embeddedPaths = []
 		}
 		var analyzer = try Analyzer(schema: ProtobufSchema.bundled(), target: target, source: source, bundledMediaPaths: embeddedPaths)
+		if document.kind == .presentation, case .raw = document.origin {
+			analyzer.isRawPresentation = true
+		}
 		if document.kind == .theme, !document.themeEntries.isEmpty {
 			for entry in document.themeEntries {
 				try analyzer.inspect(entry.document.serializedData(), message: Rv_Data_Template.Document.protoMessageName, path: entry.relativePath)
@@ -130,6 +133,7 @@ public enum DocumentCompatibility {
 		let native22: ProtobufSchema
 		let workspaceDependencies: Bool
 		let bundledMediaPaths: Set<String>
+		var isRawPresentation = false
 		var issues: [DocumentCompatibilityIssue] = []
 		private var enumCache: [String: Set<Int32>] = [:]
 
@@ -179,8 +183,13 @@ public enum DocumentCompatibility {
 					continue
 				}
 				if let feature = Self.nativeGraphs[message]?[wire.number], !(nativeHLS && message == "rv.data.Media" && [10, 11].contains(wire.number)) {
-					append(feature, path: "\(path)/field[\(wire.number)]", unsupported: true,
-					       message: "This active 22 representation requires a qualified adapter. Export its compatibility representation from ProPresenter before editing or packaging it.")
+					let guidance: String
+					if isRawPresentation, target == .v22, message == "rv.data.Media", [10, 11].contains(wire.number) {
+						guidance = "If you extracted this .pro, edit the original single-presentation .probundle directly to verify embedded media. Otherwise, export the presentation with media from ProPresenter."
+					} else {
+						guidance = "This active 22 representation requires a qualified adapter. Export its compatibility representation from ProPresenter before editing or packaging it."
+					}
+					append(feature, path: "\(path)/field[\(wire.number)]", unsupported: true, message: guidance)
 					continue
 				}
 				guard let field = known[wire.number] else {

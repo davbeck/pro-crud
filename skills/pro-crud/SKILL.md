@@ -19,13 +19,20 @@ Playlist, or Theme, and work on those exports. Legacy Workspace exports are
 point-in-time snapshots. The retained older workspace is independent; editing
 it does not update the active native workspace. Select a document inside a
 legacy workspace rather than treating the whole workspace as one archive.
-Presentation Bundles can contain several presentations. `render` loads each
-with shared media and separate output folders. Edit a single-presentation
-bundle directly. For a collection, expand the bundle and select its exact
-`.pro` payload. Re-bundle an extracted directory of supported root
-presentations with `bundle DIRECTORY --output FILE.probundle`; all payloads are
-validated before output changes. Native media/configuration capability gates
-still apply.
+
+**Edit a copy of a single-presentation `.probundle` directly** with
+`pro-crud edit`. ProCRUD needs the intact archive to verify ProPresenter 22
+media identities against embedded files. If an extracted `.pro` reports
+`media-asset-identity` or `media-identity-schema`, retry the edit on the
+original bundle with a separate output path. Rebuilding from a protobuf JSON
+dump can silently discard unknown fields. Never use it to bypass these checks.
+
+For a bundle with several presentations, `render` loads each with shared media
+and separate output folders. Expand a copy to inspect a specific `.pro`.
+If editing requires embedded media verification, export that presentation
+with media as its own Presentation Bundle from ProPresenter. For supported
+extracted presentations, `bundle DIRECTORY --output FILE.probundle` validates
+all root presentations before writing the archive.
 
 For native storage, use `workspace inventory ROOT` for stream identities and
 availability, and `workspace dump ROOT` for typed diagnostic Loro content.

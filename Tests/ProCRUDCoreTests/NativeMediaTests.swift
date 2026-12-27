@@ -237,6 +237,16 @@ struct NativeMediaTests {
 		#expect(try MediaReference.collect(protobuf: decoded.serializedData(), messageType: Rv_Data_Presentation.protoMessageName) == references)
 	}
 
+	@Test func extractedPresentationRecommendsEditingTheOriginalBundle() throws {
+		let document = try DocumentLoader.load(from: interchange.appendingPathComponent("NativeBundle.pro"))
+		let report = try DocumentCompatibility.analyze(document)
+		#expect(!report.canWrite)
+		for feature in ["media-asset-identity", "media-identity-schema"] {
+			let issue = try #require(report.issues.first { $0.feature == feature })
+			#expect(issue.message.contains("edit the original single-presentation .probundle directly"))
+		}
+	}
+
 	@Test(arguments: [true, false])
 	func validatesNativeBundleMediaAtItsExactExportedPath(includesImage: Bool) throws {
 		let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -261,6 +271,7 @@ struct NativeMediaTests {
 			#expect(try DocumentValidator.validate(DocumentLoader.load(from: output)).diagnostics.isEmpty)
 			let downgrade = try DocumentCompatibility.analyze(document, target: .v21)
 			#expect(!downgrade.canWrite)
+			#expect(!downgrade.issues.contains { $0.message.contains(".probundle") })
 			#expect(downgrade.issues.contains { $0.feature == "media-asset-identity" && $0.severity == .error })
 		} else {
 			#expect(!DocumentValidator.validate(document).valid)
