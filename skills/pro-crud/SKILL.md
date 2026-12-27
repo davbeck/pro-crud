@@ -9,134 +9,94 @@ Use `pro-crud` for ProPresenter document work. Run `pro-crud --help` and the
 relevant subcommand's `--help` before constructing a command; do not guess flags
 or component paths.
 
-## Workflow
+## Choose the workspace
 
-Resolve the exact workspace storage before using workspace paths:
-`pro-crud workspace inspect /exact/root`. ProPresenter 22 native workspaces
-use SQLite/Loro. Most document edits require native export/import. Use
-**File → Export → Legacy Workspace**, or export a Presentation Bundle,
-Playlist, or Theme, and work on those exports. Legacy Workspace exports are
-point-in-time snapshots. The retained older workspace is independent; editing
-it does not update the active native workspace. Select a document inside a
-legacy workspace rather than treating the whole workspace as one archive.
+Run `pro-crud workspace inspect /exact/root` before using workspace paths.
+Choose the root the user intends to change. The installed app version, a
+display name, or an old preference alone cannot identify that workspace.
 
-**Edit a copy of a single-presentation `.probundle` directly** with
-`pro-crud edit`. ProCRUD needs the intact archive to verify ProPresenter 22
-media identities against embedded files. If an extracted `.pro` reports
-`media-asset-identity` or `media-identity-schema`, retry the edit on the
-original bundle with a separate output path. Rebuilding from a protobuf JSON
-dump can silently discard unknown fields. Never use it to bypass these checks.
+- **`native-loro-sqlite`** — Edit supported ProPresenter 22.x documents
+  directly with `workspace` commands. No export or import is needed. Check
+  for `nativeStoreError` before proceeding. Never edit leftover files inside
+  a native root or substitute a similarly named legacy workspace.
+- **`legacy-protobuf`** — This can be the working library of an older
+  ProPresenter version or a workspace awaiting migration. Select the actual
+  file under `Libraries/`, `Playlists/`, or `Themes/` and use the
+  [file workflow](#raw-documents-and-archives). The layout alone says
+  nothing about whether the workspace was exported.
+- **`legacy-export`** — A Legacy Workspace export manifest is present.
+  Select individual files here only when this is the intended target.
+  Changes in an export or a retained pre-migration workspace stay separate
+  from any other workspace.
+- **`expanded-export`** — Use the [file workflow](#raw-documents-and-archives)
+  for the extracted document.
+- **`unrecognized`** — Verify the root before writing.
 
-To create a named deck from a single-presentation bundle, keep the archive
-intact. Run `pro-crud edit rename Example.probundle --path / --name "Sunday Service" --output "Sunday Service.probundle"`
-or include `{"command":"rename","path":"/","name":"Sunday Service"}` in
-`edit apply`. This sets both the presentation name and the root filename
-`Sunday Service.pro`. The outer bundle path comes from `--output`.
+For legacy macOS registration hints, use `workspace discover --preferences
+PLIST_PATH`. Inspect the chosen root even if a preference marks it active.
+For a standalone document or bundle, go to [Raw documents and archives](#raw-documents-and-archives).
 
-For a bundle with several presentations, `render` loads each with shared media
-and separate output folders. Expand a copy to inspect a specific `.pro`.
-If editing requires embedded media verification, export that presentation
-with media as its own Presentation Bundle from ProPresenter. For supported
-extracted presentations, `bundle DIRECTORY --output FILE.probundle` validates
-all root presentations before writing the archive.
+## Direct edits in ProPresenter 22.x
 
-For native storage, use `workspace inventory ROOT` for stream identities and
-availability, and `workspace dump ROOT` for typed diagnostic Loro content.
-Use `workspace contents ROOT` for library references, presentation/group and
-arrangement order, and playlist trees. `workspace inventory ROOT --projections`
-checks mapped Presentation/Theme, playlist and configuration views, including
-independent client streams. Statuses include document ID and scope. Unknown
-fields and unavailable content remain explicit; this does not enable
-configuration export/editing.
-Export a playlist and its portable Presentation/file dependencies with
-`workspace export-playlist ROOT --playlist PLAYLIST_NODE_UUID --output PATH`.
-Select the tree node UUID from `workspace contents`; repeated links and hidden
-items remain intact. Connected wrappers and their local associations are retained.
-Target 22 packages supported schema-1 file media from slide/header/cue/playback-marker
-actions, preserves separate occurrence/asset identities and copies shared files once.
-Missing occurrences and unqualified action dependencies are reported together.
-Provider/live/device dependencies remain gated. A playlist cannot install
-configuration definitions; use `workspace export-dependencies ROOT --playlist UUID
---output NEW_DIRECTORY` to create a separate target-22 workspace directory with
-Presentation/Macro/timer/Look/Theme dependencies and their files. Owning
-configuration collections are copied as units; unresolved dependencies block
-publication together. Import the directory as a new workspace through Settings →
-General → Active Workspace → Manage Workspaces → Add → Import Legacy ProPresenter
-Folder. Existing output directories are rejected. Physical outputs, live state
-and running timers belong to the receiving workspace; ProPresenter may rebuild
-screen dimensions from its local display bindings. Qualified HLS
-sources stay remote. This does not enable native media-store writes.
-For supported content, export an exact
-shared stream with `workspace export ROOT --stream UUID --output PATH`; output
-defaults to target 22. For a Theme with media, use `--output Series.proTheme`
-to package supported file assets with the named Theme. Raw `.pro` and `Theme`
-outputs do not copy assets. Use native export when a capability diagnostic
-requires it.
-Shared and client streams are separate. Diagnostic output is not editable
-protobuf JSON; use native export/import for unsupported edits and media writes.
-Preview a supported native Presentation directly with
-`render ROOT --native-stream UUID --output SEPARATE_PATH`; this preserves native
-history and rejects unsupported active media/features before replacing output.
-Native schema-1 local images and video thumbnails resolve their selected source
-against the workspace/resource root. A stale URL or same-basename file is not a
-fallback. HDR, blur, provider/live/web/HLS sources and other unqualified native
-media settings remain gated; preview does not qualify media editing/packaging.
-`workspace media ROOT` inspects native occurrence/asset
-identities and local file availability, with uninspected streams explicit.
-It includes macro/prop collections, stage layouts, playlist templates and
-shared/client Workspace graphs alongside Presentations, Themes and playlists.
-Use each occurrence's document ID and scope to identify its source.
-Add `--asset-store` to inspect native Asset/Reference records and distinguish
-declared asset IDs from materialized associations. File availability remains a
-separate result; an association difference does not authorize rewriting IDs.
-Add `--hash-files` when local content hashes are needed.
-Qualified schema-1 video-source HLS actions can be preserved in target-22 raw
-edits, exports and bundles. Streams are never downloaded by these workflows;
-static rendering reports an unsupported runtime source. Other native media
-editing/packaging gates still apply.
-`workspace configuration ROOT` lists saved/live Looks, screens and Theme links.
-Render screen variations with `render PRESENTATION --workspace ROOT --screen NAME`
-to follow attached Looks and recursive Macro actions in cue order. Omit the screen
-to use the main (first configured audience) screen; use `--screens NAME NAME` or
-`--screens all` for several outputs. `--look NAME_OR_UUID` or `--macro NAME_OR_UUID`
-selects a fixed variation. Bundles require the workspace for their configuration
-and Theme dependencies. Native inputs with `--native-stream UUID` use their own
-workspace unless `--workspace` selects another. Native configuration and selected
-Theme file media are read from the captured workspace without an app/API connection.
-Output-screen links render the referenced audience screen's static composition;
-cycles and unresolved references fail. JSON identifies screens, and
-`--template-report` identifies each slide occurrence's Look and Theme resolution.
-This previews stored slide composition and reports unavailable runtime layers.
-A disabled-screen warning does not enable that output.
-Use `workspace discover --registry PATH` to list registered identities without
-selecting an active workspace.
-Use `workspace discover --preferences PLIST_PATH` for legacy macOS registration
-hints, including custom or unavailable roots. Inspect the chosen root explicitly:
-an active preference or minimum-version hint can still describe a retained copy
-after upgrade. Pass one discovery source at a time.
-For native document edits, verify the exact workspace registration and keep
-ProPresenter closed until the command finishes. The current user's background
-Workspaces service and its Snapshots child can stay running. Other ProPresenter
-writers block the edit. Direct MediaStore writes remain unsupported.
+1. Find the requested workspace's `root` in the registry. If names overlap,
+   match `localID` to the `workspaceID` from `workspace inspect`. On macOS
+   the usual registry path is shown below.
 
-Local and Cloud edits use the same commands. Match the authorized root and
-local ID from `workspace discover --registry PATH`. The writer reads the
-`cloudID` from that registration automatically on each write. Downloaded
-Cloud workspaces also report availability `local`. For Cloud workspaces
-(registry schema `22.9.0`), only change existing, fully synced shared
-documents. Group related changes in one batch and coordinate with other
-editors. A Cloud receipt with `cloudSync` set to `pending` records a local
-commit. Open that workspace in ProPresenter to sync. Check each receipt with
-`workspace sync-status ROOT --operation OPERATION_UUID` using its `operationID`.
+   ```sh
+   REGISTRY="$HOME/Library/Application Support/RenewedVision/ProPresenter/Workspaces/registry-v1.sqlite3"
+   pro-crud workspace discover --registry "$REGISTRY"
+   ```
+
+2. Use `workspace inventory ROOT` to find the shared stream (`scope: 0`)
+   by kind and logical path. Use its `documentID` as the stream UUID.
+   `workspace contents ROOT` shows library membership, cue groups,
+   arrangements and playlist trees. For one Presentation, Theme or playlist,
+   inspect the actual content and UUIDs with
+   `pro-crud dump ROOT --native-stream UUID --format json`.
+3. Before writing, ask the user to quit ProPresenter if it is running.
+   Keep it closed through the edit. The current user's Workspaces service
+   and its Snapshots child can stay running. Other ProPresenter writers
+   block the edit.
+4. Use a dedicated `workspace` command or `workspace apply` for an atomic
+   batch. For example, take the slide action's `uuid` from
+   `presentation.cues[].actions[]` and the target element's `uuid` from
+   its `slide.elements[]`. Substitute those UUIDs and the exact root below.
+
+   ```sh
+   pro-crud workspace set-text ROOT --registry "$REGISTRY" --stream STREAM_UUID \
+     --action SLIDE_ACTION_UUID --element ELEMENT_UUID --text 'Welcome'
+   ```
+
+5. Check `changed` and the receipts. Read the same stream again with
+   `dump ROOT --native-stream UUID --format json` or check order and links
+   with `workspace contents ROOT`. Preview visual changes with
+   `render ROOT --native-stream UUID --output SEPARATE_PATH`.
+
+These operations update existing shared documents and preserve their history. Use
+`workspace --help` and `pro-crud docs format` to check support. If a change
+is unsupported, report the specific limitation and use ProPresenter for
+that change. Never write the database, MediaStore or diagnostic JSON by hand.
+
+### Cloud sync
+
+Use the same commands for local and Cloud workspaces. `pro-crud` detects
+Cloud sync automatically. Group related changes to a document in one batch.
+
+If a receipt reports `cloudSync: pending`, the edit is saved locally. Open
+the edited workspace in ProPresenter to sync. To check progress, use the
+receipt's `operationID` with `workspace sync-status ROOT --operation OPERATION_UUID`.
 `confirmed` means this Mac's last shared history includes the operation.
 Verify the final field values separately. For `pending` or `unverified` results,
 check sync in ProPresenter before editing the document again.
+
+### Presentations and batches
 
 For a registered native workspace, `workspace set-copyright-title ROOT
 --stream UUID --registry PATH --title TEXT` atomically edits the existing
 Presentation's CCLI song title. Select the shared Presentation stream UUID. An empty
 string clears the title, and a matching title makes no change. This preserves
 native history and workspace registration.
+Use batch `set-notes` with `text` for plain Presentation Operator Notes.
 Use `workspace set-slide-notes ROOT --stream UUID --action SLIDE_ACTION_UUID
 --registry PATH --text TEXT` for native Slide Notes, or `--rtf FILE` for rich
 text. The action UUID identifies the Presentation slide action, distinct from
@@ -159,13 +119,16 @@ color, hotkey and arrangements.
 Use `workspace set-arrangement-groups ROOT --stream UUID --arrangement UUID
 --group GROUP_UUID --group GROUP_UUID --registry PATH` to set explicit ordered
 group occurrences; repeat `--group` for each occurrence or use `--clear` for an
-empty arrangement. Both use the same offline checks and retain native
-history. For several supported operations, use `workspace apply ROOT --file
-NATIVE_EDITS.json --registry PATH`. Its version-1 manifest contains `operations`
-with explicit shared document `stream` UUID and `op` fields; see the installed format reference
-for operation-specific fields. All operations prepare before one atomic commit,
-with ordered edits within each Presentation, one receipt per changed document
+empty arrangement.
+
+For a batch or an operation without its own command, use
+`workspace apply ROOT --file NATIVE_EDITS.json --registry PATH`.
+Each entry in the version-1 manifest's `operations` array needs the shared
+document `stream` UUID and an `op`. See `pro-crud docs format` for the fields
+each operation accepts. All operations prepare before one atomic commit,
+with ordered edits within each document, one receipt per changed document
 and no changes if any operation fails. RTF paths are relative to the manifest.
+
 Batch `split-cue-group` uses a `cue` UUID after the first cue of its group, a new
 `group` UUID, an existing `templateGroup` UUID in the same Presentation and an
 explicit `name`. The selected cue and following cues form a new group directly
@@ -175,10 +138,15 @@ with the new name. Unmapped template metadata blocks copying. Existing
 arrangements stay unchanged; add `set-arrangement-groups` in the same batch when
 the new group belongs in an arrangement. Matching stable-ID replay makes no
 change. This operation does not create an empty group or split at its first cue.
+
+### Playlists and Themes
+
 Native playlist batches support `rename-playlist-node`, `move-playlist-node`,
 `remove-playlist-node`, `add-playlist-group`, `add-playlist`,
-`add-playlist-header` and `add-playlist-presentation`. Use tree `node`/`parent`
-UUIDs, explicit names and stable new IDs. Omitted `after` inserts/moves first.
+`add-playlist-header` and `add-playlist-presentation`. For `node` and `parent`
+use the UUID in `id` from `workspace contents`. The `nodeID` field is an
+internal Loro identifier. Use explicit names and stable new IDs.
+Omitted `after` inserts/moves first.
 Removal requires an item or empty non-root container, and checks remaining
 references across mapped scopes. Connected/provider structure stays protected.
 For connected items, use `set-playlist-item-hidden` with `item` and `hidden`,
@@ -196,10 +164,13 @@ CLI playlist exports preserve connected metadata; native Export → Playlist can
 flatten the connection into standard local items.
 
 Native Theme batches support `rename-template`, `move-template` and
-`set-template-text`, using the Theme stream and base-slide `template` UUID.
+`set-template-text`. Use the Theme stream and the base-slide UUID from
+`theme.documents[].templates[].slide.uuid` as `template`.
 Text also requires an `element` UUID and exactly one of `text` or `rtfFile`.
 These retain native history and use the same static-text policy as Presentation
 text edits. Native template application/duplication and build editing remain gated.
+
+### Arrangements and cue actions
 
 Native batches also accept `rename-arrangement` with `arrangement` UUID and
 `name`, and `select-arrangement` with `arrangement` UUID or explicit JSON `null`
@@ -231,6 +202,105 @@ retained. Moving the last cue removes the emptied group and its arrangement
 occurrences, matching native 22 behavior; unmapped content blocks that deletion.
 The same offline checks apply. Other native edit families remain unsupported.
 
+## Native inspection and preview
+
+`workspace inventory ROOT --projections` checks mapped Presentation,
+Theme, playlist and configuration views, including
+independent client streams. Statuses include document ID and scope. Unknown
+fields and unavailable content remain explicit; this does not enable
+configuration export/editing.
+
+Use `workspace dump ROOT --stream UUID --scope shared` for the underlying
+typed Loro values. Keep client and shared streams separate. In a semantic
+dump, `compatibility.canWrite` describes interchange files only. A media
+packaging error there can still allow a direct text edit.
+
+Preview a supported native Presentation directly with
+`render ROOT --native-stream UUID --output SEPARATE_PATH`; this preserves native
+history and rejects unsupported active media/features before replacing output.
+Supported local images and video thumbnails resolve their selected source
+against the workspace/resource root. A stale URL or same-basename file is not a
+fallback. HDR, blur, provider/live/web/HLS sources and other unqualified native
+media settings remain gated; preview does not qualify media editing/packaging.
+`workspace media ROOT` inspects native occurrence/asset
+identities and local file availability, with uninspected streams explicit.
+It includes macro/prop collections, stage layouts, playlist templates and
+shared/client Workspace graphs alongside Presentations, Themes and playlists.
+Use each occurrence's document ID and scope to identify its source.
+Add `--asset-store` to inspect native Asset/Reference records and distinguish
+declared asset IDs from materialized associations. File availability remains a
+separate result; an association difference does not authorize rewriting IDs.
+Add `--hash-files` when local content hashes are needed.
+Supported video-source HLS actions can be preserved in target-22 raw
+edits, exports and bundles. Streams are never downloaded by these workflows;
+static rendering reports an unsupported runtime source. Other native media
+editing/packaging gates still apply.
+`workspace configuration ROOT` lists saved/live Looks, screens and Theme links.
+Render screen variations with `render PRESENTATION --workspace ROOT --screen NAME`
+to follow attached Looks and recursive Macro actions in cue order. Omit the screen
+to use the main (first configured audience) screen; use `--screens NAME NAME` or
+`--screens all` for several outputs. `--look NAME_OR_UUID` or `--macro NAME_OR_UUID`
+selects a fixed variation. Bundles require the workspace for their configuration
+and Theme dependencies. Native inputs with `--native-stream UUID` use their own
+workspace unless `--workspace` selects another. Native configuration and selected
+Theme file media are read from the captured workspace without an app/API connection.
+Output-screen links render the referenced audience screen's static composition;
+cycles and unresolved references fail. JSON identifies screens, and
+`--template-report` identifies each slide occurrence's Look and Theme resolution.
+This previews stored slide composition and reports unavailable runtime layers.
+A disabled-screen warning does not enable that output.
+
+## Optional transfers between workspaces
+
+Use these commands when the user needs a separate deliverable. They leave
+the source workspace unchanged.
+
+Export a playlist and its portable Presentation/file dependencies with
+`workspace export-playlist ROOT --playlist PLAYLIST_NODE_UUID --output PATH`.
+Select the tree node UUID from `workspace contents`; repeated links and hidden
+items remain intact. Connected wrappers and their local associations are retained.
+Target 22 packages supported file media from slide/header/cue/playback-marker
+actions, preserves separate occurrence/asset identities and copies shared files once.
+Missing occurrences and unqualified action dependencies are reported together.
+Provider/live/device dependencies remain gated. A playlist cannot install
+configuration definitions; use `workspace export-dependencies ROOT --playlist UUID
+--output NEW_DIRECTORY` to create a separate target-22 workspace directory with
+Presentation/Macro/timer/Look/Theme dependencies and their files. Owning
+configuration collections are copied as units; unresolved dependencies block
+publication together. Import the directory as a new workspace through Settings →
+General → Active Workspace → Manage Workspaces → Add → Import Legacy ProPresenter
+Folder. Existing output directories are rejected. Physical outputs, live state
+and running timers belong to the receiving workspace; ProPresenter may rebuild
+screen dimensions from its local display bindings. Qualified HLS
+sources stay remote. This does not enable native media-store writes.
+For supported content, export an exact
+shared stream with `workspace export ROOT --stream UUID --output PATH`; output
+defaults to target 22. For a Theme with media, use `--output Series.proTheme`
+to package supported file assets with the named Theme. Raw `.pro` and `Theme`
+outputs do not copy assets.
+
+## Raw documents and archives
+
+**Edit a copy of a single-presentation `.probundle` directly** with
+`pro-crud edit`. ProCRUD needs the intact archive to verify ProPresenter 22
+media identities against embedded files. If an extracted `.pro` reports
+`media-asset-identity` or `media-identity-schema`, retry the edit on the
+original bundle with a separate output path. Rebuilding from a protobuf JSON
+dump can silently discard unknown fields. Never use it to bypass these checks.
+
+To create a named deck from a single-presentation bundle, keep the archive
+intact. Run `pro-crud edit rename Example.probundle --path / --name "Sunday Service" --output "Sunday Service.probundle"`
+or include `{"command":"rename","path":"/","name":"Sunday Service"}` in
+`edit apply`. This sets both the presentation name and the root filename
+`Sunday Service.pro`. The outer bundle path comes from `--output`.
+
+For a bundle with several presentations, `render` loads each with shared media
+and separate output folders. Expand a copy to inspect a specific `.pro`.
+Embedded media verification requires the intact single-presentation bundle
+containing that Presentation and its media. For supported
+extracted presentations, `bundle DIRECTORY --output FILE.probundle` validates
+all root presentations before writing the archive.
+
 New creation and bundle exports default to target 22. Use `--target-version 21`
 on `create presentation`, `create theme`, `create playlist`, or `bundle` for a
 21 compatibility profile. Inspect `compatibility INPUT --target-version 21`
@@ -252,9 +322,10 @@ source representation; `--output` alone does not convert it.
    - `expand` and `bundle` for archive conversion.
    - `render` for slide image output.
    - `docs format` and `docs protobuf` for bundled format and schema references.
-4. Prefer `--output` when an edit command supports it so the source remains
-   unchanged. Edit a copied supported archive directly; expand and rebundle it
-   only when the task requires access to its extracted structure.
+4. For a separate deliverable, use `--output` to keep the source unchanged.
+   To update an existing legacy library document in place, omit `--output`.
+   Edit a copied supported archive directly. Expand and rebundle it only
+   when the task requires access to its extracted structure.
 5. Use `edit apply` for coordinated changes so the document is loaded and
    written once and a failed command leaves it unchanged.
 6. Verify the result with `validate` and `dump`; for visual changes, also use

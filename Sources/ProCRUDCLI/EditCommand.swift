@@ -8,6 +8,7 @@ import ProPresenterProto
 struct Edit: ParsableCommand {
 	static let configuration = CommandConfiguration(
 		abstract: "Edit a raw or bundled ProPresenter document.",
+		discussion: "For direct edits in a ProPresenter 22.x native workspace, use workspace --help.",
 		subcommands: [EditApply.self, EditApplyTemplate.self, EditSetMediaBatch.self, EditPatch.self, EditAddSlide.self, EditAddCueGroup.self, EditSetCueGroupCues.self, EditMoveCueToGroup.self, EditSetCueGroupColor.self, EditSetCueGroupHotKey.self, EditDuplicateCueGroup.self, EditRemoveCueGroup.self, EditAddArrangement.self, EditSetArrangementGroups.self, EditSelectArrangement.self, EditClearSelectedArrangement.self, EditRename.self, EditDuplicate.self, EditRemove.self, EditMove.self, EditSetText.self, EditSetTextDelivery.self, EditSetBackground.self, EditSetMedia.self, EditAddElement.self, EditAddAction.self, EditRemoveAction.self, EditAddTemplate.self, EditAddPlaylistItem.self, EditSetPlaylistItemHidden.self, EditLinkPlanningCenterItem.self, EditUnlinkPlanningCenterItem.self],
 	)
 }

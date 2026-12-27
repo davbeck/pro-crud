@@ -187,7 +187,7 @@ public enum DocumentCompatibility {
 					if isRawPresentation, target == .v22, message == "rv.data.Media", [10, 11].contains(wire.number) {
 						guidance = "If you extracted this .pro, edit the original single-presentation .probundle directly to verify embedded media. Otherwise, export the presentation with media from ProPresenter."
 					} else {
-						guidance = "This active 22 representation requires a qualified adapter. Export its compatibility representation from ProPresenter before editing or packaging it."
+						guidance = "This ProPresenter 22 feature cannot be written to the requested interchange format. Direct workspace edits check support separately for each operation."
 					}
 					append(feature, path: "\(path)/field[\(wire.number)]", unsupported: true, message: guidance)
 					continue

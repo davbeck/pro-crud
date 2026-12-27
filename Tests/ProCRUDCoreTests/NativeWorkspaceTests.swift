@@ -74,6 +74,9 @@ struct NativeWorkspaceTests {
 			try execute("PRAGMA user_version=\(version)", in: database)
 			let url = root.appendingPathComponent("DocumentStore/workspace-v1.sqlite3")
 			let before = try Data(contentsOf: url)
+			let report = try WorkspaceInspector.inspect(root)
+			#expect(report.supportedOperations == ["inspect-storage"])
+			#expect(report.nativeStoreError?.contains("schema \(version)") == true)
 			#expect(throws: NativeWorkspaceError.self) { try NativeWorkspaceSnapshot.read(from: root) }
 			#expect(try Data(contentsOf: url) == before)
 		}

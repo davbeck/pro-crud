@@ -303,9 +303,7 @@ extension NativeLocalTransactionTests {
 			#expect(throws: NativeWriteError.notRegisteredLocalWorkspace) { try fixture.registration() }
 			try execute("UPDATE registry.workspaces SET availability='local',cloud_uuid='invalid'", database)
 			#expect(throws: NativeWriteError.cloudRegistrationMismatch) { try fixture.registration() }
-			try execute("UPDATE registry.workspaces SET cloud_uuid='\(fixture.id)',schema_version='unknown'", database)
-			#expect(throws: NativeWriteError.cloudRegistrationMismatch) { try fixture.registration() }
-			try execute("UPDATE registry.workspaces SET schema_version='22.9.0',cloud_uuid=NULL", database)
+			try execute("UPDATE registry.workspaces SET cloud_uuid=NULL", database)
 			#expect(throws: NativeWriteError.cloudRegistrationMismatch) { try fixture.registration() }
 			try FileManager.default.removeItem(at: fixture.imprint)
 			let local = try fixture.registration()
@@ -316,6 +314,21 @@ extension NativeLocalTransactionTests {
 			#expect(throws: NativeWriteError.invalidCloudImprint) { try fixture.registration() }
 			try Data("invalid".utf8).write(to: fixture.imprint)
 			#expect(throws: NativeWriteError.invalidCloudImprint) { try fixture.registration() }
+		}
+	}
+
+	@Test func cloudWritesIgnoreRegistrySchemaVersion() throws {
+		try withCloudWorkspace { fixture, database in
+			try execute("UPDATE registry.workspaces SET schema_version='22.6.0'", database)
+			let registration = try fixture.registration()
+			let patch = try #require(try NativeLocalPatch.prepare(stream: fixture.streams[0], edit: .copyrightTitle("New title")))
+			try execute("UPDATE registry.workspaces SET schema_version='unknown'", database)
+			let receipts = try NativeLocalWorkspaceWriter.commitPrepared([patch], database: fixture.database, cloud: registration.cloud) {
+				try registration.revalidate(root: fixture.root, registry: fixture.registry)
+			}
+			let receipt = try #require(receipts.first)
+			#expect(receipt.cloudID == fixture.id)
+			#expect(receipt.cloudSync == .pending)
 		}
 	}
 

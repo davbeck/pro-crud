@@ -18,6 +18,8 @@ struct WorkspaceCompatibilityTests {
 		let report = try WorkspaceInspector.inspect(root)
 		#expect(report.storage == .nativeLoro)
 		#expect(report.evidence == ["DocumentStore/\(marker)"])
+		#expect(report.supportedOperations == ["inspect-storage"])
+		#expect(report.nativeStoreError != nil)
 		#expect(throws: WorkspaceInspectionError.self) { try DocumentLoader.load(from: root) }
 		#expect(throws: WorkspaceInspectionError.self) { try DocumentLoader.load(from: raw) }
 		#expect(throws: WorkspaceInspectionError.self) { try DocumentArchive.bundle(root) }
@@ -43,7 +45,10 @@ struct WorkspaceCompatibilityTests {
 		let raw = legacy.appendingPathComponent("A.pro")
 		try DocumentFactory.presentation(name: "A").serializedData().write(to: raw)
 		let root = parent.appendingPathComponent("Custom Name")
-		#expect(try WorkspaceInspector.inspect(root).storage == .legacyProtobuf)
+		let report = try WorkspaceInspector.inspect(root)
+		#expect(report.storage == .legacyProtobuf)
+		#expect(report.supportedOperations.contains("protobuf-document-write"))
+		#expect(report.legacyExportManifest == nil)
 		#expect(throws: WorkspaceInspectionError.self) { try DocumentLoader.load(from: root) }
 		let document = try DocumentLoader.load(from: raw)
 		try DocumentWriter.writeRaw(document, to: raw, replace: true)

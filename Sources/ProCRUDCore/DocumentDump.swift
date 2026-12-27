@@ -20,6 +20,7 @@ public struct DocumentDumpReport: Codable, Sendable {
 	public struct Source: Codable, Sendable {
 		public var type: String
 		public var path: String
+		public var streamID: UUID?
 	}
 
 	public struct Archive: Codable, Sendable {
@@ -379,6 +380,7 @@ private struct DocumentDumpBuilder {
 		case let .raw(url): .init(type: "raw", path: url.path)
 		case let .archive(url): .init(type: "archive", path: url.path)
 		case let .workspace(url): .init(type: "workspace", path: url.path)
+		case let .nativeWorkspace(url, streamID): .init(type: WorkspaceStorage.nativeLoro.rawValue, path: url.path, streamID: streamID)
 		}
 	}
 

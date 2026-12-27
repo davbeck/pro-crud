@@ -7,7 +7,7 @@ separately.
 
 ## Native 22 Presentation Inputs
 
-For schema-9 local/native snapshots, select an exact shared Presentation UUID:
+Select the shared Presentation UUID from `workspace inventory ROOT`.
 
 ```sh
 pro-crud render /exact/native/workspace --native-stream PRESENTATION_UUID \

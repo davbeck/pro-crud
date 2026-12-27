@@ -15,10 +15,12 @@ public struct WorkspaceInspection: Codable, Sendable {
 	public var storage: WorkspaceStorage
 	public var workspaceID: String?
 	public var storageMarker: String?
+	public var schemaVersion: Int64?
 	public var evidence: [String]
 	public var supportedOperations: [String]
 	public var unresolvedCapabilities: [String]
 	public var legacyExportManifest: LegacyExportManifest?
+	public var nativeStoreError: String?
 }
 
 public struct LegacyExportManifest: Codable, Sendable {
@@ -61,7 +63,7 @@ public enum WorkspaceInspectionError: Error, CustomStringConvertible, Sendable {
 	public var description: String {
 		switch self {
 		case let .nativeWorkspace(root):
-			"\(root.path) uses native ProPresenter workspace storage (SQLite/Loro). This file-based workflow cannot access it. Use workspace --help for native inspection, export and supported offline edits, or render ROOT --native-stream UUID for a native Presentation preview. To use file-based workflows, export a separate Legacy Workspace, Presentation Bundle, Playlist or Theme from ProPresenter. The preserved UserWorkspaces copy does not update this workspace."
+			"\(root.path) uses native ProPresenter workspace storage (SQLite/Loro). Use workspace inventory ROOT to find the shared document UUID, then dump ROOT --native-stream UUID to inspect it. Use workspace apply or a dedicated workspace command for supported direct edits with ProPresenter closed. See workspace --help."
 		case let .wholeWorkspace(root):
 			"\(root.path) is a whole legacy workspace, not an expanded single-document archive. Use workspace inspect for storage evidence, or select a document under Libraries, Playlists, or Themes."
 		case let .invalidManifest(url):
@@ -71,7 +73,28 @@ public enum WorkspaceInspectionError: Error, CustomStringConvertible, Sendable {
 }
 
 public enum WorkspaceInspector {
+	private static let nativeOperations = ["native-document-read", "native-document-write-offline", "native-media-read"]
+
 	public static func inspect(_ directory: URL) throws -> WorkspaceInspection {
+		var report = try detectStorage(directory)
+		guard report.storage == .nativeLoro else { return report }
+		do {
+			_ = try NativeWorkspaceSnapshot.read(from: URL(fileURLWithPath: report.root))
+			report.schemaVersion = NativeWorkspaceSnapshot.schemaVersion
+			report.supportedOperations += nativeOperations
+			report.unresolvedCapabilities = [
+				"workspace-registration", "cloud-availability", "remaining-native-edit-families",
+				"configuration-export-and-editing", "native-media-store-transactions",
+			]
+		} catch {
+			report.nativeStoreError = String(describing: error)
+		}
+		return report
+	}
+
+	/// Routing and write preflight only need the storage markers. The snapshot
+	/// reader verifies the database once, independently of legacy file access.
+	static func detectStorage(_ directory: URL) throws -> WorkspaceInspection {
 		let root = directory.resolvingSymlinksInPath().standardizedFileURL
 		let values = try root.resourceValues(forKeys: [.isDirectoryKey])
 		guard values.isDirectory == true else { throw DocumentLoadError.unsupportedInput(root) }
@@ -86,7 +109,7 @@ public enum WorkspaceInspector {
 				storageMarker: marker("DocumentStore/workspace-storage-v1", in: root),
 				evidence: evidence,
 				supportedOperations: ["inspect-storage"],
-				unresolvedCapabilities: ["native-document-read", "native-document-write", "native-media-registry", "cloud-availability"],
+				unresolvedCapabilities: nativeOperations + ["cloud-availability"],
 			)
 		}
 		let folders = ["Libraries", "Playlists", "Configuration", "Themes"].filter {
@@ -112,7 +135,7 @@ public enum WorkspaceInspector {
 	}
 
 	/// Reject native roots and raw leftovers inside them before legacy paths can
-	/// be consulted. Explicitly selected retained legacy workspaces stay usable.
+	/// be consulted. Explicitly selected legacy workspaces stay usable.
 	public static func requireLegacyAccess(at input: URL) throws {
 		var directory = input.resolvingSymlinksInPath().standardizedFileURL
 		if (try? directory.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) != true {
@@ -120,7 +143,7 @@ public enum WorkspaceInspector {
 		}
 		while directory.path != "/" {
 			if FileManager.default.fileExists(atPath: directory.appendingPathComponent("DocumentStore").path),
-			   try inspect(directory).storage == .nativeLoro
+			   try detectStorage(directory).storage == .nativeLoro
 			{
 				throw WorkspaceInspectionError.nativeWorkspace(directory)
 			}
@@ -130,7 +153,7 @@ public enum WorkspaceInspector {
 
 	static func requireSingleDocumentDirectory(_ directory: URL) throws {
 		try requireLegacyAccess(at: directory)
-		let inspection = try inspect(directory)
+		let inspection = try detectStorage(directory)
 		if inspection.storage == .legacyProtobuf || inspection.storage == .legacyExport {
 			throw WorkspaceInspectionError.wholeWorkspace(directory)
 		}
