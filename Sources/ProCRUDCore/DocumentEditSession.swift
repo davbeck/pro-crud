@@ -129,7 +129,9 @@ public final class DocumentEditSession {
 		}
 		try deadline.check()
 		let prepared = try DocumentLoader.decode(payloadData, as: document.kind, location: outputURL.path)
-		try budget.account(size: UInt64(payloadData.count), entry: payloadRelativePath)
+		let outputPath = document.renamedPresentationEntry ?? payloadRelativePath
+		let renamedEntries = document.renamedPresentationEntry.map { [payloadRelativePath: $0] } ?? [:]
+		try budget.account(size: UInt64(payloadData.count), entry: outputPath)
 		var editedEntries = [payloadRelativePath]
 		if case .presentation = prepared {
 			var output = document
@@ -140,7 +142,7 @@ public final class DocumentEditSession {
 			try DocumentCompatibility.analyze(output).requireSupported()
 		}
 		if let presentationBundleEdit, let staged, case let .presentation(presentation) = prepared {
-			let manifestData = try presentationBundleEdit.updatedManifest(for: presentation, bytes: payloadData, staged: staged)
+			let manifestData = try presentationBundleEdit.updatedManifest(for: presentation, bytes: payloadData, staged: staged, outputPath: outputPath)
 			if let manifestPath, let manifestData {
 				try budget.account(size: UInt64(manifestData.count), entry: manifestPath)
 				try manifestData.write(to: archiveWorkspace.appendingPathComponent(manifestPath), options: .atomic)
@@ -178,6 +180,7 @@ public final class DocumentEditSession {
 			try ZIPArchive.update(
 				from: archiveWorkspace,
 				entries: updatedEntries,
+				renamedEntries: renamedEntries,
 				in: temporaryURL,
 				limits: archiveLimits,
 				deadline: deadline,
@@ -187,7 +190,7 @@ public final class DocumentEditSession {
 				limits: archiveLimits,
 				deadline: deadline,
 			).entries.map(\.rawName)
-			let expectedEntries = Set(document.archiveEntries + newFileEntries)
+			let expectedEntries = Set(document.archiveEntries.map { renamedEntries[Self.extractedPath(for: $0)] ?? $0 } + newFileEntries)
 			guard archivedEntries.count == expectedEntries.count, Set(archivedEntries) == expectedEntries else {
 				throw ArchiveError.invalidArchive("Archive entries did not match the editing workspace.")
 			}

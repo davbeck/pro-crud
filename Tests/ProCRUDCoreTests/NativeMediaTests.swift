@@ -279,6 +279,43 @@ struct NativeMediaTests {
 		}
 	}
 
+	@Test func rootRenameKeepsNativeMediaAndUpdatesTheManifest() throws {
+		let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+		defer { try? FileManager.default.removeItem(at: directory) }
+		let (archive, fixture, _) = try nativeBundle(in: directory)
+		let source = try Data(contentsOf: archive)
+		let session = try DocumentEditSession.open(archive)
+		let name = "Sermon – Noël"
+		try DocumentEditor.rename(&session.document, at: ComponentPath("/"), to: name)
+		let output = directory.appendingPathComponent("Candidate.probundle")
+		try session.write(to: output)
+
+		// Opening a second edit verifies the manifest points to the renamed payload.
+		let edited = try DocumentEditSession.open(output).document
+		var expected = fixture
+		expected.name = name
+		#expect(try edited.payload.serializedData() == expected.serializedData())
+		#expect(edited.archiveEntries.filter { $0.hasSuffix(".pro") } == [name + ".pro"])
+		let extracted = try #require(edited.resourceDirectory)
+		let asset = "Media/Assets/SharedRectangle.png"
+		#expect(try Data(contentsOf: extracted.appendingPathComponent(asset)) == Data(contentsOf: interchange.appendingPathComponent(asset)))
+		#expect(try Data(contentsOf: archive) == source)
+	}
+
+	@Test func invalidBundleNamesLeaveThePresentationUnchanged() throws {
+		let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+		defer { try? FileManager.default.removeItem(at: directory) }
+		let (archive, fixture, _) = try nativeBundle(in: directory)
+		let session = try DocumentEditSession.open(archive)
+		for name in [" ", "../Other", "A/B", "A\\B", ".hidden", "Deck.pro", "A:B", "A\nB"] {
+			#expect(throws: (any Error).self) {
+				try DocumentEditor.rename(&session.document, at: ComponentPath("/"), to: name)
+			}
+		}
+		#expect(try session.document.payload.serializedData() == fixture.serializedData())
+		#expect(session.document.renamedPresentationEntry == nil)
+	}
+
 	@Test func editedNativeBundleRefreshesItsManifestAndPreservesTheRemainingMedia() throws {
 		let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
 		defer { try? FileManager.default.removeItem(at: directory) }

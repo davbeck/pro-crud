@@ -137,7 +137,7 @@ private extension StructuralEditCommand {
 }
 
 struct EditRename: StructuralEditCommand {
-	static let configuration = CommandConfiguration(commandName: "rename", abstract: "Rename a presentation cue, cue group, or arrangement, theme template, or playlist component.")
+	static let configuration = CommandConfiguration(commandName: "rename", abstract: "Rename a component or presentation. For a .probundle, --path / also renames the root .pro file. Supply the name without the extension.")
 	@Argument(help: "Path to a raw or bundled ProPresenter document.") var input: String
 	@Option(help: "Component path.") var path: String
 	@Option(help: "New component name.") var name: String

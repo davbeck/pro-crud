@@ -58,6 +58,7 @@ enum ZIPWriter {
 	static func update(
 		from directory: URL,
 		entries updatedPaths: [String],
+		renamedEntries: [String: String] = [:],
 		in archiveURL: URL,
 		limits: ArchiveLimits,
 		deadline suppliedDeadline: ArchiveDeadline? = nil,
@@ -68,6 +69,10 @@ enum ZIPWriter {
 		let validatedUpdates = try validatedEntryNames(updatedPaths, limits: limits)
 		var updatesByPath = Dictionary(uniqueKeysWithValues: validatedUpdates.map { ($0, $0) })
 		let existingPaths = Set(reader.entries.map(\.destinationPath))
+		_ = try validatedEntryNames(Array(renamedEntries.values), limits: limits)
+		guard renamedEntries.keys.allSatisfy({ existingPaths.contains($0) && updatesByPath[$0] != nil }) else {
+			throw ArchiveError.invalidArchive("Only existing entries being updated can be renamed.")
+		}
 		let resultingEntryCount = reader.entries.count + validatedUpdates.lazy.count(where: { !existingPaths.contains($0) })
 		guard resultingEntryCount <= limits.maximumEntryCount else {
 			throw ArchiveError.entryCountLimitExceeded(
@@ -83,12 +88,14 @@ enum ZIPWriter {
 			try deadline.check()
 			if let updatePath = updatesByPath.removeValue(forKey: original.destinationPath) {
 				let sourceURL = directory.appendingPathComponent(updatePath)
+				let renamed = renamedEntries[updatePath]
+				let rawName = renamed ?? original.rawName
 				let file = try pendingFile(
 					root: directory,
 					sourceURL: sourceURL,
-					rawName: original.rawName,
-					rawNameData: Data(original.rawName.utf8),
-					destinationPath: original.destinationPath,
+					rawName: rawName,
+					rawNameData: Data(rawName.utf8),
+					destinationPath: renamed ?? original.destinationPath,
 					limits: limits,
 					deadline: deadline,
 				)
