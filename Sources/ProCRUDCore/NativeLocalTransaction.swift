@@ -18,7 +18,7 @@ public enum NativeWriteError: Error, CustomStringConvertible, Sendable, Equatabl
 		case let .activeWriters(writers): "Quit ProPresenter and wait for these processes to exit before retrying the local edit.\n\(writers.joined(separator: "\n"))"
 		case .notRegisteredLocalWorkspace: "Native writes require one matching, locally available native workspace registration."
 		case .localWorkspaceRequired: "This operation requires a local workspace without Cloud sync."
-		case .cloudRegistrationMismatch: "The Cloud registration changed, is inconsistent with the workspace, or uses an unsupported schema."
+		case .cloudRegistrationMismatch: "The Cloud registration changed or is inconsistent with the workspace."
 		case .invalidCloudImprint: "Missing, changed or inconsistent Cloud catalog. Open the workspace in ProPresenter and verify sync before retrying."
 		case let .unconfirmedCloudDocument(id): "Cloud document \(id) has no matching confirmed history. Open this workspace in ProPresenter, let it sync, then quit before retrying."
 		case let .conflict(id): "Native document \(id) changed after preparation. Reload before applying the edit."

@@ -1,7 +1,7 @@
 # Top-Level ProPresenter File Formats
 
-ProPresenter 22.x native workspaces use SQLite and Loro. `pro-crud` reads
-schema-9 workspaces and [edits supported documents directly](#offline-native-edits)
+ProPresenter 22.x native workspaces use SQLite and Loro. `pro-crud`
+[reads and edits supported documents directly](#offline-native-edits)
 in registered local and Cloud workspaces. No export or import is required.
 Legacy workspaces and interchange files use protobuf documents.
 
@@ -25,8 +25,8 @@ Choose the exact root before writing. Discovery does not select a workspace.
 
 Native workspaces contain `DocumentStore/workspace-v1.sqlite3` and storage/ID
 markers. `workspace inventory ROOT` captures a consistent read-only SQLite
-snapshot including committed WAL content, validates schema 9 and stream
-identities/checksums, and reports shared/client streams and unavailable content.
+snapshot including committed WAL content, checks the database format and stream
+identities and checksums, and reports shared/client streams and unavailable content.
 With `--projections`, inventory checks the mapped document/configuration roots
 and reports each document ID and scope independently, including client state.
 Unknown fields and unavailable content prevent a complete projection. This
@@ -148,9 +148,9 @@ writers block the edit. Direct MediaStore changes remain unsupported.
 After a write, check the receipts and read the same stream again.
 Preview a supported shared Presentation with
 `render ROOT --native-stream UUID --output SEPARATE_PATH`. The native reader
-resolves order and builds from one consistent snapshot. Native schema-1 local
-images/video thumbnails use exact selected-source locators; unsupported native
-media/features and missing assets fail before replacing output. See
+resolves order and builds from one consistent snapshot. Local images and video
+thumbnails use the selected source. Unsupported native media or features and
+missing assets cause the render to fail before replacing output. See
 [RenderingBehavior.md](RenderingBehavior.md) for the static preview limits.
 
 Local and Cloud edits use the same commands. Each write reads the Cloud ID
@@ -158,23 +158,18 @@ from the selected workspace registration. If you convert a workspace to Cloud,
 existing scripts use Cloud sync on their next edit. If the local or Cloud ID
 changes before the final check, the writer rolls back the transaction.
 
-For ProPresenter 22 Cloud workspaces with registry schema `22.9.0`, follow
-these steps for every edit, including `apply` and `planning-center-sequence`.
+A downloaded Cloud workspace has a `cloudID` and reports availability `local`.
+The writer checks that each changed document matches ProPresenter's last
+confirmed shared version. For Presentations and Themes it also checks for
+an uploaded catalog entry at the matching path. Group changes to the same
+document in one batch.
 
-1. Use `pro-crud workspace discover --registry /exact/path/registry-v1.sqlite3`
-   to verify the root and local workspace ID. A downloaded Cloud workspace
-   has a `cloudID` and reports availability `local`. Coordinate with other
-   editors before making offline changes.
-2. Edit only existing, downloaded shared documents. Each changed document's
-   current history must match ProPresenter's last confirmed shared version.
-   Presentations and Themes also require an uploaded catalog entry at the
-   matching path. Group changes to the same document in one batch.
-3. Save each receipt's `operationID`. A new Cloud receipt reports
-   `cloudSync` as `pending`. Open the **edited workspace** in ProPresenter to
-   let it sync. Each document syncs separately even after an atomic local batch.
-4. Run `pro-crud workspace sync-status /exact/native/root --operation UUID`
-   for each receipt. This read-only check works with the app open. It reads
-   this Mac's database and never contacts the service.
+When a receipt reports `cloudSync: pending`, open the edited workspace in
+ProPresenter to sync. Each document syncs separately even after an atomic
+local batch. To check a receipt, pass its `operationID` to
+`pro-crud workspace sync-status /exact/native/root --operation UUID`.
+This read-only command works with the app open and reads this Mac's
+database without contacting the service.
 
 | `cloudSync` | What this Mac can verify |
 | --- | --- |

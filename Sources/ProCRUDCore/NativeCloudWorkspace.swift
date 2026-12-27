@@ -18,7 +18,7 @@ struct NativeWriteRegistration {
 		self.workspaceID = workspaceID
 		let imprint = root.appendingPathComponent("imprint.cloud")
 		if let registeredID = entry.cloudID {
-			guard let cloudID = UUID(uuidString: registeredID), entry.schemaVersion == "22.9.0" else { throw NativeWriteError.cloudRegistrationMismatch }
+			guard let cloudID = UUID(uuidString: registeredID) else { throw NativeWriteError.cloudRegistrationMismatch }
 			cloud = try NativeCloudWorkspace(id: cloudID, imprint: imprint)
 		} else {
 			guard !FileManager.default.fileExists(atPath: imprint.path) else { throw NativeWriteError.cloudRegistrationMismatch }

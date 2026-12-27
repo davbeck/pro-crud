@@ -174,10 +174,10 @@ pro-crud dump ROOT --native-stream STREAM_UUID --format json
 ```
 
 Use [`workspace apply`](Docs/Format/TopLevelFileFormats.md#offline-native-edits)
-for atomic batches. Native edits require a registered schema-9 workspace.
-For Cloud workspaces, edit only existing, fully synced shared documents.
-Open the edited workspace in ProPresenter to sync, then check each receipt
-with `workspace sync-status ROOT --operation UUID`.
+for atomic batches. The same commands work in registered local and Cloud
+workspaces. If a receipt reports `cloudSync: pending`, open the edited
+workspace in ProPresenter to sync, then check the receipt with
+`workspace sync-status ROOT --operation UUID`.
 
 ### Work with files and bundles
 

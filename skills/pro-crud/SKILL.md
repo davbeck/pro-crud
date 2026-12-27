@@ -38,9 +38,9 @@ For a standalone document or bundle, go to [Raw documents and archives](#raw-doc
 
 ## Direct edits in ProPresenter 22.x
 
-1. Find the exact registration. On macOS the usual registry path is shown
-   below. Match its `root` and `localID` to the requested root and the
-   `workspaceID` from `workspace inspect`. Discovery never selects a workspace.
+1. Find the requested workspace's `root` in the registry. If names overlap,
+   match `localID` to the `workspaceID` from `workspace inspect`. On macOS
+   the usual registry path is shown below.
 
    ```sh
    REGISTRY="$HOME/Library/Application Support/RenewedVision/ProPresenter/Workspaces/registry-v1.sqlite3"
@@ -56,7 +56,7 @@ For a standalone document or bundle, go to [Raw documents and archives](#raw-doc
 3. Before writing, ask the user to quit ProPresenter if it is running.
    Keep it closed through the edit. The current user's Workspaces service
    and its Snapshots child can stay running. Other ProPresenter writers
-   block the edit. For Cloud workspaces follow the sync checks below.
+   block the edit.
 4. Use a dedicated `workspace` command or `workspace apply` for an atomic
    batch. For example, take the slide action's `uuid` from
    `presentation.cues[].actions[]` and the target element's `uuid` from
@@ -72,23 +72,19 @@ For a standalone document or bundle, go to [Raw documents and archives](#raw-doc
    with `workspace contents ROOT`. Preview visual changes with
    `render ROOT --native-stream UUID --output SEPARATE_PATH`.
 
-These operations update existing shared documents in schema-9 workspaces
-and preserve their SQLite/Loro history. Use
+These operations update existing shared documents and preserve their history. Use
 `workspace --help` and `pro-crud docs format` to check support. If a change
 is unsupported, report the specific limitation and use ProPresenter for
 that change. Never write the database, MediaStore or diagnostic JSON by hand.
 
 ### Cloud sync
 
-Local and Cloud edits use the same commands. Match the authorized root and
-local ID from `workspace discover --registry PATH`. The writer reads the
-`cloudID` from that registration automatically on each write. Downloaded
-Cloud workspaces also report availability `local`. For Cloud workspaces
-(registry schema `22.9.0`), only change existing, fully synced shared
-documents. Group related changes in one batch and coordinate with other
-editors. A Cloud receipt with `cloudSync` set to `pending` records a local
-commit. Open that workspace in ProPresenter to sync. Check each receipt with
-`workspace sync-status ROOT --operation OPERATION_UUID` using its `operationID`.
+Use the same commands for local and Cloud workspaces. `pro-crud` detects
+Cloud sync automatically. Group related changes to a document in one batch.
+
+If a receipt reports `cloudSync: pending`, the edit is saved locally. Open
+the edited workspace in ProPresenter to sync. To check progress, use the
+receipt's `operationID` with `workspace sync-status ROOT --operation OPERATION_UUID`.
 `confirmed` means this Mac's last shared history includes the operation.
 Verify the final field values separately. For `pending` or `unverified` results,
 check sync in ProPresenter before editing the document again.
@@ -222,7 +218,7 @@ packaging error there can still allow a direct text edit.
 Preview a supported native Presentation directly with
 `render ROOT --native-stream UUID --output SEPARATE_PATH`; this preserves native
 history and rejects unsupported active media/features before replacing output.
-Native schema-1 local images and video thumbnails resolve their selected source
+Supported local images and video thumbnails resolve their selected source
 against the workspace/resource root. A stale URL or same-basename file is not a
 fallback. HDR, blur, provider/live/web/HLS sources and other unqualified native
 media settings remain gated; preview does not qualify media editing/packaging.
@@ -235,7 +231,7 @@ Add `--asset-store` to inspect native Asset/Reference records and distinguish
 declared asset IDs from materialized associations. File availability remains a
 separate result; an association difference does not authorize rewriting IDs.
 Add `--hash-files` when local content hashes are needed.
-Qualified schema-1 video-source HLS actions can be preserved in target-22 raw
+Supported video-source HLS actions can be preserved in target-22 raw
 edits, exports and bundles. Streams are never downloaded by these workflows;
 static rendering reports an unsupported runtime source. Other native media
 editing/packaging gates still apply.
@@ -263,7 +259,7 @@ Export a playlist and its portable Presentation/file dependencies with
 `workspace export-playlist ROOT --playlist PLAYLIST_NODE_UUID --output PATH`.
 Select the tree node UUID from `workspace contents`; repeated links and hidden
 items remain intact. Connected wrappers and their local associations are retained.
-Target 22 packages supported schema-1 file media from slide/header/cue/playback-marker
+Target 22 packages supported file media from slide/header/cue/playback-marker
 actions, preserves separate occurrence/asset identities and copies shared files once.
 Missing occurrences and unqualified action dependencies are reported together.
 Provider/live/device dependencies remain gated. A playlist cannot install
