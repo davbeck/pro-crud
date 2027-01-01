@@ -12,6 +12,7 @@ public enum NativeCatalogEdit: Codable, Sendable, Equatable {
 	case createTheme(path: String, width: Int, height: Int, name: String, text: String, slide: UUID, element: UUID)
 	case duplicate(source: UUID, path: String, after: UUID?)
 	case move(path: String, after: UUID?, references: References)
+	case repairLinks(previousPath: String)
 	case reorder(after: UUID?)
 	case remove
 	case restore(receipt: UUID, path: String?, after: UUID?)
@@ -76,6 +77,8 @@ extension NativeWorkspaceDraft {
 			} else if policy == .remap, old != path {
 				try remapLinks([old: path], kind: original.identity.kind)
 			}
+		case let .repairLinks(previous):
+			try repairPresentationLinks(key, previous: previous)
 		case let .reorder(after):
 			guard let path = try memberPath(key.documentID) else { throw NativeSemanticError.invalidValue(path: "/stream", expected: "a Presentation") }
 			let anchor = try memberPath(after)
@@ -178,6 +181,29 @@ extension NativeWorkspaceDraft {
 		var identity = source.identity
 		identity.corePath = path
 		put(identity.key, .init(identity: identity, snapshot: source.snapshot, versionVector: source.versionVector, lastSharedVersionVector: source.lastSharedVersionVector))
+	}
+
+	/// Native rename can update the collection path and just the visible
+	/// playlist. A caller must identify both sides of the stale relationship.
+	private mutating func repairPresentationLinks(_ key: NativeStreamKey, previous: String) throws {
+		let document = try collection(key)
+		guard document.identity.kind == "Presentation", let current = document.identity.corePath else {
+			throw NativeSemanticError.invalidValue(path: "/stream", expected: "a shared Presentation")
+		}
+		let old = try Path.normalized(previous, kind: "Presentation")
+		guard old != current else { throw NativeSemanticError.invalidValue(path: "/previousPath", expected: "the former Presentation path") }
+		try checkLocation(old, kind: "Presentation", except: key)
+		try mutateCatalog { tree in
+			if let entry = tree.members[Path.key(old)], entry.path == old {
+				guard tree.members[Path.key(current)] == nil || Path.key(current) == Path.key(old) else {
+					throw NativeEditIssue(.conflict, "The previous and current paths both have LibraryData entries.", path: "/previousPath")
+				}
+				try tree.moveMember(old, to: current, after: nil)
+			} else {
+				_ = try tree.member(current)
+			}
+		}
+		try remapLinks([old: current], kind: "Presentation")
 	}
 
 	mutating func remapLinks(_ paths: [String: String], kind: String) throws {

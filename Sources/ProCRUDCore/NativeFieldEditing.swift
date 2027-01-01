@@ -28,6 +28,11 @@ public enum NativeFieldEdit: Codable, Equatable, Sendable {
 }
 
 enum NativeEditPolicy {
+	static let libraryOperation = "use a library or document operation"
+	static let playlistLink = "use a playlist linking operation"
+	static let fixedLibrary = "The workspace root is the Libraries folder. Edit the library list inside it."
+	static let nestedLibraryOnly = "Presentation membership belongs to a library inside the Libraries folder."
+	static let catalogURL = "Catalog links use a local workspace path under Libraries. External volumes and file interchange URL forms cannot identify catalog entries."
 	static let connected = "connected structure requires local link or visibility operations"
 	static let provider = "provider-owned data"
 	static let testTone = "ProPresenter 22.2 resets test tones on reopen. Test tones are temporary routing controls."
@@ -125,11 +130,14 @@ enum NativeEditPolicy {
 		if owner == "rv.data.PlaylistNodeLocal" && key == "expanded" {
 			return "use set-playlist-expanded"
 		}
+		if owner == "rv.data.LibraryTreeDocument", key == "rootLibrary" {
+			return fixedLibrary
+		}
 		if owner == "rv.data.Library" || owner == "rv.data.LibraryItem" {
-			return "use a library or document operation"
+			return libraryOperation
 		}
 		if owner == "rv.data.PlaylistItem.Presentation" && ["document_path", "arrangement", "arrangement_name"].contains(key) {
-			return "use a playlist linking operation"
+			return playlistLink
 		}
 		if owner == "rv.data.Presentation.Arrangement" && key == "group_identifiers_v2" {
 			return "use set-arrangement-groups"
@@ -144,6 +152,19 @@ enum NativeEditPolicy {
 	}
 
 	static func childRestriction(owner: String, name: String, mapKey: String?, field: NativeNode.Field, value: NativeWorkspaceValue?, parent: String?) -> String? {
+		if parent == fixedLibrary {
+			if owner == "rv.data.Library.LibraryArray", name == "libraries" {
+				return libraryOperation
+			}
+			if owner == "rv.data.Library", name == "libraryItems" {
+				return nestedLibraryOnly
+			}
+		}
+		if owner == "rv.data.URL", parent == libraryOperation || parent == playlistLink,
+		   ["external", "absolute_string", "relative_path"].contains(name)
+		{
+			return catalogURL
+		}
 		if owner == "rv.data.FileProperties", name == "remote_properties", parent == "media identity and adoption" {
 			return provider
 		}

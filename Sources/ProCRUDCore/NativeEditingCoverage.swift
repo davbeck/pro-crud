@@ -175,8 +175,8 @@ public struct NativeEditingCoverage: Encodable, Sendable {
 		switch reason {
 		case "obsolete storage": owner = .obsolete
 		case NativeEditPolicy.discardedGradient, NativeEditPolicy.discardedUDPInterface: owner = .discarded
-		case NativeEditPolicy.fixedShadowStyle, NativeEditPolicy.builtInPatternName: owner = .constant
-		case NativeEditPolicy.unusedPatternSelector: owner = .inactive
+		case NativeEditPolicy.fixedShadowStyle, NativeEditPolicy.builtInPatternName, NativeEditPolicy.fixedLibrary: owner = .constant
+		case NativeEditPolicy.unusedPatternSelector, NativeEditPolicy.nestedLibraryOnly, NativeEditPolicy.catalogURL: owner = .inactive
 		case NativeEditPolicy.provider: owner = .provider
 		case "client playlist shell projection": owner = .projection
 		case "connection state", "live Look state", NativeEditPolicy.testTone: owner = .runtime
@@ -208,7 +208,9 @@ public struct NativeEditingCoverage: Encodable, Sendable {
 		let evidence: String?
 		switch owner {
 		case .shared, .client: evidence = observation.flatMap { $0.edited ? index.trials[$0.trial]?.evidence : nil }
-		case .constant where reason == NativeEditPolicy.builtInPatternName, .inactive: evidence = Self.notes + "test-pattern-scopes"
+		case .constant where reason == NativeEditPolicy.builtInPatternName, .inactive where reason == NativeEditPolicy.unusedPatternSelector:
+			evidence = Self.notes + "test-pattern-scopes"
+		case .constant where reason == NativeEditPolicy.fixedLibrary, .inactive: evidence = Self.notes + "catalog-links-after-a-native-rename"
 		case .runtime where reason == NativeEditPolicy.testTone: evidence = Self.notes + "input-sources-and-disabled-main"
 		case .discarded: evidence = Self.notes + (reason == NativeEditPolicy.discardedUDPInterface ? "audio-devices-and-local-interfaces" : "canvas-size-and-presentation-properties")
 		default: evidence = Self.notes + "field-ownership-in-the-coverage-matrix"

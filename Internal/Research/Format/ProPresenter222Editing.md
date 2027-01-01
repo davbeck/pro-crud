@@ -1544,3 +1544,45 @@ media and audio playlists and the macro kept the relative path
 inline recording file used in their new shape fills. ProPresenter
 populated empty text on the new graphics in those two documents
 and in the captured template.
+
+## Catalog links after a native rename
+
+Compared the CLI seed with `default-LibraryData.loro` from the first
+launch of an independent empty workspace. Both stored the fixed
+`Libraries` folder and its `libraryChildren` tag, one child named
+Default with the `libraryItems` tag and an empty item list. The root
+can contain libraries and folders. Presentation membership belongs
+to the libraries inside it. Library URLs, membership and local
+Presentation links in playlists and templates all use a workspace
+relative path rooted at 10, with Storage unset. A Presentation link
+uses `Libraries/<library>/<title>.pro`. The absolute, legacy relative
+and external volume forms available on generic media URLs do not
+identify members of this catalog.
+
+In Studio Atlas, `shelves.json` created a folder Venue, the library
+Practice and the Presentation Arrival inside it, with entries in
+Concert Program, Concert Audio, Concert Media and Concert Plan.
+Expanded Venue, selected Practice and opened Arrival from the program.
+The one-slide Presentation appeared. The entire LibraryData snapshot
+matched byte for byte after quit. In the saved tree, Venue had a
+libraryChildren list with one library. Practice had a libraryItems
+list with one member. Both new library URLs used platform 1 and
+the member URL used platform 0. `shelves-move.json` renamed Practice
+to Concert and Arrival to Doors. The CLI rewrote the two collection
+paths and four linked paths. Reopened Concert and selected Doors.
+
+Used Rename in the app to change Doors to Doors Open. Concert Program
+immediately showed Doors Open in Concert. After quit the Presentation
+core path and PlaylistLibrary path had changed. LibraryData, the audio
+and media playlists and the playlist template still pointed to Doors.
+The old title remained in Audio on a second launch. The pre-repair
+snapshot is `before-catalog-repair.loro`.
+
+With the app closed, `shelves-repair.json` selected the existing
+Presentation by ID and supplied the former path. Only the four stale
+paths changed. Replay returned the same four receipts. ProPresenter
+showed Doors Open in both program and audio and retained the Concert
+subtitle. After quit all five references resolved to that ID and the
+LibraryData snapshot still matched the CLI output byte for byte
+(`after-catalog-repair.loro`). The member retained its Loro identity.
+The workspace's existing Stage timer reference was unchanged.

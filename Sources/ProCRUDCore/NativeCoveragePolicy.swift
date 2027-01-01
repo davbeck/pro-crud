@@ -58,8 +58,8 @@ extension NativeEditingCoverage {
 			switch inherited {
 			case "media identity and adoption": all.insert(.setMedia)
 			case "use the owning resource field": all.formUnion([.linkResource, .setResourceUrl])
-			case "use a library or document operation": all.formUnion([.moveLibrary, .moveDocument, .reorderDocument])
-			case "use a playlist linking operation": all.formUnion([.setPlaylistPresentation, .setPlaylistItemArrangement])
+			case NativeEditPolicy.libraryOperation: all.formUnion([.addLibrary, .addLibraryFolder, .moveLibrary])
+			case NativeEditPolicy.playlistLink: all.formUnion([.setPlaylistPresentation, .setPlaylistItemArrangement])
 			case "use a build or delivery operation": all.formUnion([.setBuild, .setTextDelivery])
 			case "keyed identity": all.insert(.setKeyMapping)
 			default: break
@@ -121,7 +121,7 @@ extension NativeEditingCoverage {
 		case ("Media.DrawingProperties", _), ("Media.VideoProperties", _), ("Media.AudioProperties", _), ("Media.TransportProperties", _), ("Media.Audio.Channel", _), ("Media.Audio.Channel.Output", _): [.setMediaProperties]
 		case ("Media", _), ("FileProperties", _): [.setMedia, .addMediaAction]
 		case ("URL", _): [.linkResource, .setResourceUrl]
-		case ("Library", _), ("LibraryTreeDocument", _), ("LibraryItem", _): [.addLibrary, .addLibraryFolder, .removeLibrary, .moveLibrary, .moveDocument, .reorderLibrary, .reorderDocument]
+		case ("Library", _), ("Library.LibraryArray", _), ("Library.LibraryItems", _), ("LibraryItem", _): [.addLibrary, .addLibraryFolder, .removeLibrary, .moveLibrary, .reorderLibrary]
 		case ("PlaylistDocument", "type"), ("PlaylistLocalDocument", "type"): []
 		case ("PlaylistTemplate", "templates"), ("PlaylistTemplate.Template", "playlist_items"): [.savePlaylistTemplate]
 		case ("PlaylistNode", "name"): [.renamePlaylistNode]
@@ -193,7 +193,7 @@ extension NativeEditCommand {
 		// These workflows have local controls or continued native editing
 		// trials. Keep entries without an observed control at implemented.
 		switch self {
-		case .copyActions: return evidence.section
+		case .repairPresentationLinks, .copyActions: return evidence.section
 		case .setTextMedia: return evidence.section
 		case .setElementProperties, .arrangeElements: return evidence.section
 		case .resizePresentation, .setPresentationBackground, .setPresentationDestination, .setSongCredits: return evidence.section

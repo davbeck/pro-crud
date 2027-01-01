@@ -165,6 +165,7 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 	case arrangeElements = "arrange-elements"
 	case setTextMedia = "set-text-media"
 	case copyActions = "copy-actions"
+	case repairPresentationLinks = "repair-presentation-links"
 	case setField = "set-field"
 	case resetField = "reset-field"
 	case insertEntry = "insert-entry"
@@ -515,6 +516,7 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 		case .arrangeElements: return operation(NativeRoot.kinds, selection.merging(["position": "layerPosition"]) { a, _ in a }, scopes: both, "Move selected layers forward, backward, to the front or to the back. Preserve relative stacking order. Use forward, backward, front or back.")
 		case .copyActions:
 			return operation(NativeRoot.kinds, ["path": "string", "source": "uuid", "sourcePath": "string", "namespace": "uuid"], optional: ["actions": "uuid[]", "bindings": "bindings", "afterPath": "string"], "Copy an action list or selected action UUIDs in the supplied order. Use a fresh namespace to assign stable identities to actions and their children. Use bindings to redirect external dependencies. Appends unless afterPath selects a destination sibling.")
+		case .repairPresentationLinks: return operation(presentation, ["previousPath": "string"], "Repair stale LibraryData membership and local backlinks left after a native rename. Select the existing Presentation by stream UUID. Supply its former Library/Name without .pro. Another document may not occupy that path. The presentation itself stays in place.")
 		case .setField: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], scopes: both, "Set one editable property using its native type.")
 		case .resetField: return operation(NativeRoot.kinds, ["path": "string"], scopes: both, "Clear an optional property or selected union member.")
 		case .insertEntry: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], optional: anchor, scopes: both, "Insert into a collection. Supply a fresh identity when required. Omit afterPath for first position.")

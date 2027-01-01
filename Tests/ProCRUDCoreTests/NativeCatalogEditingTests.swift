@@ -97,6 +97,67 @@ struct NativeCatalogEditingTests {
 	typealias Fixture = NativeEditingFixture
 	typealias Operation = NativePresentationOperation
 
+	@Test func newWorkspaceLibraryMatchesIndependentNativeFirstLaunch() throws {
+		let seed = try NativeWorkspaceSeed.initialLibrary()
+		let native = try Fixture.history("default-LibraryData", kind: "LibraryData", id: seed.identity.documentID)
+		#expect(try seed.decodedValue() == native.decodedValue())
+	}
+
+	@Test func repairingNativeLibraryMatchesSavedCatalogAndKeepsMembershipIdentity() throws {
+		let id = try NativeWorkspaceSeed.initialLibrary().identity.documentID
+		let before = try Fixture.history("before-catalog-repair", kind: "LibraryData", id: id)
+		let saved = try Fixture.history("after-catalog-repair", kind: "LibraryData", id: id)
+		let doc = try before.verifiedDocument()
+		let tree = try NativeLibraryTree(document: doc)
+		let old = "Venue/Concert/Doors", new = old + " Open"
+		let identity = try tree.member(old).container.id()
+		try tree.moveMember(old, to: new, after: nil)
+		#expect(try NativeWorkspaceValue(doc.getDeepValue()) == saved.decodedValue())
+		#expect(try NativeLibraryTree(document: saved.verifiedDocument()).member(new).container.id() == identity)
+	}
+
+	@Test func repairAfterNativeRenameUpdatesOnlyStaleReferencesAndPreservesHistory() throws {
+		let seed = try NativeWorkspaceSeed.initialLibrary()
+		let playlists = try ["Library", "Media", "Audio", "Templates"].map { try NativePlaylistContentTests().sample("before-plays", $0) }
+		let repair = try Fixture.manifest("shelves-repair")
+		let operation = try #require(repair.operations.first)
+		let key = operation.key
+		var draft = NativeWorkspaceDraft(Fixture.snapshot([seed] + playlists))
+		for name in ["shelves", "shelves-move"] {
+			for edit in try Fixture.manifest(name).operations {
+				try draft.apply(edit)
+			}
+		}
+		let path = "Venue/Concert/Doors Open"
+		let original = try draft.stream(key)
+		// Native rename moved the document but left LibraryData and other
+		// consumers at the previous path. Simulate just the location change.
+		try draft.relocate(original, path: path)
+		let before = draft.current
+		let stale = try NativeWorkspaceReferences(snapshot: before).links.filter { $0.targetPath == "Venue/Concert/Doors" }
+		#expect(stale.count == 5)
+		#expect(stale.allSatisfy { $0.resolution == .unresolved })
+		let request = try NativeBatchPreparation(batch: repair, snapshot: before, collectIssues: true)
+		try #require(request.issues.isEmpty, "\(request.issues)")
+		#expect(Set(request.patches.map(\.identity.kind)) == Set(([seed] + playlists).map(\.identity.kind)))
+		try Fixture.withStore(before.streams) { store in
+			let revision = try store.read().revision
+			#expect(throws: CancellationError.self) { try store.apply(repair) { throw CancellationError() } }
+			#expect(try store.read().revision == revision)
+			#expect(try store.apply(repair).count == 5)
+			#expect(try store.apply(repair).allSatisfy(\.alreadyApplied))
+			let saved = try store.read()
+			let links = try NativeWorkspaceReferences(snapshot: saved).links.filter { $0.targetPath == path }
+			#expect(links.count == 5)
+			#expect(links.allSatisfy { $0.resolution == .resolved && $0.destinations.map(\.stream) == [key] })
+			#expect(saved.streams.first { $0.identity.key == key }?.snapshot == original.snapshot)
+			#expect(try NativeLocalWorkspaceWriter.prepare([operation], in: saved).isEmpty)
+			let again = Operation(documentID: UUID(), edit: .catalog(.duplicate(source: key.documentID, path: "Venue/Concert/DOORS", after: nil)))
+			let occupied = try NativeLocalWorkspaceWriter.prepare([again], in: saved).reduce(saved) { $0.replacing($1) }
+			#expect(throws: NativeSemanticError.self) { try NativeLocalWorkspaceWriter.prepare([operation], in: occupied) }
+		}
+	}
+
 	@Test func newPresentationDefaultsMatchNativeControlAndDuplicateChangesOwnedIdentities() throws {
 		let initial = try Fixture.catalog()
 		let source = try Fixture.presentation()

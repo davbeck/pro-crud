@@ -45,6 +45,31 @@ struct NativeEditingCoverageTests {
 		#expect(allFields.count == 1327)
 	}
 
+	@Test func libraryRootAndCatalogLinksStayDistinctFromMediaLocations() throws {
+		let matrix = try Matrix(scope: .shared, fields: true)
+		let library = try #require(matrix.roots.first { $0.kind == "LibraryData" }?.fields)
+		let root = "/root/rootLibrary"
+		let folder = root + "/ChildType/libraryChildren/libraries"
+		#expect(library.first { $0.path == root }?.owner == .constant)
+		#expect(library.first { $0.path == root + "/url" }?.owner == .constant)
+		#expect(library.first { $0.path == root + "/ChildType/libraryItems" }?.owner == .inactive)
+		#expect(library.first { $0.path == folder }?.operations.contains(.addLibraryFolder) == true)
+		#expect(library.first { $0.path == folder + "/*/ChildType/libraryItems" }?.operations.contains(.addLibrary) == true)
+		#expect(library.first { $0.path == folder + "/*/url" }?.operations.contains(.moveLibrary) == true)
+		let catalogs = matrix.roots.filter { $0.kind == "LibraryData" || $0.kind.hasPrefix("Playlist") }
+		#expect(catalogs.count == 5)
+		for source in catalogs {
+			let fields = try #require(source.fields)
+			let unused = fields.filter { $0.restriction == NativeEditPolicy.catalogURL }
+			#expect(unused.count == 10)
+			#expect(unused.allSatisfy { $0.owner == .inactive && $0.operations.isEmpty && $0.evidence?.hasSuffix("#catalog-links-after-a-native-rename") == true })
+			if source.kind != "LibraryData" {
+				#expect(fields.contains { $0.path.hasSuffix("document_path/RelativeFilePath/local/path") && $0.operations.contains(.setPlaylistPresentation) })
+				#expect(fields.contains { $0.field == "external" && $0.status.edit == .nativeVerified })
+			}
+		}
+	}
+
 	@Test func constantsAndDiscardedInterfacesHaveEvidenceAndDoNotAdvertisePersistentWrites() throws {
 		let fields = try Matrix(fields: true).roots.flatMap { $0.fields ?? [] }
 		let styles = fields.filter { $0.owner == .constant && $0.message == "rv.data.Graphics.Shadow" }

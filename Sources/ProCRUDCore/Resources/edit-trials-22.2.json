@@ -166,6 +166,22 @@
     "fixtures": ["catalog.json", "structure.json", "remove.json", "restore.json"],
     "section": "catalog-and-placement-transaction"
   },
+  "catalog-links-after-a-native-rename": {
+    "edited": {
+      "LibraryData": {
+        "/root/rootLibrary/ChildType/libraryChildren/libraries/*": ["url"],
+        "/root/rootLibrary/ChildType/libraryChildren/libraries/*/ChildType": ["libraryItems"],
+        "/root/rootLibrary/ChildType/libraryChildren/libraries/*/ChildType/libraryChildren": ["libraries"],
+        "/root/rootLibrary/ChildType/libraryChildren/libraries/*/ChildType/libraryItems": ["items"],
+        "/root/rootLibrary/ChildType/libraryChildren/libraries/*/ChildType/libraryItems/items/*": ["url"],
+        "/root/rootLibrary/ChildType/libraryChildren/libraries/*/url": ["platform"],
+        "/root/rootLibrary/ChildType/libraryChildren/libraries/*/url/RelativeFilePath": ["local"],
+        "/root/rootLibrary/ChildType/libraryChildren/libraries/*/url/RelativeFilePath/local": ["path", "root"]
+      }
+    },
+    "fixtures": ["shelves.json", "shelves-move.json", "shelves-repair.json"],
+    "section": "catalog-links-after-a-native-rename"
+  },
   "copying-actions-across-owners": {
     "edited": {
       "Calendar": {
@@ -2883,12 +2899,7 @@
       },
       "LibraryData": {
         "/root/rootLibrary/ChildType/libraryChildren": ["libraries"],
-        "/root/rootLibrary/ChildType/libraryChildren/libraries/*/ChildType": ["libraryChildren"],
-        "/root/rootLibrary/ChildType/libraryItems": ["items"],
-        "/root/rootLibrary/ChildType/libraryItems/items/*": ["url"],
-        "/root/rootLibrary/url": ["platform"],
-        "/root/rootLibrary/url/RelativeFilePath": ["local"],
-        "/root/rootLibrary/url/RelativeFilePath/local": ["path"]
+        "/root/rootLibrary/ChildType/libraryChildren/libraries/*/ChildType": ["libraryChildren"]
       },
       "PlaylistLibrary": {
         "/root/playlists/*/Kind": ["group", "item", "playlist"],

@@ -763,6 +763,7 @@ private struct NativeEditArguments {
 			edit = try .resource(.textMedia(path: string("path"), element: id("element"), range: range, source: mediaSource(), occurrence: id("occurrence"), asset: fields["asset"]?.uuid))
 		case .copyActions:
 			edit = try .action(.copy(path: string("path"), source: id("source"), sourcePath: string("sourcePath"), actions: fields["actions"] == nil ? nil : ids("actions"), namespace: id("namespace"), bindings: bindings(), after: anchor))
+		case .repairPresentationLinks: edit = try .catalog(.repairLinks(previousPath: string("previousPath")))
 		case .setField, .insertEntry:
 			guard let value = fields["value"] else { throw missing("value") }
 			let path = try string("path")
