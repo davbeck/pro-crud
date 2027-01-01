@@ -1,0 +1,348 @@
+import CryptoKit
+import Foundation
+
+/// JSON values in a manifest are decoded according to the native descriptor
+/// at the selected field. In particular, booleans are never numbers.
+public indirect enum NativeEditValue: Sendable, Equatable, Codable {
+	case null
+	case string(String)
+	case boolean(Bool)
+	case integer(Int64)
+	case number(Double)
+	case array([Self])
+	case object([String: Self])
+
+	public init(from decoder: Decoder) throws {
+		let input = try decoder.singleValueContainer()
+		if input.decodeNil() {
+			self = .null
+		} else if let value = try? input.decode(Bool.self) {
+			self = .boolean(value)
+		} else if let value = try? input.decode(String.self) {
+			self = .string(value)
+		} else if let value = try? input.decode(Int64.self) {
+			self = .integer(value)
+		} else if let value = try? input.decode(Double.self) {
+			self = .number(value)
+		} else if let value = try? input.decode([Self].self) {
+			self = .array(value)
+		} else {
+			self = try .object(input.decode([String: Self].self))
+		}
+	}
+
+	public func encode(to encoder: Encoder) throws {
+		var output = encoder.singleValueContainer()
+		switch self {
+		case .null: try output.encodeNil()
+		case let .boolean(value): try output.encode(value)
+		case let .string(value): try output.encode(value)
+		case let .integer(value): try output.encode(value)
+		case let .number(value): try output.encode(value)
+		case let .array(value): try output.encode(value)
+		case let .object(value): try output.encode(value)
+		}
+	}
+
+	var string: String? {
+		if case let .string(value) = self {
+			return value
+		}
+		return nil
+	}
+
+	var int: Int? {
+		if case let .integer(value) = self {
+			return Int(exactly: value)
+		}
+		return nil
+	}
+
+	var uuid: UUID? {
+		string.flatMap(UUID.init(uuidString:))
+	}
+
+	var scope: NativeWorkspaceStream.Scope? {
+		switch self {
+		case .integer(0), .string("shared"): .shared
+		case .integer(1), .string("client"): .client
+		default: nil
+		}
+	}
+}
+
+public struct NativeEditIssue: Error, Encodable, Sendable, Equatable, CustomStringConvertible {
+	public enum Code: String, Encodable, Sendable {
+		case manifest, unsupportedOperation, invalidTarget, unavailableDependency
+		case registration, activeWriter, unknownSchema, unavailableStore, pendingSync, conflict, unclassified, invalidReference
+	}
+
+	public let code: Code
+	public let operation: Int?
+	public let path: String
+	public let message: String
+
+	init(_ code: Code, _ message: String, operation: Int? = nil, path: String = "") {
+		self.code = code
+		self.message = message
+		self.operation = operation
+		self.path = path
+	}
+
+	public var description: String {
+		(operation.map { "/operations/\($0)" } ?? "") + path + " \(message)"
+	}
+}
+
+public struct NativeEditFailure: Error, Sendable, CustomStringConvertible {
+	public let issues: [NativeEditIssue]
+
+	public var description: String {
+		issues.map(\.description).joined(separator: "\n")
+	}
+}
+
+public struct NativeEditBatch: Sendable {
+	public static let version = 1
+	public let workspaceID: UUID?
+	public let batchID: UUID?
+	public let revision: String?
+	public let operations: [NativePresentationOperation]
+	public let issues: [NativeEditIssue]
+	let indices: [Int]
+	let inputs: [URL: Data]
+
+	public init(operations: [NativePresentationOperation], workspaceID: UUID? = nil, batchID: UUID? = nil, revision: String? = nil) {
+		self.workspaceID = workspaceID
+		self.batchID = batchID
+		self.revision = revision
+		self.operations = operations
+		indices = Array(operations.indices)
+		issues = operations.isEmpty ? [.init(.manifest, "Provide at least one native edit operation.")] : []
+		inputs = [:]
+	}
+
+	/// Keep independently valid instructions available for a read-only analysis.
+	/// A batch with any issue is always rejected at publication.
+	public init(data: Data, relativeTo directory: URL) throws {
+		let root = try JSONDecoder().decode([String: NativeEditValue].self, from: data)
+		var issues: [NativeEditIssue] = []
+		let allowed: Set = ["version", "operations", "workspaceID", "batchID", "revision"]
+		for key in root.keys.sorted() where !allowed.contains(key) {
+			issues.append(.init(.manifest, "Unsupported manifest field.", path: "/\(key)"))
+		}
+		if root["version"] != .integer(Int64(Self.version)) {
+			issues.append(.init(.manifest, "Expected native edit manifest version \(Self.version).", path: "/version"))
+		}
+		for key in ["workspaceID", "batchID"] where root[key] != nil && root[key]?.uuid == nil {
+			issues.append(.init(.manifest, "Expected a UUID.", path: "/\(key)"))
+		}
+		workspaceID = root["workspaceID"]?.uuid
+		batchID = root["batchID"]?.uuid
+		revision = root["revision"]?.string
+		if root["revision"] != nil, revision?.count != 64 || revision?.allSatisfy(\.isHexDigit) != true {
+			issues.append(.init(.manifest, "Expected the workspace revision from preflight.", path: "/revision"))
+		}
+		guard case let .array(instructions)? = root["operations"], !instructions.isEmpty else {
+			throw NativeEditFailure(issues: issues + [.init(.manifest, "Provide at least one native edit operation.", path: "/operations")])
+		}
+		var operations: [NativePresentationOperation] = [], indices: [Int] = [], inputs: [URL: Data] = [:]
+		for (index, instruction) in instructions.enumerated() {
+			guard case let .object(fields) = instruction, let name = fields["op"]?.string else {
+				issues.append(.init(.manifest, "Expected an object with an op string.", operation: index))
+				continue
+			}
+			guard let command = NativeEditCommand(rawValue: name) else {
+				issues.append(.init(.unsupportedOperation, "Unsupported operation \(name).", operation: index, path: "/op"))
+				continue
+			}
+			let arguments = NativeEditArguments(fields: fields, index: index)
+			let invalid = arguments.validate(command.contract)
+			if !invalid.isEmpty {
+				issues.append(contentsOf: invalid)
+				continue
+			}
+			do {
+				var files: [String: Data] = [:]
+				for (key, type) in (command.contract.required.merging(command.contract.exactlyOne) { first, _ in first }) where type == "file" {
+					guard let path = fields[key]?.string else { continue }
+					let url = URL(fileURLWithPath: path, relativeTo: URL(fileURLWithPath: directory.path, isDirectory: true)).absoluteURL
+					let bytes = try Data(contentsOf: url)
+					let hash = Data(SHA256.hash(data: bytes))
+					if let prior = inputs[url], prior != hash {
+						throw NativeEditIssue(.conflict, "Input changed during preparation.", operation: index, path: "/\(key)")
+					}
+					inputs[url] = hash
+					files[key] = bytes
+				}
+				let operation = try arguments.resolve(command, files: files)
+				operations.append(operation)
+				indices.append(index)
+			} catch let issue as NativeEditIssue {
+				issues.append(issue)
+			} catch {
+				issues.append(.init(.unavailableDependency, String(describing: error), operation: index))
+			}
+		}
+		self.issues = issues
+		self.operations = operations
+		self.indices = indices
+		self.inputs = inputs
+	}
+
+	public func validated() throws -> [NativePresentationOperation] {
+		guard issues.isEmpty else { throw NativeEditFailure(issues: issues) }
+		return operations
+	}
+
+	func recheckInputs() throws {
+		for (url, hash) in inputs {
+			guard let current = try? Data(contentsOf: url), Data(SHA256.hash(data: current)) == hash else {
+				throw NativeEditIssue(.conflict, "Input changed after preparation.", path: url.path)
+			}
+		}
+	}
+}
+
+private struct NativeEditArguments {
+	let fields: [String: NativeEditValue]
+	let index: Int
+
+	func validate(_ contract: NativeEditCommand.Contract) -> [NativeEditIssue] {
+		var issues: [NativeEditIssue] = []
+		func invalid(_ key: String, _ message: String) {
+			issues.append(.init(.manifest, message, operation: index, path: "/\(key)"))
+		}
+		for key in contract.required.keys.sorted() where fields[key] == nil {
+			invalid(key, "Missing required field.")
+		}
+		if !contract.exactlyOne.isEmpty, contract.exactlyOne.keys.filter({ fields[$0] != nil }).count != 1 {
+			invalid("", "Provide exactly one of \(contract.exactlyOne.keys.sorted().joined(separator: ", ")).")
+		}
+		for key in fields.keys.sorted() where key != "op" {
+			guard let value = fields[key], let type = contract.required[key] ?? contract.optional[key] ?? contract.exactlyOne[key] else {
+				invalid(key, "Unsupported native edit field.")
+				continue
+			}
+			switch (type, value) {
+			case ("positive", _) where (value.int ?? 0) > 0: break
+			case let ("references", .string(policy)) where NativeCatalogEdit.References(rawValue: policy) != nil: break
+			case ("scope", _) where value.scope.map(contract.scopes.contains) == true: break
+			case ("uuid?", .null), ("string", .string), ("boolean", .boolean), ("value", _): break
+			case let ("file", .string(path)) where !path.isEmpty: break
+			case ("uuid", _), ("uuid?", _):
+				if value.uuid == nil {
+					invalid(key, "Expected a UUID.")
+				}
+			case let ("uuid[]", .array(list)) where list.allSatisfy { $0.uuid != nil }: break
+			default: invalid(key, "Expected \(type) for \(contract.op.rawValue).")
+			}
+		}
+		return issues
+	}
+
+	func resolve(_ command: NativeEditCommand, files: [String: Data]) throws -> NativePresentationOperation {
+		func missing(_ key: String) -> NativeEditIssue {
+			.init(.manifest, "Invalid \(key).", operation: index, path: "/\(key)")
+		}
+		func string(_ key: String) throws -> String {
+			guard let value = fields[key]?.string else { throw missing(key) }
+			return value
+		}
+		func id(_ key: String) throws -> UUID {
+			guard let value = fields[key]?.uuid else { throw missing(key) }
+			return value
+		}
+		func flag(_ key: String) throws -> Bool {
+			guard case let .boolean(value)? = fields[key] else { throw missing(key) }
+			return value
+		}
+		func ids(_ key: String) throws -> [UUID] {
+			guard case let .array(list)? = fields[key] else { throw missing(key) }
+			return try list.map { guard let id = $0.uuid else { throw missing(key) }; return id }
+		}
+		func policy() throws -> NativeCatalogEdit.References {
+			guard let policy = try NativeCatalogEdit.References(rawValue: string("references")) else { throw missing("references") }
+			return policy
+		}
+		func text() throws -> NativeSlideTextContent {
+			if let bytes = files["rtfFile"] {
+				return .rtf(bytes)
+			}
+			return try .text(string("text"))
+		}
+		let after = fields["after"]?.uuid, arrangement = fields["arrangement"]?.uuid
+		let edit: NativePresentationEdit
+		let anchor = fields["afterPath"]?.string
+		switch command {
+		case .addLibrary, .addLibraryFolder: edit = try .catalog(.addLibrary(path: string("path"), folder: command == .addLibraryFolder, after: anchor))
+		case .moveLibrary: edit = try .catalog(.moveLibrary(path: string("path"), to: string("to"), after: anchor, references: policy()))
+		case .reorderLibrary: edit = try .catalog(.reorderLibrary(path: string("path"), after: anchor))
+		case .removeLibrary: edit = try .catalog(.removeLibrary(path: string("path")))
+		case .createPresentation, .createTheme:
+			let ids = try NativeSlideIdentities(namespace: id("stream"), group: fields["group"]?.uuid, cue: fields["cue"]?.uuid, action: fields["action"]?.uuid, slide: fields["slide"]?.uuid, element: fields["element"]?.uuid)
+			let width = fields["width"]?.int ?? 1920, height = fields["height"]?.int ?? 1080
+			let content = fields["text"]?.string ?? ""
+			if command == .createPresentation {
+				edit = try .catalog(.createPresentation(path: string("path"), width: width, height: height, text: content, ids: ids, after: after))
+			} else {
+				edit = try .catalog(.createTheme(path: string("path"), width: width, height: height, name: string("name"), text: content, slide: ids.slide, element: ids.element))
+			}
+		case .duplicateDocument: edit = try .catalog(.duplicate(source: id("source"), path: string("path"), after: after))
+		case .moveDocument: edit = try .catalog(.move(path: string("path"), after: after, references: policy()))
+		case .reorderDocument: edit = .catalog(.reorder(after: after))
+		case .removeDocument: edit = .catalog(.remove)
+		case .restoreDocument: edit = try .catalog(.restore(receipt: id("receipt"), path: fields["path"]?.string, after: after))
+		case .setField, .insertEntry:
+			guard let value = fields["value"] else { throw missing("value") }
+			let path = try string("path")
+			edit = .field(command == .setField ? .set(path: path, value: value) : .insert(path: path, value: value, after: anchor))
+		case .resetField: edit = try .field(.reset(path: string("path")))
+		case .moveEntry: edit = try .field(.move(path: string("path"), after: anchor))
+		case .removeEntry: edit = try .field(.remove(path: string("path")))
+		case .duplicateEntry: edit = try .field(.duplicate(path: string("path"), id: id("id"), after: anchor))
+		case .renamePlaylistNode: edit = try .playlist(.rename(id("node"), string("name")))
+		case .setPlaylistItemHidden: edit = try .playlist(.hidden(id("item"), flag("hidden")))
+		case .movePlaylistNode: edit = try .playlist(.move(id("node"), parent: id("parent"), after: after))
+		case .removePlaylistNode: edit = try .playlist(.remove(id("node")))
+		case .addPlaylistGroup, .addPlaylist, .addPlaylistHeader, .addPlaylistPresentation:
+			let kind: NativePlaylistEdit.NewNode
+			switch command {
+			case .addPlaylistGroup: kind = .group
+			case .addPlaylist: kind = .playlist
+			case .addPlaylistHeader: kind = .header
+			default: kind = try .presentation(id("presentation"), arrangement: arrangement)
+			}
+			edit = try .playlist(.create(id: id("node"), parent: id("parent"), name: string("name"), kind: kind, after: after))
+		case .linkPlanningCenterItem: edit = try .playlist(.link(item: id("item"), presentation: id("presentation"), linkedID: id("linkedItem"), arrangement: arrangement))
+		case .unlinkPlanningCenterItem: edit = try .playlist(.unlink(id("item")))
+		case .setPlaylistItemArrangement: edit = try .playlist(.arrangement(item: id("item"), arrangement: arrangement))
+		case .setPlaylistExpanded: edit = try .playlistExpanded(id("node"), flag("expanded"))
+		case .renameTemplate: edit = try .template(.rename(id("template"), string("name")))
+		case .moveTemplate: edit = try .template(.move(id("template"), after: after))
+		case .setTemplateText: edit = try .template(.text(slide: id("template"), element: id("element"), content: text()))
+		case .setPresentationName: edit = try .presentationName(string("name"))
+		case .setCopyrightTitle: edit = try .copyrightTitle(string("title"))
+		case .setNotes: edit = try .notes(string("text"))
+		case .setSlideNotes:
+			switch try text() {
+			case let .rtf(bytes): edit = try .slideNotes(actionID: id("action"), content: .rtf(bytes))
+			case let .text(value): edit = try .slideNotes(actionID: id("action"), content: .text(value))
+			}
+		case .setText: edit = try .slideText(actionID: id("action"), elementID: id("element"), content: text())
+		case .moveCue: edit = try .moveCue(id("cue"), after: id("after"))
+		case .transferCue: edit = try .transferCue(id("cue"), to: id("group"), after: after)
+		case .renameCueGroup: edit = try .cueGroupName(id("group"), string("name"))
+		case .splitCueGroup: edit = try .splitCueGroup(startingAt: id("cue"), newID: id("group"), template: id("templateGroup"), name: string("name"))
+		case .setArrangementGroups: edit = try .arrangementGroups(id("arrangement"), ids("groups"))
+		case .renameArrangement: edit = try .arrangementName(id("arrangement"), string("name"))
+		case .addArrangement: edit = try .createArrangement(id: id("arrangement"), name: string("name"), groups: ids("groups"), select: flag("select"))
+		case .duplicateArrangement: edit = try .duplicateArrangement(id("arrangement"), newID: id("newArrangement"), name: string("name"), select: flag("select"))
+		case .clearDocumentActionArrangement: edit = try .clearDocumentActionArrangement(id("action"))
+		case .removeMediaAction: edit = try .removeMediaAction(id("action"))
+		case .removeArrangement: edit = try .removeArrangement(id("arrangement"))
+		case .selectArrangement: edit = .selectedArrangement(arrangement)
+		}
+		return try .init(documentID: id("stream"), scope: fields["scope"]?.scope ?? .shared, edit: edit)
+	}
+}

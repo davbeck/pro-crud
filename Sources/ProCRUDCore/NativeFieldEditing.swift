@@ -1,0 +1,323 @@
+import Foundation
+import Loro
+
+public enum NativeFieldEdit: Codable, Equatable, Sendable {
+	case set(path: String, value: NativeEditValue)
+	case reset(path: String)
+	case insert(path: String, value: NativeEditValue, after: String?)
+	case move(path: String, after: String?)
+	case remove(path: String)
+	case duplicate(path: String, id: UUID, after: String?)
+
+	var path: String {
+		switch self {
+		case let .set(path, _), let .reset(path), let .insert(path, _, _), let .move(path, _), let .remove(path), let .duplicate(path, _, _): path
+		}
+	}
+
+	var command: NativeEditCommand {
+		switch self {
+		case .set: .setField
+		case .reset: .resetField
+		case .insert: .insertEntry
+		case .move: .moveEntry
+		case .remove: .removeEntry
+		case .duplicate: .duplicateEntry
+		}
+	}
+}
+
+enum NativeEditPolicy {
+	static func protectedContent(owner: String, key: String) -> String? {
+		if owner.hasPrefix("rv.data.PlanningCenter") || owner.hasPrefix("rv.data.ProviderInfo") ||
+			["provider", "provider_info", "pco_plan", "planning_center", "multi_tracks_licensing"].contains(key)
+		{
+			return "provider-owned data"
+		}
+		if owner == "rv.data.Media" && ["asset_id", "identity_schema_version", "TypeProperties"].contains(key) {
+			return "media identity and adoption"
+		}
+		if owner == "rv.data.CommunicationDeviceLocal" && key == "connected" {
+			return "connection state"
+		}
+		if owner == "rv.data.ProPresenterLocalWorkspace" && key == "live_audience_look" {
+			return "live Look state"
+		}
+		if owner == "rv.data.ProPresenterWorkspace" && ["media_identity_schema_version", "bundled_theme_rollout_sequence"].contains(key) {
+			return "migration metadata"
+		}
+		if owner == "rv.data.PlaylistNodeLocal" && key == "shell_items" {
+			return "client playlist shell projection"
+		}
+		if key == "rtf_data" {
+			return "use a text operation for rich text"
+		}
+		return nil
+	}
+
+	static func restriction(owner: String, key: String, value: NativeWorkspaceValue?) -> String? {
+		if let reason = protectedContent(owner: owner, key: key) {
+			return reason
+		}
+		if ["uuid", "id", "identity_schema_version"].contains(key) {
+			return "identity"
+		}
+		if owner == "rv.data.KeyMapping" && key == "TargetIdentifier" || owner == "rv.data.Timestamp" && key == "seconds" && value == nil {
+			return "keyed identity"
+		}
+		if owner == "rv.data.Action" && key == "type" {
+			return "replace the typed action"
+		}
+		if owner == "rv.data.PlaylistLocalDocument" || owner == "rv.data.PlaylistDocument", key == "type" {
+			return "playlist kind"
+		}
+		if owner == "rv.data.PlaylistNodeLocal" && key == "expanded" {
+			return "use set-playlist-expanded"
+		}
+		if owner == "rv.data.Library" || owner == "rv.data.LibraryItem" {
+			return "use a library or document operation"
+		}
+		if owner == "rv.data.PlaylistItem.Presentation" && ["document_path", "arrangement", "arrangement_name"].contains(key) {
+			return "use a playlist linking operation"
+		}
+		if owner == "rv.data.Presentation.Arrangement" && key == "group_identifiers_v2" {
+			return "use set-arrangement-groups"
+		}
+		if owner == "rv.data.Presentation" && key == "selected_arrangement" {
+			return "use select-arrangement"
+		}
+		if owner == "rv.data.URL" {
+			return "use the owning resource field"
+		}
+		return nil
+	}
+
+	static func entryRestriction(_ type: String?, value: NativeWorkspaceValue) -> String? {
+		guard type == "rv.data.PlaylistNode", case let .map(node) = value, case let .map(kind) = node["Kind"] else { return nil }
+		for key in ["playlist", "item"] {
+			if case let .map(data) = kind[key], case let .map(wrapper) = data["LinkData"] ?? data["ItemType"],
+			   case let .string(tag) = wrapper["__tag"], ["planning_center", "pco_plan", "provider_info"].contains(tag)
+			{
+				return "connected structure requires local link or visibility operations"
+			}
+		}
+		return nil
+	}
+
+	static func operations(for node: NativeNode) -> [String] {
+		guard node.readOnly == nil else { return [] }
+		var operations: [NativeEditCommand] = []
+		if let index = node.oneof {
+			if !["rv.data.Action", "rv.data.Presentation.CueGroupPlacementNode", "rv.data.PlaylistNode", "rv.data.PlaylistNode.Item", "rv.data.PlaylistNode.Playlist", "rv.data.Action.SlideType", "rv.data.Media"].contains(node.owner),
+			   index >= 0
+			{
+				operations += [.setField, .resetField]
+			}
+			return operations.map(\.rawValue)
+		}
+		guard let field = node.field else { return [] }
+		if field.isRepeated {
+			if field.isNativeTree || ["cues", "arrangements", "node_states"].contains(field.protoName) && ["rv.data.Presentation", "rv.data.PlaylistLocalDocument"].contains(node.owner) {
+				return []
+			}
+			if node.collection {
+				return node.value == nil ? [] : [NativeEditCommand.insertEntry.rawValue]
+			}
+			if node.index != nil {
+				operations.append(.moveEntry)
+			}
+			if node.index != nil || node.mapKey != nil {
+				operations.append(.removeEntry)
+				if node.id != nil, node.index != nil {
+					operations.append(.duplicateEntry)
+				}
+			}
+		}
+		if !field.isRepeated, field.oneof == nil, field.isNativeOptional {
+			operations.append(.resetField)
+		}
+		if !field.isMessage || field.typeName == "rv.data.UUID" || !field.isRepeated && (node.value == nil || node.value == .null) {
+			operations.append(.setField)
+		}
+		return operations.map(\.rawValue)
+	}
+}
+
+enum NativeFieldEditing {
+	static func apply(_ edit: NativeFieldEdit, document: LoroDoc, identity: NativeWorkspaceStream.Identity) throws {
+		let target = try NativeDocumentTraversal.resolve(edit.path, in: document, identity: identity)
+		guard NativeEditPolicy.operations(for: target).contains(edit.command.rawValue) else {
+			throw NativeSemanticError.unsupportedNode(path: edit.path, kind: target.readOnly ?? "unsupported \(edit.command.rawValue) on \(target.type)")
+		}
+		let slot = try target.slot(in: document)
+		let builder = try NativeValueBuilder(schema: .nativeWorkspace())
+		if let field = target.field, field.isAtomicList(in: builder.schema) {
+			return try editAtomicList(edit, target: target, field: field, document: document, identity: identity, builder: builder)
+		}
+		func anchor(_ path: String?, in list: LoroMovableList, excluding: UInt32? = nil) throws -> UInt32 {
+			guard let path else { return 0 }
+			let node = try NativeDocumentTraversal.resolve(path, in: document, identity: identity)
+			guard case let .item(parent, index) = try node.slot(in: document), parent.id() == list.id() else {
+				throw NativeSemanticError.invalidValue(path: path, expected: "a sibling occurrence in the destination list")
+			}
+			if let excluding, index >= excluding {
+				return index
+			}
+			return index + 1
+		}
+		switch edit {
+		case .reset, .set:
+			if let oneof = target.oneof {
+				try select(edit, in: slot, target: target, oneof: oneof, builder: builder)
+				return
+			}
+			guard let field = target.field else { throw NativeSemanticError.invalidValue(path: edit.path, expected: "native property") }
+			let replacement: NativeWorkspaceValue
+			if case let .set(_, input) = edit {
+				replacement = try builder.value(input, field: field, path: target.path, repeatedItem: field.isRepeated)
+			} else {
+				guard target.value != nil else { return }
+				replacement = .null
+			}
+			if target.value == replacement {
+				return
+			}
+			try assign(replacement, field: field, slot: slot, path: target.path, schema: builder.schema)
+		case let .insert(_, input, after):
+			guard let field = target.field else { throw NativeSemanticError.invalidValue(path: target.path, expected: "collection field") }
+			let value = try builder.value(input, field: field, path: target.path, repeatedItem: true)
+			if let key = field.nativeMapKey, let map = slot.stored?.asLoroMap(), let type = field.typeName {
+				let id = try NativeValueBuilder.key(value, key: key, path: target.path)
+				guard after == nil, map.get(key: id) == nil else { throw NativeSemanticError.duplicateIdentity(path: target.path, identity: id) }
+				if try builder.schema.message(named: type).isNativeAtomic {
+					try map.insert(key: id, v: NativeContainerAccess.atomic(value))
+				} else {
+					try NativeContainerAccess.write(value, to: map.insertContainer(key: id, child: LoroMap()), message: type)
+				}
+			} else {
+				guard let list = slot.stored?.asLoroMovableList() else { throw NativeSemanticError.invalidValue(path: target.path, expected: "native movable list") }
+				try insert(value, in: list, at: anchor(after, in: list), field: field, path: edit.path, schema: builder.schema)
+			}
+		case let .duplicate(_, id, after):
+			guard case let .item(list, _) = slot, let field = target.field, let value = target.value, let type = field.typeName else {
+				throw NativeSemanticError.invalidValue(path: edit.path, expected: "identified list entry")
+			}
+			let copy = try NativeIdentityCopy.copy(value, type: type, id: id)
+			try insert(copy, in: list, at: anchor(after, in: list), field: field, path: edit.path, schema: builder.schema)
+		case let .move(_, after):
+			guard case let .item(list, index) = slot else { throw NativeSemanticError.invalidValue(path: edit.path, expected: "an ordered list entry") }
+			let to = try anchor(after, in: list, excluding: index)
+			if to != index {
+				try list.mov(from: index, to: to)
+			}
+		case .remove:
+			switch slot {
+			case let .item(list, index): try list.delete(pos: index, len: 1)
+			case let .field(map, key) where target.mapKey != nil: try map.delete(key: key)
+			default: throw NativeSemanticError.invalidValue(path: edit.path, expected: "collection entry")
+			}
+		}
+	}
+
+	private static func editAtomicList(_ edit: NativeFieldEdit, target: NativeNode, field: NativeNode.Field, document: LoroDoc,
+	                                   identity: NativeWorkspaceStream.Identity, builder: NativeValueBuilder) throws
+	{
+		let parent = try target.collection ? target : NativeDocumentTraversal.resolve(target.parent ?? "", in: document, identity: identity)
+		guard case let .list(original) = parent.value else { throw NativeSemanticError.invalidValue(path: target.path, expected: "atomic list") }
+		var values = original
+		func position(after path: String?, moving: Int? = nil) throws -> Int {
+			guard let path else { return 0 }
+			let anchor = try NativeDocumentTraversal.resolve(path, in: document, identity: identity)
+			guard anchor.parent == parent.path, let index = anchor.index else { throw NativeSemanticError.invalidValue(path: path, expected: "sibling occurrence") }
+			return moving.map { $0 <= index } == true ? index : index + 1
+		}
+		if case let .insert(_, input, after) = edit {
+			try values.insert(builder.value(input, field: field, path: edit.path, repeatedItem: true), at: position(after: after))
+		} else if let index = target.index, values.indices.contains(index) {
+			switch edit {
+			case let .set(_, input): values[index] = try builder.value(input, field: field, path: edit.path, repeatedItem: true)
+			case .remove: values.remove(at: index)
+			case let .move(_, after):
+				let destination = try position(after: after, moving: index)
+				values.insert(values.remove(at: index), at: destination)
+			default: throw NativeSemanticError.invalidValue(path: edit.path, expected: "atomic occurrence edit")
+			}
+		} else {
+			throw NativeSemanticError.invalidValue(path: edit.path, expected: "atomic list occurrence")
+		}
+		if original != values {
+			try assign(.list(values), field: field, slot: parent.slot(in: document), path: parent.path, schema: builder.schema)
+		}
+	}
+
+	static func insert(_ value: NativeWorkspaceValue, in list: LoroMovableList, at position: UInt32, field: NativeNode.Field, path: String, schema: ProtobufSchema) throws {
+		if let id = value.nativeID, case let .list(values) = try NativeWorkspaceValue(list.getDeepValue()), values.contains(where: { $0.nativeID == id }) {
+			throw NativeSemanticError.duplicateIdentity(path: path, identity: id.uuidString)
+		}
+		if let type = field.typeName, field.isMessage, type != "rv.data.UUID", try !schema.message(named: type).isNativeAtomic {
+			try NativeContainerAccess.write(value, to: list.insertContainer(pos: position, child: LoroMap()), message: type)
+		} else {
+			try list.insert(pos: position, v: NativeContainerAccess.atomic(value))
+		}
+	}
+
+	private static func select(_ edit: NativeFieldEdit, in slot: NativeStorageSlot, target: NativeNode, oneof: Int, builder: NativeValueBuilder) throws {
+		guard case let .field(parent, key) = slot else { throw NativeSemanticError.invalidValue(path: edit.path, expected: "native union wrapper") }
+		let descriptor = try builder.schema.message(named: target.owner)
+		let previous: String?
+		if case let .map(fields) = target.value, case let .string(tag) = fields["__tag"] {
+			previous = tag
+		} else {
+			previous = nil
+		}
+		if case .reset = edit {
+			guard let previous, let wrapper = slot.map else { return }
+			try wrapper.delete(key: previous)
+			try wrapper.insert(key: "__tag", v: LoroValue.null)
+			return
+		}
+		guard case let .set(_, .object(object)) = edit, object.count == 1, let (name, input) = object.first,
+		      let field = descriptor.fieldsByName[name], field.protoName == name, field.oneof == oneof, !field.isExcludedFromNativeStorage,
+		      NativeEditPolicy.protectedContent(owner: target.owner, key: name) == nil
+		else {
+			throw NativeSemanticError.invalidValue(path: edit.path, expected: "exactly one active member of \(descriptor.oneofNames[oneof])")
+		}
+		let value = try builder.value(input, field: field, path: edit.path + "/" + name)
+		if previous == name, case let .map(fields) = target.value {
+			guard fields[name] != value else { return }
+			guard !field.isMessage || field.typeName == "rv.data.UUID" else { throw NativeSemanticError.invalidValue(path: edit.path, expected: "edit existing member fields in place") }
+		}
+		let wrapper = try slot.map ?? parent.insertContainer(key: key, child: LoroMap())
+		if let previous, previous != name {
+			try wrapper.delete(key: previous)
+		}
+		try wrapper.insert(key: "__tag", v: name)
+		try NativeContainerAccess.insert(value, key: name, field: field, in: wrapper, schema: builder.schema)
+	}
+
+	static func assign(_ value: NativeWorkspaceValue, field: NativeNode.Field, slot: NativeStorageSlot, path: String, schema: ProtobufSchema) throws {
+		func packed(_ original: LoroValue?, steps: ArraySlice<NativeStorageStep>) throws -> LoroValue {
+			guard let step = steps.first else { return try NativeContainerAccess.atomic(value) }
+			if case var .list(values) = original, case let .index(index) = step, values.indices.contains(Int(index)) {
+				values[Int(index)] = try packed(values[Int(index)], steps: steps.dropFirst())
+				return .list(value: values)
+			}
+			guard case let .map(map) = original, case let .key(key) = step else { throw NativeSemanticError.invalidValue(path: path, expected: "atomic native map") }
+			var replacement = map
+			replacement[key] = try packed(map[key], steps: steps.dropFirst())
+			return .map(value: replacement)
+		}
+		switch slot {
+		case let .field(parent, key):
+			if value == .null, field.isMessage, let type = field.typeName, try !schema.message(named: type).isNativeAtomic {
+				try parent.delete(key: key)
+			} else {
+				try NativeContainerAccess.insert(value, key: key, field: field, in: parent, schema: schema)
+			}
+		case let .item(list, index): try list.set(pos: index, v: NativeContainerAccess.atomic(value))
+		case let .packed(map, key, route): try map.insert(key: key, v: packed(map.get(key: key)?.asValue(), steps: route[...]))
+		case let .packedItem(list, index, route): try list.set(pos: index, v: packed(list.get(index: index)?.asValue(), steps: route[...]))
+		case .root: throw NativeSemanticError.invalidValue(path: path, expected: "a field target")
+		}
+	}
+}

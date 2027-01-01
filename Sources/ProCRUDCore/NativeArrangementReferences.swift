@@ -47,7 +47,7 @@ public struct NativeArrangementReferenceInventory: Encodable, Sendable {
 	}
 
 	private static func collect(_ data: Data, messageType: String, identity: NativeWorkspaceStream.Identity, resolver: NativeWorkspaceReferenceResolver) throws -> [Reference] {
-		let schema = try ProtobufSchema.bundled(version: .v22)
+		let schema = try ProtobufSchema.nativeWorkspace()
 		func uuid(_ wire: MediaWireMessage?, field: Int) throws -> UUID? {
 			guard let message = try wire?.message(field), let string = try message.string(1), !string.isEmpty else { return nil }
 			guard let id = UUID(uuidString: string) else { throw NativeSemanticError.invalidValue(path: "field[\(field)]", expected: "arrangement/reference UUID") }
@@ -98,9 +98,9 @@ public struct NativeArrangementReferenceInventory: Encodable, Sendable {
 
 enum NativeArrangementDeletion {
 	static func validate(_ patches: [NativeLocalPatch], in snapshot: NativeWorkspaceSnapshot) throws -> [NativeWorkspaceStream]? {
-		guard Set(patches.map(\.identity.documentID)).count == patches.count else { throw NativeWriteError.invalidBatch }
+		guard Set(patches.map(\.identity.key)).count == patches.count else { throw NativeWriteError.invalidBatch }
 		var removed: [(documentID: UUID, arrangement: NativePresentationLayout.Arrangement)] = []
-		let replacements = try Dictionary(uniqueKeysWithValues: patches.map { patch in
+		for patch in patches where patch.mutation != .insert && patch.mutation != .remove {
 			let before = NativeWorkspaceStream(identity: patch.identity, snapshot: patch.originalSnapshot, versionVector: patch.originalVersionVector, lastSharedVersionVector: nil)
 			let after = NativeWorkspaceStream(identity: patch.identity, snapshot: patch.snapshot, versionVector: patch.versionVector, lastSharedVersionVector: nil)
 			if patch.identity.kind == "Presentation" {
@@ -109,12 +109,9 @@ enum NativeArrangementDeletion {
 					removed.append((patch.identity.documentID, arrangement))
 				}
 			}
-			return (patch.identity.documentID, after)
-		})
+		}
 		guard !removed.isEmpty else { return nil }
-		let effective = NativeWorkspaceSnapshot(root: snapshot.root, workspaceID: snapshot.workspaceID, metadata: snapshot.metadata, streams: snapshot.streams.map { stream in
-			stream.identity.scope == .shared ? replacements[stream.identity.documentID] ?? stream : stream
-		})
+		let effective = patches.reduce(snapshot) { $0.replacing($1) }
 		let inventory = try NativeArrangementReferenceInventory(snapshot: effective)
 		if let unknown = inventory.uninspected.first {
 			throw NativeSemanticError.unsupportedNode(path: "/streams/\(unknown.identity.documentID)/\(unknown.identity.scope)", kind: "arrangement-reference inspection: \(unknown.reason)")

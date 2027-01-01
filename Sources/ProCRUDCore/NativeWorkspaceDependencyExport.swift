@@ -198,7 +198,7 @@ final class NativeWorkspaceDependencyClosure {
 		_ = try NativeDependencyWire.rewrite(source.protobuf, message: source.messageType, path: "") { data, message, _ in
 			guard message == type else { return nil }
 			let wire = try MediaWireMessage(data)
-			let descriptor = try ProtobufSchema.bundled(version: .v22).message(named: type)
+			let descriptor = try ProtobufSchema.nativeWorkspace().message(named: type)
 			guard let uuidField = descriptor.fieldsByName["uuid"], let nameField = descriptor.fieldsByName["name"] ?? descriptor.fieldsByName["title"] else { throw NativeSemanticError.unsupportedNode(path: kind, kind: "definition identity for \(type)") }
 			let uuid = try wire.message(uuidField.number).map { try Rv_Data_UUID(serializedBytes: $0.data).string }
 			let name = try wire.string(nameField.number)

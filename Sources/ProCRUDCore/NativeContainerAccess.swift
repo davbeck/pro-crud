@@ -1,6 +1,13 @@
 import Foundation
 import Loro
 
+extension ProtobufSchema.FieldDescriptor {
+	func isAtomicList(in schema: ProtobufSchema) -> Bool {
+		guard isRepeated, nativeMapKey == nil, !isNativeTree, !isNativeContainer else { return false }
+		return !isMessage || typeName == "rv.data.UUID" || typeName.flatMap { schema.messages[$0] }?.isNativeAtomic == true
+	}
+}
+
 /// Creates new native subgraphs from the pinned CRDT annotations. Existing
 /// document histories and containers are always edited in place.
 enum NativeContainerAccess {
@@ -27,12 +34,18 @@ enum NativeContainerAccess {
 	}
 
 	static func write(_ value: NativeWorkspaceValue, to map: LoroMap, message: String) throws {
-		let schema = try ProtobufSchema.bundled(version: .v22)
-		var encoder = NativeProtobufEncoder(schema: schema)
-		_ = try encoder.encode(value, message: message, path: "/new/\(message)")
-		guard encoder.issues.isEmpty else { throw NativeProjectionError(issues: encoder.issues) }
+		let schema = try ProtobufSchema.nativeWorkspace()
 		let descriptor = try schema.message(named: message)
-		for (key, value) in try value.object(at: "/new/\(message)").sorted(by: { $0.key < $1.key }) {
+		let fields = try value.object(at: "/new/\(message)")
+		var encoder = NativeProtobufEncoder(schema: schema)
+		let trees = Set(descriptor.fields.filter(\.isNativeTree).map(\.protoName))
+		_ = try encoder.encode(.map(fields.filter { !trees.contains($0.key) }), message: message, path: "/new/\(message)")
+		guard encoder.issues.isEmpty else { throw NativeProjectionError(issues: encoder.issues) }
+		for (key, value) in fields.sorted(by: { $0.key < $1.key }) {
+			if key == "value_array_migration_version" {
+				try map.insert(key: key, v: atomic(value))
+				continue
+			}
 			if let index = descriptor.oneofNames.firstIndex(of: key) {
 				if value == .null {
 					try map.insert(key: key, v: LoroValue.null); continue
@@ -53,13 +66,28 @@ enum NativeContainerAccess {
 		}
 	}
 
-	private static func insert(_ value: NativeWorkspaceValue, key: String, field: ProtobufSchema.FieldDescriptor, in parent: LoroMap, schema: ProtobufSchema) throws {
+	static func insert(_ value: NativeWorkspaceValue, key: String, field: ProtobufSchema.FieldDescriptor, in parent: LoroMap, schema: ProtobufSchema) throws {
 		if value == .null {
 			try parent.insert(key: key, v: LoroValue.null); return
 		}
-		guard !field.isNativeTree else { throw NativeSemanticError.unsupportedNode(path: key, kind: "nested tree construction") }
+		if field.isNativeTree {
+			guard let type = field.typeName else { throw NativeSemanticError.invalidValue(path: key, expected: "typed placement tree") }
+			let tree = try parent.insertContainer(key: key, child: LoroTree())
+			tree.enableFractionalIndex(jitter: 0)
+			func append(_ nodes: [NativePlacementNode], parent: TreeId?) throws {
+				for node in nodes {
+					let id = try tree.createAt(parent: parent.map { .node(id: $0) } ?? .root, index: UInt32(node.index))
+					try write(node.metadata, to: tree.getMeta(target: id), message: type)
+					try append(node.children, parent: id)
+				}
+			}
+			try append(NativePlacementNode.read(value, path: key), parent: nil)
+			return
+		}
 		if field.isRepeated {
-			if field.nativeMapKey != nil {
+			if field.isAtomicList(in: schema) {
+				try parent.insert(key: key, v: atomic(value))
+			} else if field.nativeMapKey != nil {
 				let map = try parent.insertContainer(key: key, child: LoroMap())
 				for (id, child) in try value.object(at: key).sorted(by: { $0.key < $1.key }) {
 					if let message = field.typeName, field.isMessage, try !schema.message(named: message).isNativeAtomic {

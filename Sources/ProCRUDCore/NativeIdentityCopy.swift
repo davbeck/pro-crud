@@ -1,0 +1,116 @@
+import CryptoKit
+import Foundation
+
+/// Build new native identities deterministically from an explicit destination
+/// ID. A preview, publication and retry use the same child IDs. Only typed UUID
+/// fields are remapped, so literal text resembling a UUID stays untouched.
+struct NativeIdentityCopy {
+	let schema: ProtobufSchema
+	let namespace: UUID
+	private(set) var identities: [UUID: UUID] = [:]
+
+	init(namespace: UUID) throws {
+		self.namespace = namespace
+		schema = try .nativeWorkspace()
+	}
+
+	static func derived(_ namespace: UUID, _ label: String) -> UUID {
+		let bytes = SHA256.hash(data: Data((namespace.uuidString + "/" + label).utf8))
+		var value = Array(bytes.prefix(16))
+		value[6] = (value[6] & 0x0F) | 0x80
+		value[8] = (value[8] & 0x3F) | 0x80
+		return UUID(uuid: (value[0], value[1], value[2], value[3], value[4], value[5], value[6], value[7],
+		                   value[8], value[9], value[10], value[11], value[12], value[13], value[14], value[15]))
+	}
+
+	static func copy(_ value: NativeWorkspaceValue, type: String, id: UUID) throws -> NativeWorkspaceValue {
+		var copy = try Self(namespace: id)
+		guard let original = value.nativeID, original != id else { throw NativeSemanticError.invalidValue(path: "/copy", expected: "fresh destination UUID") }
+		try copy.collect(value, type: type)
+		try copy.assign(original, to: id)
+		return try copy.remap(value, type: type)
+	}
+
+	mutating func assign(_ source: UUID, to destination: UUID) throws {
+		guard identities[source] != nil, identities[destination] == nil, !identities.values.contains(destination) || identities[source] == destination else {
+			throw NativeSemanticError.duplicateIdentity(path: "/copy", identity: destination.uuidString)
+		}
+		identities[source] = destination
+	}
+
+	mutating func collect(_ value: NativeWorkspaceValue, type: String) throws {
+		_ = try transform(value, type: type, collecting: true)
+	}
+
+	mutating func remap(_ value: NativeWorkspaceValue, type: String) throws -> NativeWorkspaceValue {
+		try transform(value, type: type, collecting: false)
+	}
+
+	private mutating func transform(_ value: NativeWorkspaceValue, type: String, collecting: Bool) throws -> NativeWorkspaceValue {
+		if value == .null {
+			return value
+		}
+		if type == "rv.data.UUID" {
+			guard !collecting, let id = try? value.uuid(at: "/uuid"), let replacement = identities[id] else { return value }
+			return .string(replacement.uuidString)
+		}
+		let descriptor = try schema.message(named: type)
+		var object = try value.object(at: type)
+		let fields = descriptor.fieldsByName
+		if type == "rv.data.ProviderInfo" || type.hasPrefix("rv.data.PlanningCenter") {
+			throw NativeSemanticError.unsupportedNode(path: "/copy/\(type)", kind: "provider-owned identity")
+		}
+		for (key, child) in object {
+			if key == "value_array_migration_version" || child == .null {
+				continue
+			}
+			if let index = descriptor.oneofNames.firstIndex(of: key) {
+				var wrapper = try child.object(at: key)
+				if case let .string(tag) = wrapper["__tag"], let field = fields[tag], field.oneof == index,
+				   let selected = wrapper[tag], Set(wrapper.keys) == ["__tag", tag]
+				{
+					if let nested = field.typeName, field.isMessage {
+						wrapper[tag] = try transform(selected, type: nested, collecting: collecting)
+						object[key] = .map(wrapper)
+					}
+				} else if wrapper != ["__tag": .null] {
+					throw NativeSemanticError.unsupportedNode(path: key, kind: "unknown union in copy")
+				}
+				continue
+			}
+			guard let field = fields[key] else { throw NativeSemanticError.unsupportedNode(path: key, kind: "unknown field in copied \(type)") }
+			guard field.isMessage, let nested = field.typeName else { continue }
+			if collecting, nested == "rv.data.UUID", ["id", "uuid"].contains(key),
+			   !["rv.data.TemplateIdentification", "rv.data.Effect", "rv.data.EdgeBlend.Screen"].contains(type)
+			{
+				let old = try child.uuid(at: key)
+				identities[old] = Self.derived(namespace, old.uuidString)
+			}
+			if field.isNativeTree {
+				object[key] = try tree(child, type: nested, collecting: collecting)
+			} else if field.isRepeated, let mapKey = field.nativeMapKey, case let .map(values) = child {
+				var result: [String: NativeWorkspaceValue] = [:]
+				for (old, entry) in values {
+					let transformed = try transform(entry, type: nested, collecting: collecting)
+					let new = try NativeValueBuilder.key(transformed, key: mapKey, path: key)
+					guard !collecting || old == new, result.updateValue(transformed, forKey: new) == nil else { throw NativeSemanticError.duplicateIdentity(path: key, identity: old) }
+				}
+				object[key] = .map(result)
+			} else if field.isRepeated {
+				object[key] = try .list(child.array(at: key).map { try transform($0, type: nested, collecting: collecting) })
+			} else {
+				object[key] = try transform(child, type: nested, collecting: collecting)
+			}
+		}
+		return .map(object)
+	}
+
+	private mutating func tree(_ value: NativeWorkspaceValue, type: String, collecting: Bool) throws -> NativeWorkspaceValue {
+		try .list(value.array(at: type).map { item in
+			var node = try item.object(at: type)
+			node["meta"] = try transform(node.required("meta", at: type), type: type, collecting: collecting)
+			node["children"] = try tree(node.required("children", at: type), type: type, collecting: collecting)
+			return .map(node)
+		})
+	}
+}

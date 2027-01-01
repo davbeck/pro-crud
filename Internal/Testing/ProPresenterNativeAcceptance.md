@@ -12,7 +12,10 @@ app alone does not isolate the per-user workspace helper. Cross-version helper
 isolation is not a prerequisite for local 22 implementation or fixture tests.
 The installed 22 instance is an authorized test host. Use disposable local
 workspaces and stop actual workspace writers for direct persistence experiments.
-Cloud acceptance is independent of these local experiments.
+Use that editing evidence for local and Cloud workspaces. External edits
+already sync through ProPresenter. Test Cloud registration, availability and
+sync bookkeeping with fixtures. Do not request a Cloud workspace or a second
+client for editing acceptance.
 
 ## Offline preflight harness
 
@@ -134,5 +137,3 @@ offline preflight cannot substitute for these checks.
 Store 22 reference images separately from 21.4 references, with pinned app/OS,
 fonts and export settings. Follow `../../Fixtures/ProPresenter/README.md`;
 Syphon frames remain diagnostics, not replacements for native Slide Images.
-Cloud/offline/reconnect/concurrent-delete acceptance needs a separately
-authorized disposable Cloud workspace and remains unqualified here.

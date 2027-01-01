@@ -1,0 +1,171 @@
+import Foundation
+
+/// Manifest syntax and native target ownership are independent of interchange
+/// compatibility. Every operation describes its own allowed and required keys.
+public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
+	case addLibrary = "add-library"
+	case addLibraryFolder = "add-library-folder"
+	case moveLibrary = "move-library"
+	case reorderLibrary = "reorder-library"
+	case removeLibrary = "remove-library"
+	case createPresentation = "create-presentation"
+	case createTheme = "create-theme"
+	case duplicateDocument = "duplicate-document"
+	case moveDocument = "move-document"
+	case reorderDocument = "reorder-document"
+	case removeDocument = "remove-document"
+	case restoreDocument = "restore-document"
+	case setField = "set-field"
+	case resetField = "reset-field"
+	case insertEntry = "insert-entry"
+	case moveEntry = "move-entry"
+	case removeEntry = "remove-entry"
+	case duplicateEntry = "duplicate-entry"
+	case renamePlaylistNode = "rename-playlist-node"
+	case setPlaylistItemHidden = "set-playlist-item-hidden"
+	case movePlaylistNode = "move-playlist-node"
+	case removePlaylistNode = "remove-playlist-node"
+	case addPlaylistGroup = "add-playlist-group"
+	case addPlaylist = "add-playlist"
+	case addPlaylistHeader = "add-playlist-header"
+	case addPlaylistPresentation = "add-playlist-presentation"
+	case linkPlanningCenterItem = "link-planning-center-item"
+	case unlinkPlanningCenterItem = "unlink-planning-center-item"
+	case setPlaylistItemArrangement = "set-playlist-item-arrangement"
+	case renameTemplate = "rename-template"
+	case moveTemplate = "move-template"
+	case setTemplateText = "set-template-text"
+	case setPresentationName = "set-presentation-name"
+	case setCopyrightTitle = "set-copyright-title"
+	case setNotes = "set-notes"
+	case setSlideNotes = "set-slide-notes"
+	case setText = "set-text"
+	case moveCue = "move-cue"
+	case transferCue = "transfer-cue"
+	case renameCueGroup = "rename-cue-group"
+	case splitCueGroup = "split-cue-group"
+	case setArrangementGroups = "set-arrangement-groups"
+	case renameArrangement = "rename-arrangement"
+	case selectArrangement = "select-arrangement"
+	case addArrangement = "add-arrangement"
+	case duplicateArrangement = "duplicate-arrangement"
+	case removeArrangement = "remove-arrangement"
+	case clearDocumentActionArrangement = "clear-document-action-arrangement"
+	case removeMediaAction = "remove-media-action"
+	case setPlaylistExpanded = "set-playlist-expanded"
+
+	public struct Contract: Encodable, Sendable {
+		public let op: NativeEditCommand
+		public let kinds: [String]
+		public let scopes: [NativeWorkspaceStream.Scope]
+		public let required: [String: String]
+		public let optional: [String: String]
+		public let exactlyOne: [String: String]
+		public let constraints: String
+
+		public var usage: String {
+			func fields(_ values: [String: String], separator: String = " ") -> String {
+				values.keys.sorted().map { "\($0)<\(values[$0] ?? "")>" }.joined(separator: separator)
+			}
+			var parts = [op.rawValue, fields(required.filter { $0.key != "stream" && $0.key != "op" })]
+			if !exactlyOne.isEmpty {
+				parts.append("(\(fields(exactlyOne, separator: " | ")))")
+			}
+			if !optional.isEmpty {
+				parts.append("[\(fields(optional))]")
+			}
+			return parts.filter { !$0.isEmpty }.joined(separator: " ")
+		}
+	}
+
+	public var contract: Contract {
+		let presentation = ["Presentation"], theme = ["Theme"]
+		let playlists = ["PlaylistLibrary", "PlaylistMedia", "PlaylistAudio"]
+		func operation(_ kinds: [String], _ fields: [String: String], optional: [String: String] = [:], content: Bool = false,
+		               scopes: [NativeWorkspaceStream.Scope] = [.shared], _ constraints: String) -> Contract
+		{
+			let requireScope = !scopes.contains(.shared)
+			var required = fields, extra = optional
+			required["stream"] = "uuid"
+			required["op"] = rawValue
+			if requireScope {
+				required["scope"] = "scope"
+			} else {
+				extra["scope"] = "scope"
+			}
+			return .init(op: self, kinds: kinds, scopes: scopes, required: required, optional: extra,
+			             exactlyOne: content ? ["text": "string", "rtfFile": "file"] : [:], constraints: constraints)
+		}
+		let after = ["after": "uuid?"]
+		let anchor = ["afterPath": "string"]
+		let both: [NativeWorkspaceStream.Scope] = [.shared, .client]
+		switch self {
+		case .addLibrary, .addLibraryFolder: return operation(["LibraryData"], ["path": "string"], optional: anchor, "Exact relative library path under an existing folder.")
+		case .moveLibrary: return operation(["LibraryData"], ["path": "string", "to": "string", "references": "references"], optional: anchor, "Move or rename a library subtree. Use restrict or remap for dependent paths.")
+		case .reorderLibrary: return operation(["LibraryData"], ["path": "string"], optional: anchor, "Order within a folder. Omit afterPath for first.")
+		case .removeLibrary: return operation(["LibraryData"], ["path": "string"], "Remove one empty non-root library or folder.")
+		case .createPresentation: return operation(presentation, ["path": "string"], optional: ["width": "positive", "height": "positive", "text": "string", "group": "uuid", "cue": "uuid", "action": "uuid", "slide": "uuid", "element": "uuid", "after": "uuid"], "Fresh stream UUID. Supply Library/Name without the .pro extension. Default canvas 1920 by 1080.")
+		case .createTheme: return operation(theme, ["path": "string", "name": "string"], optional: ["width": "positive", "height": "positive", "text": "string", "slide": "uuid", "element": "uuid"], "Fresh stream UUID, Collection/Theme path and initial template name.")
+		case .duplicateDocument: return operation(presentation + theme, ["source": "uuid", "path": "string"], optional: ["after": "uuid"], "Copy the source document to a fresh stream UUID and path. Returns owned identity mappings.")
+		case .moveDocument: return operation(presentation + theme, ["path": "string", "references": "references"], optional: ["after": "uuid"], "Move or rename the selected catalog entry. Use restrict or remap for dependent paths.")
+		case .reorderDocument: return operation(presentation, [:], optional: after, "Reorder within the library. Omit after for first.")
+		case .removeDocument: return operation(presentation + theme, [:], "Remove a document after unlinking consumers. Retain its original history for restore-document.")
+		case .restoreDocument: return operation(presentation + theme, ["receipt": "uuid"], optional: ["path": "string", "after": "uuid"], "Restore a removed stream from its own workspace and removal receipt.")
+		case .setField: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], scopes: both, "Set one editable property using its native type.")
+		case .resetField: return operation(NativeRoot.kinds, ["path": "string"], scopes: both, "Clear an optional property or selected union member.")
+		case .insertEntry: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], optional: anchor, scopes: both, "Insert into a collection. Supply a fresh identity when required. Omit afterPath for first position.")
+		case .moveEntry: return operation(NativeRoot.kinds, ["path": "string"], optional: anchor, scopes: both, "Move after a sibling occurrence, or first if omitted.")
+		case .removeEntry: return operation(NativeRoot.kinds, ["path": "string"], scopes: both, "Remove a collection occurrence after unlinking its consumers.")
+		case .duplicateEntry: return operation(NativeRoot.kinds, ["path": "string", "id": "uuid"], optional: anchor, scopes: both, "Duplicate an identified entry with fresh identities for owned children.")
+		case .renamePlaylistNode: return operation(playlists, ["node": "uuid", "name": "string"], "Local non-root node.")
+		case .setPlaylistItemHidden: return operation(playlists, ["item": "uuid", "hidden": "boolean"], "Outer local visibility, including connected items.")
+		case .movePlaylistNode: return operation(playlists, ["node": "uuid", "parent": "uuid"], optional: after, "Compatible local parent. Omit after for first position.")
+		case .removePlaylistNode: return operation(playlists, ["node": "uuid"], "Unreferenced local leaf.")
+		case .addPlaylistGroup, .addPlaylist, .addPlaylistHeader:
+			return operation(playlists, ["node": "uuid", "parent": "uuid", "name": "string"], optional: after, "Supply a fresh node UUID and a compatible local parent.")
+		case .addPlaylistPresentation:
+			return operation(playlists, ["node": "uuid", "parent": "uuid", "name": "string", "presentation": "uuid"], optional: ["after": "uuid?", "arrangement": "uuid?"], "Resolve a local Presentation by stream UUID.")
+		case .linkPlanningCenterItem:
+			return operation(playlists, ["item": "uuid", "presentation": "uuid", "linkedItem": "uuid"], optional: ["arrangement": "uuid?"], "Use a fresh local link ID on an unlinked wrapper.")
+		case .unlinkPlanningCenterItem: return operation(playlists, ["item": "uuid"], "Remove the local link only.")
+		case .setPlaylistItemArrangement: return operation(playlists, ["item": "uuid", "arrangement": "uuid?"], "Explicit null selects Master.")
+		case .setPlaylistExpanded: return operation(playlists, ["node": "uuid", "expanded": "boolean"], scopes: [.client], "The matching shared group or playlist must exist.")
+		case .renameTemplate: return operation(theme, ["template": "uuid", "name": "string"], "Select by base slide UUID.")
+		case .moveTemplate: return operation(theme, ["template": "uuid"], optional: after, "Omit after for first position.")
+		case .setTemplateText: return operation(theme, ["template": "uuid", "element": "uuid"], content: true, "Select one template and an editable text element.")
+		case .setPresentationName: return operation(presentation, ["name": "string"], "Set the stored name without moving the document.")
+		case .setCopyrightTitle: return operation(presentation, ["title": "string"], "Existing CCLI map. Empty clears the title.")
+		case .setNotes: return operation(presentation, ["text": "string"], "Plain Presentation notes.")
+		case .setSlideNotes: return operation(presentation, ["action": "uuid"], content: true, "Select a slide action.")
+		case .setText: return operation(presentation, ["action": "uuid", "element": "uuid"], content: true, "Select a slide action and a text element.")
+		case .moveCue: return operation(presentation, ["cue": "uuid", "after": "uuid"], "Both cues must be in the same group.")
+		case .transferCue: return operation(presentation, ["cue": "uuid", "group": "uuid"], optional: after, "Omit after to append. Removes an emptied source group and its repetitions.")
+		case .renameCueGroup: return operation(presentation, ["group": "uuid", "name": "string"], "Nonempty group name.")
+		case .splitCueGroup: return operation(presentation, ["cue": "uuid", "group": "uuid", "templateGroup": "uuid", "name": "string"], "Split at a later cue with a fresh group ID.")
+		case .setArrangementGroups: return operation(presentation, ["arrangement": "uuid", "groups": "uuid[]"], "Ordered group IDs. Repetitions and empty sequences are allowed.")
+		case .renameArrangement: return operation(presentation, ["arrangement": "uuid", "name": "string"], "Nonempty arrangement name.")
+		case .selectArrangement: return operation(presentation, ["arrangement": "uuid?"], "Explicit null selects Master.")
+		case .addArrangement: return operation(presentation, ["arrangement": "uuid", "name": "string", "groups": "uuid[]", "select": "boolean"], "Use a fresh ID and an explicit selection policy.")
+		case .duplicateArrangement: return operation(presentation, ["arrangement": "uuid", "newArrangement": "uuid", "name": "string", "select": "boolean"], "Use distinct source and destination IDs.")
+		case .removeArrangement: return operation(presentation, ["arrangement": "uuid"], "Unlink consumers in this batch or before deletion.")
+		case .clearDocumentActionArrangement: return operation(presentation, ["action": "uuid"], "Clear a document action's selection.")
+		case .removeMediaAction: return operation(presentation, ["action": "uuid"], "Remove one media action without deleting assets.")
+		}
+	}
+}
+
+public struct NativeStreamKey: Codable, Sendable, Hashable {
+	public let documentID: UUID
+	public let scope: NativeWorkspaceStream.Scope
+
+	public init(documentID: UUID, scope: NativeWorkspaceStream.Scope = .shared) {
+		self.documentID = documentID
+		self.scope = scope
+	}
+}
+
+public extension NativeWorkspaceStream.Identity {
+	var key: NativeStreamKey {
+		.init(documentID: documentID, scope: scope)
+	}
+}

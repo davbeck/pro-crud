@@ -97,9 +97,9 @@ struct NativeWorkspaceTests {
 			try insertPresentation(database)
 			try execute("""
 			INSERT INTO workspace_streams
-			SELECT document_id,1,'Presentation',NULL,0,snapshot,version_vector,sha256,byte_count,updated_at_ms,NULL,0
+			SELECT document_id,1,'Presentation',NULL,0,snapshot,version_vector,sha256,byte_count,updated_at_ms,NULL,0,NULL,NULL
 			FROM workspace_streams;
-			INSERT INTO workspace_streams VALUES(zeroblob(16),0,'Theme','Lazy/Theme',1,NULL,NULL,NULL,0,0,NULL,1);
+			INSERT INTO workspace_streams VALUES(zeroblob(16),0,'Theme','Lazy/Theme',1,NULL,NULL,NULL,0,0,NULL,1,'lazy/theme',2);
 			""", in: database)
 			let snapshot = try NativeWorkspaceSnapshot.read(from: root)
 			#expect(snapshot.streams.count == 3)
@@ -136,7 +136,8 @@ struct NativeWorkspaceTests {
 		CREATE TABLE workspace_metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL);
 		CREATE TABLE workspace_streams(document_id BLOB,scope INTEGER,kind TEXT,core_path TEXT,
 		availability INTEGER,snapshot BLOB,version_vector BLOB,sha256 BLOB,byte_count INTEGER,
-		updated_at_ms INTEGER,last_shared_version_vector BLOB,location_type INTEGER);
+		updated_at_ms INTEGER,last_shared_version_vector BLOB,location_type INTEGER,
+		core_path_key TEXT,last_shared_version_vector_absence_reason INTEGER);
 		""", in: database)
 		try body(root, database)
 	}
@@ -151,7 +152,7 @@ struct NativeWorkspaceTests {
 		}
 		try execute("""
 		INSERT INTO workspace_streams VALUES(X'48e323077a5a56cc8cca0bc82d6079c1',0,'Presentation',
-		'MISC/ProCRUD22Probe',0,X'\(hex(snapshot))',X'\(hex(vector))',X'\(hex(Data(SHA256.hash(data: snapshot))))',\(snapshot.count),0,NULL,1)
+		'MISC/ProCRUD22Probe',0,X'\(hex(snapshot))',X'\(hex(vector))',X'\(hex(Data(SHA256.hash(data: snapshot))))',\(snapshot.count),0,NULL,1,'misc/procrud22probe',2)
 		""", in: database)
 	}
 

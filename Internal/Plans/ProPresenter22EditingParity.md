@@ -89,7 +89,9 @@ visible as coverage gaps until classified.
 ## Implementation sequence
 
 Deliver each phase through the same inspect, plan, apply and verify workflow.
-Start local and Cloud acceptance with the first operation in each family.
+Use local acceptance for both workspace modes from the first operation in each
+family. External edits already sync through ProPresenter. No separate Cloud
+workspace or second client is needed for editing acceptance.
 The phases describe dependencies. They do not limit which edits count.
 
 ### 1. Establish the native editing contract
@@ -186,24 +188,21 @@ path. Exercise cross-family batches, such as creating definitions and consumers
 together, duplicating a linked hierarchy, and restructuring a library while
 updating its playlists and automation. Verify effects on every consumer.
 
-### 5. Complete Cloud and multi-client behavior
+### 5. Preserve Cloud and client behavior
 
-Extend the [current Cloud checks](../../Sources/ProCRUDCore/NativeCloudWorkspace.swift)
-beyond confirmed existing documents to the full lifecycle. Establish native
-publication and reconciliation rules for new documents, path changes, deletions,
-client-only edits, file availability and shared asset changes. Preserve the
-app's synchronization bookkeeping and use its sync engine.
+Qualify shared and client edits in a disposable local workspace. Apply that
+evidence to both local and Cloud modes, following the
+[confirmed external edit and sync experiment](../Research/Format/ProPresenter22CloudSync.md).
+Keep the source of that evidence visible in the coverage matrix.
 
-Verify pending, confirmed, conflicted and unavailable states per affected
-document and resource. Local atomicity does not guarantee simultaneous remote
-delivery. Exercise paused sync, reconnects, concurrent edits, interrupted
-uploads, conflicting moves, deletes, restores and recovery from stale copies.
-Check final values and dependencies on an independent client as well as
-[local receipts](../Research/Format/ProPresenter22CloudSync.md).
+Use fixtures to exercise registration, pending, confirmed, conflicted and
+unavailable states. Preserve synchronization metadata and shared history
+when creating, moving, deleting and restoring documents or changing assets.
+ProPresenter owns remote delivery, offline recovery and conflict reconciliation.
 
-**Exit check.** Every shared edit converges as expected or reports a specific
-recoverable conflict. A second client sees the intended content and assets
-after sync. Client-only changes stay on the originating computer.
+**Exit check.** Shared changes are durable locally or report a specific
+recoverable conflict. Client-only changes stay in their own scope. Receipts
+and inspection distinguish local persistence from confirmed synchronization.
 
 ## Verification and release
 

@@ -68,10 +68,24 @@ struct NativeCloudWorkspace {
 		self.imprint = imprint
 	}
 
+	func verifyNew(_ identity: NativeWorkspaceStream.Identity) throws {
+		let key = identity.documentID.uuidString.lowercased()
+		guard identity.scope == .shared, let path = identity.corePath,
+		      identity.kind == "Presentation" || identity.kind == "Theme" else { throw NativeWriteError.invalidCloudImprint }
+		let entries = identity.kind == "Presentation" ? imprint.documents.presentations : imprint.documents.themes
+		guard entries[key] == nil, !entries.values.contains(where: { NativeCatalogPath.key($0.path) == NativeCatalogPath.key(path) }) else {
+			throw NativeWriteError.unconfirmedCloudDocument(identity.documentID)
+		}
+	}
+
 	/// Called with the SQLite write lock held, only for new patches. The local
 	/// commit must leave the last confirmed vector behind for native sync.
 	func verify(_ stream: NativeWorkspaceStream) throws {
 		let identity = stream.identity
+		if identity.scope == .client {
+			guard stream.lastSharedVersionVector == nil, stream.identity.corePath == nil else { throw NativeWriteError.invalidCloudImprint }
+			return
+		}
 		let key = identity.documentID.uuidString.lowercased()
 		guard identity.scope == .shared, identity.availability == .available,
 		      let current = stream.versionVector, let shared = stream.lastSharedVersionVector,
@@ -84,11 +98,10 @@ struct NativeCloudWorkspace {
 		switch identity.kind {
 		case "Presentation": entry = imprint.documents.presentations[key]
 		case "Theme": entry = imprint.documents.themes[key]
-		case "PlaylistLibrary", "PlaylistMedia", "PlaylistAudio":
-			guard identity.corePath == nil else { throw NativeWriteError.invalidCloudImprint }
-			// Intrinsic playlist streams have no entry in the collection catalog.
+		default:
+			guard stream.supportsProtobufProjection, identity.corePath == nil else { throw NativeWriteError.invalidCloudImprint }
+			// Intrinsic shared streams have no entry in the collection catalog.
 			return
-		default: throw NativeWriteError.invalidCloudImprint
 		}
 		guard let entry, entry.uploaded, entry.path == identity.corePath else { throw NativeWriteError.invalidCloudImprint }
 	}
@@ -113,7 +126,7 @@ public struct NativeCloudSyncStatus: Encodable, Sendable {
 		       CASE WHEN s.last_shared_version_vector_absence_reason IS NULL THEN s.last_shared_version_vector END,
 		       s.location_type, r.durable_version_vector
 		FROM workspace_operation_receipts r JOIN workspace_streams s USING (document_id, scope)
-		WHERE r.operation_id=X'\(hex)' AND r.operation_kind='patch' AND r.scope=0 AND r.disposition=0
+		WHERE r.operation_id=X'\(hex)' AND r.operation_kind IN ('patch','publish-ready-document') AND r.scope=0 AND r.disposition=0
 		""") { row in
 			try (NativeWorkspaceSnapshot.readStream(row), WorkspaceDatabase.data(row, 12))
 		}

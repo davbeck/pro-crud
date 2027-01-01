@@ -207,3 +207,44 @@ enum NativePlaylistEditing {
 		return (layout.name, .map(["document_path": .map(["platform": .integer(1), "Storage": .null, "RelativeFilePath": .map(["__tag": .string("local"), "local": .map(["root": .integer(10), "path": .string("Libraries/\(path).pro")])])]), "arrangement": selected, "arrangement_name": .string(layout.arrangements.first { $0.id == arrangement }?.name ?? ""), "content_destination": .integer(0)]))
 	}
 }
+
+extension NativePlaylistEditing {
+	static func setExpanded(_ expanded: Bool, node id: UUID, document: LoroDoc, identity: NativeWorkspaceStream.Identity, context: NativeWorkspaceSnapshot?) throws {
+		guard identity.scope == .client, ["PlaylistLibrary", "PlaylistMedia", "PlaylistAudio"].contains(identity.kind),
+		      let shared = context?.streams.first(where: { $0.identity.documentID == identity.documentID && $0.identity.kind == identity.kind && $0.identity.scope == .shared })
+		else { throw NativeSemanticError.invalidValue(path: "/node_states", expected: "client playlist with a matching shared stream") }
+		let layout = try NativePlaylistLayout(root: shared.decodedValue().object(at: "/").required("root", at: "/"))
+		func find(_ nodes: [NativePlaylistLayout.Node]) -> NativePlaylistLayout.Node? {
+			for node in nodes {
+				if node.id == id {
+					return node
+				}
+				if let match = find(node.children) {
+					return match
+				}
+			}
+			return nil
+		}
+		guard let node = find(layout.playlists + layout.liveVideoPlaylists), node.kind != .item else {
+			throw NativeSemanticError.missingReference(path: "/playlists", identity: id.uuidString)
+		}
+		let root = document.getMap(id: "root")
+		guard root.get(key: "type")?.asValue() == .i64(value: Int64(layout.type)),
+		      let states = root.get(key: "node_states")?.asLoroMap()
+		else { throw NativeSemanticError.invalidValue(path: "/node_states", expected: "matching playlist type and native state map") }
+		let keys = states.keys().filter { UUID(uuidString: $0) == id }
+		let state: LoroMap
+		if let key = keys.first {
+			guard keys.count == 1, let existing = states.get(key: key)?.asLoroMap(),
+			      case let .string(stored)? = existing.get(key: "uuid")?.asValue(), UUID(uuidString: stored) == id
+			else { throw NativeSemanticError.invalidValue(path: "/node_states/\(id)", expected: "one client state with matching UUID") }
+			state = existing
+		} else {
+			state = try states.insertContainer(key: id.uuidString, child: LoroMap())
+			try state.insert(key: "uuid", v: id.uuidString)
+		}
+		if state.get(key: "expanded")?.asValue() != .bool(value: expanded) {
+			try state.insert(key: "expanded", v: expanded)
+		}
+	}
+}

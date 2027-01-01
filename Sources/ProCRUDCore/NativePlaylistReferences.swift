@@ -16,7 +16,7 @@ enum NativePlaylistDeletion {
 		func ids(_ nodes: [NativePlaylistLayout.Node]) -> Set<UUID> {
 			nodes.reduce(into: []) { $0.formUnion([$1.id]); $0.formUnion(ids($1.children)) }
 		}
-		for patch in patches where ["PlaylistLibrary", "PlaylistMedia", "PlaylistAudio"].contains(patch.identity.kind) {
+		for patch in patches where patch.identity.scope == .shared && ["PlaylistLibrary", "PlaylistMedia", "PlaylistAudio"].contains(patch.identity.kind) {
 			let before = NativeWorkspaceStream(identity: patch.identity, snapshot: patch.originalSnapshot, versionVector: patch.originalVersionVector, lastSharedVersionVector: nil)
 			let after = NativeWorkspaceStream(identity: patch.identity, snapshot: patch.snapshot, versionVector: patch.versionVector, lastSharedVersionVector: nil)
 			func layout(_ stream: NativeWorkspaceStream) throws -> NativePlaylistLayout {
@@ -27,13 +27,8 @@ enum NativePlaylistDeletion {
 			removedNames.formUnion(names(old.playlists + old.liveVideoPlaylists, ids: removed))
 		}
 		guard !removed.isEmpty else { return nil }
-		for original in snapshot.streams {
-			let stream: NativeWorkspaceStream
-			if let patch = patches.first(where: { $0.identity.documentID == original.identity.documentID && $0.identity.scope == original.identity.scope }) {
-				stream = .init(identity: original.identity, snapshot: patch.snapshot, versionVector: patch.versionVector, lastSharedVersionVector: nil)
-			} else {
-				stream = original
-			}
+		let effective = patches.reduce(snapshot) { $0.replacing($1) }
+		for stream in effective.streams {
 			guard stream.supportsProtobufProjection, stream.identity.availability == .available else { throw NativeSemanticError.unsupportedNode(path: "/streams/\(stream.identity.documentID)", kind: "playlist-reference inspection requires available mapped content") }
 			let projection = try stream.protobufProjection(); try projection.requireComplete()
 			_ = try NativeDependencyWire.rewrite(projection.protobuf, message: projection.messageType, path: "/streams/\(stream.identity.documentID)/\(stream.identity.scope)") { data, message, path in

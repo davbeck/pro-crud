@@ -50,6 +50,12 @@ public struct NativeWorkspaceStream: Sendable {
 	public let snapshot: Data?
 	public let versionVector: Data?
 	public let lastSharedVersionVector: Data?
+	struct Storage: Sendable, Codable, Equatable {
+		let pathKey: String?
+		let absence: Int64?
+	}
+
+	var storage: Storage?
 
 	public func decodedValue() throws -> NativeWorkspaceValue {
 		try NativeWorkspaceValue(verifiedDocument().getDeepValue())
@@ -103,10 +109,16 @@ public struct NativeWorkspaceSnapshot: Sendable {
 		}
 		let streams = try database.query("""
 		SELECT document_id, scope, kind, core_path, availability, snapshot,
-		       version_vector, sha256, byte_count, updated_at_ms, last_shared_version_vector, location_type
+		       version_vector, sha256, byte_count, updated_at_ms, last_shared_version_vector, location_type, core_path_key, last_shared_version_vector_absence_reason
 		FROM workspace_streams ORDER BY kind, core_path, document_id, scope
-		""", row: readStream)
+		""", row: readStoredStream)
 		return Self(root: root.resolvingSymlinksInPath(), workspaceID: id, metadata: Dictionary(uniqueKeysWithValues: metadataRows), streams: streams)
+	}
+
+	static func readStoredStream(_ row: OpaquePointer) throws -> NativeWorkspaceStream {
+		var stream = try readStream(row)
+		stream.storage = .init(pathKey: WorkspaceDatabase.text(row, 12), absence: sqlite3_column_type(row, 13) == SQLITE_NULL ? nil : sqlite3_column_int64(row, 13))
+		return stream
 	}
 
 	static func readStream(_ row: OpaquePointer) throws -> NativeWorkspaceStream {

@@ -4,6 +4,12 @@ Tracking `ProPresenter22Support.md`. This branch is a **partial implementation**
 and must remain a draft; it does not satisfy the plan's completion criteria.
 Do not describe the entire ProPresenter 22 feature set or native writes as supported.
 
+[22.2 native editing](../Research/Format/ProPresenter222Editing.md) covers
+the scoped manifest, read-only planning, receipt replay, typed references,
+library and document lifecycle, and the first mixed shared/client and
+catalog acceptance trials. The editing matrix uses local acceptance for
+both workspace modes. The following investigations record earlier milestones.
+
 `../Research/Format/ProPresenter22HLS.md` adds native video-source HLS creation,
 both export paths and same-workspace reimport evidence. Runtime classification
 now excludes streams from file validation and file bundling/rebasing; all static
@@ -61,7 +67,7 @@ remain gated.
 | Native writes | Targeted existing-Loro metadata and static slide plain-text/RTF replacement with native range cleanup, atomic font values and byte-identical native reopen/export, plus same-group cue-tree moves, cue ownership transfers with native empty-source/reference cleanup and cue-group splitting from an existing template with preserved node identities/atomic color and native batch acceptance, group-name, arrangement-name/default-selection and arrangement-sequence operations, plus stable-ID arrangement creation/duplication and reference-aware deletion with explicit document-action unlinking, native child containers and independent native acceptance; native state-vector byte encoding regression and accepted restart; atomic SQLite stream/receipt publication and production `workspace apply` batches with ordered operations, one Loro commit per document and native two-document acceptance, no-op/idempotency/conflict/rollback tests; pinned contributor harness and production `workspace set-copyright-title`, action-UUID `workspace set-slide-notes` with plain/RTF content, `workspace move-cue`, `workspace rename-cue-group`, `workspace set-arrangement-groups` and `workspace transfer-cue`; disposable local CCLI commit survives native restart, continued edit and native re-export; native playlist tree edits, connected local overlays, stored PCO sequence workflows and Theme name/order/static-text batches with native acceptance | Remaining production edit families: remaining placement/group/build operations, library locations, creation/deletion/duplication, playlist/template duplication and template application/lifecycle, remaining media transactions and authenticated PCO refresh; corresponding native acceptance |
 | New features/rendering | Existing unknown bytes preserved; schema-1 native local image/video static previews with exact selected-root resolution, explicit HDR/alpha/blur/provider/live/unknown-field gates, eight native-vs-export exact CLI comparisons and a fresh loaded native PNG comparison at existing 21 precision; unsupported active representations are visible and gated; existing 21 snapshots retained | Native fixtures and independent inspect/preserve/edit/render/package statuses for animations, stickers, APlay, HLS, ProDisplay, disabled screens, PowerPoint backgrounds and new rendering/PCO cases |
 | CI/docs/release | Distinct immutable-fixture 21/22 checks plus full suite; scoped public docs/skills; native test guidance; Loro license packaging; universal arm64/x86_64 release build, local ad-hoc signature and arm64 CLI/native-reader acceptance | Extend existing 21 regression coverage for changed adapters; native 22 acceptance for new behavior; signed universal package and transitive dependency license audit |
-| Cloud | Discovery reports local/Cloud metadata. The offline writer checks the Cloud ID, catalog and shared history. Native 22.1 confirmed a CLI playlist edit and its restoration. Separate trials recovered offline edits and merged divergent Presentation histories. | Independent clients, conflicts, deletion, paused sync, unavailable content and additional builds still need qualification. |
+| Cloud | Discovery reports local/Cloud metadata. The offline writer checks the Cloud ID, catalog and shared history. Native 22.1 confirmed a CLI playlist edit and its restoration. Separate trials recovered offline edits and merged divergent Presentation histories. | Use the local editing matrix for both modes. Check registration, unconfirmed histories and unavailable content with fixtures. |
 
 Evidence is in `../Research/Format/ProPresenter22Reader.md`. The official Swift
 binding decoded all 385 retained native snapshots, with exact deep-value agreement
@@ -103,9 +109,9 @@ Cloud experiment used two specifically authorized sample workspaces on one
 
 The installed 22 test instance is authorized for local experiments. Stop actual
 workspace writers and use disposable copies for direct persistence experiments.
-No active Cloud connection is needed for local reads, exports, media resolution,
-local editing, or their tests. The plan explicitly permits local/offline writes
-without qualified Cloud merges. Cloud write qualification remains independent.
+Use disposable local workspaces for editing acceptance in both modes.
+The external edit and sync trial also applies to subsequent operations.
+Cloud-specific safeguards are exercised with fixtures.
 
 `../Research/Format/ProPresenter22GroupEditing.md` records the native repeated
 arrangement, group rename, production operations, unchanged unrelated rows,

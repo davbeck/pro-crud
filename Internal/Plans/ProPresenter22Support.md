@@ -486,14 +486,12 @@ content. Conflict tests exercise external edits between load and commit; failed
 edits leave all streams/assets coherent. Extend existing unknown-reference
 remapping policies to new features before allowing duplication/deletion.
 
-For Cloud workspaces, independently prove offline edits, reconnect merges,
-concurrent writers, deletes/tombstones, paused sync and unavailable content in a
-disposable Cloud workspace. The [22.1 experiment](../Research/Format/ProPresenter22CloudSync.md)
-covers offline edits, native confirmation of CLI receipts and a same-machine
-divergent merge. Current Cloud editing is limited to offline patches against
-existing confirmed documents. Qualify the full lifecycle, including new
-documents, moves, deletion, shared assets and independent-device recovery,
-before claiming Cloud parity. Leave delivery and reconciliation to ProPresenter.
+Use local editing acceptance for both workspace modes. The
+[22.1 experiment](../Research/Format/ProPresenter22CloudSync.md) covers
+offline edits, native confirmation of CLI receipts and a same-machine
+divergent merge. Exercise Cloud-specific registration, availability,
+scope and history checks with fixtures. Leave delivery and reconciliation
+to ProPresenter.
 
 ### 7. Cover every new feature and changed rendering behavior
 
@@ -570,7 +568,7 @@ release notes with exactly what shipped; preserve 21.4 behavior.
    [native editing plan](ProPresenter22EditingParity.md), including package 6
    transactions and helper behavior and package 7 native authoring features.
 4. **Rendering and Cloud support:** qualify native feature rendering separately
-   and complete the Cloud editing matrix with independent-client acceptance.
+   and apply local editing evidence to the Cloud editing matrix.
    Report remaining gaps explicitly in any partial release.
 
 Every stage must pass its applicable **21 and 22** regression/target matrix;

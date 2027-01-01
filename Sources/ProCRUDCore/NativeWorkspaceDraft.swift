@@ -1,0 +1,205 @@
+import CryptoKit
+import Foundation
+import Loro
+
+/// An ordered batch can change catalog membership between instructions.
+/// Keep an immutable source and a copy-on-write draft. A failed instruction
+/// cannot expose any of its dependent changes to later diagnostics.
+struct NativeWorkspaceDraft {
+	let original: NativeWorkspaceSnapshot
+	private(set) var current: NativeWorkspaceSnapshot
+	private(set) var touched: [NativeStreamKey] = []
+	var assigned: [String: UUID] = [:]
+	var remapped: [UUID: UUID] = [:]
+
+	init(_ snapshot: NativeWorkspaceSnapshot) {
+		original = snapshot
+		current = snapshot
+	}
+
+	func stream(_ key: NativeStreamKey) throws -> NativeWorkspaceStream {
+		guard let stream = current.streams.first(where: { $0.identity.key == key }) else {
+			throw NativeSemanticError.missingReference(path: "/streams/\(key.scope)", identity: key.documentID.uuidString)
+		}
+		return stream
+	}
+
+	mutating func put(_ key: NativeStreamKey, _ value: NativeWorkspaceStream?) {
+		var streams = current.streams
+		if let index = streams.firstIndex(where: { $0.identity.key == key }) {
+			if let value {
+				streams[index] = value
+			} else {
+				streams.remove(at: index)
+			}
+		} else if let value {
+			streams.append(value)
+		}
+		if !touched.contains(key) {
+			touched.append(key)
+		}
+		current = .init(root: current.root, workspaceID: current.workspaceID, metadata: current.metadata, streams: streams)
+	}
+
+	mutating func mutate(_ key: NativeStreamKey, _ body: (LoroDoc) throws -> Void) throws {
+		let source = try stream(key)
+		let document = try source.verifiedDocument()
+		try body(document)
+		if let patch = try NativeLocalPatch.finish(document, stream: source, workspaceID: original.workspaceID, referenceReadSet: nil) {
+			put(key, patch.stream(replacing: source))
+		}
+	}
+
+	mutating func apply(_ operation: NativePresentationOperation) throws {
+		assigned.removeAll()
+		remapped.removeAll()
+		switch operation.edit {
+		case let .catalog(edit):
+			guard operation.scope == .shared else { throw NativeSemanticError.invalidValue(path: "/scope", expected: "shared collection or catalog") }
+			try catalog(edit, key: operation.key)
+		default:
+			let context = current
+			let source = try stream(operation.key)
+			try mutate(operation.key) { doc in try NativeLocalPatch.apply(operation.edit, to: doc, identity: source.identity, context: context) }
+		}
+	}
+
+	func outcome(index: Int, target: NativeStreamKey, since previous: NativeWorkspaceSnapshot) throws -> NativeOperationOutcome {
+		let before = Dictionary(uniqueKeysWithValues: previous.streams.map { ($0.identity.key, $0) })
+		let after = Dictionary(uniqueKeysWithValues: current.streams.map { ($0.identity.key, $0) })
+		var changes: [NativeEditChange] = []
+		for key in touched {
+			let old = before[key], new = after[key]
+			let prefix = key == target ? "" : "/streams/\(key.documentID)/\(key.scope)"
+			if old?.identity.corePath != new?.identity.corePath {
+				changes.append(.init(path: prefix + "/corePath", before: old?.identity.corePath.map(NativeEditValue.string), after: new?.identity.corePath.map(NativeEditValue.string)))
+			}
+			if old?.versionVector != new?.versionVector {
+				changes += try NativeEditChange.compare(old?.decodedValue(), new?.decodedValue(), path: prefix)
+			}
+		}
+		return .init(index: index, target: target, status: changes.isEmpty ? .unchanged : .changed, changes: changes, assigned: assigned, remapped: remapped)
+	}
+
+	func patches() throws -> [NativeLocalPatch] {
+		let before = Dictionary(uniqueKeysWithValues: original.streams.map { ($0.identity.key, $0) })
+		let after = Dictionary(uniqueKeysWithValues: current.streams.map { ($0.identity.key, $0) })
+		return try touched.compactMap { key in
+			try NativeLocalPatch.transition(from: before[key], to: after[key], workspace: original)
+		}
+	}
+}
+
+extension NativeLocalPatch {
+	func stream(replacing original: NativeWorkspaceStream?) -> NativeWorkspaceStream? {
+		guard mutation != .remove else { return nil }
+		var identity = identity
+		if case let .relocate(path) = mutation {
+			identity.corePath = path
+		}
+		identity.byteCount = Int64(snapshot.count)
+		identity.sha256 = sha256.map { String(format: "%02x", $0) }.joined()
+		identity.updatedAtMilliseconds = timestampMilliseconds
+		return .init(identity: identity, snapshot: snapshot, versionVector: versionVector, lastSharedVersionVector: original?.lastSharedVersionVector)
+	}
+
+	static func transition(from before: NativeWorkspaceStream?, to after: NativeWorkspaceStream?, workspace: NativeWorkspaceSnapshot) throws -> Self? {
+		guard let identity = (before ?? after)?.identity else { return nil }
+		let mutation: Mutation
+		switch (before, after) {
+		case (nil, .some): mutation = .insert
+		case (.some, nil): mutation = .remove
+		case let (old?, new?):
+			if let path = new.identity.corePath, path != old.identity.corePath {
+				mutation = .relocate(to: path)
+			} else if old.versionVector != new.versionVector {
+				mutation = .update
+			} else {
+				return nil
+			}
+		default: return nil
+		}
+		guard let snapshot = (after ?? before)?.snapshot, let vector = (after ?? before)?.versionVector else {
+			throw NativeWorkspaceError.unavailableStream(identity.documentID.uuidString)
+		}
+		let update: Data
+		if let after {
+			let document = try after.verifiedDocument()
+			let original = try before?.verifiedDocument().oplogVv() ?? LoroDoc().oplogVv()
+			guard document.oplogVv().includesVv(other: original) else { throw NativeWriteError.conflict(identity.documentID) }
+			update = try document.exportUpdates(vv: original)
+		} else {
+			_ = try before?.verifiedDocument()
+			update = Data()
+		}
+		var payload = update
+		if mutation != .update {
+			payload.append(Data(mutation.operationKind.utf8))
+			payload.append(Data((after?.identity.corePath ?? before?.identity.corePath ?? "").utf8))
+			payload.append(vector)
+			payload.append(Data(identity.kind.utf8))
+			payload.append(Data(SHA256.hash(data: snapshot)))
+		}
+		return .init(mutation: mutation, operationID: UUID(), workspaceID: workspace.workspaceID, identity: identity,
+		             originalSnapshot: before?.snapshot ?? Data(), originalVersionVector: before?.versionVector ?? Data(),
+		             snapshot: snapshot, versionVector: vector, update: update, payloadFingerprint: Data(SHA256.hash(data: payload)),
+		             sha256: Data(SHA256.hash(data: snapshot)), timestampMilliseconds: Int64(Date().timeIntervalSince1970 * 1000),
+		             referenceReadSet: workspace.streams, needsReferenceGraph: true)
+	}
+}
+
+extension NativeWorkspaceStream {
+	static func authored(_ document: LoroDoc, id: UUID, kind: String, path: String?, scope: Scope = .shared) throws -> Self {
+		document.commitWith(options: .init(origin: "pro-crud", immediateRenew: true, timestamp: Int64(Date().timeIntervalSince1970), commitMsg: nil))
+		let data = try document.exportSnapshot()
+		let stored = LoroDoc()
+		let status = try stored.import(bytes: data)
+		guard status.pending?.isEmpty != false else { throw NativeWorkspaceError.incompleteLoroImport(id.uuidString) }
+		let hash = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+		return Self(identity: .init(documentID: id, scope: scope, kind: kind, corePath: path, availability: .available,
+		                            byteCount: Int64(data.count), sha256: hash, updatedAtMilliseconds: Int64(Date().timeIntervalSince1970 * 1000)),
+		            snapshot: data, versionVector: stored.stateVv().encode(), lastSharedVersionVector: nil)
+	}
+}
+
+extension NativeBatchPreparation {
+	mutating func prepareOrdered(batch: NativeEditBatch, snapshot: NativeWorkspaceSnapshot, collectIssues: Bool, cloud: NativeCloudWorkspace?, reportChanges: Bool) throws {
+		var draft = NativeWorkspaceDraft(snapshot)
+		for (index, operation) in zip(batch.indices, batch.operations) {
+			do {
+				try Task.checkCancellation()
+				var next = draft
+				try next.apply(operation)
+				if collectIssues || reportChanges {
+					try outcomes.append(next.outcome(index: index, target: operation.key, since: draft.current))
+				}
+				draft = next
+			} catch {
+				guard collectIssues, !(error is CancellationError) else { throw error }
+				issues.append(.init(error, operation: index))
+				outcomes.append(.init(index: index, target: operation.key, status: .blocked, changes: []))
+			}
+		}
+		patches = try draft.patches()
+		for patch in patches {
+			do {
+				if let source = snapshot.streams.first(where: { $0.identity.key == patch.identity.key }) {
+					try cloud?.verify(source)
+				} else {
+					try cloud?.verifyNew(patch.identity)
+				}
+			} catch {
+				guard collectIssues else { throw error }
+				issues.append(.init(error))
+			}
+		}
+		do {
+			_ = try NativeArrangementDeletion.validate(patches, in: snapshot)
+			_ = try NativePlaylistDeletion.validate(patches, in: snapshot)
+			try NativeWorkspaceReferences.validate(before: snapshot, after: draft.current, changed: Set(patches.map(\.identity.key)))
+		} catch {
+			guard collectIssues, !(error is CancellationError) else { throw error }
+			issues.append(.init(.invalidReference, String(describing: error)))
+		}
+	}
+}

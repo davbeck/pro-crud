@@ -32,7 +32,7 @@ enum NativeHLSInterchange {
 	}
 
 	private static func hasNoOtherDependencies(_ data: Data, message: String) throws -> Bool {
-		let descriptor = try ProtobufSchema.bundled(version: .v22).message(named: message)
+		let descriptor = try ProtobufSchema.nativeWorkspace().message(named: message)
 		for wire in try MediaWireMessage(data).fields {
 			guard let field = descriptor.fields.first(where: { $0.number == wire.number }) else { continue }
 			switch (message, field.protoName) {

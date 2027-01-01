@@ -86,7 +86,7 @@ extension NativeProtobufProjection {
 			message = type
 			adapted = try message == "rv.data.ProPresenterWorkspace" ? NativeConfigurationAdapter.workspace(root) : root
 		}
-		var encoder = try NativeProtobufEncoder(schema: .bundled(version: .v22))
+		var encoder = try NativeProtobufEncoder(schema: .nativeWorkspace())
 		let data = try encoder.encode(adapted, message: message, path: "/root")
 		return .init(identity: identity, source: source, messageType: message, protobuf: data, issues: encoder.issues, retainedMetadataPaths: encoder.metadata)
 	}

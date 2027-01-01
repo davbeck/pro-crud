@@ -15,7 +15,7 @@ enum NativeGroupCreation {
 		guard Set(color.keys).isSubset(of: ["red", "green", "blue", "alpha"]), Set(hotKey.keys) == ["code"] else { throw NativeSemanticError.unsupportedNode(path: path, kind: "unqualified group color or hotkey metadata") }
 		var typed = attributes
 		typed["hotKey"] = typed.removeValue(forKey: "hot_key")
-		var encoder = try NativeProtobufEncoder(schema: .bundled(version: .v22))
+		var encoder = try NativeProtobufEncoder(schema: .nativeWorkspace())
 		_ = try encoder.encode(.map(typed), message: "rv.data.Group", path: path)
 		guard encoder.issues.isEmpty else { throw NativeProjectionError(issues: encoder.issues) }
 		attributes["name"] = .string(name)

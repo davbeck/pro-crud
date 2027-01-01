@@ -1,0 +1,363 @@
+import Foundation
+
+/// References use native identities and paths. An external file, a missing
+/// workspace member and an unclassified source are distinct results.
+public struct NativeWorkspaceReferences: Encodable, Sendable {
+	public struct Address: Encodable, Hashable, Sendable {
+		public let stream: NativeStreamKey
+		public let path: String
+	}
+
+	public struct Definition: Encodable, Hashable, Sendable {
+		public let address: Address
+		public let type: String
+		public let id: UUID
+		public let name: String?
+		public let corePath: String?
+	}
+
+	public struct Link: Encodable, Sendable {
+		public enum Resolution: String, Encodable, Sendable {
+			case resolved, unresolved, ambiguous, resource, clientState
+		}
+
+		public let source: Address
+		public let relation: String
+		public let targetID: UUID?
+		public let targetName: String?
+		public let targetPath: String?
+		public let targetType: String?
+		public let resolution: Resolution
+		public let destinations: [Address]
+	}
+
+	public struct Gap: Encodable, Sendable {
+		public let source: Address
+		public let reason: String
+	}
+
+	public let workspaceID: UUID
+	public let definitions: [Definition]
+	public let links: [Link]
+	public let uninspected: [Gap]
+
+	public init(snapshot: NativeWorkspaceSnapshot) throws {
+		try self.init(workspaceID: snapshot.workspaceID, slices: snapshot.streams.map { try NativeReferenceSlice($0) })
+	}
+
+	public func inbound(to address: Address) -> [Link] {
+		links.filter { $0.destinations.contains(address) }
+	}
+
+	public func outbound(from address: Address) -> [Link] {
+		links.filter { $0.source == address }
+	}
+
+	fileprivate init(workspaceID: UUID, slices: [NativeReferenceSlice]) {
+		self.workspaceID = workspaceID
+		definitions = slices.flatMap(\.definitions)
+		uninspected = slices.flatMap(\.gaps)
+		let byID = Dictionary(grouping: definitions, by: \.id)
+		let byName = Dictionary(grouping: definitions.filter { $0.name?.isEmpty == false }, by: { $0.name ?? "" })
+		let byPath = Dictionary(grouping: definitions.filter { $0.corePath != nil }, by: { $0.corePath ?? "" })
+		links = slices.flatMap { slice in
+			slice.edges.map { edge in
+				var candidates: [Definition] = []
+				if let id = edge.id {
+					candidates = byID[id] ?? []
+				} else if let path = edge.path {
+					candidates = byPath[path] ?? []
+				} else if let name = edge.name {
+					candidates = byName[name] ?? []
+				}
+				if let type = edge.type {
+					candidates.removeAll { $0.type != type }
+				}
+				if let owner = edge.document {
+					candidates.removeAll { $0.address.stream.documentID != owner }
+				}
+				if let catalogPath = edge.catalogPath {
+					let owners = Set((byPath[catalogPath] ?? []).map(\.id))
+					candidates.removeAll { !owners.contains($0.address.stream.documentID) }
+				}
+				if edge.source.stream.scope == .shared {
+					candidates.removeAll { $0.address.stream.scope == .client }
+				}
+				let resolution: Link.Resolution = edge.role ?? (candidates.count == 1 ? .resolved : candidates.isEmpty ? .unresolved : .ambiguous)
+				return Link(source: edge.source, relation: edge.relation, targetID: edge.id, targetName: edge.name, targetPath: edge.path,
+				            targetType: edge.type, resolution: resolution, destinations: candidates.map(\.address))
+			}
+		}
+	}
+}
+
+private struct NativeReferenceSlice {
+	typealias Index = NativeWorkspaceReferences
+	struct Edge {
+		let source: Index.Address
+		let relation: String
+		var id: UUID?
+		var name: String?
+		var path: String?
+		var type: String?
+		var document: UUID?
+		var catalogPath: String?
+		var role: Index.Link.Resolution?
+	}
+
+	let identity: NativeWorkspaceStream.Identity
+	var definitions: [Index.Definition] = []
+	var edges: [Edge] = []
+	var gaps: [Index.Gap] = []
+
+	init(_ stream: NativeWorkspaceStream) throws {
+		try Task.checkCancellation()
+		identity = stream.identity
+		if let path = identity.corePath {
+			definitions.append(.init(address: address("/root"), type: identity.kind, id: identity.documentID,
+			                         name: path.split(separator: "/").last.map(String.init), corePath: path))
+		}
+		do {
+			let document = try stream.verifiedDocument()
+			var traversal = try NativeDocumentTraversal(identity: identity, document: document)
+			var pairedPaths: [String: String] = [:]
+			try traversal.visit(NativeWorkspaceValue(document.getDeepValue())) { node in
+				guard !node.collection, let message = node.message, let value = node.value, value != .null else { return }
+				let type = String(message.dropFirst("rv.data.".count))
+				if type == "UUID" {
+					guard let id = try? value.uuid(at: node.path) else {
+						gaps.append(.init(source: address(node.path), reason: "Invalid native UUID."))
+						return
+					}
+					try record(id: id, node: node, pairedPaths: pairedPaths)
+				} else if case let .map(object) = value {
+					try record(object, node: node, type: type, pairedPaths: &pairedPaths)
+				}
+			}
+			gaps += traversal.unknown.map { .init(source: address($0.path), reason: $0.message) }
+		} catch {
+			gaps.append(.init(source: address("/root"), reason: String(describing: error)))
+		}
+	}
+
+	func address(_ path: String) -> Index.Address {
+		.init(stream: identity.key, path: path)
+	}
+
+	private mutating func record(_ object: [String: NativeWorkspaceValue], node: NativeNode, type: String, pairedPaths: inout [String: String]) throws {
+		let path = node.path
+		if type == "URL", let value = node.value {
+			guard let (root, raw) = value.localResource else {
+				if case let .map(storage) = object["Storage"], case let .string(tag) = storage["__tag"], case let .string(raw) = storage[tag] {
+					edges.append(.init(source: address(path), relation: "url", path: raw, role: .resource))
+				} else if case let .map(relative) = object["RelativeFilePath"], case let .map(external) = relative["external"], case let .string(raw) = external["path"] {
+					edges.append(.init(source: address(path), relation: "external", path: raw, role: .resource))
+				}
+				return
+			}
+			if let reference = value.catalogResource(kind: identity.kind) {
+				edges.append(.init(source: address(path), relation: node.field?.protoName ?? "url", path: reference.path, type: reference.kind))
+			} else if node.owner != "rv.data.Library" {
+				edges.append(.init(source: address(path), relation: "local:\(root)", path: raw, role: .resource))
+			}
+			return
+		}
+		if type == "PlaylistItem.Presentation" || type == "ProAudienceLook.ProScreenLook" {
+			let reference = (object["document_path"] ?? object["template_document_file_path"])?.catalogResource(kind: identity.kind)
+			pairedPaths[path] = reference?.path
+		}
+		if type == "CollectionElementType" || type == "KeyMapping.CollectionElementTypeKey" {
+			let id = try object.optional("parameter_uuid")?.uuid(at: path)
+			let name = try object.optional("parameter_name")?.text(at: path)
+			if id != nil || name?.isEmpty == false {
+				edges.append(.init(source: address(path), relation: "collection", id: id, name: name, type: Self.collectionType(path)))
+			}
+		}
+		for (id, name, target) in Self.namedPairs[type] ?? [] where object.optional(id) == nil {
+			if case let .string(value) = object[name], !value.isEmpty {
+				edges.append(.init(source: address(path + "/" + name), relation: name, name: value, type: target, catalogPath: pairedPaths[path]))
+			}
+		}
+		guard let id = node.id, object["uuid"] != nil || object["id"] != nil, type != "Presentation" else { return }
+		if type == "Presentation.CueGroupPlacementNode" {
+			if case let .map(kind) = object["Kind"], kind["__tag"] == .string("cue") {
+				edges.append(.init(source: address(path + "/uuid"), relation: "placement", id: id, type: "Cue", document: identity.documentID))
+				return
+			}
+		}
+		if let target = Self.mirrors[type] {
+			edges.append(.init(source: address(path), relation: type, id: id, type: target,
+			                   role: type == "PlaylistNodeLocal" || type == "PlaylistLocal" ? .clientState : nil))
+		} else if type != "Effect" {
+			definitions.append(.init(address: address(path), type: type, id: id, name: node.name, corePath: nil))
+		}
+	}
+
+	private mutating func record(id: UUID, node: NativeNode, pairedPaths: [String: String]) throws {
+		guard let key = node.field?.protoName, !["id", "uuid", "parameter_uuid"].contains(key) else { return }
+		let parent = node.parent ?? ""
+		var edge = Edge(source: address(node.path), relation: key, id: id, type: Self.referenceTypes[key])
+		if node.owner == "rv.data.Presentation" || node.owner == "rv.data.Presentation.Arrangement" || Self.localKeys.contains(key) {
+			edge.document = identity.documentID
+		}
+		if key == "asset_id" {
+			edge.role = .resource
+		}
+		if key == "arrangement" || key == "template_slide_uuid" {
+			edge.catalogPath = pairedPaths[parent]
+		}
+		if key == "application_group_identifier" {
+			edge.type = "Group"
+		}
+		if node.owner == "rv.data.TriggerSource.Playlist" {
+			edge.type = "PlaylistNode"
+		}
+		edges.append(edge)
+	}
+
+	private static let mirrors = [
+		"PlaylistNodeLocal": "PlaylistNode", "PlaylistLocal": "PlaylistNode", "LocalTimer": "Timer", "LocalMessage": "Message",
+		"CommunicationDeviceLocal": "CommunicationDeviceCloud", "Recording.LocalPreset": "Recording.Preset", "Recording.LocalStream": "Recording.Stream",
+		"TemplateIdentification": "Theme", "Action.LayerIdentification": "Layer", "EdgeBlend.Screen": "Screen",
+	]
+	private static let namedPairs = [
+		"Action.PlaylistItemType": [("playlist_uuid", "playlist_name", "PlaylistNode"), ("item_uuid", "item_name", "PlaylistNode")],
+		"PlaylistItem.Presentation": [("arrangement", "arrangement_name", "Presentation.Arrangement")],
+		"TemplateIdentification": [("uuid", "name", "Theme"), ("slide_uuid", "slide_name", "Slide")],
+	]
+	private static let localKeys: Set<String> = ["cue_id", "elementUUID", "element_build_order_v2", "other_element_uuid", "completion_target_uuid", "completion_action_uuid", "group_identifiers_v2"]
+	private static let referenceTypes = [
+		"pro_screen_uuid": "CloudProPresenterScreen", "screen_id": "CloudProPresenterScreen", "specific_screen": "CloudProPresenterScreen",
+		"timer_uuid": "Timer", "macro_id": "MacrosDocument.Macro", "prop_cue_uuid": "Cue", "token_id": "Message.Token",
+		"playlist_uuid": "PlaylistNode", "playlist_item_uuid": "PlaylistNode", "item_uuid": "PlaylistNode",
+		"selected_arrangement": "Presentation.Arrangement", "arrangement": "Presentation.Arrangement",
+		"presentation_uuid": "Presentation", "cue_id": "Cue", "group_identifiers_v2": "Presentation.CueGroupPlacementNode",
+		"elementUUID": "Graphics.Element", "other_element_uuid": "Graphics.Element", "template_slide_uuid": "Slide", "slide_uuid": "Slide",
+		"test_pattern_id": "TestPatternDocument.TestPatternData", "original_look_uuid": "ProAudienceLook",
+		"effects_preset_uuid": "Effect.Preset", "selected_effect_preset_uuid": "Effect.Preset", "favorite_uuid": "Transition.Preset",
+		"layer_preset_uuid": "Layer.Preset", "asset_id": "MediaAsset",
+	]
+
+	private static func collectionType(_ path: String) -> String? {
+		for (suffix, type) in [
+			("/timer_identification", "Timer"), ("/timer_identifier", "Timer"), ("/macro/identification", "MacrosDocument.Macro"),
+			("/macro_identifier", "MacrosDocument.Macro"), ("/prop/identification", "Cue"), ("/prop_identifier", "Cue"),
+			("/clear_group/identification", "ClearGroupsDocument.ClearGroup"), ("/clear_group_identifier", "ClearGroupsDocument.ClearGroup"),
+			("/presentation_document/identification", "Presentation"), ("/layout", "Stage.Layout"), ("/audience_look/identification", "ProAudienceLook"),
+			("/message_identificaton", "Message"), ("/device_identification", "CommunicationDeviceCloud"),
+			("/cue_identifier", "Cue"), ("/group_identifier", "Group"), ("/preset_identification", "Recording.Preset"),
+		] where path.hasSuffix(suffix) {
+			return type
+		}
+		return nil
+	}
+}
+
+extension NativeWorkspaceValue {
+	var localResource: (root: Int64, path: String)? {
+		guard case let .map(url) = self, case let .map(relative) = url["RelativeFilePath"], relative["__tag"] == .string("local"),
+		      case let .map(local) = relative["local"], case let .integer(root) = local["root"], case let .string(path) = local["path"] else { return nil }
+		return (root, path)
+	}
+
+	func catalogResource(kind: String) -> (kind: String, path: String)? {
+		guard let (root, raw) = localResource, root == 10 || (root == 12 && kind == "Workspace") else { return nil }
+		if raw.hasPrefix("Libraries/"), raw.hasSuffix(".pro") {
+			return ("Presentation", String(raw.dropFirst("Libraries/".count).dropLast(4)))
+		}
+		if raw.hasPrefix("Themes/"), raw.hasSuffix("/Theme") {
+			return ("Theme", String(raw.dropFirst("Themes/".count)))
+		}
+		return nil
+	}
+}
+
+extension NativeWorkspaceReferences {
+	/// Compare final graphs, allowing stale links that already existed and are
+	/// unrelated to the requested changes. A deletion requires complete reads.
+	static func validate(before: NativeWorkspaceSnapshot, after: NativeWorkspaceSnapshot, changed: Set<NativeStreamKey>) throws {
+		guard !changed.isEmpty else { return }
+		let oldSlices = try before.streams.map { try NativeReferenceSlice($0) }
+		let original = Dictionary(uniqueKeysWithValues: oldSlices.map { ($0.identity.key, $0) })
+		let newSlices = try after.streams.map { stream in
+			if !changed.contains(stream.identity.key), let previous = original[stream.identity.key] {
+				return previous
+			}
+			return try NativeReferenceSlice(stream)
+		}
+		let old = Self(workspaceID: before.workspaceID, slices: oldSlices)
+		let new = Self(workspaceID: after.workspaceID, slices: newSlices)
+		try old.validateChanges(to: new, changed: changed)
+	}
+
+	private struct Identity: Hashable {
+		let owner: NativeStreamKey
+		let type: String
+		let id: UUID
+
+		init(_ definition: Definition) {
+			owner = definition.address.stream
+			type = definition.type
+			id = definition.id
+		}
+	}
+
+	private struct Selector: Hashable {
+		let stream: NativeStreamKey
+		let relation: String
+		let id: UUID?
+		let path: String?
+		let name: String?
+		let type: String?
+
+		init(_ link: Link) {
+			stream = link.source.stream
+			relation = link.relation
+			id = link.targetID
+			path = link.targetPath
+			name = id == nil ? link.targetName : nil
+			type = link.targetType
+		}
+	}
+
+	private func validateChanges(to new: Self, changed: Set<NativeStreamKey>) throws {
+		let oldIDs = Dictionary(grouping: definitions, by: Identity.init)
+		let newIDs = Dictionary(grouping: new.definitions, by: Identity.init)
+		for definition in new.definitions where changed.contains(definition.address.stream) {
+			let key = Identity(definition)
+			if (newIDs[key]?.count ?? 0) > max(1, oldIDs[key]?.count ?? 0) {
+				throw NativeSemanticError.duplicateIdentity(path: definition.address.path, identity: definition.id.uuidString)
+			}
+		}
+		let removed = definitions.filter { old in
+			let key = Identity(old)
+			guard let candidates = newIDs[key] else { return true }
+			if candidates.count < (oldIDs[key]?.count ?? 0) {
+				return true
+			}
+			return old.corePath != nil && !candidates.contains(where: { $0.corePath == old.corePath })
+		}
+		let gaps = Set(uninspected.map(\.source))
+		if let gap = new.uninspected.first(where: { !gaps.contains($0.source) }) {
+			throw NativeSemanticError.unsupportedNode(path: gap.source.path, kind: gap.reason)
+		}
+		if !removed.isEmpty, let gap = (uninspected + new.uninspected).first {
+			throw NativeSemanticError.unsupportedNode(path: "/streams/\(gap.source.stream.documentID)\(gap.source.path)", kind: "incomplete reference inspection: \(gap.reason)")
+		}
+		let removedIDs = Set(removed.map(\.id))
+		let removedPaths = Set(removed.compactMap(\.corePath))
+		let removedNames = Set(removed.compactMap(\.name))
+		var prior = Dictionary(grouping: links.filter { $0.resolution == .unresolved || $0.resolution == .ambiguous }, by: Selector.init).mapValues(\.count)
+		for link in new.links where link.resolution == .unresolved || link.resolution == .ambiguous {
+			let key = Selector(link)
+			let affected = key.id.map(removedIDs.contains) == true || key.path.map(removedPaths.contains) == true || key.name.map(removedNames.contains) == true
+			if !affected, let count = prior[key], count > 0 {
+				prior[key] = count - 1
+				continue
+			}
+			let target = key.id?.uuidString ?? key.path ?? key.name ?? key.relation
+			throw NativeEditIssue(.invalidReference, "\(link.resolution.rawValue) \(key.relation) reference to \(target). Relink or remove its consumer in the same batch.",
+			                      path: "/streams/\(link.source.stream.documentID)/\(link.source.stream.scope)\(link.source.path)")
+		}
+	}
+}

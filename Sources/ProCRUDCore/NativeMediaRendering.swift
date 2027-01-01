@@ -90,7 +90,7 @@ enum NativeMediaRendering {
 	}
 
 	private static func stripMediaFields(_ data: Data, message: String, path: String) throws -> Data {
-		let descriptor = try ProtobufSchema.bundled(version: .v22).message(named: message)
+		let descriptor = try ProtobufSchema.nativeWorkspace().message(named: message)
 		var output = Data()
 		for wire in try MediaWireMessage(data).fields {
 			guard let field = descriptor.fields.first(where: { $0.number == wire.number }) else {

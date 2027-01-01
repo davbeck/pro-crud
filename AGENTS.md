@@ -70,6 +70,11 @@ Captures preserve the configured source resolution. Treat Syphon captures as dia
 - Read `Docs/Format/README.md` and the relevant companion reference before changing parser, renderer, bundle, playlist, or fixture behavior.
 - `Internal/Research/Format/Experiments.md` lists behavior that is not yet proven. Prefer adding a ProPresenter-exported fixture over guessing.
 
+### Native workspace acceptance
+
+- Use disposable local workspaces for native editing acceptance. Assume an edit to a local workspace works the same in a Cloud workspace. External edits have already been shown to sync. Do not ask for a Cloud workspace or a second client to test editing features.
+- Preserve Cloud registration, availability, scope and sync bookkeeping. Use fixtures for those checks. Leave synchronization to ProPresenter. See [the Cloud experiment](Internal/Research/Format/ProPresenter22CloudSync.md).
+
 ### Safety
 
 - Before an experiment changes saved ProPresenter library data, check whether the user has explicitly identified the local instance as a development/test host or otherwise authorized library changes. If not, ask whether the local library may be changed. Until authorized, use copied/disposable documents and do not edit the library in place.

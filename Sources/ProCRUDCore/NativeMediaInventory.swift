@@ -200,7 +200,7 @@ public extension NativeWorkspaceStream {
 			throw NativeSemanticError.unsupportedNode(path: identity.documentID.uuidString, kind: "media traversal of \(identity.kind)/\(identity.scope)")
 		}
 		let value = try decodedValue().object(at: "/").required("root", at: "/")
-		var encoder = try NativeProtobufEncoder(schema: .bundled(version: .v22))
+		var encoder = try NativeProtobufEncoder(schema: .nativeWorkspace())
 		if identity.scope == .client {
 			let data = try encoder.encode(value, message: "rv.data.PlaylistLocalDocument", path: "/root")
 			guard encoder.issues.isEmpty else { throw NativeProjectionError(issues: encoder.issues) }
@@ -237,7 +237,11 @@ public extension NativeWorkspaceStream {
 /// separate dependency and interchange adapters; projection alone is read-only.
 enum NativeConfigurationAdapter {
 	static func message(for identity: NativeWorkspaceStream.Identity) -> String? {
-		switch (identity.kind, identity.scope) {
+		message(kind: identity.kind, scope: identity.scope)
+	}
+
+	static func message(kind: String, scope: NativeWorkspaceStream.Scope) -> String? {
+		switch (kind, scope) {
 		case ("Workspace", .shared): "rv.data.ProPresenterWorkspace"
 		case ("Workspace", .client): "rv.data.ProPresenterLocalWorkspace"
 		case ("PlaylistTemplates", .shared): "rv.data.PlaylistTemplate"
