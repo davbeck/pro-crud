@@ -1,0 +1,385 @@
+{
+  "version": 1,
+  "batchID": "1A306928-AEA6-5A3D-93AA-DC3706C2DA6C",
+  "operations": [
+    {
+      "op": "set-field",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "path": "/root/state",
+      "value": {
+        "test_pattern_id": "2A012A27-D42E-4A4D-B505-740E88AE40B3",
+        "display_location": 3,
+        "specific_screen": "44C2A812-395C-5403-806C-0196EDCA979C",
+        "identify_screens": false,
+        "logo_type": 2
+      }
+    },
+    {
+      "op": "link-resource",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "path": "/root/state/user_logo_location",
+      "file": "First Light-1.png",
+      "destination": "Media/Calibration/Studio One.png"
+    },
+    {
+      "op": "insert-entry",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "path": "/root/patterns",
+      "value": {
+        "uuid": "14101144-6137-4D46-AA9B-60EE5C8C7C44",
+        "name_localization_key": "",
+        "properties": [
+          {
+            "name_localization_key": "BLEND_GRID_TEST_PATTERN_SHOW_GRID_label",
+            "bool_property": {
+              "value": true,
+              "dependent_properties": [
+                {
+                  "name_localization_key": "BLEND_GRID_TEST_PATTERN_GRID_SPACING_label",
+                  "int_property": {
+                    "value": 54
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name_localization_key": "BLEND_GRID_TEST_PATTERN_SHOW_CENTER_CIRCLE_label",
+            "bool_property": {
+              "value": false
+            }
+          },
+          {
+            "name_localization_key": "BLEND_GRID_TEST_PATTERN_SHOW_CENTER_LINES_label",
+            "bool_property": {
+              "value": false
+            }
+          },
+          {
+            "name_localization_key": "BLEND_GRID_TEST_PATTERN_INVERT_COLORS_label",
+            "bool_property": {
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "op": "insert-entry",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "path": "/root/patterns",
+      "value": {
+        "uuid": "89E1B5CB-AA25-44E1-B3CD-F713547AEF1C",
+        "name_localization_key": "",
+        "properties": [
+          {
+            "name_localization_key": "FOCUS_TEST_PATTERN_SHOW_GRID_label",
+            "bool_property": {
+              "value": false,
+              "dependent_properties": [
+                {
+                  "name_localization_key": "FOCUS_TEST_PATTERN_GRID_SPACING_label",
+                  "int_property": {
+                    "value": 59
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "op": "insert-entry",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "path": "/root/patterns",
+      "value": {
+        "uuid": "FAE0EA45-C99E-4351-BEF6-B6140BC7E6CB",
+        "name_localization_key": "",
+        "properties": [
+          {
+            "name_localization_key": "LINES_TEST_PATTERN_COLOR_label",
+            "color_property": {
+              "value": {
+                "red": 0.8941176470588236,
+                "green": 0.6745098039215687,
+                "blue": 0.396078431372549,
+                "alpha": 1
+              }
+            }
+          },
+          {
+            "name_localization_key": "LINES_TEST_PATTERN_BACKGROUND_COLOR_label",
+            "color_property": {
+              "value": {
+                "red": 0.3176470588235294,
+                "green": 0.24705882352941178,
+                "blue": 0.1607843137254902,
+                "alpha": 1
+              }
+            }
+          },
+          {
+            "name_localization_key": "LINES_TEST_PATTERN_SPEED_label",
+            "double_property": {
+              "value": 90
+            }
+          }
+        ]
+      }
+    },
+    {
+      "op": "insert-entry",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "path": "/root/patterns",
+      "value": {
+        "uuid": "E823F7A0-FAEA-43AD-9C3B-2B2C8AC7BAF0",
+        "name_localization_key": "",
+        "properties": [
+          {
+            "name_localization_key": "LOGO_BOUNCE_TEST_PATTERN_SPEED_label",
+            "double_property": {
+              "value": 33
+            }
+          }
+        ]
+      }
+    },
+    {
+      "op": "insert-entry",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "path": "/root/patterns",
+      "value": {
+        "uuid": "2A012A27-D42E-4A4D-B505-740E88AE40B3",
+        "name_localization_key": "",
+        "properties": [
+          {
+            "name_localization_key": "RADAR_TEST_PATTERN_RADAR_COLOR_label",
+            "color_property": {
+              "value": {
+                "red": 0.9411764705882353,
+                "green": 0.8627450980392157,
+                "blue": 0.5058823529411764,
+                "alpha": 1
+              }
+            }
+          },
+          {
+            "name_localization_key": "RADAR_TEST_PATTERN_BACKGROUND_COLOR_label",
+            "color_property": {
+              "value": {
+                "red": 0.08627450980392157,
+                "green": 0.1450980392156863,
+                "blue": 0.2823529411764706,
+                "alpha": 1
+              }
+            }
+          },
+          {
+            "name_localization_key": "RADAR_TEST_PATTERN_SHOW_GRID_label",
+            "bool_property": {
+              "value": false,
+              "dependent_properties": [
+                {
+                  "name_localization_key": "RADAR_TEST_PATTERN_GRID_SPACING_label",
+                  "int_property": {
+                    "value": 60
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name_localization_key": "RADAR_TEST_PATTERN_SPEED_label",
+            "double_property": {
+              "value": 71
+            }
+          }
+        ]
+      }
+    },
+    {
+      "op": "insert-entry",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "path": "/root/patterns",
+      "value": {
+        "uuid": "0F80D3DC-3915-4567-8A68-8BF815215C3A",
+        "name_localization_key": "",
+        "properties": [
+          {
+            "name_localization_key": "SOLID_COLOR_TEST_PATTTERN_COLOR_label",
+            "color_property": {
+              "value": {
+                "red": 0.15294117647058825,
+                "green": 0.3333333333333333,
+                "blue": 0.3254901960784314,
+                "alpha": 1
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "op": "insert-entry",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "path": "/root/patterns",
+      "value": {
+        "uuid": "2E877B73-EE0F-4B0D-80E3-23804D14FF26",
+        "name_localization_key": "",
+        "properties": [
+          {
+            "name_localization_key": "TEXT_TEST_PATTERN_TEXT_label",
+            "string_property": {
+              "value": "Front Reference"
+            }
+          },
+          {
+            "name_localization_key": "TEXT_TEST_PATTERN_FONT_label",
+            "font_property": {
+              "value": {
+                "name": "AvenirNext-BoldItalic",
+                "family": "Avenir Next",
+                "face": "Bold Italic",
+                "size": 78,
+                "bold": true,
+                "italic": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "op": "set-test-pattern",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "scope": "client",
+      "pattern": "focus",
+      "properties": {
+        "showGrid": false,
+        "gridSpacing": 73
+      }
+    },
+    {
+      "op": "set-test-pattern",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "scope": "client",
+      "pattern": "blendGrid",
+      "properties": {
+        "showGrid": true,
+        "centerCircle": false,
+        "centerLines": false,
+        "invert": true,
+        "gridSpacing": 75
+      }
+    },
+    {
+      "op": "set-test-pattern",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "scope": "client",
+      "pattern": "solidColor",
+      "properties": {
+        "color": {
+          "red": 0.050980392156862744,
+          "green": 0.19607843137254902,
+          "blue": 0.5294117647058824,
+          "alpha": 1
+        }
+      }
+    },
+    {
+      "op": "set-test-pattern",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "scope": "client",
+      "pattern": "radar",
+      "properties": {
+        "radarColor": {
+          "red": 0.8784313725490196,
+          "green": 0.32941176470588235,
+          "blue": 0.5058823529411764,
+          "alpha": 1
+        },
+        "speed": 72,
+        "backgroundColor": {
+          "red": 0.08627450980392157,
+          "green": 0.1450980392156863,
+          "blue": 0.2823529411764706,
+          "alpha": 1
+        },
+        "showGrid": false,
+        "gridSpacing": 60
+      }
+    },
+    {
+      "op": "set-test-pattern",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "scope": "client",
+      "pattern": "lines",
+      "properties": {
+        "lineColor": {
+          "red": 0.8941176470588236,
+          "green": 0.6745098039215687,
+          "blue": 0.396078431372549,
+          "alpha": 1
+        },
+        "backgroundColor": {
+          "red": 0.3176470588235294,
+          "green": 0.24705882352941178,
+          "blue": 0.1607843137254902,
+          "alpha": 1
+        },
+        "speed": 80
+      }
+    },
+    {
+      "op": "set-test-pattern",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "scope": "client",
+      "pattern": "logoBounce",
+      "properties": {
+        "speed": 43
+      }
+    },
+    {
+      "op": "set-test-pattern",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "scope": "client",
+      "pattern": "text",
+      "properties": {
+        "text": "Side Reference",
+        "font": {
+          "name": "AvenirNext-BoldItalic",
+          "family": "Avenir Next",
+          "face": "Bold Italic",
+          "size": 82,
+          "bold": true,
+          "italic": true
+        }
+      }
+    },
+    {
+      "op": "link-resource",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "scope": "client",
+      "path": "/root/state/user_logo_location",
+      "file": "First Light-1.png",
+      "destination": "Media/Calibration/Studio One.png"
+    },
+    {
+      "op": "set-test-pattern",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "scope": "client",
+      "pattern": "text",
+      "properties": {},
+      "screen": "76DF51A3-11ED-5E71-ABB9-23DDFBD54B09",
+      "logo": "user",
+      "identify": true
+    },
+    {
+      "op": "select-recording-preset",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "preset": "9D2EF60D-71B2-54AC-B6DD-BDFB8A3C8C53"
+    }
+  ]
+}

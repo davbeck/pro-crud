@@ -31,10 +31,15 @@ enum NativeEditPolicy {
 	static let connected = "connected structure requires local link or visibility operations"
 	static let provider = "provider-owned data"
 	static let testTone = "ProPresenter 22.2 resets test tones on reopen. Test tones are temporary routing controls."
+	static let builtInPatternName = "ProPresenter 22.2 names built-in test patterns by UUID. Their stored name localization key is empty."
+	static let unusedPatternSelector = "No ProPresenter 22.2 test pattern defines a selector property. Use workspace test-patterns for the controls on each pattern."
 	static let fixedShadowStyle = "The only shadow style on ProPresenter 22.2 is STYLE_DROP. Set enable, color, angle, offset, radius and opacity on the shadow."
 	static let discardedUDPInterface = "ProPresenter 22.2 resets the UDP interface to Any on reopen, including interfaces selected in Settings."
 	static let discardedGradient = "ProPresenter 22.2 replaces Presentation background gradients with black. Use a solid color or a gradient on an element."
 	static func protectedContent(owner: String, key: String) -> String? {
+		if owner == "rv.data.TestPatternDocument.TestPatternData.Property", key == "selector_property" {
+			return unusedPatternSelector
+		}
 		if owner == "rv.data.Background", key == "gradient" {
 			return discardedGradient
 		}
@@ -85,6 +90,9 @@ enum NativeEditPolicy {
 		}
 		if owner == "rv.data.CommunicationDevice.UDPHardware", key == "interface_id" {
 			return discardedUDPInterface
+		}
+		if owner == "rv.data.TestPatternDocument.TestPatternData", key == "name_localization_key" {
+			return builtInPatternName
 		}
 		if owner == "rv.data.Graphics.Shadow", key == "style" {
 			return fixedShadowStyle

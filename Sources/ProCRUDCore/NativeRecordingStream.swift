@@ -91,6 +91,16 @@ public struct NativeRecordingStream: Codable, Equatable, Sendable {
 		return NativeContentFactory.url(folder.hasPrefix("~/") ? String(folder.dropFirst(2)) : folder, root: 2)
 	}
 
+	static func diskLocation(_ input: NativeEditValue) throws -> NativeWorkspaceValue {
+		let url = try NativeResourceLocation.parse(input, path: "/location")
+		let issue = NativeSemanticError.invalidValue(path: "/location", expected: "a file URL or a relative, local or external directory")
+		guard url != .null else { throw issue }
+		if case let .object(fields) = input, let raw = fields["absolute_string"]?.string {
+			guard let address = URL(string: raw), address.isFileURL, address.path.hasPrefix("/") else { throw issue }
+		}
+		return url
+	}
+
 	static func disk(_ folder: String) throws -> NativeWorkspaceValue {
 		try .map(["Destination": NativeContentFactory.union("disk", .map(["location": directory(folder)]))])
 	}

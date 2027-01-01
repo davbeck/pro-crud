@@ -1456,3 +1456,46 @@ Only the original built-in Stage timer remained unresolved.
 The same restart retained a bound Main device and the separate
 monitor device with monitor_on_mains true. Main was enabled and
 the monitor setting survived with its device assignment intact.
+
+## Test pattern scopes
+
+On the same 22.2 build in Studio Atlas, `calibration-start.json` wrote
+two different choices to the shared and client histories. Each included
+the seven built-ins with editable properties. The Test Patterns panel
+showed Text, Side Reference, Avenir Next Bold Italic, Screen, Identify
+Screens on and Studio One.png. Show remained off. These were the client
+values. The shared Radar choice, other screen and Front Reference text
+survived unchanged but did not drive the controls.
+
+The ten selections in the native patterns-client history identify
+built-ins by UUID. Their saved overrides have an empty pattern name
+localization key. The separate property keys identify the individual
+controls. Across those ten panels there is no selector property. The
+catalog lists the controls for each built-in, including three patterns
+without overrides. Neither a pattern name edit nor a selector choice
+is available on this build.
+
+After the panel closed, the client history dropped default properties
+and the three grid spacing overrides, cleared the separate font face
+string and converted the logo from a workspace-relative path to a path
+on the local volume. This is why the grid spacing warning remains.
+In the next four trials, opening the workspace without opening the
+pattern panel kept the entire shared and client pattern documents
+unchanged, including the new Radar and Blend Grid spacing overrides.
+`calibration-volume.json` changed both an existing color and an existing
+font. These need an update to the atomic value, preserving members the
+caller did not supply.
+
+`calibration-disks.json`, `calibration-relative.json`,
+`calibration-volume.json` and `calibration-share.json` tried a file URL,
+relative path, disconnected macOS volume and Windows network share in
+that order for the stored logos, with a built-in logo selected. The
+same four location types persisted in separate streams of Side Archive.
+Selecting it populated the two active records with matching independent
+stream IDs. Capture Settings showed Side Archive, Screen, Disk, Studio,
+H.264 and 720p60 (16 Mbps). All four saved and active streams survived
+closing the dialog and quitting. The other two selections exercised
+the interlaced RTMP and HLS streams and the Resi references in the client
+copy. These are offline storage and selection checks. No provider was
+contacted by the editor and no capture was started. All five batches
+replayed from their receipts.

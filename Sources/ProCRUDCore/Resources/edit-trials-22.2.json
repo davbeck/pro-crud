@@ -1922,9 +1922,6 @@
     },
     "fixtures": ["studio-output.json", "duplicate-screen.json", "pattern-trial.json", "grid.json", "splits.json", "finish-splits.json"],
     "retained": {
-      "TestPatterns.client": {
-        "/root/patterns/*/properties/*": ["name_localization_key"]
-      },
       "Workspace.client": {
         "/root/pro_screens/*/Arrangement/arrangement_single/screens/*": ["blended_edges"]
       }
@@ -2921,6 +2918,64 @@
     },
     "fixtures": ["join.json", "link.json", "show.json"],
     "section": "template-application-linked-uses-and-reflow"
+  },
+  "test-pattern-scopes": {
+    "edited": {
+      "TestPatterns": {
+        "/root": ["patterns", "state"],
+        "/root/patterns/*": ["properties"],
+        "/root/patterns/*/properties/*": ["name_localization_key"],
+        "/root/patterns/*/properties/*/PropertyType": ["bool_property", "color_property", "double_property", "font_property", "int_property", "string_property"],
+        "/root/patterns/*/properties/*/PropertyType/bool_property": ["dependent_properties", "value"],
+        "/root/patterns/*/properties/*/PropertyType/color_property": ["value"],
+        "/root/patterns/*/properties/*/PropertyType/color_property/value": ["alpha", "blue", "green", "red"],
+        "/root/patterns/*/properties/*/PropertyType/double_property": ["value"],
+        "/root/patterns/*/properties/*/PropertyType/font_property": ["value"],
+        "/root/patterns/*/properties/*/PropertyType/font_property/value": ["bold", "face", "family", "italic", "name", "size"],
+        "/root/patterns/*/properties/*/PropertyType/int_property": ["value"],
+        "/root/patterns/*/properties/*/PropertyType/string_property": ["value"],
+        "/root/state": ["display_location", "identify_screens", "logo_type", "specific_screen", "test_pattern_id", "user_logo_location"],
+        "/root/state/user_logo_location": ["platform"],
+        "/root/state/user_logo_location/RelativeFilePath": ["external", "local"],
+        "/root/state/user_logo_location/RelativeFilePath/external": ["macos", "path", "win32"],
+        "/root/state/user_logo_location/RelativeFilePath/external/macos": ["volume_name"],
+        "/root/state/user_logo_location/RelativeFilePath/external/win32": ["drive_letter", "network_share", "volume_name"],
+        "/root/state/user_logo_location/RelativeFilePath/local": ["path", "root"],
+        "/root/state/user_logo_location/Storage": ["absolute_string", "relative_path"]
+      },
+      "TestPatterns.client": {
+        "/root/patterns/*": ["properties"],
+        "/root/patterns/*/properties/*": ["name_localization_key"],
+        "/root/patterns/*/properties/*/PropertyType": ["color_property", "double_property", "int_property", "string_property"],
+        "/root/patterns/*/properties/*/PropertyType/bool_property": ["dependent_properties"],
+        "/root/patterns/*/properties/*/PropertyType/color_property": ["value"],
+        "/root/patterns/*/properties/*/PropertyType/color_property/value": ["alpha", "blue", "green", "red"],
+        "/root/patterns/*/properties/*/PropertyType/double_property": ["value"],
+        "/root/patterns/*/properties/*/PropertyType/font_property/value": ["face", "italic"],
+        "/root/patterns/*/properties/*/PropertyType/int_property": ["value"],
+        "/root/state": ["display_location", "identify_screens", "logo_type"],
+        "/root/state/user_logo_location": ["platform"],
+        "/root/state/user_logo_location/RelativeFilePath": ["external"],
+        "/root/state/user_logo_location/RelativeFilePath/external": ["macos", "path", "win32"],
+        "/root/state/user_logo_location/RelativeFilePath/external/macos": ["volume_name"],
+        "/root/state/user_logo_location/RelativeFilePath/external/win32": ["drive_letter", "network_share", "volume_name"],
+        "/root/state/user_logo_location/Storage": ["absolute_string", "relative_path"]
+      },
+      "Workspace.client": {
+        "/root/record_settings/active_preset/streams/*/destinations/*/Destination": ["hls", "resi", "rtmp"],
+        "/root/record_settings/active_preset/streams/*/destinations/*/Destination/hls": ["address"],
+        "/root/record_settings/active_preset/streams/*/destinations/*/Destination/resi": ["destination_group_id", "encoder_profile_id"],
+        "/root/record_settings/active_preset/streams/*/destinations/*/Destination/rtmp": ["address", "key"],
+        "/root/record_settings/active_preset/streams/*/encoder": ["is_interlaced"],
+        "/root/record_settings/presets/*/streams/*/destinations/*/Destination/disk/location/RelativeFilePath": ["external"],
+        "/root/record_settings/presets/*/streams/*/destinations/*/Destination/disk/location/RelativeFilePath/external": ["macos", "path", "win32"],
+        "/root/record_settings/presets/*/streams/*/destinations/*/Destination/disk/location/RelativeFilePath/external/macos": ["volume_name"],
+        "/root/record_settings/presets/*/streams/*/destinations/*/Destination/disk/location/RelativeFilePath/external/win32": ["drive_letter", "network_share", "volume_name"],
+        "/root/record_settings/presets/*/streams/*/destinations/*/Destination/disk/location/Storage": ["absolute_string", "relative_path"]
+      }
+    },
+    "fixtures": ["calibration-start.json", "calibration-disks.json", "calibration-relative.json", "calibration-volume.json", "calibration-share.json"],
+    "section": "test-pattern-scopes"
   },
   "text-fills-and-typography": {
     "edited": {

@@ -18,7 +18,7 @@ public struct NativeEditingCoverage: Encodable, Sendable {
 	}
 
 	public enum Owner: String, Encodable, Sendable {
-		case shared, client, identity, provider, projection, runtime, migration, obsolete, discarded, constant
+		case shared, client, identity, provider, projection, runtime, migration, obsolete, discarded, constant, inactive
 	}
 
 	public struct Trial: Encodable, Sendable {
@@ -175,7 +175,8 @@ public struct NativeEditingCoverage: Encodable, Sendable {
 		switch reason {
 		case "obsolete storage": owner = .obsolete
 		case NativeEditPolicy.discardedGradient, NativeEditPolicy.discardedUDPInterface: owner = .discarded
-		case NativeEditPolicy.fixedShadowStyle: owner = .constant
+		case NativeEditPolicy.fixedShadowStyle, NativeEditPolicy.builtInPatternName: owner = .constant
+		case NativeEditPolicy.unusedPatternSelector: owner = .inactive
 		case NativeEditPolicy.provider: owner = .provider
 		case "client playlist shell projection": owner = .projection
 		case "connection state", "live Look state", NativeEditPolicy.testTone: owner = .runtime
@@ -207,6 +208,7 @@ public struct NativeEditingCoverage: Encodable, Sendable {
 		let evidence: String?
 		switch owner {
 		case .shared, .client: evidence = observation.flatMap { $0.edited ? index.trials[$0.trial]?.evidence : nil }
+		case .constant where reason == NativeEditPolicy.builtInPatternName, .inactive: evidence = Self.notes + "test-pattern-scopes"
 		case .runtime where reason == NativeEditPolicy.testTone: evidence = Self.notes + "input-sources-and-disabled-main"
 		case .discarded: evidence = Self.notes + (reason == NativeEditPolicy.discardedUDPInterface ? "audio-devices-and-local-interfaces" : "canvas-size-and-presentation-properties")
 		default: evidence = Self.notes + "field-ownership-in-the-coverage-matrix"

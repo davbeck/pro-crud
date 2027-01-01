@@ -179,7 +179,18 @@ extension NativeObjectEditor {
 		}
 		if let existing = try row(path, matching: matches) {
 			let fieldPath = existing.path + "/PropertyType/" + property.member + "/value"
-			try NativeFieldEditing.apply(.set(path: fieldPath, value: input), document: document, identity: identity)
+			let target = try resolve(fieldPath)
+			guard let field = target.field else { throw NativeSemanticError.invalidValue(path: fieldPath, expected: property.member) }
+			let builder = try NativeValueBuilder(schema: .nativeWorkspace())
+			let replacement = try builder.value(input, field: field, path: fieldPath)
+			// Color and font are atomic values. Patch only supplied members so a
+			// size or opacity edit keeps the rest of the current override.
+			if case let .object(members) = input, case let .map(update) = replacement, case let .map(current) = target.value {
+				let changes = update.filter { members[$0.key] != nil }
+				try assign(.map(current.merging(changes) { _, new in new }), to: target)
+			} else {
+				try assign(replacement, to: target)
+			}
 		} else {
 			let data = NativeEditValue.object(["name_localization_key": .string(property.localizationKey), property.member: .object(["value": input])])
 			let changes = try NativeValueBuilder(schema: .nativeWorkspace()).message(data, type: "rv.data.TestPatternDocument.TestPatternData.Property", path: path).object(at: path)

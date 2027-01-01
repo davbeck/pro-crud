@@ -7,7 +7,7 @@ public enum NativeRecordingEdit: Codable, Equatable, Sendable {
 	case duplicate(UUID, id: UUID, name: String)
 	case remove(UUID)
 	case select(UUID?, activeIDs: [UUID]?)
-	case output(UUID, recording: UUID, folder: String?, destination: Int?, channels: NativeChannelMap?)
+	case output(UUID, recording: UUID, folder: String?, destination: Int?, channels: NativeChannelMap?, location: NativeEditValue? = nil)
 
 	var scope: NativeWorkspaceStream.Scope {
 		switch self {
@@ -149,8 +149,10 @@ private struct NativeRecordingTable {
 				guard activeIDs == nil else { throw NativeEditIssue(.manifest, "Active stream IDs require a saved preset.") }
 				try detach()
 			}
-		case let .output(id, recording, folder, destination, channels):
-			guard folder != nil || channels != nil, destination == nil || folder != nil else { throw NativeEditIssue(.manifest, "Provide channels, a folder, or both. A destination index requires a folder.") }
+		case let .output(id, recording, folder, destination, channels, location):
+			guard folder == nil || location == nil else { throw NativeEditIssue(.manifest, "Choose either folder or location for the disk destination.") }
+			let directory = try folder.map(NativeRecordingStream.directory) ?? location.map(NativeRecordingStream.diskLocation)
+			guard directory != nil || (channels != nil && destination == nil) else { throw NativeEditIssue(.manifest, "Provide channels or a disk location. A destination index requires a folder or location.") }
 			let definition = try existing(id)
 			var binding = try localDefinition(definition, keeping: preset(id, local: true))
 			var streams = try rows(binding, "streams")
@@ -160,11 +162,17 @@ private struct NativeRecordingTable {
 				stream["audio_map"] = channels.value
 				stream["isAudioCustomMapped"] = .boolean(true)
 			}
-			if let folder {
+			if let directory {
 				var targets = try rows(stream, "destinations")
 				let target = destination ?? 0
-				guard targets.indices.contains(target), try targets[target].object(at: "/destination").required("Destination", at: "/destination").tagged(at: "/destination").tag == "disk" else { throw NativeSemanticError.invalidValue(path: "/destination", expected: "an existing disk destination") }
-				targets[target] = try NativeRecordingStream.disk(folder)
+				guard targets.indices.contains(target) else { throw NativeSemanticError.invalidValue(path: "/destination", expected: "an existing disk destination") }
+				var row = try targets[target].object(at: "/destination")
+				let kind = try row.required("Destination", at: "/destination").tagged(at: "/destination")
+				guard kind.tag == "disk" else { throw NativeSemanticError.invalidValue(path: "/destination", expected: "a disk destination") }
+				var disk = try kind.value.object(at: "/destination/disk")
+				disk["location"] = directory
+				row["Destination"] = NativeContentFactory.union("disk", .map(disk))
+				targets[target] = .map(row)
 				stream["destinations"] = .list(targets)
 			}
 			streams[index] = .map(stream)

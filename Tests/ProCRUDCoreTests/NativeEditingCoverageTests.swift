@@ -47,13 +47,18 @@ struct NativeEditingCoverageTests {
 
 	@Test func constantsAndDiscardedInterfacesHaveEvidenceAndDoNotAdvertisePersistentWrites() throws {
 		let fields = try Matrix(fields: true).roots.flatMap { $0.fields ?? [] }
-		let styles = fields.filter { $0.owner == .constant }
+		let styles = fields.filter { $0.owner == .constant && $0.message == "rv.data.Graphics.Shadow" }
 		try #require(!styles.isEmpty)
 		for entry in styles {
 			#expect(entry.cases == ["STYLE_DROP": 0])
 			#expect(entry.operations.isEmpty)
 			#expect(entry.status.edit == .inapplicable)
 		}
+		let builtIns = fields.filter { $0.message.hasPrefix("rv.data.TestPatternDocument.") && [.inactive, .constant].contains($0.owner) }
+		#expect(builtIns.count == 6)
+		#expect(Set(builtIns.map(\.field)) == ["name_localization_key", "selector_property", "value"])
+		#expect(builtIns.allSatisfy { $0.evidence?.hasSuffix("#test-pattern-scopes") == true && $0.operations.isEmpty })
+		#expect(!NativeTestPattern.catalog.flatMap(\.properties).contains { $0.member == "selector_property" })
 		let interface = try #require(fields.first { $0.message == "rv.data.CommunicationDevice.UDPHardware" && $0.field == "interface_id" })
 		#expect(interface.owner == .discarded)
 		#expect(interface.evidence?.hasSuffix("#audio-devices-and-local-interfaces") == true)

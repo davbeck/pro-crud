@@ -100,6 +100,9 @@ struct NativeValueBuilder {
 			if let reason = NativeEditPolicy.protectedContent(owner: type, key: name), item != .null {
 				throw NativeSemanticError.unsupportedNode(path: "\(path)/\(name)", kind: reason)
 			}
+			if type == "rv.data.TestPatternDocument.TestPatternData", name == "name_localization_key", item != .string("") {
+				throw NativeSemanticError.unsupportedNode(path: "\(path)/\(name)", kind: NativeEditPolicy.builtInPatternName)
+			}
 			let childPath = "\(path)/\(name)"
 			let renderer = name == "effect" && (type == "rv.data.Transition" || type == "rv.data.Transition.TextAnimation")
 			let input = try renderer ? NativeEffectCatalog.expandTransition(item, path: childPath) : item

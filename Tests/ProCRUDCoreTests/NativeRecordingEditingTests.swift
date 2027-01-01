@@ -119,6 +119,51 @@ struct NativeRecordingEditingTests {
 		#expect(try NativeLocalWorkspaceWriter.prepare([local(.select(nil, activeIDs: nil))], in: detached).isEmpty)
 	}
 
+	@Test func disconnectedOutputFollowsTheSelectedPresetWithoutReidentifyingActiveStreams() throws {
+		let before = try Fixture.snapshot(sources())
+		let operation = """
+		{"op":"set-recording-output","stream":"\(workspace)","scope":"client","preset":"\(selected)","recording":"\(stream)",
+		 "location":{"external":{"path":"Services/AM","win32":{"volume_name":"Studio","drive_letter":"R","network_share":true}}}}
+		"""
+		let data = Data("{\"version\":1,\"operations\":[\(operation)]}".utf8)
+		let batch = try NativeEditBatch(data: data, relativeTo: URL.currentDirectory())
+		try #require(batch.issues.isEmpty, "\(batch.issues)")
+		let prepared = try NativeBatchPreparation(batch: batch, snapshot: before, collectIssues: true)
+		try #require(prepared.issues.isEmpty, "\(prepared.issues)")
+		#expect(prepared.patches.map(\.identity.scope) == [.client])
+		let after = prepared.patches.reduce(before) { $0.replacing($1) }
+		let result = try settings(after, .client)
+		let saved = try #require(try result.required("presets", at: "/").array(at: "/").first { $0.nativeID?.uuidString == selected })
+		func firstStream(_ value: Value) throws -> Value {
+			try value.object(at: "/").required("streams", at: "/").array(at: "/")[0]
+		}
+		let output = try firstStream(saved)
+		let active = try firstStream(result.required("active_local_preset", at: "/"))
+		#expect(output.nativeID?.uuidString == stream)
+		#expect(active.nativeID != output.nativeID)
+		#expect(try active.nativeID == firstStream(settings(before, .client).required("active_local_preset", at: "/")).nativeID)
+		let destinations = try output.object(at: "/").required("destinations", at: "/")
+		#expect(try active.object(at: "/")["destinations"] == destinations)
+		let disk = try destinations.array(at: "/")[0].object(at: "/").required("Destination", at: "/").tagged(at: "/")
+		let location = try disk.value.object(at: "/").required("location", at: "/").object(at: "/")
+		#expect(location["platform"] == .integer(2))
+		let external = try location.required("RelativeFilePath", at: "/").tagged(at: "/").value.object(at: "/")
+		#expect(external["path"] == .string("Services/AM"))
+		#expect(try external.required("win32", at: "/").object(at: "/")["network_share"] == .boolean(true))
+		#expect(try NativeLocalWorkspaceWriter.prepare(batch.operations, in: after).isEmpty)
+	}
+
+	@Test func recordingDiskLocationsMustBeFileReferences() throws {
+		let before = try Fixture.snapshot(sources())
+		let preset = try id(selected), recording = try id(stream)
+		func output(_ location: Input, folder: String? = nil) throws -> Op {
+			try Op(documentID: id(workspace), scope: .client, edit: .recording(.output(preset, recording: recording, folder: folder, destination: 0, channels: nil, location: location)))
+		}
+		for invalid in try [output(.null), output(.object(["absolute_string": .string("https://example.invalid/")])), output(.object(["relative_path": .string("../Services")])), output(.object(["relative_path": .string("Services")]), folder: "Movies")] {
+			#expect(throws: (any Error).self) { try NativeLocalWorkspaceWriter.prepare([invalid], in: before) }
+		}
+	}
+
 	@Test func resiDestinationsAreProviderReferencesEvenWhenTheirIDsMatchLocalDefinitions() throws {
 		let snapshot = try Fixture.snapshot(sources())
 		let preset = UUID(), screen = try id(channel)

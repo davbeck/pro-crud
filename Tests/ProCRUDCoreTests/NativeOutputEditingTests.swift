@@ -163,6 +163,27 @@ extension NativeOutputEditingTests {
 		#expect(try NativeLocalWorkspaceWriter.prepare([reset], in: cleared).isEmpty)
 	}
 
+	@Test func updatingFontAndColorOverridesKeepsUnspecifiedComponents() throws {
+		let stream = try Fixture.intrinsic("TestPatterns", scope: .client, ["patterns": .list([])])
+		let before = Fixture.snapshot([stream])
+		func op(_ name: NativeTestPattern, _ property: String, _ members: [String: NativeEditValue]) -> Op {
+			.init(documentID: stream.identity.documentID, scope: .client, edit: .output(.pattern(.configure(name, properties: [property: .object(members)], location: nil, logo: nil, identify: nil))))
+		}
+		let initial = [
+			op(.text, "font", ["name": .string("AvenirNext-Bold"), "size": .integer(64), "bold": .boolean(true)]),
+			op(.solidColor, "color", ["red": .integer(1), "green": .number(0.5), "blue": .integer(0), "alpha": .integer(1)]),
+		]
+		let change = [op(.text, "font", ["size": .integer(84)]), op(.solidColor, "color", ["alpha": .number(0.25)])]
+		let after = try NativeLocalWorkspaceWriter.prepare(initial + change, in: before).reduce(before) { $0.replacing($1) }
+		let complete = [
+			op(.text, "font", ["name": .string("AvenirNext-Bold"), "size": .integer(84), "bold": .boolean(true)]),
+			op(.solidColor, "color", ["red": .integer(1), "green": .number(0.5), "blue": .integer(0), "alpha": .number(0.25)]),
+		]
+		let expected = try NativeLocalWorkspaceWriter.prepare(complete, in: before).reduce(before) { $0.replacing($1) }
+		#expect(try after.streams[0].decodedValue() == expected.streams[0].decodedValue())
+		#expect(try NativeLocalWorkspaceWriter.prepare([change[1]], in: after).isEmpty)
+	}
+
 	@Test func allBuiltInsAppearedInSelectionHistoryAndAnEmptyClientMaySetItsOwnPreferences() throws {
 		let history = try Fixture.history("patterns-client", kind: "TestPatterns", id: UUID(), scope: .client).verifiedDocument()
 		let changes = history.exportJsonUpdates(startVv: VersionVector(), endVv: history.oplogVv())

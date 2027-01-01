@@ -703,7 +703,7 @@ private struct NativeEditArguments {
 		case .removeRecordingPreset: edit = try .recording(.remove(id("preset")))
 		case .selectRecordingPreset: edit = try .recording(.select(fields["preset"]?.uuid, activeIDs: fields["activeIDs"] == nil ? nil : ids("activeIDs")))
 		case .setRecordingOutput:
-			edit = try .recording(.output(id("preset"), recording: id("recording"), folder: fields["folder"]?.string, destination: fields["destination"]?.int, channels: fields["channels"].map { try NativeChannelMap($0) }))
+			edit = try .recording(.output(id("preset"), recording: id("recording"), folder: fields["folder"]?.string, destination: fields["destination"]?.int, channels: fields["channels"].map { try NativeChannelMap($0) }, location: fields["location"]))
 		case .addDevice: edit = try .device(.add(id("device"), kind: option("kind"), name: string("name"), behavior: fields["behavior"] == nil ? nil : option("behavior")))
 		case .setDevice: edit = try .device(.update(id("device"), name: fields["name"]?.string, behavior: fields["behavior"] == nil ? nil : option("behavior")))
 		case .duplicateDevice: edit = try .device(.duplicate(id("device"), id: id("id"), name: string("name")))

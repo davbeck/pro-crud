@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "batchID": "3E79D862-8AD2-50A7-B49D-791C5599B8B8",
+  "operations": [
+    {
+      "op": "set-resource-url",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "path": "/root/state/user_logo_location",
+      "location": {
+        "external": {
+          "path": "Preview/Stage.png",
+          "win32": {
+            "drive_letter": "S",
+            "volume_name": "Studio Vault",
+            "network_share": true
+          }
+        }
+      }
+    },
+    {
+      "op": "set-resource-url",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "scope": "client",
+      "path": "/root/state/user_logo_location",
+      "location": {
+        "external": {
+          "path": "Preview/Stage.png",
+          "win32": {
+            "drive_letter": "S",
+            "volume_name": "Studio Vault",
+            "network_share": true
+          }
+        }
+      }
+    },
+    {
+      "op": "set-test-pattern",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "scope": "client",
+      "pattern": "blendGrid",
+      "properties": {
+        "showGrid": true,
+        "gridSpacing": 51,
+        "centerCircle": false,
+        "centerLines": true,
+        "invert": true
+      },
+      "location": "all"
+    }
+  ]
+}
