@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "batchID": "E98CE158-FAEB-5A71-9EDD-93DF3BC6E7ED",
+  "operations": [
+    {
+      "op": "set-timeline",
+      "stream": "185F6173-CD81-5D77-8FE9-099C1BF1635B",
+      "duration": 96,
+      "loop": false,
+      "timecode": false,
+      "offset": 9.5
+    },
+    {
+      "op": "add-slide",
+      "stream": "185F6173-CD81-5D77-8FE9-099C1BF1635B",
+      "group": "672CC318-A096-5D9D-9ADC-42BBFB341968",
+      "cue": "9CBF4A78-7E1B-5DD8-BFC8-BFFCF37B6656",
+      "after": "0C3739B5-3F5E-50A6-8868-41CA7D09818F",
+      "text": "Second mark"
+    },
+    {
+      "op": "set-timeline-event",
+      "stream": "185F6173-CD81-5D77-8FE9-099C1BF1635B",
+      "path": "/root/timeline/cues_v2/@28637A6F-602E-43E0-ABB8-3AF0462FD3A0",
+      "time": 4,
+      "name": "Frame Study"
+    },
+    {
+      "op": "add-timeline-cue",
+      "stream": "185F6173-CD81-5D77-8FE9-099C1BF1635B",
+      "time": 1.5,
+      "cue": "0C3739B5-3F5E-50A6-8868-41CA7D09818F"
+    },
+    {
+      "op": "add-timeline-cue",
+      "stream": "185F6173-CD81-5D77-8FE9-099C1BF1635B",
+      "time": 9,
+      "cue": "9CBF4A78-7E1B-5DD8-BFC8-BFFCF37B6656"
+    },
+    {
+      "op": "add-timeline-media",
+      "stream": "185F6173-CD81-5D77-8FE9-099C1BF1635B",
+      "time": 14,
+      "name": "Tone",
+      "file": "Quiet Tone.m4a",
+      "destination": "Media/Assets/Quiet-Tone.m4a",
+      "asset": "325448CB-3E86-595D-99E7-32D54AB4578B",
+      "action": "2197E16D-78F3-56C2-A179-00F5C65706BF",
+      "occurrence": "35F68BB1-A1F9-51EF-B0F5-A9C137672FE2"
+    },
+    {
+      "op": "add-timeline-cue",
+      "stream": "185F6173-CD81-5D77-8FE9-099C1BF1635B",
+      "time": 21.75,
+      "cue": "0C3739B5-3F5E-50A6-8868-41CA7D09818F"
+    },
+    {
+      "op": "add-timeline-action",
+      "stream": "185F6173-CD81-5D77-8FE9-099C1BF1635B",
+      "time": 26,
+      "timelineName": "Destination",
+      "kind": "slide-destination",
+      "action": "7B988823-6989-59F2-8706-F6BBED4D4402",
+      "payload": {
+        "slide_target": 1
+      },
+      "enabled": false
+    },
+    {
+      "op": "set-timeline-event",
+      "stream": "185F6173-CD81-5D77-8FE9-099C1BF1635B",
+      "path": "/root/timeline/cues_v2/@7B988823-6989-59F2-8706-F6BBED4D4402",
+      "time": 24.5,
+      "name": "Stage only"
+    }
+  ]
+}

@@ -104,6 +104,7 @@ extension NativeEditCommand {
 		case .setPlaybackMarker, .removePlaybackMarker: ["rv.data.Action.MediaType"]
 		case .setResourceUrl, .linkResource: ["rv.data.URL"]
 		case .setActionNotes: ["rv.data.PresentationSlide"]
+		case .setTimelineEvent: ["rv.data.Presentation.Timeline.Cue"]
 		case .setCueCompletion: ["rv.data.Cue"]
 		case .setHotKey: ["rv.data.Group", "rv.data.Cue", "rv.data.Presentation.CueGroupPlacementNode.GroupNode"]
 		default: []

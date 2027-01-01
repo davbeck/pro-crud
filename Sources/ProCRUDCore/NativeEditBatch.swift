@@ -289,6 +289,8 @@ private struct NativeEditArguments {
 					invalid(key, "Expected a nonnegative integer.")
 				}
 			case ("seconds", _) where (value.double ?? -1) >= 0: break
+			case ("seconds?", .null): break
+			case ("seconds?", _) where (value.double ?? 0) > 0: break
 			case let ("role", .string(role)) where NativeMediaRole(rawValue: role) != nil: break
 			case let ("resource", .string(path)) where !path.isEmpty: break
 			case ("positive", _) where (value.int ?? 0) > 0: break
@@ -712,6 +714,12 @@ private struct NativeEditArguments {
 		case .setMediaProperties: edit = try .playback(.settings(path: string("path"), changes: value("settings")))
 		case .setPlaybackMarker: edit = try .playback(.marker(path: string("path"), id: id("marker"), time: number("time"), color: value("color"), name: fields["name"]?.string))
 		case .removePlaybackMarker: edit = try .playback(.removeMarker(path: string("path"), id: id("marker")))
+		case .setTimeline:
+			edit = try .timeline(.settings(duration: fields["duration"]?.double, loop: fields["loop"] == nil ? nil : flag("loop"), timecode: fields["timecode"] == nil ? nil : flag("timecode"), offset: fields["offset"]?.double))
+		case .addTimelineCue: edit = try .timeline(.cue(id("cue"), at: number("time"), after: anchor))
+		case .setTimelineEvent: edit = try .timeline(.event(path: string("path"), at: fields["time"]?.double, name: fields["name"]?.string, cue: fields["cue"]?.uuid))
+		case .addTimelineMedia: edit = try .resource(.timelineMedia(action: id("action"), occurrence: id("occurrence"), at: number("time"), name: string("name"), source: mediaSource(), asset: fields["asset"]?.uuid, after: anchor))
+		case .setSlideShow: edit = .timeline(.slideShow(seconds: fields["duration"]?.double))
 		case .setField, .insertEntry:
 			guard let value = fields["value"] else { throw missing("value") }
 			let path = try string("path")

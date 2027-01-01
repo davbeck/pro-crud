@@ -83,6 +83,9 @@ enum NativeEditPolicy {
 		{
 			return "use a build or delivery operation"
 		}
+		if owner == "rv.data.Presentation.Timeline.Cue", key == "name", case let .map(event) = value, case let .map(trigger) = event["trigger_info"], trigger["__tag"] == .string("cue_id") {
+			return "slide caption follows Master order"
+		}
 		if owner == "rv.data.Action" && key == "type" {
 			return "replace the typed action"
 		}

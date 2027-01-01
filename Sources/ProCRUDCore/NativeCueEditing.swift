@@ -95,7 +95,7 @@ struct NativeCueEditing {
 			}
 			try tree.delete(target: Structural.treeID(node.nodeID))
 		}
-		_ = try NativePresentationLayout(root: NativeWorkspaceValue(root.getDeepValue()))
+		try NativePresentationLayout(root: NativeWorkspaceValue(root.getDeepValue())).refreshTimelineCaptions(in: root, previous: layout)
 	}
 
 	private func requireNew(_ id: UUID) throws {

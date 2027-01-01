@@ -8,6 +8,7 @@ public enum NativePresentationEdit: Codable, Sendable, Equatable {
 	case catalog(NativeCatalogEdit)
 	case structure(NativeCueEdit)
 	case slide(NativeSlideEdit)
+	case timeline(NativeTimelineEdit)
 	case playback(NativePlaybackEdit)
 	case preset(NativePresetEdit)
 	case digitalAudio(NativeDigitalAudioEdit)
@@ -51,7 +52,7 @@ public enum NativePresentationEdit: Codable, Sendable, Equatable {
 extension NativePresentationEdit {
 	var needsOrderedDraft: Bool {
 		switch self {
-		case .field(.duplicate), .resource, .transfer, .structure, .catalog, .slide, .playback, .preset, .digitalAudio, .device, .recording, .copyright, .input, .message, .output, .entry, .action, .automation, .playlistContent, .design, .reflow: true
+		case .field(.duplicate), .resource, .transfer, .structure, .catalog, .slide, .timeline, .playback, .preset, .digitalAudio, .device, .recording, .copyright, .input, .message, .output, .entry, .action, .automation, .playlistContent, .design, .reflow: true
 		default: false
 		}
 	}
@@ -209,7 +210,7 @@ public struct NativeLocalPatch: Sendable {
 	private static func apply(_ edit: NativePresentationEdit, document: LoroDoc, identity: NativeWorkspaceStream.Identity, value: NativeWorkspaceValue, layout: NativePresentationLayout) throws {
 		let root = document.getMap(id: "root")
 		switch edit {
-		case .catalog, .resource, .transfer, .structure, .reflow, .design, .playlistContent, .automation, .action, .entry, .output, .message, .input, .copyright, .recording, .device, .digitalAudio, .preset, .playback, .slide, .field, .playlist, .playlistExpanded, .template: preconditionFailure("Document operations are dispatched before Presentation operations")
+		case .catalog, .resource, .transfer, .structure, .reflow, .design, .playlistContent, .automation, .action, .entry, .output, .message, .input, .copyright, .recording, .device, .digitalAudio, .preset, .playback, .timeline, .slide, .field, .playlist, .playlistExpanded, .template: preconditionFailure("Document operations are dispatched before Presentation operations")
 		case let .presentationName(name):
 			guard !name.isEmpty else { throw NativeSemanticError.invalidValue(path: "/root/name", expected: "nonempty presentation name") }
 			try root.insert(key: "name", v: name)
@@ -300,6 +301,7 @@ public struct NativeLocalPatch: Sendable {
 				// Unknown native fields must be qualified before that deletion.
 				_ = try NativeProtobufProjection.read(identity: identity, source: value).presentation()
 			}
+			try NativePresentationLayout(root: NativeWorkspaceValue(root.getDeepValue())).refreshTimelineCaptions(in: root, previous: layout)
 		case let .moveCue(cueID, after: anchorID):
 			try NativeStructuralEditing.requireNativePlacements(root)
 			let nodes = layout.placements.flatMap(\.children)
@@ -318,6 +320,7 @@ public struct NativeLocalPatch: Sendable {
 			guard let tree = root.get(key: "cue_group_placements")?.asLoroTree() else { throw NativeSemanticError.invalidValue(path: "/cue_group_placements", expected: "native Loro tree") }
 			tree.enableFractionalIndex(jitter: 0)
 			try tree.movAfter(target: NativeStructuralEditing.treeID(source.nodeID), after: NativeStructuralEditing.treeID(anchor.nodeID))
+			try NativePresentationLayout(root: NativeWorkspaceValue(root.getDeepValue())).refreshTimelineCaptions(in: root, previous: layout)
 		}
 	}
 }

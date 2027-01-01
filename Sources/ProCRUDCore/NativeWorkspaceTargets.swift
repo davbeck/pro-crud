@@ -271,7 +271,13 @@ struct NativeDocumentTraversal {
 			// A Look has one assignment per screen. Allow older occurrence
 			// selectors as well as addressing a newly authored row by screen.
 			let useScreen = node.message == "rv.data.ProAudienceLook.ProScreenLook" && only?.hasPrefix(node.path + "/!") != true
+			// Repeated cue triggers use Loro occurrence selectors. Timed actions
+			// also accept their own UUID, including within the creating batch.
+			let timedAction = node.message == "rv.data.Presentation.Timeline.Cue" && only?.hasPrefix(node.path + "/!") != true
 			func identifier(_ value: NativeWorkspaceValue) -> UUID? {
+				if timedAction, case let .map(fields) = value, case let .map(trigger) = fields["trigger_info"] {
+					return trigger["action"]?.nativeID
+				}
 				if useScreen, case let .map(fields) = value {
 					return try? fields["pro_screen_uuid"]?.uuid(at: node.path)
 				}

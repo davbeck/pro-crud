@@ -26,6 +26,7 @@ public enum NativeMediaRole: String, Codable, Sendable {
 
 public enum NativeResourceEdit: Equatable, Codable, Sendable {
 	case addMediaAction(path: String, action: UUID, occurrence: UUID, role: NativeMediaRole, name: String, source: NativeMediaSource, asset: UUID?, after: String?)
+	case timelineMedia(action: UUID, occurrence: UUID, at: Double, name: String, source: NativeMediaSource, asset: UUID?, after: String?)
 	case setMedia(path: String, source: NativeMediaSource, occurrence: UUID?, asset: UUID?, keepSettings: Bool)
 	case register(file: NativeFileInput, path: String)
 	case link(path: String, file: NativeFileInput, destination: String?)
@@ -36,13 +37,14 @@ public enum NativeResourceEdit: Equatable, Codable, Sendable {
 
 	var input: NativeFileInput? {
 		switch self {
-		case let .register(file, _), let .link(_, file, _), let .addMediaAction(_, _, _, _, _, .file(file, _, _), _, _), let .setMedia(_, .file(file, _, _), _, _, _): file
+		case let .timelineMedia(_, _, _, _, .file(file, _, _), _, _), let .register(file, _), let .link(_, file, _), let .addMediaAction(_, _, _, _, _, .file(file, _, _), _, _), let .setMedia(_, .file(file, _, _), _, _, _): file
 		default: nil
 		}
 	}
 }
 
 struct NativeMediaAuthoring {
+	enum Placement { case inline, playlist, timeline }
 	typealias Value = NativeWorkspaceValue
 	typealias Factory = NativeContentFactory
 
@@ -61,11 +63,11 @@ struct NativeMediaAuthoring {
 		asset = try object.required("asset_id", at: "/media").uuid(at: "/media/asset_id")
 	}
 
-	init(source: NativeMediaSource, url: Value?, asset: UUID, playlist: Bool = false) throws {
+	init(source: NativeMediaSource, url: Value?, asset: UUID, placement: Placement = .inline) throws {
 		var type: String
 		var width = 0.0, height = 0.0, duration = 0.0, rate = 0.0
 		var format = ""
-		var channelCount = 0, playlistFile = false
+		var channelCount = 0, fileSource = false
 		var artist: Value = .null
 		var properties: [String: Value] = [:]
 		switch source {
@@ -90,16 +92,19 @@ struct NativeMediaAuthoring {
 				width = track.width
 				height = track.height
 				rate = track.frameRate
+				if placement == .timeline, let codec = track.videoFormat {
+					format = codec
+				}
 				channelCount = track.channels
 				if !video {
 					format = track.audioFormat ?? format
 					artist = .string(track.artist ?? "unknown")
 				}
 			}
-			playlistFile = playlist
-			let source: Value = playlist ? Factory.union("file", .map(["url": url])) : .map(["__tag": .null])
+			fileSource = placement != .inline
+			let source: Value = fileSource ? Factory.union("file", .map(["url": url])) : .map(["__tag": .null])
 			properties["source"] = .map(["SourceType": source])
-			properties["file"] = Self.file(playlist ? Factory.url(platform: 0) : url)
+			properties["file"] = Self.file(fileSource ? Factory.url(platform: 0) : url)
 		case let .hls(address):
 			type = "video"
 			let url = try Self.remote(address)
@@ -115,7 +120,7 @@ struct NativeMediaAuthoring {
 		case .reuse: throw NativeWriteError.invalidBatch
 		}
 		if type != "audio" {
-			properties["drawing"] = Self.drawing(width: width, height: height, crop: playlistFile || type != "image")
+			properties["drawing"] = Self.drawing(width: width, height: height, crop: fileSource || type != "image")
 		}
 		if type == "video" || type == "audio" || type == "live_video" {
 			let channels: [Value] = (0 ..< (type == "live_video" ? 16 : channelCount)).map {
@@ -139,8 +144,8 @@ struct NativeMediaAuthoring {
 		self.asset = asset
 		kind = type
 		self.properties = properties
-		metadata = .map(["format": .string(format), "color_format": .integer(playlistFile || type == "video" || type == "live_video" ? 1 : 0),
-		                 "manufacture_name": .null, "manufacture_url": playlistFile ? Factory.url() : .null, "information": .null, "artist": artist])
+		metadata = .map(["format": .string(format), "color_format": .integer(fileSource || type == "video" || type == "live_video" ? 1 : 0),
+		                 "manufacture_name": .null, "manufacture_url": fileSource ? Factory.url() : .null, "information": .null, "artist": artist])
 	}
 
 	private static func remote(_ string: String) throws -> String {
@@ -195,9 +200,9 @@ struct NativeMediaAuthoring {
 		])
 	}
 
-	func action(_ id: UUID, occurrence: UUID, role: NativeMediaRole, name: String, playlist: Bool = false) throws -> Value {
+	func action(_ id: UUID, occurrence: UUID, role: NativeMediaRole, name: String, placement: Placement = .inline) throws -> Value {
 		let subtype: Value
-		let input = !playlist && role == .media && kind == "live_video"
+		let input = placement == .inline && role == .media && kind == "live_video"
 		if input || role == .media && properties["source"]?.sourceType == .string("file") {
 			subtype = Factory.union("audio", .map(["audio_type": .integer(0)]))
 		} else if kind == "audio" || properties["source"]?.sourceType == .string("hls") {
@@ -207,7 +212,7 @@ struct NativeMediaAuthoring {
 		}
 		let duration = try properties["transport"]?.object(at: "/transport")["end_point"] ?? .number(0)
 		var element = try value(occurrence: occurrence)
-		if input {
+		if input || placement == .timeline {
 			var fields = try element.object(at: "/element")
 			fields["uuid"] = Factory.id(occurrence)
 			fields["asset_id"] = Factory.id(asset)
@@ -239,7 +244,7 @@ private struct NativeTrackInfo: Sendable {
 	let duration: Double
 	var width = 0.0, height = 0.0, frameRate = 0.0
 	var channels = 0
-	var audioFormat: String?, artist: String?
+	var audioFormat: String?, artist: String?, videoFormat: String?
 
 	static func load(_ url: URL, video: Bool) throws -> Self {
 		let completion = DispatchSemaphore(value: 0)
@@ -275,7 +280,10 @@ private struct NativeTrackInfo: Sendable {
 					info.artist = try await artist?.load(.stringValue)
 				}
 				if video {
-					let (natural, transform, rate) = try await track.load(.naturalSize, .preferredTransform, .nominalFrameRate)
+					let (natural, transform, rate, descriptions) = try await track.load(.naturalSize, .preferredTransform, .nominalFrameRate, .formatDescriptions)
+					if let format = descriptions.first, CMFormatDescriptionGetMediaSubType(format) == kCMVideoCodecType_H264 {
+						info.videoFormat = "h264"
+					}
 					let size = natural.applying(transform)
 					info.width = abs(size.width)
 					info.height = abs(size.height)

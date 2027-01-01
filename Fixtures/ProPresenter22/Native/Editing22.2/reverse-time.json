@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "batchID": "B3A10F74-38C4-5D99-8111-3EB37A5E7CC5",
+  "operations": [
+    {
+      "op": "set-field",
+      "stream": "185F6173-CD81-5D77-8FE9-099C1BF1635B",
+      "path": "/root/cues/@9CBF4A78-7E1B-5DD8-BFC8-BFFCF37B6656/name",
+      "value": "North Star"
+    },
+    {
+      "op": "set-field",
+      "stream": "185F6173-CD81-5D77-8FE9-099C1BF1635B",
+      "path": "/root/cues/@9CBF4A78-7E1B-5DD8-BFC8-BFFCF37B6656/actions/@9DD02048-9B10-881F-B43B-8283E8654560/label/text",
+      "value": "New direction"
+    },
+    {
+      "op": "place-cue",
+      "stream": "185F6173-CD81-5D77-8FE9-099C1BF1635B",
+      "cue": "9CBF4A78-7E1B-5DD8-BFC8-BFFCF37B6656",
+      "group": "672CC318-A096-5D9D-9ADC-42BBFB341968"
+    },
+    {
+      "op": "set-timeline-event",
+      "stream": "185F6173-CD81-5D77-8FE9-099C1BF1635B",
+      "path": "/root/timeline/cues_v2/!0@10157523050031998838",
+      "time": 32.75,
+      "cue": "9CBF4A78-7E1B-5DD8-BFC8-BFFCF37B6656"
+    },
+    {
+      "op": "set-timeline",
+      "stream": "185F6173-CD81-5D77-8FE9-099C1BF1635B",
+      "loop": false,
+      "timecode": true,
+      "offset": 65.5
+    },
+    {
+      "op": "set-field",
+      "stream": "185F6173-CD81-5D77-8FE9-099C1BF1635B",
+      "path": "/root/SlideShow",
+      "value": {
+        "slide_show_duration": 7.5
+      }
+    }
+  ]
+}

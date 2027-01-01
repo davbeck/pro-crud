@@ -23,6 +23,9 @@ extension NativeEditCommand {
 		case .setDataLink, .removeDataLink:.init("DataLinkEditing", "DataLink", "slide-data-links-and-visibility")
 		case .createPreset, .savePreset, .applyPreset, .unlinkPreset, .reapplyPreset, .setTransition, .setMediaEffects: .init("PresetEditing", "PresetEditing", "effect-and-transition-documents")
 		case .setMediaProperties, .setPlaybackMarker, .removePlaybackMarker: .init("PlaybackEditing", "PlaybackEditing", "media-settings-and-playback-markers")
+		case .setTimeline, .addTimelineCue, .setTimelineEvent: .init("TimelineEditing", "TimelineEditing", "timeline-events-and-timecode")
+		case .addTimelineMedia:.init("ResourceEditing", "TimelineEditing", "timeline-events-and-timecode")
+		case .setSlideShow: .init("TimelineEditing", "TimelineEditing", "timeline-events-and-timecode")
 		case .addLibrary, .addLibraryFolder, .moveLibrary, .reorderLibrary, .removeLibrary, .createPresentation, .createTheme, .duplicateDocument, .moveDocument, .reorderDocument, .removeDocument, .restoreDocument:
 			.init("CatalogEditing", "CatalogEditing", "catalog-and-placement-transaction")
 		case .addCueGroup, .addCue, .addSlide, .duplicateCue, .duplicateCueGroup, .placeCue, .moveCueGroup, .removeCue, .removeCueGroup:
@@ -152,6 +155,7 @@ extension NativeEditCommand {
 		case .createPreset, .savePreset, .applyPreset, .unlinkPreset, .reapplyPreset, .setTransition, .setMediaEffects: "favorites.json"
 		case .setPlaylistFolder: "folder.json"
 		case .removeInput: "input-remove.json"
+		case .setSlideShow: "interval.json"
 		case .removeMessage: "message-remove.json"
 		case .importPlaylist: "offline-return.json"
 		case .clearTemplateLink, .clearPlaylistFolder, .setPlaylistPresentation, .renamePlaylistNode, .movePlaylistNode, .linkPlanningCenterItem, .unlinkPlanningCenterItem, .setTemplateText: "orbit-links.json"
@@ -166,9 +170,12 @@ extension NativeEditCommand {
 		case .importDocument: "replace.json"
 		case .restoreDocument: "restore.json"
 		case .restoreResource: "return-chart.json"
+		case .setTimeline, .setTimelineEvent: "reverse-time.json"
 		case .renameTemplate, .moveTemplate: "show.json"
 		case .setDataLink, .removeDataLink: "signals-next.json"
 		case .applyPlanningCenterSequence: "stored.json"
+		case .addTimelineMedia: "timeline-control.json"
+		case .addTimelineCue: "timing.json"
 		case .copyDocument: "transfer.json"
 		}
 	}

@@ -906,3 +906,48 @@ brought the left edge to the top. The inspector also offered 180 and 270.
 `rotate-native-PlaylistMedia.loro` is the final state with a horizontal
 flip and 180 degrees. The test reproduces each intermediate edge position
 and compares the complete decoded playlist to both native saves.
+
+## Timeline events and timecode
+
+Motion Control started with one slide, one foreground video and an empty
+timeline. In the timeline's Add Media chooser, selected the same frame-test
+MP4, then set Duration to 84, Loop and Timecode on and Base Time to
+`00:00:12;00`. The app retained the existing managed path
+`Media/Assets/First-Light-Video.mp4` and asset UUID
+`70BDC99B-8A32-5CA7-96DA-6EEE1C12A103`. It uppercased that UUID on the
+timeline and created a new occurrence and media action at 17.64 seconds.
+The action has a blank name. Its file source uses platform 1 and the
+empty video-local URL uses platform 0. It stores a 60-second duration,
+an audio subtype and H.264 metadata. Applying `timeline-control.json`
+to `timeline-before-Motion.loro` with those identities reproduces every
+decoded field in `timeline-native-Motion.loro`.
+
+Applied nine edits to that control and replayed the batch with one
+receipt. The app opened six events on the Slide, Media, Audio and
+Action tracks. Two occurrences of Cue 1 at 1.5 and 21.75 seconds
+surrounded Cue 2 at 9 seconds. The video moved to 4 seconds, the new
+Quiet Tone audio to 14 seconds and a disabled Slide Destination to
+24.5 seconds. Duration was 96, both switches were off and Base Time
+was `00:00:09;15`. Changing Duration to 111 and turning Loop on
+preserved the action event names. The app replaced the test slide
+captions with Cue 1, Cue 2 and Cue 1. The checked-in `timing.json`
+uses the resulting rule directly.
+
+Replayed `reverse-time.json` on this save (`timing-next-Motion.loro`).
+Named the second cue North Star, changed its slide action label to
+New direction, moved it to the front and retargeted just the last
+slide event to it at 32.75 seconds by its persisted Loro occurrence.
+The app showed Cue 2, Cue 1 and Cue 1, independent of the cue and
+label names. Timecode was on at `00:01:05;15`, Loop was off, and a
+7.5-second slide show displayed 15 seconds total. Changed Duration to
+108 and the slide show to 10 seconds (20 total), then quit. The two
+intervals and two slide captions were the only differences from the
+trial CLI result. With caption maintenance, the manifest followed by
+those two edits reproduces the saved `reverse-native-Motion.loro`.
+
+
+Finally, `interval.json` cleared the slide show and set 8.75 seconds.
+Both changes committed in one receipt and replay returned it. The next
+launch showed 8.8s, 18 seconds total, and exactly 8.75 in the Custom
+dialog. Changing that value to 6.25 and quitting changed only
+`/root/SlideShow/slide_show_duration`.

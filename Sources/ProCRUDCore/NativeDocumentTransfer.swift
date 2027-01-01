@@ -138,6 +138,9 @@ extension NativeWorkspaceDraft {
 		if kind == "Presentation" {
 			let result = try NativePresentationLayout(root: NativeWorkspaceValue(root.getDeepValue()))
 			guard result.id == target else { throw NativeWriteError.conflict(target) }
+			if case .merge = edit.mode, let existing {
+				try result.refreshTimelineCaptions(in: root, previous: existing.presentationLayout())
+			}
 		} else if kind == "Theme" {
 			guard let slides = root.get(key: "slides")?.asLoroMovableList(), slides.len() > 0 else {
 				throw NativeEditIssue(.invalidTarget, "The Theme contains no editable templates.")

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "batchID": "CD81C04B-AD9A-5E6A-BF7F-C1E5BE3CCE71",
+  "operations": [
+    {
+      "op": "set-slide-show",
+      "stream": "185F6173-CD81-5D77-8FE9-099C1BF1635B",
+      "duration": null
+    },
+    {
+      "op": "set-slide-show",
+      "stream": "185F6173-CD81-5D77-8FE9-099C1BF1635B",
+      "duration": 8.75
+    }
+  ]
+}

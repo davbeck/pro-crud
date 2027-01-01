@@ -79,6 +79,8 @@ extension NativeWorkspaceDraft {
 				}
 				try target.richText(editor, range: start ..< end).retainSelection()
 			}
+			let root = document.getMap(id: "root")
+			try NativePresentationLayout(root: NativeWorkspaceValue(root.getDeepValue())).refreshTimelineCaptions(in: root, previous: layout)
 		case let .join(slot, additional, separator, remove, unlink):
 			let ids = Set(additional.map(\.cue))
 			guard !additional.isEmpty, ids.count == additional.count, !ids.contains(slot.cue), remove || !unlink else {

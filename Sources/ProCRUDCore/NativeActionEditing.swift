@@ -76,11 +76,11 @@ extension NativeWorkspaceDraft {
 			return
 		case let .timeline(action, time, name, spec, after):
 			id = action
-			guard identity.kind == "Presentation", time.isFinite, time >= 0 else { throw NativeSemanticError.invalidValue(path: "/time", expected: "nonnegative Presentation timeline time") }
-			let entry: NativeWorkspaceValue = try .map(["name": .string(name), "trigger_time": .number(time), "trigger_info": NativeContentFactory.union("action", author.make(action, spec: spec))])
+			guard identity.kind == "Presentation" else { throw NativeSemanticError.invalidValue(path: "/stream", expected: "Presentation") }
+			let trigger = try NativeContentFactory.union("action", author.make(action, spec: spec))
 			try mutate(key) { doc in
 				let editor = NativeObjectEditor(document: doc, identity: identity)
-				try editor.insert(entry, in: editor.resolve("/root/timeline/cues_v2", as: "rv.data.Presentation.Timeline.Cue"), after: after)
+				try editor.addTimelineEvent(trigger, time: time, name: name, after: after)
 			}
 		}
 		assigned["action"] = id

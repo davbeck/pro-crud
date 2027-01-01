@@ -152,6 +152,11 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 	case setMediaProperties = "set-media-properties"
 	case setPlaybackMarker = "set-playback-marker"
 	case removePlaybackMarker = "remove-playback-marker"
+	case setTimeline = "set-timeline"
+	case addTimelineCue = "add-timeline-cue"
+	case setTimelineEvent = "set-timeline-event"
+	case addTimelineMedia = "add-timeline-media"
+	case setSlideShow = "set-slide-show"
 	case setField = "set-field"
 	case resetField = "reset-field"
 	case insertEntry = "insert-entry"
@@ -481,6 +486,15 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 			return operation(NativeRoot.kinds, ["path": "string", "marker": "uuid", "time": "seconds", "color": "value"], optional: ["name": "string"], scopes: both, "Select an Action.MediaType and set a playback marker by UUID. Use seconds, red, green, blue and optional alpha. Omit name for an unnamed marker. Keeps existing actions and sorts by time.")
 		case .removePlaybackMarker:
 			return operation(NativeRoot.kinds, ["path": "string", "marker": "uuid"], scopes: both, "Remove one marker and its actions by UUID from an Action.MediaType.")
+		case .setTimeline:
+			return operation(presentation, [:], optional: ["duration": "seconds", "loop": "boolean", "timecode": "boolean", "offset": "seconds"], "Set one or more timeline properties. Use a positive duration and a timecode base offset in seconds. This does not start playback.")
+		case .addTimelineCue:
+			return operation(presentation, ["cue": "uuid", "time": "seconds"], optional: ["afterPath": "string"], "Schedule a cue from this Presentation. The caption follows Master order. Repeated cue triggers are independent entries. Append by default or insert after a timeline occurrence.")
+		case .setTimelineEvent:
+			return operation(presentation, ["path": "string"], optional: ["time": "seconds", "name": "string", "cue": "uuid"], "Retime a timeline occurrence or rename an action event. Supply cue only when retargeting a slide trigger. Use remove-entry to delete the selected occurrence.")
+		case .addTimelineMedia:
+			return operation(presentation, ["action": "uuid", "occurrence": "uuid", "time": "seconds", "name": "string"], optional: ["afterPath": "string", "asset": "uuid", "destination": "string", "managed": "boolean"], oneOf: ["file": "resource", "from": "value", "web": "string", "hls": "string", "liveVideo": "nonnegative"], "Create a timeline media or audio action. Use a file, a remote or live source or an existing occurrence with from. The name belongs to this timeline event.")
+		case .setSlideShow: return operation(presentation, ["duration": "seconds?"], "Set a positive per-slide duration in seconds. Null clears the slide show.")
 		case .setField: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], scopes: both, "Set one editable property using its native type.")
 		case .resetField: return operation(NativeRoot.kinds, ["path": "string"], scopes: both, "Clear an optional property or selected union member.")
 		case .insertEntry: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], optional: anchor, scopes: both, "Insert into a collection. Supply a fresh identity when required. Omit afterPath for first position.")

@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "batchID": "399C13CF-2C81-56DD-A627-9EF75CE1CC0D",
+  "operations": [
+    {
+      "op": "set-timeline",
+      "stream": "185F6173-CD81-5D77-8FE9-099C1BF1635B",
+      "duration": 84,
+      "loop": true,
+      "timecode": true,
+      "offset": 12
+    },
+    {
+      "op": "add-timeline-media",
+      "stream": "185F6173-CD81-5D77-8FE9-099C1BF1635B",
+      "time": 17.64,
+      "name": "First-Light-Video.mp4",
+      "file": "../../../ProPresenter/Media/frame-test-30fps-480p.mp4",
+      "asset": "70BDC99B-8A32-5CA7-96DA-6EEE1C12A103",
+      "action": "28637A6F-602E-43E0-ABB8-3AF0462FD3A0",
+      "occurrence": "398DC733-DA65-4B91-B1B7-74F362580A13",
+      "destination": "Media/Assets/First-Light-Video.mp4"
+    }
+  ]
+}

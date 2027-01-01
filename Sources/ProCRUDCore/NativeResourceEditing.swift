@@ -4,6 +4,7 @@ import Loro
 extension NativeWorkspaceDraft {
 	mutating func resource(_ edit: NativeResourceEdit, key: NativeStreamKey) throws {
 		let identity = try stream(key).identity
+		let placement: NativeMediaAuthoring.Placement = identity.kind.hasPrefix("Playlist") ? .playlist : .inline
 		switch edit {
 		case let .register(file, path):
 			_ = try stageFile(file, path: path)
@@ -24,9 +25,19 @@ extension NativeWorkspaceDraft {
 			try restoreResource(path, receipt: receipt)
 		case let .relocate(path, to, deduplicate):
 			try relocateResource(path, to: to, deduplicate: deduplicate)
+		case let .timelineMedia(action, occurrence, time, name, source, asset, after):
+			guard identity.kind == "Presentation", key.scope == .shared else { throw NativeSemanticError.invalidValue(path: "/stream", expected: "shared Presentation") }
+			let media = try materialize(source, asset: asset, placement: .timeline)
+			let actionValue = try media.action(action, occurrence: occurrence, role: .media, name: "", placement: .timeline)
+			try mutate(key) { doc in
+				let editor = NativeObjectEditor(document: doc, identity: identity)
+				try editor.addTimelineEvent(NativeContentFactory.union("action", actionValue), time: time, name: name, after: after)
+			}
+			assigned = ["asset": media.asset, "occurrence": occurrence, "action": action]
+			mediaOccurrences.insert(occurrence)
 		case let .addMediaAction(path, action, occurrence, role, name, source, asset, after):
-			let media = try materialize(source, asset: asset, playlist: identity.kind.hasPrefix("Playlist"))
-			let value = try media.action(action, occurrence: occurrence, role: role, name: name, playlist: identity.kind.hasPrefix("Playlist"))
+			let media = try materialize(source, asset: asset, placement: placement)
+			let value = try media.action(action, occurrence: occurrence, role: role, name: name, placement: placement)
 			var liveLabel: String?
 			if case let .liveVideo(index) = source, role == .media, identity.kind == "Presentation",
 			   let workspace = current.streams.first(where: { $0.identity.kind == "Workspace" && $0.identity.scope == .shared })
@@ -53,7 +64,7 @@ extension NativeWorkspaceDraft {
 			assigned = ["asset": media.asset, "occurrence": occurrence, "action": action]
 			mediaOccurrences.insert(occurrence)
 		case let .setMedia(path, source, occurrence, asset, keep):
-			let media = try materialize(source, asset: asset, playlist: identity.kind.hasPrefix("Playlist"))
+			let media = try materialize(source, asset: asset, placement: path.hasPrefix("/root/timeline/cues_v2/") ? .timeline : placement)
 			var selected: UUID?, oldOccurrence: UUID?, oldAsset: UUID?
 			try mutate(key) { document in
 				let editor = NativeObjectEditor(document: document, identity: identity)
@@ -91,7 +102,7 @@ extension NativeWorkspaceDraft {
 		}
 	}
 
-	private mutating func materialize(_ source: NativeMediaSource, asset: UUID?, playlist: Bool) throws -> NativeMediaAuthoring {
+	private mutating func materialize(_ source: NativeMediaSource, asset: UUID?, placement: NativeMediaAuthoring.Placement) throws -> NativeMediaAuthoring {
 		let path: NativeWorkspaceValue?
 		let label: String
 		switch source {
@@ -108,7 +119,7 @@ extension NativeWorkspaceDraft {
 			if managed {
 				let name = destination ?? "Media/Assets/\(input.sha256.prefix(16))-\(input.url.lastPathComponent)"
 				let relative = try stageFile(input, path: name)
-				path = NativeContentFactory.url(relative, platform: 0)
+				path = NativeContentFactory.url(relative, platform: placement == .timeline ? 1 : 0)
 				label = input.sha256 + "/" + relative
 			} else {
 				guard destination == nil else { throw NativeWriteError.invalidBatch }
@@ -120,7 +131,7 @@ extension NativeWorkspaceDraft {
 		case let .web(url): path = nil; label = "web_content/" + url
 		}
 		let id = asset ?? NativeIdentityCopy.derived(current.workspaceID, "asset/" + label)
-		return try NativeMediaAuthoring(source: source, url: path, asset: id, playlist: playlist)
+		return try NativeMediaAuthoring(source: source, url: path, asset: id, placement: placement)
 	}
 
 	private mutating func restoreResource(_ path: String, receipt: UUID) throws {

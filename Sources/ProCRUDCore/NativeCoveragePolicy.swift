@@ -79,6 +79,10 @@ extension NativeEditingCoverage {
 		case (_, "transition") where field.typeName == "rv.data.Transition": [.setTransition, .applyPreset, .unlinkPreset]
 		case ("Presentation", "cues"): [.addCue, .duplicateCue, .addSlide, .removeCue, .reflowSlide, .joinSlides]
 		case ("Presentation", "cue_group_placements"): [.addCueGroup, .duplicateCueGroup, .moveCueGroup, .placeCue, .removeCueGroup, .splitCueGroup, .moveCue, .transferCue]
+		case ("Presentation", "slide_show_duration"): [.setSlideShow]
+		case ("Presentation", "timeline"), ("Presentation.Timeline", "cues_v2"): [.addTimelineCue, .addTimelineAction, .addTimelineMedia, .setTimelineEvent]
+		case ("Presentation.Timeline", _): [.setTimeline]
+		case ("Presentation.Timeline.Cue", _): [.addTimelineCue, .addTimelineAction, .addTimelineMedia, .setTimelineEvent]
 		case ("Presentation", "name"): [.setPresentationName]
 		case ("Presentation.CCLI", "song_title"): [.setCopyrightTitle]
 		case ("Action.DocumentType", "selected_arrangement"): [.clearDocumentActionArrangement]
@@ -182,6 +186,7 @@ extension NativeEditCommand {
 		// These workflows have local controls or continued native editing
 		// trials. Keep entries without an observed control at implemented.
 		switch self {
+		case .setSlideShow, .setTimeline, .addTimelineCue, .setTimelineEvent, .addTimelineMedia: return evidence.section
 		case .setMediaProperties, .setPlaybackMarker, .removePlaybackMarker: return evidence.section
 		case .createPreset, .savePreset, .applyPreset, .unlinkPreset, .reapplyPreset, .setTransition, .setMediaEffects: return evidence.section
 		case .setDataLink, .removeDataLink: return evidence.section
@@ -230,6 +235,7 @@ extension NativeEditingCoverage {
 		let type = String(node.owner.dropFirst("rv.data.".count))
 		let section: String?
 		switch (root.kind, type, key) {
+		case ("Presentation", "Presentation", "timeline"), ("Presentation", "Presentation", "slide_show_duration"), ("Presentation", "Presentation.Timeline", "duration"), ("Presentation", "Presentation.Timeline", "loop"), ("Presentation", "Presentation.Timeline", "timecode_enable"), ("Presentation", "Presentation.Timeline", "timecode_offset"), ("Presentation", "Presentation.Timeline", "cues_v2"), ("Presentation", "Presentation.Timeline.Cue", "trigger_time"), ("Presentation", "Presentation.Timeline.Cue", "name"), ("Presentation", "Presentation.Timeline.Cue", "action"), ("Presentation", "Presentation.Timeline.Cue", "cue_id"), ("Presentation", "Cue", "name"), ("Presentation", "Action.Label", "text"): section = "timeline-events-and-timecode"
 		case ("PlaylistMedia", "Action.MediaType", _) where ["markers"].contains(key):
 			section = "media-settings-and-playback-markers"
 		case ("PlaylistMedia", "Action.MediaType.PlaybackMarker", _) where ["name", "color", "time", "actions"].contains(key):
