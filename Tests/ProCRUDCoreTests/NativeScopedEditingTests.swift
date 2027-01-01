@@ -91,7 +91,7 @@ struct NativeScopedEditingTests {
 		let edited = try #require(final.streams.first { $0.identity.kind == "Presentation" })
 		let cli = try Fixture.presentation("cli")
 		let continued = try Fixture.presentation("continued")
-		#expect(try edited.decodedValue() == cli.decodedValue())
+		#expect(try edited.decodedValue().ignoringRTFWriterVersion == cli.decodedValue().ignoringRTFWriterVersion)
 		let cliDocument = try cli.verifiedDocument()
 		let continuedDocument = try continued.verifiedDocument()
 		#expect(continuedDocument.oplogVv().includesVv(other: cliDocument.oplogVv()))

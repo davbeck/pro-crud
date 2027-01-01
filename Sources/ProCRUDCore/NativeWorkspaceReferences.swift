@@ -408,7 +408,24 @@ extension NativeWorkspaceReferences {
 		}
 		let old = Self(workspaceID: before.workspaceID, slices: oldSlices)
 		let new = Self(workspaceID: after.workspaceID, slices: newSlices)
-		try old.validateChanges(to: new, changed: changed)
+		let catalogs = Set(oldSlices.filter { $0.identity.kind == "LibraryData" }.map(\.identity.key))
+		try old.validateChanges(to: new, changed: changed, catalogs: catalogs)
+	}
+
+	/// An unchanged URL may still resolve after its former owner moved or
+	/// was removed. LibraryData rows describe membership, not consumers.
+	private func validateCatalogLinks(to new: Self, removedPaths: Set<String>, excluding catalogs: Set<NativeStreamKey>) throws {
+		guard !removedPaths.isEmpty else { return }
+		let previous = Dictionary(grouping: links.filter {
+			$0.targetPath.map(removedPaths.contains) == true && $0.resolution == .resolved && !catalogs.contains($0.source.stream)
+		}, by: \.source)
+		for link in new.links where link.resolution == .resolved {
+			guard let path = link.targetPath, let old = previous[link.source]?.first(where: {
+				$0.targetPath == path && $0.targetType == link.targetType
+			}), old.destinations != link.destinations else { continue }
+			throw NativeEditIssue(.invalidReference, "Reusing \(path) would redirect an existing \(link.relation) link. Remap or remove its consumer first.",
+			                      path: "/streams/\(link.source.stream.documentID)/\(link.source.stream.scope)\(link.source.path)")
+		}
 	}
 
 	private struct Identity: Hashable {
@@ -447,7 +464,7 @@ extension NativeWorkspaceReferences {
 		}
 	}
 
-	private func validateChanges(to new: Self, changed: Set<NativeStreamKey>) throws {
+	private func validateChanges(to new: Self, changed: Set<NativeStreamKey>, catalogs: Set<NativeStreamKey>) throws {
 		// Preset references use a workspace-wide definition ID distinct
 		// from the UUID of the stream that contains it.
 		var presetIDs = Set<UUID>()
@@ -481,6 +498,7 @@ extension NativeWorkspaceReferences {
 		}
 		let removedIDs = Set(removed.map(\.id))
 		let removedPaths = Set(removed.compactMap(\.corePath))
+		try validateCatalogLinks(to: new, removedPaths: removedPaths, excluding: catalogs)
 		let removedNames = Set(removed.compactMap(\.name))
 		var prior = Dictionary(grouping: links.filter { $0.resolution == .unresolved || $0.resolution == .ambiguous }, by: Selector.init).mapValues(\.count)
 		for link in new.links where link.resolution == .unresolved || link.resolution == .ambiguous {

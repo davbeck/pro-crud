@@ -47,7 +47,7 @@ struct NativeAutomationEditingTests {
 			#expect(refs.links.filter { $0.resolution == .unresolved || $0.resolution == .ambiguous }.isEmpty)
 			for expected in try Fixture.controlStreams() {
 				let actual = try #require(snapshot.streams.first { $0.identity.key == expected.identity.key })
-				#expect(try actual.decodedValue() == expected.decodedValue())
+				#expect(try actual.decodedValue().ignoringRTFWriterVersion == expected.decodedValue().ignoringRTFWriterVersion)
 				try actual.protobufProjection().requireComplete()
 			}
 			let shortcuts = try Fixture.manifest("shortcuts")

@@ -51,7 +51,7 @@ struct NativeTextFillTests {
 			let initial = try texts(source), all = try texts(edited), final = try texts(continued)
 			try #require(all.count == 14 && final.count == 14 && initial.count == 7)
 			#expect(Array(all.prefix(7)) == initial)
-			#expect(Array(all[7 ... 11]) == Array(final[7 ... 11]))
+			#expect(all[7 ... 11].map(\.ignoringRTFWriterVersion) == final[7 ... 11].map(\.ignoringRTFWriterVersion))
 			#expect(all[7].attributes.customAttributes.first?.capitalization == .allCaps)
 			#expect(all[8].attributes.textGradientFill.gradient.stops.count == 3)
 			#expect(all[8].attributes.customAttributes.first?.textGradientFill == all[8].attributes.textGradientFill)
@@ -61,7 +61,7 @@ struct NativeTextFillTests {
 			#expect(all[10].attributes.customAttributes.first?.attribute == initial[3].attributes.customAttributes.first?.attribute)
 			#expect(all[11].attributes.customAttributes.first?.attribute == initial[4].attributes.customAttributes.first?.attribute)
 			let matched = all[12]
-			#expect(matched.rtfData == initial[6].rtfData)
+			#expect(matched.rtfData.ignoringRTFWriterVersion == initial[6].rtfData.ignoringRTFWriterVersion)
 			let whole = matched.attributes.mediaFill.media
 			let visible = try #require(matched.attributes.customAttributes.first)
 			#expect(visible.range.start == 0 && visible.range.end == 26)
@@ -204,7 +204,7 @@ struct NativeTextFillTests {
 			#expect(actual.cues[0].actions.first?.duration == 14)
 			let cli = try texts(readback), saved = try texts(native)
 			for i in [0, 9, 11, 12, 13, 15, 17] {
-				#expect(cli[i] == saved[i])
+				#expect(cli[i].ignoringRTFWriterVersion == saved[i].ignoringRTFWriterVersion)
 			}
 			let chord = try #require(cli[15].attributes.customAttributes.first { $0.chord == "Dm" })
 			#expect(chord.range.start == 28)

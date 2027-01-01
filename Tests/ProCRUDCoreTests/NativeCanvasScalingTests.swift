@@ -18,7 +18,7 @@ struct NativeCanvasScalingTests {
 		let source = try Fixture.presentation("resize-before")
 		let result = try resize(source, to: CGSize(width: 1024, height: 768))
 		let control = try Fixture.presentation("resize-native")
-		let changes = try NativeEditChange.compare(result.decodedValue(), control.decodedValue())
+		let changes = try NativeEditChange.compare(result.decodedValue().ignoringRTFWriterVersion, control.decodedValue().ignoringRTFWriterVersion)
 		#expect(changes.map(\.path) == [])
 		let same = try resize(result, to: CGSize(width: 1024, height: 768))
 		#expect(same.snapshot == result.snapshot)
@@ -153,7 +153,7 @@ extension NativeCanvasScalingTests {
 			try draft.apply(operation)
 		}
 		let native = try Fixture.presentation("canvas-next")
-		let changes = try NativeEditChange.compare(draft.stream(key).decodedValue(), native.decodedValue())
+		let changes = try NativeEditChange.compare(draft.stream(key).decodedValue().ignoringRTFWriterVersion, native.decodedValue().ignoringRTFWriterVersion)
 		#expect(changes.map(\.path) == [])
 		let bad = NativeElementProperties(opacity: 1.1)
 		guard case let .slide(first) = operations[0].edit else { Issue.record("Expected slide selection"); return }

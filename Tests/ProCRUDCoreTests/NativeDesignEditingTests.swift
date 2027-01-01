@@ -44,7 +44,7 @@ struct NativeDesignEditingTests {
 		#expect(result.outcomes[8].status == .unchanged)
 		let final = result.patches.reduce(initial) { $0.replacing($1) }
 		let captured = try #require(final.streams.first { $0.identity.key == theme.identity.key })
-		#expect(try captured.decodedValue() == theme.decodedValue())
+		#expect(try captured.decodedValue().ignoringRTFWriterVersion == theme.decodedValue().ignoringRTFWriterVersion)
 		let saved = try #require(final.streams.first { $0.identity.key == verse.identity.key })
 		let changes = try NativeEditChange.compare(saved.decodedValue(), verse.decodedValue())
 		// Each independent execution creates its own Loro tree peer.

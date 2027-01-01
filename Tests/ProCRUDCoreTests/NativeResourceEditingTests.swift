@@ -229,3 +229,58 @@ extension NativeResourceEditingTests {
 		}
 	}
 }
+
+extension NativeResourceEditingTests {
+	@Test func absoluteLocatorProtectsAFileAcrossWorkspacePathCasing() throws {
+		let stream = try Fixture.presentation("master-continued")
+		guard case let .resource(.addMediaAction(actions, action, occurrence, role, name, _, _, _)) = try batch().operations.first?.edit else {
+			throw NativeWriteError.invalidBatch
+		}
+		try Fixture.withStore([stream]) { store in
+			let root = store.root
+			let sensitive = try root.resourceValues(forKeys: [.volumeSupportsCaseSensitiveNamesKey]).volumeSupportsCaseSensitiveNames == true
+			let alternate = root.deletingLastPathComponent().appendingPathComponent(root.lastPathComponent.lowercased())
+			let file = (sensitive ? root : alternate).appendingPathComponent(path)
+			let locator = NativeMediaSource.locator(kind: .image, location: .object(["absolute_string": .string(file.absoluteString)]))
+			let add = NativeResourceEdit.addMediaAction(path: actions, action: action, occurrence: occurrence, role: role, name: name, source: locator, asset: nil, after: nil)
+			let id = stream.identity.documentID
+			_ = try store.apply(.init(operations: [
+				.init(documentID: id, edit: .resource(.register(file: image(), path: path))),
+				.init(documentID: id, edit: .resource(add)),
+			]))
+			let before = try store.read()
+			#expect(try NativeMediaInventory(snapshot: before).occurrences.first?.localFilesAvailable == true)
+			let remove = NativeEditBatch(operations: [.init(documentID: id, edit: .resource(.remove(path: path)))])
+			let preview = try NativeBatchPreparation(batch: remove, snapshot: before, collectIssues: true)
+			#expect(preview.issues.first?.code == .invalidReference)
+			#expect(throws: NativeEditIssue.self) { try store.apply(remove) }
+			#expect(try store.read().revision == before.revision)
+			#expect(try NativeFileInput(url: file).sha256 == image().sha256)
+			_ = try store.apply(.init(operations: [.init(documentID: id, edit: .resource(.relocate(path: path, to: moved, deduplicate: false)))]))
+			let result = try NativeMediaInventory(snapshot: store.read())
+			#expect(result.occurrences.first?.files.first?.path.hasSuffix(moved) == true)
+		}
+	}
+
+	@Test(arguments: ["Media/./Photo.png", "Media//Photo.png"])
+	func existingLocatorAliasesAreRecognizedAndNewOnesRejected(_ alias: String) throws {
+		let original = try Fixture.presentation("media-continued")
+		var draft = NativeWorkspaceDraft(Fixture.snapshot([original]))
+		let consumers = try NativeResourceConsumers(draft.current).consumers(of: path)
+		try #require(!consumers.isEmpty)
+		try draft.mutate(original.identity.key) { document in
+			for consumer in consumers {
+				let node = consumer.node
+				let field = try #require(node.field)
+				try NativeFieldEditing.assign(NativeContentFactory.url(alias), field: field, slot: node.slot(in: document), path: node.path, schema: .nativeWorkspace())
+			}
+		}
+		let index = try NativeResourceConsumers(draft.current)
+		#expect(index.consumers(of: "Media/Photo.png").count == consumers.count)
+		let relative = NativeEditValue.object(["relative_path": .string(alias)])
+		let local = NativeEditValue.object(["local": .object(["root": .integer(10), "path": .string(alias)])])
+		for input in [relative, local] {
+			#expect(throws: NativeSemanticError.self) { try NativeResourceLocation.parse(input, path: "/url") }
+		}
+	}
+}

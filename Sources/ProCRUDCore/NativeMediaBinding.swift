@@ -83,16 +83,36 @@ extension NativeWorkspaceValue {
 	}
 
 	func workspacePath(relativeTo root: URL) -> String? {
+		// Older locators can contain redundant separators or ".". Compare
+		// components without changing the stored spelling of the locator.
 		if let local = localResource {
-			return local.root == 10 || local.root == 12 ? local.path : nil
+			guard local.root == 10 || local.root == 12 else { return nil }
+			return Self.relativeComponents(local.path)
 		}
 		if let relativeResource {
-			return relativeResource
+			return Self.relativeComponents(relativeResource)
 		}
-		guard case let .map(url) = self, case let .map(storage) = url["Storage"], case let .string(address) = storage["absolute_string"],
-		      let file = URL(string: address), file.isFileURL, file.standardizedFileURL.path.hasPrefix(root.standardizedFileURL.path + "/")
-		else { return nil }
-		return String(file.standardizedFileURL.path.dropFirst(root.standardizedFileURL.path.count + 1))
+		guard case let .map(url) = self, case let .map(storage) = url["Storage"], case let .string(address) = storage["absolute_string"] else { return nil }
+		return Self.workspaceFile(address, relativeTo: root)
+	}
+
+	private static func relativeComponents(_ path: String) -> String {
+		path.split(separator: "/").filter { $0 != "." }.joined(separator: "/")
+	}
+
+	static func workspaceFile(_ address: String, relativeTo root: URL) -> String? {
+		let file = address.hasPrefix("/") ? URL(fileURLWithPath: address, isDirectory: false) : URL(string: address)
+		guard let file, file.isFileURL else { return nil }
+		let base = root.standardizedFileURL.pathComponents
+		let parts = file.standardizedFileURL.pathComponents
+		guard parts.count > base.count else { return nil }
+		let prefix = parts.prefix(base.count)
+		if !prefix.elementsEqual(base) {
+			guard prefix.elementsEqual(base, by: { NativeCatalogPath.key($0) == NativeCatalogPath.key($1) }),
+			      (try? root.resourceValues(forKeys: [.volumeSupportsCaseSensitiveNamesKey]).volumeSupportsCaseSensitiveNames) != true
+			else { return nil }
+		}
+		return parts.dropFirst(base.count).joined(separator: "/")
 	}
 
 	func relocatingResource(to path: String) throws -> Self {

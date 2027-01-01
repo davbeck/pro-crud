@@ -103,7 +103,7 @@ struct NativeRelayEditingTests {
 		func cues(_ stream: NativeWorkspaceStream) throws -> Value {
 			try stream.decodedValue().object(at: "/").required("root", at: "/").object(at: "/root").required("cues", at: "/root")
 		}
-		let changes = try NativeEditChange.compare(cues(target), cues(control))
+		let changes = try NativeEditChange.compare(cues(target).ignoringRTFWriterVersion, cues(control).ignoringRTFWriterVersion)
 		let changed = changes.map { $0.path.split(separator: "/").suffix(2).joined(separator: "/") }
 		#expect(changed.count == 19, "\(changed.prefix(25))")
 		#expect(changed.filter { $0 == "element/text" }.count == 15)

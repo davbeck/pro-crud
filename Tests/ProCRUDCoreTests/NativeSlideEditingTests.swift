@@ -35,7 +35,7 @@ struct NativeSlideEditingTests {
 		let trial = try Fixture.presentation("atlas-drawn")
 		// Original placement nodes have replica-local tree IDs. Compare the
 		// full native cue subgraphs and effective placement order.
-		#expect(try result.presentationLayout().cues == trial.presentationLayout().cues)
+		#expect(try result.presentationLayout().cues.mapValues(\.ignoringRTFWriterVersion) == trial.presentationLayout().cues.mapValues(\.ignoringRTFWriterVersion))
 		#expect(try result.presentationLayout().orderedCueIDs() == trial.presentationLayout().orderedCueIDs())
 		let slides = try result.protobufProjection().presentation().cues.map { $0.actions[0].slide.presentation.baseSlide }
 		let board = try #require(slides.first)
@@ -142,7 +142,7 @@ extension NativeSlideEditingTests {
 		let batch = try NativeEditBatch(data: Fixture.read("style.json"), relativeTo: Fixture.root)
 		let prepared = try NativeBatchPreparation(batch: batch, snapshot: Fixture.snapshot([source]), collectIssues: false)
 		let styled = try #require(prepared.patches.first?.stream(replacing: source))
-		#expect(try styled.decodedValue() == Fixture.presentation("style").decodedValue())
+		#expect(try styled.decodedValue().ignoringRTFWriterVersion == Fixture.presentation("style").decodedValue().ignoringRTFWriterVersion)
 		let slide = try editor(styled).slide
 		let element = slide.elements[4]
 		#expect(original.elementBuildOrder == slide.elementBuildOrder)

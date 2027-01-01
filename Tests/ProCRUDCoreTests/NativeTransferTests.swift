@@ -155,3 +155,48 @@ extension NativeTransferTests {
 		}
 	}
 }
+
+extension NativeTransferTests {
+	@Test(arguments: [true, false])
+	func copyResolvesInputPositionsByIdentityAcrossWorkspaces(explicit: Bool) throws {
+		let video = UUID(), audio = UUID(), destinationVideo = explicit ? UUID() : video
+		func workspace(videoIDs: [UUID], audioIDs: [UUID]) throws -> NativeWorkspaceStream {
+			func rows(_ ids: [UUID]) -> NativeWorkspaceValue {
+				.list(ids.map { .map(["uuid": NativeContentFactory.id($0), "user_description": .string("Input")]) })
+			}
+			return try Fixture.intrinsic("Workspace", ["cloud_video_inputs": rows(videoIDs), "cloud_audio_inputs": rows(audioIDs)])
+		}
+		let library = try NativeWorkspaceSeed.initialLibrary()
+		let id = UUID(), copy = UUID(), ids = NativeSlideIdentities(namespace: id)
+		let actions = "/root/cues/@\(ids.cue)/actions"
+		let slide = NativeTextSlot(cue: ids.cue, action: ids.action, element: ids.element).slide
+		let visibility: NativeEditValue = .object(["conditions": .array([.object(["video_input_visibility": .object(["video_input_index": .integer(0)])])])])
+		let mode: NativeEditValue = .object(["behavior_mode": .object(["auto_on": .object(["linked_video_inputs": .array([.integer(0)])])])])
+		let spec = NativeActionSpec(kind: .audioInput, target: audio, payload: mode)
+		try Fixture.withStore([library, workspace(videoIDs: [video], audioIDs: [audio])]) { source in
+			_ = try source.apply(.init(operations: [
+				.init(documentID: id, edit: .catalog(.createPresentation(path: "Default/Camera", width: 1920, height: 1080, text: "Live", ids: ids, after: nil))),
+				.init(documentID: id, edit: .resource(.addMediaAction(path: actions, action: UUID(), occurrence: UUID(), role: .media, name: "Camera", source: .liveVideo(0), asset: nil, after: nil))),
+				.init(documentID: id, edit: .action(.add(path: actions, action: UUID(), spec: spec, after: nil))),
+				.init(documentID: id, edit: .slide(.init(slide, .setDataLink(element: ids.element, kind: .visibilityLink, payload: visibility)))),
+			]))
+			let before = try source.read()
+			let input = try Transfer.Source.workspace(root: source.root, workspaceID: before.workspaceID, revision: before.revision, document: id)
+			let bindings = explicit ? [video.uuidString.lowercased(): destinationVideo] : [:]
+			let operation = Operation(documentID: copy, edit: .transfer(.init(source: input, mode: .create, path: "Default/Copy", bindings: bindings)))
+			try Fixture.withStore([library, workspace(videoIDs: [UUID(), destinationVideo], audioIDs: [UUID(), UUID(), audio])]) { destination in
+				let batch = NativeEditBatch(operations: [operation], batchID: UUID())
+				_ = try destination.apply(batch)
+				let links = try NativeWorkspaceReferences(snapshot: destination.read()).links.filter { $0.source.stream.documentID == copy && $0.targetIndex != nil }
+				#expect(Set(links.map(\.relation)) == ["live_video_index", "video_input_index", "linked_video_inputs", "index"])
+				for link in links {
+					let isAudio = link.relation == "index"
+					#expect(link.targetID == (isAudio ? audio : destinationVideo))
+					#expect(link.targetIndex == (isAudio ? 2 : 1))
+				}
+				#expect(try destination.apply(batch).allSatisfy(\.alreadyApplied))
+				#expect(try source.read().revision == before.revision)
+			}
+		}
+	}
+}

@@ -8,6 +8,12 @@ extension NativeWorkspaceDraft {
 	mutating func importDependencies(of source: NativeWorkspaceStream, in snapshot: NativeWorkspaceSnapshot, transfer: NativeDocumentTransfer,
 	                                 key: NativeStreamKey, bindings: inout [String: UUID]) throws -> NativeWorkspaceValue
 	{
+		var explicit: [UUID: UUID] = [:]
+		for (raw, destination) in transfer.bindings {
+			guard let id = UUID(uuidString: raw), explicit.updateValue(destination, forKey: id) == nil else {
+				throw NativeEditIssue(.manifest, "Expected a unique dependency UUID.", path: "/bindings/" + raw)
+			}
+		}
 		let graph = try NativeWorkspaceReferences(snapshot: snapshot)
 		let target = try NativeWorkspaceReferences(snapshot: current)
 		let byKey = Dictionary(uniqueKeysWithValues: snapshot.streams.map { ($0.identity.key, $0) })
@@ -33,7 +39,7 @@ extension NativeWorkspaceDraft {
 				if link.resolution == .resource {
 					continue
 				}
-				if let dependency = link.targetID, let rebound = transfer.bindings[dependency.uuidString] {
+				if let dependency = link.targetID, let rebound = explicit[dependency] {
 					guard target.definitions.contains(where: { $0.id == rebound && (link.targetType == nil || link.targetType == $0.type) }) else {
 						throw NativeEditIssue(.unavailableDependency, "No matching destination for \(dependency).", path: link.source.path)
 					}
@@ -104,18 +110,29 @@ extension NativeWorkspaceDraft {
 			}
 			primaryBindings[primary.documentID.uuidString] = key.documentID
 		}
+		/// Input consumers store positions. Resolve them through the source
+		/// UUID even when the destination reuses that UUID in a different slot.
+		func content(_ stream: NativeWorkspaceStream) throws -> NativeWorkspaceValue {
+			let document = try stream.verifiedDocument()
+			let references = links[stream.identity.key] ?? []
+			for kind in NativeInputKind.allCases where references.contains(where: { $0.targetIndex != nil && $0.targetType == kind.definition }) {
+				guard let origin = snapshot.streams.first(where: { $0.identity.kind == "Workspace" && $0.identity.scope == .shared }),
+				      let destination = current.streams.first(where: { $0.identity.kind == "Workspace" && $0.identity.scope == .shared })
+				else { throw NativeEditIssue(.unavailableDependency, "Missing shared input definitions.") }
+				let order = try NativeInputOrder(kind: kind, stream: origin)
+				let desired = try NativeInputOrder(kind: kind, stream: destination)
+				try order.remap(document: document, identity: stream.identity, to: desired.ids, replacement: nil, policy: .remap, bindings: explicit)
+			}
+			return try transferredContent(document: document, identity: stream.identity, sourceRoot: snapshot.root, locations: locations)
+		}
 		for dependency in queue.dropFirst() {
 			guard let stream = byKey[dependency], let id = targets[dependency],
 			      let old = stream.identity.corePath, let path = locations[Path.Key(stream.identity.kind, old)] else { throw NativeWriteError.invalidBatch }
-			let root = try transferredContent(stream, from: snapshot, locations: locations)
+			let root = try content(stream)
 			let edit = NativeDocumentTransfer(source: transfer.source, mode: .create, path: path)
 			let mappings = bindings.merging(primaryBindings) { value, _ in value }
 			try incorporate(root, kind: stream.identity.kind, sourceID: dependency.documentID, edit: edit, key: .init(documentID: id), bindings: mappings)
 		}
-		return try transferredContent(source, from: snapshot, locations: locations)
-	}
-
-	private mutating func transferredContent(_ source: NativeWorkspaceStream, from snapshot: NativeWorkspaceSnapshot, locations: [Path.Key: String]) throws -> NativeWorkspaceValue {
-		try transferredContent(document: source.verifiedDocument(), identity: source.identity, sourceRoot: snapshot.root, locations: locations)
+		return try content(source)
 	}
 }

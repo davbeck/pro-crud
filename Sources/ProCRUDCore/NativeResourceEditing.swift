@@ -262,7 +262,7 @@ extension NativeWorkspaceDraft {
 				let paths = Set((localFiles[asset] ?? []).map { NativeCatalogPath.key($0.path) })
 				guard paths.count <= 1 else { throw NativeEditIssue(.conflict, "One asset cannot name multiple files.", path: asset.uuidString) }
 				if let relative = paths.first, let existing = store?.assets.first(where: { $0.id == asset })?.storedPath,
-				   NativeCatalogPath.key(existing) != NativeCatalogPath.key(current.root.appendingPathComponent(relative).path)
+				   NativeWorkspaceValue.workspaceFile(existing, relativeTo: current.root).map(NativeCatalogPath.key) != relative
 				{
 					throw NativeEditIssue(.conflict, "This asset is already registered to a different path.", path: asset.uuidString)
 				}
@@ -328,10 +328,15 @@ struct NativeResourceConsumers {
 extension NativeFilePlan {
 	func checkRetirement(in root: URL, store: NativeMediaStoreSnapshot?) throws {
 		guard change.disposition == .retire, let store else { return }
-		let path = root.appendingPathComponent(change.path).path
-		let assets = Set(store.assets.filter { !$0.purged && $0.storedPath == path }.map(\.id))
+		let key = NativeCatalogPath.key(change.path)
+		let assets = Set(store.assets.compactMap { asset -> UUID? in
+			guard !asset.purged, let address = asset.storedPath,
+			      let relative = NativeWorkspaceValue.workspaceFile(address, relativeTo: root),
+			      NativeCatalogPath.key(relative) == key else { return nil }
+			return asset.id
+		})
 		if store.references.contains(where: { !$0.tombstoned && !$0.projectionOwned && $0.assetID.map(assets.contains) == true }) {
-			throw NativeEditIssue(.invalidReference, "An independent MediaStore reference still owns this file.", path: path)
+			throw NativeEditIssue(.invalidReference, "An independent MediaStore reference still owns this file.", path: change.path)
 		}
 	}
 }

@@ -22,8 +22,13 @@ enum NativeResourceLocation {
 		let builder = try NativeValueBuilder(schema: .nativeWorkspace())
 		var url = try builder.message(.object(fields), type: "rv.data.URL", path: path).object(at: path)
 		func relative(_ value: Value?) throws {
-			guard case let .string(raw) = value,!raw.isEmpty,!raw.hasPrefix("/"),!raw.contains("\0"),!raw.split(whereSeparator: { $0 == "/" || $0 == "\\" }).contains("..") else {
+			guard case let .string(raw) = value, !raw.isEmpty, !raw.hasPrefix("/"), !raw.contains("\0"),
+			      !raw.split(whereSeparator: { $0 == "/" || $0 == "\\" }).contains("..")
+			else {
 				throw NativeSemanticError.invalidValue(path: path, expected: "a nonempty relative path without parent traversal")
+			}
+			if kind != "external", raw.split(separator: "/", omittingEmptySubsequences: false).contains(where: { $0.isEmpty || $0 == "." }) {
+				throw NativeSemanticError.invalidValue(path: path, expected: "a relative path without empty or dot components")
 			}
 		}
 		switch kind {

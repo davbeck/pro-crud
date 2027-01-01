@@ -336,3 +336,32 @@ struct NativeCatalogEditingTests {
 		}
 	}
 }
+
+extension NativeCatalogEditingTests {
+	@Test func reusingAPathCannotRedirectAnExistingPlaylistItem() throws {
+		let playlist = try NativePlaylistContentTests().sample("before-plays", "Library")
+		let setup = try Fixture.manifest("shelves").operations.prefix(5)
+		let path = "Venue/Practice/Arrival"
+		let id = setup[2].documentID
+		let replacement = Operation(documentID: UUID(), edit: .catalog(.duplicate(source: id, path: "Venue/Practice/Spare", after: nil)))
+		let reuse = Operation(documentID: replacement.documentID, edit: .catalog(.move(path: path, after: nil, references: .remap)))
+		try Fixture.withStore([NativeWorkspaceSeed.initialLibrary(), playlist]) { store in
+			_ = try store.apply(.init(operations: Array(setup) + [replacement]))
+			let before = try store.read()
+			let moved = "Venue/Practice/Doors"
+			for edit in [NativeCatalogEdit.move(path: moved, after: nil, references: .restrict), .remove] {
+				let batch = NativeEditBatch(operations: [.init(documentID: id, edit: .catalog(edit)), reuse])
+				let preview = try NativeBatchPreparation(batch: batch, snapshot: before, collectIssues: true)
+				#expect(preview.issues.first?.code == .invalidReference)
+				#expect(throws: NativeEditIssue.self) { try store.apply(batch) }
+				#expect(try store.read().revision == before.revision)
+			}
+			_ = try store.apply(.init(operations: [
+				.init(documentID: id, edit: .catalog(.move(path: moved, after: nil, references: .remap))), reuse,
+			]))
+			let links = try NativeWorkspaceReferences(snapshot: store.read()).links.filter { $0.relation == "document_path" }
+			#expect(links.map(\.targetPath) == [moved])
+			#expect(links.first?.destinations.first?.stream.documentID == id)
+		}
+	}
+}

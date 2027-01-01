@@ -237,7 +237,9 @@ including generic collection edits on reusable definitions.
   case-insensitive names.
 * Use `move-library` or `move-document` to rename or relocate a catalog
   entry. Choose `references: "restrict"` to reject dependent paths or
-  `"remap"` to update them. `set-presentation-name` changes the stored name.
+  `"remap"` to update them. Reusing a vacated path in the same batch
+  cannot redirect an unchanged playlist item to a different document.
+  `set-presentation-name` changes the stored name.
   `reorder-library` and `reorder-document` change order. If a rename in
   ProPresenter left stale links, target the current document with
   `repair-presentation-links` and provide its `previousPath`.
@@ -245,7 +247,9 @@ including generic collection edits on reusable definitions.
   workspace. `copy-document` reads another registered workspace. Pin
   `sourceRoot`, `sourceWorkspaceID`, `sourceRevision` and the `source`
   stream ID. Inspect both graphs and supply `bindings` for definitions
-  with different destination IDs. Check `remapped` and `reused` before
+  with different destination IDs. For audio and video inputs, use the
+  input UUIDs in `bindings`. The copy translates input positions to match
+  the destination order. Check `remapped` and `reused` before
   committing. The source workspace stays unchanged.
 * `import-document` reads a raw Presentation, Theme or preset, a
   `.probundle` or a `.proTheme`. Select an `entry` for an ambiguous archive.
@@ -328,7 +332,9 @@ including generic collection edits on reusable definitions.
   `relocate-resource` updates the consumers. `deduplicate-resource`
   requires identical bytes. A new location or new content can require
   new asset and occurrence IDs. Inspect the mapping. `remove-resource`
-  requires an unreferenced path. Use `restore-resource` with the original
+  requires an unreferenced path. Absolute file URLs inside the workspace
+  also count as references. Omit empty and `.` components from local and
+  relative locators. Use `restore-resource` with the original
   path and the first transaction receipt's `operationID`.
 * ProPresenter maintains the MediaStore index. Its view can lag a document
   edit until ProPresenter opens that workspace. A registered file alone

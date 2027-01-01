@@ -70,7 +70,7 @@ struct NativeStreamMediaTests {
 		#expect(try value(path, in: initial) != expected)
 		let authored = try value(path, in: updated)
 		#expect(NativeEditChange.compare(expected, authored).map(\.path).isEmpty)
-		let changes = try NativeEditChange.compare(control.decodedValue(), updated.decodedValue()).map(\.path).filter { $0.hasPrefix("/root/cues/") }
+		let changes = try NativeEditChange.compare(control.decodedValue().ignoringRTFWriterVersion, updated.decodedValue().ignoringRTFWriterVersion).map(\.path).filter { $0.hasPrefix("/root/cues/") }
 		#expect(changes.count == 2 && changes.allSatisfy { $0.hasSuffix("/element/text") })
 	}
 }

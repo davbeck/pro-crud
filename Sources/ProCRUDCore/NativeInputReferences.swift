@@ -53,7 +53,7 @@ struct NativeInputOrder {
 		return offset
 	}
 
-	func remap(document: LoroDoc, identity: NativeWorkspaceStream.Identity, to desired: [UUID], replacement: UUID?, policy: NativeCatalogEdit.References) throws {
+	func remap(document: LoroDoc, identity: NativeWorkspaceStream.Identity, to desired: [UUID], replacement: UUID?, policy: NativeCatalogEdit.References, bindings: [UUID: UUID] = [:]) throws {
 		let offsets = Dictionary(uniqueKeysWithValues: desired.enumerated().map { ($0.element, $0.offset) })
 		var traversal = try NativeDocumentTraversal(identity: identity, document: document)
 		let editor = NativeObjectEditor(document: document, identity: identity)
@@ -65,7 +65,7 @@ struct NativeInputOrder {
 				guard ids.indices.contains(offset) else {
 					throw NativeEditIssue(.invalidReference, "Resolve the missing \(kind.rawValue) input at index \(offset) before changing its order.", path: node.path)
 				}
-				let previous = ids[offset]
+				let previous = bindings[ids[offset]] ?? ids[offset]
 				guard let new = offsets[previous] ?? replacement.flatMap({ offsets[$0] }) else {
 					throw NativeEditIssue(.invalidReference, "Input \(previous) is still in use. Specify a replacement or update the consumer first.", path: node.path)
 				}

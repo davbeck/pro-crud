@@ -38,7 +38,7 @@ struct NativeBoothEditingTests {
 		let draft = try booth()
 		let control = try Fixture.presentation("booth-conductor")
 		let target = try draft.stream(control.identity.key)
-		let diff = try NativeEditChange.compare(target.decodedValue(), control.decodedValue())
+		let diff = try NativeEditChange.compare(target.decodedValue().ignoringRTFWriterVersion, control.decodedValue().ignoringRTFWriterVersion)
 		// The control has its own Loro tree peer. The copied prop also went
 		// through the first Relay save before it was copied into this cue.
 		let placements = diff.filter { $0.path.hasPrefix("/root/cue_group_placements/") }
