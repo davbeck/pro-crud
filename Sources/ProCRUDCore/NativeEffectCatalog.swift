@@ -21,7 +21,7 @@ public struct NativeEffectCatalog: Encodable, Sendable {
 		public let description: String
 		public let variables: [Variable]
 
-		public func input(id: UUID, enabled: Bool = true, values: [String: NativeEditValue] = [:]) throws -> NativeEditValue {
+		public func input(id: UUID, enabled: Bool, values: [String: NativeEditValue] = [:]) throws -> NativeEditValue {
 			let names = Set(variables.map(\.name))
 			if let field = values.keys.sorted().first(where: { !names.contains($0) }) {
 				throw NativeSemanticError.invalidValue(path: "/effects/\(name)/values/\(field)", expected: "a parameter of \(name)")
@@ -49,7 +49,7 @@ public struct NativeEffectCatalog: Encodable, Sendable {
 	public let presets: [NativeWorkspaceReferences.Definition]?
 	public let transitions: [Example]?
 	public let uninspected: [NativeWorkspaceReferences.Gap]?
-	public let usage = "For set-media-effects and create-preset pass effects in order. Each can use effect (menu name), uuid, optional enabled and a values object keyed by parameter name. In transitions, builds and text_animation use an effect object with renderer, uuid, optional enabled and values. variableChoices lists enum names by variable kind. Full native effects also work. With a workspace, use preset definition IDs in apply-preset or capture a transition sample's stream and path in save-preset."
+	public let usage = "For set-media-effects and create-preset pass effects in order. Each can use effect (menu name), uuid, optional enabled and a values object keyed by parameter name. In transitions, builds and text_animation use an effect object with renderer, uuid, optional enabled and values. The default enabled flag is true for media filters and false for transition renderers, as stored by the presentation picker. variableChoices lists enum names by variable kind. Full native effects also work. With a workspace, use preset definition IDs in apply-preset or capture a transition sample's stream and path in save-preset."
 
 	private static let definitions = Result {
 		guard let url = Bundle.module.url(forResource: "effects-22.2", withExtension: "json") else { throw CocoaError(.fileNoSuchFile) }
@@ -100,7 +100,7 @@ public struct NativeEffectCatalog: Encodable, Sendable {
 	private static func expand(_ item: NativeEditValue, key: String, effects: [Effect], path: String) throws -> NativeEditValue {
 		guard case let .object(fields) = item, fields[key] != nil else { return item }
 		guard Set(fields.keys).isSubset(of: [key, "uuid", "enabled", "values"]), let name = fields[key]?.string,
-		      let id = fields["uuid"]?.uuid, case let .boolean(enabled) = fields["enabled"] ?? .boolean(true),
+		      let id = fields["uuid"]?.uuid, case let .boolean(enabled) = fields["enabled"] ?? .boolean(key == "effect"),
 		      case let .object(values) = fields["values"] ?? .object([:]),
 		      let effect = effects.first(where: { $0.name == name })
 		else {

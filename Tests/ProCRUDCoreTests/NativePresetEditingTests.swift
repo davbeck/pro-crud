@@ -1,4 +1,5 @@
 import Foundation
+import Loro
 import Testing
 @testable import ProCRUDCore
 
@@ -129,9 +130,80 @@ struct NativePresetEditingTests {
 }
 
 extension NativePresetEditingTests {
+	@Test func presentationPickerMatchesTheNativeHistoryForEveryRenderer() throws {
+		let doc = LoroDoc()
+		_ = try doc.import(bytes: Fixture.read("picker-Transition.loro"))
+		// Final operation of each distinct selection on the native editor's peer.
+		// Use the last occurrence when the picker revisited a renderer.
+		let selections: [Int32] = [96, 107, 118, 186, 197, 208, 219, 252, 263, 274, 285, 325, 336,
+		                           354, 365, 405, 416, 434, 445, 492, 503, 572, 590, 608, 619, 630,
+		                           648, 659, 670, 681, 692, 703, 714, 725, 757, 775, 793]
+		var names = Set<String>()
+		for counter in selections {
+			try doc.checkout(frontiers: .fromId(id: .init(peer: 898_452, counter: counter)))
+			let root = try Value(doc.getMap(id: "root").getDeepValue()).object(at: "/root")
+			let transition = try root.required("transition", at: "/").object(at: "/transition")
+			let expected = try transition.required("effect", at: "/transition")
+			let id = try #require(expected.nativeID)
+			let name = try expected.object(at: "/").required("name", at: "/").text(at: "/")
+			names.insert(name)
+			let value = try NativePreset.transition.input(.object([
+				"duration": .number(0.6), "effect": .object(["renderer": .string(name), "uuid": .string(id.uuidString)]),
+			])).object(at: "/")
+			#expect(value["effect"] == expected, "\(name)")
+		}
+		#expect(names.count == 37)
+		let catalog = try NativeEffectCatalog()
+		#expect(Set(catalog.transitionRenderers.map(\.name)).subtracting(names) == ["Fade Reveal", "Mask Reveal", "Blur Reveal", "Blur Reveal Random", "Zoom Reveal", "Zoom Blur Reveal"])
+		#expect(Set(catalog.transitionRenderers.map(\.renderID)).count == 43)
+	}
+
+	@Test func everySlideTransitionAndNestedBuildSurvivesContinuedEditing() throws {
+		var draft = try NativeWorkspaceDraft(Fixture.snapshot([NativeWorkspaceSeed.initialLibrary()]))
+		for name in ["picker", "letterforms"] {
+			for edit in try Fixture.manifest(name).operations {
+				try draft.apply(edit)
+			}
+		}
+		let gallery = try #require(draft.current.streams.first { $0.identity.kind == "Presentation" })
+		let id = gallery.identity.documentID
+		let saved = try Fixture.history("continued-Transitions", kind: "Presentation", id: id, path: gallery.identity.corePath)
+		func transitions(_ stream: NativeWorkspaceStream) throws -> [String: Value] {
+			let doc = try stream.verifiedDocument()
+			var traversal = try NativeDocumentTraversal(identity: stream.identity, document: doc)
+			var result = [String: Value]()
+			try traversal.visit(Value(doc.getDeepValue())) { node in
+				if node.message == "rv.data.Transition", let data = node.value, data != .null {
+					result[node.path] = data
+				}
+			}
+			return result
+		}
+		// Reproduce the two changes made in Build, without detaching either favorite.
+		let doc = try gallery.verifiedDocument()
+		var traversal = try NativeDocumentTraversal(identity: gallery.identity, document: doc)
+		var edits: [Operation] = []
+		let first = try #require(gallery.presentationLayout().orderedCueIDs().first)
+		try traversal.visit(Value(doc.getDeepValue())) { node in
+			if node.owner == "rv.data.Effect.EffectVariable.EffectFloat", node.value == .number(12.5) {
+				edits.append(Operation(documentID: id, edit: .field(.set(path: node.path, value: .number(14.25)))))
+			} else if node.path.hasPrefix("/root/cues/@\(first)/"), node.path.hasSuffix("/build_in/transition/duration") {
+				edits.append(Operation(documentID: id, edit: .field(.set(path: node.path, value: .number(0.95)))))
+			}
+		}
+		try #require(edits.count == 2)
+		for edit in edits {
+			try draft.apply(edit)
+		}
+		let actual = try transitions(draft.stream(gallery.identity.key))
+		let expected = try transitions(saved)
+		#expect(actual.count == 43)
+		#expect(try actual.values.filter { try $0.object(at: "/").optional("text_animation") != nil }.count == 6)
+		#expect(actual == expected)
+	}
+
 	@Test func transitionRenderersExpandInTransitionsAndInNestedAnimations() throws {
 		let catalog = try NativeEffectCatalog()
-		#expect(Set(catalog.transitionRenderers.map(\.name)) == ["Cut", "Dissolve", "Move In", "Fade Reveal", "Mask Reveal", "Blur Reveal", "Blur Reveal Random", "Zoom Reveal", "Zoom Blur Reveal"])
 		#expect(catalog.variableChoices["motion"]?["EFFECT_MOTION_GROW"] == 2)
 		#expect(catalog.variableChoices["motion_style"]?["EFFECT_MOTION_STYLE_DRAMATIC"] == 4)
 		let token = UUID().uuidString
@@ -143,7 +215,7 @@ extension NativePresetEditingTests {
 				"text_animation": .object(["duration": .number(0.75), "effect": .object(["renderer": .string(name), "uuid": id, "values": .object(values)])]),
 			]))
 		}
-		for renderer in catalog.transitionRenderers where renderer.name.contains("Reveal") {
+		for renderer in catalog.transitionRenderers where renderer.name.contains(" Reveal") {
 			let data = try authored(renderer.name, ["Grouping": .string("EFFECT_GROUPING_WORD")]).object(at: "/")
 			try NativePreset.checkTransition(data, path: "/")
 			let animation = try data.required("text_animation", at: "/").object(at: "/")

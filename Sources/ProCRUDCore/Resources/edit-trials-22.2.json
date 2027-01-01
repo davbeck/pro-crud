@@ -2146,6 +2146,18 @@
     },
     "section": "playlist-trees-templates-and-client-expansion"
   },
+  "presentation-and-text-transition-pickers": {
+    "edited": {
+      "Transition": {
+        "/root/transition/effect/variables/*/Type": ["color", "float"],
+        "/root/transition/effect/variables/*/Type/color": ["color"],
+        "/root/transition/effect/variables/*/Type/color/color": ["alpha", "blue", "green", "red"],
+        "/root/transition/effect/variables/*/Type/float": ["value"]
+      }
+    },
+    "fixtures": ["picker.json", "letterforms.json"],
+    "section": "presentation-and-text-transition-pickers"
+  },
   "relay-slides-across-six-owners": {
     "edited": {
       "Ccli": {

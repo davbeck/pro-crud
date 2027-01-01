@@ -1586,3 +1586,48 @@ subtitle. After quit all five references resolved to that ID and the
 LibraryData snapshot still matched the CLI output byte for byte
 (`after-catalog-repair.loro`). The member retained its Loro identity.
 The workspace's existing Stage timer reference was unchanged.
+
+## Presentation and text transition pickers
+
+Opened the transferred Studio Motion Lab in the second workspace.
+The On cue object was editable and the Presentation inspector displayed
+Move In. The chooser showed Studio Dissolve and Studio Push, with Studio
+Push selected, From Left and 1.75 seconds. Traversed the entire All
+section in the chooser with the arrow keys. Saved Color Burn and quit.
+The history in `picker-Transition.loro` contains all 37 distinct scene
+renderers. Tests check out the last selection of each and compare every
+field of its effect with the CLI output, including the effect UUID,
+renderer ID, order and type of the parameters. Cut's description here
+has a trailing period. Move In starts at From Top. The value in the
+earlier favorite was From Left. The editor stores enabled false for these
+transition effects even when the transition is selected.
+
+In the reverse direction `picker.json` created Studio Transitions,
+one slide per scene renderer with the renderer name as its text. Studio
+Coral and Studio Prism used Color Burn and Color Warp with custom
+parameters. Preflight found 76 changes. Four receipts replayed unchanged.
+ProPresenter displayed all 37 slides. The Build inspector showed Studio
+Coral on the second and Studio Prism on the fourth with Zoom 12.5,
+Size 0.28, Color Separation 0.55 and Duration 0.82. Changed Zoom to
+14.25 in the inspector, which displayed an asterisk next to the favorite.
+After quit this inline parameter and a default black background on the
+Presentation were the only changes. Both linked presets were intact.
+
+`letterforms.json` added six Dissolve builds, each with a different
+word-grouped Reveal animation. The first object inspector showed On
+Click, 0.3 seconds delay, Dissolve and All At Once. Delivery offered
+All At Once, By Bullet and Underline. Changed the enclosing build duration
+from 0.82 to 0.95 seconds. This was the only change on disk and the
+earlier Zoom override survived. The nested effects in all six builds
+remained intact. The test reproduces both native edits and compares
+all 43 transition payloads against `continued-Transitions.loro`.
+
+The selector named Reveal in the scene picker is a directional wipe.
+The six text animation renderers from installed documents have distinct
+IDs and grouping parameters. The scene and text controls use float,
+color, direction, grouping, motion and motion style. The duration
+control uses a double but writes the separate Transition duration
+field. No renderer in these two sets uses an integer or double parameter.
+The 38 distinct media filters in the [media picker](#effect-and-transition-documents)
+use float, integer and color. Their category is empty. They have no
+direction, grouping, motion, motion style or double parameters.
