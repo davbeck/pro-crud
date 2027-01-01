@@ -453,6 +453,13 @@ already advanced; this was observed in the beta.
 
 ### 6. Add native edits only after persistence semantics are proven
 
+The [full native workspace editing plan](ProPresenter22EditingParity.md)
+defines the scope, implementation sequence and completion criteria for this
+package. Cover every persistent edit available in the native 22.x editor,
+including document and resource lifecycle, shared configuration and saved
+client settings. Existing interchange commands establish a minimum. Track
+native-only operations independently.
+
 **Prerequisite:** packages 3–5 and controlled before/after native experiments.
 Native reads can ship before native writes. Retain the native import/export
 bridge while direct writes are unqualified.
@@ -483,9 +490,10 @@ For Cloud workspaces, independently prove offline edits, reconnect merges,
 concurrent writers, deletes/tombstones, paused sync and unavailable content in a
 disposable Cloud workspace. The [22.1 experiment](../Research/Format/ProPresenter22CloudSync.md)
 covers offline edits, native confirmation of CLI receipts and a same-machine
-divergent merge. Limit Cloud editing to offline patches against existing
-confirmed documents. Leave delivery and reconciliation to ProPresenter.
-Independent-device conflict and recovery behavior still needs qualification.
+divergent merge. Current Cloud editing is limited to offline patches against
+existing confirmed documents. Qualify the full lifecycle, including new
+documents, moves, deletion, shared assets and independent-device recovery,
+before claiming Cloud parity. Leave delivery and reconciliation to ProPresenter.
 
 ### 7. Cover every new feature and changed rendering behavior
 
@@ -558,12 +566,12 @@ release notes with exactly what shipped; preserve 21.4 behavior.
 2. **Native inspection:** packages 4–5 with supported inventory, media validation,
    rendering/Looks and export resolution. Native snapshot semantics and registry
    selection are proven without altering workspace state.
-3. **Native local editing:** package 6 with proven atomic operations and helper
-   lifecycle, plus required new-field preservation/diagnostics from package 7.
-4. **Extended feature and Cloud support:** native feature rendering/authoring
-   and Cloud writes only as their independent acceptance gates pass. Mark any
-   remaining capabilities explicitly rather than calling the whole version
-   supported without qualification.
+3. **Native local editing:** complete the local coverage matrix in the
+   [native editing plan](ProPresenter22EditingParity.md), including package 6
+   transactions and helper behavior and package 7 native authoring features.
+4. **Rendering and Cloud support:** qualify native feature rendering separately
+   and complete the Cloud editing matrix with independent-client acceptance.
+   Report remaining gaps explicitly in any partial release.
 
 Every stage must pass its applicable **21 and 22** regression/target matrix;
 22 functionality cannot ship by turning off 21 tests. Implementation work must

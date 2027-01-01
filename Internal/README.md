@@ -15,6 +15,9 @@ unresolved hypotheses, experiment procedures, and progress history here.
   interchange, native workspace, schema, media, rendering and release work.
 - [Implementation status](Plans/ProPresenter22ImplementationStatus.md) covers
   completed stages, validation and remaining implementation.
+- [Full native workspace editing for 22.x](Plans/ProPresenter22EditingParity.md)
+  defines coverage, implementation stages and acceptance criteria for local
+  and Cloud workspaces, shared content and per-computer settings.
 - [Cloud document sync](Research/Format/ProPresenter22CloudSync.md) traces
   the 22.1 protocol, closed-app edits, recovery from an older local copy and
   a divergent Presentation merge. It also records CLI sync acceptance.
