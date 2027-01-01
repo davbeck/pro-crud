@@ -195,20 +195,7 @@ struct NativeBatchPreparation {
 		if !collectIssues, !issues.isEmpty {
 			throw NativeEditFailure(issues: issues)
 		}
-		if batch.operations.contains(where: {
-			if case .resource = $0.edit {
-				return true
-			}
-			if case .transfer = $0.edit {
-				return true
-			}
-			if case .structure = $0.edit {
-				return true
-			}
-			if case .catalog = $0.edit {
-				return true
-			}; return false
-		}) {
+		if batch.operations.contains(where: \.edit.needsOrderedDraft) {
 			try prepareOrdered(batch: batch, snapshot: snapshot, collectIssues: collectIssues, cloud: cloud, reportChanges: reportChanges)
 			return
 		}

@@ -57,9 +57,7 @@ enum NativeTextEditing {
 				return
 			}
 		}
-		guard original.revealType == .none, original.childBuilds.isEmpty, !original.hasBuildIn, !original.hasBuildOut else {
-			throw NativeSemanticError.invalidValue(path: "/elements/\(elementID)", expected: "text without delivery or element builds; native build editing is not yet qualified")
-		}
+		try NativeBuildEditing.validate(slide, index: elementIndex)
 		// Use the same rich-text policy for Presentation and Theme elements.
 		var presentation = Rv_Data_Presentation.with {
 			$0.cues = [.with { $0.actions = [.with { $0.slide.presentation.baseSlide = slide }] }]
@@ -91,6 +89,7 @@ enum NativeTextEditing {
 			try ranges.delete(pos: 0, len: ranges.len())
 		}
 		try text.insert(key: "rtf_data", v: LoroValue.binary(value: replacement.rtfData))
+		try NativeBuildEditing.refresh(slide, index: elementIndex, rtf: replacement.rtfData, native: native)
 	}
 
 	private static func map(_ parent: LoroMap, keys: [String], path: String) throws -> LoroMap {

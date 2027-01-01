@@ -60,6 +60,17 @@ struct NativeWorkspaceDraft {
 		resourcesReused.removeAll()
 		resourceChanges.removeAll()
 		switch operation.edit {
+		case let .slide(edit):
+			let source = try stream(operation.key)
+			let context = current
+			var result = NativeSlideEditor.Result()
+			try mutate(operation.key) { document in
+				let editor = try NativeSlideEditor(editor: .init(document: document, identity: source.identity), path: edit.path)
+				result = try editor.apply(edit.change, context: context)
+			}
+			remapped = result.remapped
+			assigned = result.assigned
+			mediaOccurrences.formUnion(result.media)
 		case let .resource(edit): try resource(edit, key: operation.key)
 		case let .transfer(edit): try transfer(edit, key: operation.key)
 		case let .structure(edit):

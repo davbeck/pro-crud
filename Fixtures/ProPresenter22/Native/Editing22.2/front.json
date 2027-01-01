@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "operations": [
+    {
+      "op": "layer-elements",
+      "stream": "295F400D-4D2D-573A-AE78-606FDF72F5E4",
+      "path": "/root/cues/@29414465-81E5-57F0-B9B5-355EADD94F2C/actions/@5D1F8991-D465-5A63-8F93-AFAD0DF69A16/ActionTypeData/slide/Slide/presentation/base_slide",
+      "elements": [
+        "71344CF6-4A17-50BE-80DE-8C6E62525BDA"
+      ]
+    },
+    {
+      "op": "layer-elements",
+      "stream": "295F400D-4D2D-573A-AE78-606FDF72F5E4",
+      "path": "/root/cues/@3F63C8AF-82B9-4A1B-BCDD-2DAD3882B805/actions/@08C675B0-3F35-4989-B0B2-E35B5BCC79F0/ActionTypeData/slide/Slide/presentation/base_slide",
+      "elements": [
+        "BA947F94-A3C2-435F-98D3-852C1F107129"
+      ]
+    },
+    {
+      "op": "set-element-text",
+      "stream": "295F400D-4D2D-573A-AE78-606FDF72F5E4",
+      "path": "/root/cues/@3F63C8AF-82B9-4A1B-BCDD-2DAD3882B805/actions/@08C675B0-3F35-4989-B0B2-E35B5BCC79F0/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "BA947F94-A3C2-435F-98D3-852C1F107129",
+      "text": "One and two\nplus three"
+    },
+    {
+      "op": "format-text",
+      "stream": "295F400D-4D2D-573A-AE78-606FDF72F5E4",
+      "path": "/root/cues/@3F63C8AF-82B9-4A1B-BCDD-2DAD3882B805/actions/@08C675B0-3F35-4989-B0B2-E35B5BCC79F0/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "BA947F94-A3C2-435F-98D3-852C1F107129",
+      "start": 0,
+      "end": 3,
+      "style": {
+        "underline_style": {
+          "style": "STYLE_SINGLE"
+        }
+      }
+    },
+    {
+      "op": "format-text",
+      "stream": "295F400D-4D2D-573A-AE78-606FDF72F5E4",
+      "path": "/root/cues/@3F63C8AF-82B9-4A1B-BCDD-2DAD3882B805/actions/@08C675B0-3F35-4989-B0B2-E35B5BCC79F0/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "BA947F94-A3C2-435F-98D3-852C1F107129",
+      "start": 8,
+      "end": 11,
+      "style": {
+        "underline_style": {
+          "style": "STYLE_SINGLE"
+        }
+      }
+    },
+    {
+      "op": "format-text",
+      "stream": "295F400D-4D2D-573A-AE78-606FDF72F5E4",
+      "path": "/root/cues/@3F63C8AF-82B9-4A1B-BCDD-2DAD3882B805/actions/@08C675B0-3F35-4989-B0B2-E35B5BCC79F0/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "BA947F94-A3C2-435F-98D3-852C1F107129",
+      "start": 17,
+      "end": 22,
+      "style": {
+        "underline_style": {
+          "style": "STYLE_SINGLE"
+        }
+      }
+    },
+    {
+      "op": "set-copyright-title",
+      "stream": "295F400D-4D2D-573A-AE78-606FDF72F5E4",
+      "title": "Studio"
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "operations": [
+    {
+      "op": "format-text",
+      "stream": "295F400D-4D2D-573A-AE78-606FDF72F5E4",
+      "path": "/root/cues/@7BBDF00F-AA03-5AE3-A352-26B895F657C3/actions/@3F530F3D-2CFA-5412-8B4A-DB11B86D8B8A/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "46509CFF-62C3-5EAB-B9C0-8A7D627DCAF1",
+      "style": {
+        "font": {
+          "name": "AvenirNext-DemiBold",
+          "size": 50
+        },
+        "text_solid_fill": {
+          "red": 1.0,
+          "green": 0.8117647058823529,
+          "blue": 0.49019607843137253
+        }
+      }
+    },
+    {
+      "op": "format-text",
+      "stream": "295F400D-4D2D-573A-AE78-606FDF72F5E4",
+      "path": "/root/cues/@29414465-81E5-57F0-B9B5-355EADD94F2C/actions/@5D1F8991-D465-5A63-8F93-AFAD0DF69A16/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "71344CF6-4A17-50BE-80DE-8C6E62525BDA",
+      "style": {
+        "font": {
+          "name": "AvenirNext-Regular",
+          "size": 76
+        },
+        "text_solid_fill": {
+          "red": 0.9411764705882353,
+          "green": 0.9333333333333333,
+          "blue": 0.9098039215686274
+        },
+        "paragraph_style": {
+          "alignment": "ALIGNMENT_CENTER",
+          "line_spacing": 12
+        }
+      }
+    },
+    {
+      "op": "format-text",
+      "stream": "295F400D-4D2D-573A-AE78-606FDF72F5E4",
+      "path": "/root/cues/@29414465-81E5-57F0-B9B5-355EADD94F2C/actions/@5D1F8991-D465-5A63-8F93-AFAD0DF69A16/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "71344CF6-4A17-50BE-80DE-8C6E62525BDA",
+      "style": {
+        "font": {
+          "bold": true
+        },
+        "text_solid_fill": {
+          "red": 1.0,
+          "green": 0.8117647058823529,
+          "blue": 0.49019607843137253
+        }
+      },
+      "start": 0,
+      "end": 7
+    },
+    {
+      "op": "format-text",
+      "stream": "295F400D-4D2D-573A-AE78-606FDF72F5E4",
+      "path": "/root/cues/@29414465-81E5-57F0-B9B5-355EADD94F2C/actions/@5D1F8991-D465-5A63-8F93-AFAD0DF69A16/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "71344CF6-4A17-50BE-80DE-8C6E62525BDA",
+      "style": {
+        "font": {
+          "italic": true
+        },
+        "underline_style": {
+          "style": "STYLE_SINGLE"
+        }
+      },
+      "start": 8,
+      "end": 16
+    },
+    {
+      "op": "set-text-attribute",
+      "stream": "295F400D-4D2D-573A-AE78-606FDF72F5E4",
+      "path": "/root/cues/@29414465-81E5-57F0-B9B5-355EADD94F2C/actions/@5D1F8991-D465-5A63-8F93-AFAD0DF69A16/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "71344CF6-4A17-50BE-80DE-8C6E62525BDA",
+      "start": 17,
+      "end": 25,
+      "attribute": "capitalization",
+      "value": "CAPITALIZATION_ALL_CAPS"
+    },
+    {
+      "op": "replace-text-range",
+      "stream": "295F400D-4D2D-573A-AE78-606FDF72F5E4",
+      "path": "/root/cues/@29414465-81E5-57F0-B9B5-355EADD94F2C/actions/@5D1F8991-D465-5A63-8F93-AFAD0DF69A16/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "71344CF6-4A17-50BE-80DE-8C6E62525BDA",
+      "start": 11,
+      "end": 16,
+      "text": "break"
+    },
+    {
+      "op": "set-field",
+      "stream": "295F400D-4D2D-573A-AE78-606FDF72F5E4",
+      "path": "/root/cues/@29414465-81E5-57F0-B9B5-355EADD94F2C/actions/@5D1F8991-D465-5A63-8F93-AFAD0DF69A16/ActionTypeData/slide/Slide/presentation/base_slide/elements/@71344CF6-4A17-50BE-80DE-8C6E62525BDA/childBuilds/@4CB173FF-5A70-88EC-B397-AE6F5CB7BCE7/delayTime",
+      "value": 0.5
+    }
+  ]
+}

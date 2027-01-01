@@ -67,7 +67,10 @@ enum NativeStructuralEditing {
 	}
 
 	static func setGroups(_ groups: [UUID], replacing original: [UUID], at index: Int, root: LoroMap) throws {
-		let list = try groupList(at: index, root: root)
+		try reconcile(groups, replacing: original, in: groupList(at: index, root: root))
+	}
+
+	static func reconcile(_ groups: [UUID], replacing original: [UUID], in list: LoroMovableList) throws {
 		// Reuse and move existing occurrences, including repeated group IDs.
 		// Insert only absent occurrences and remove only those not selected.
 		var current = original

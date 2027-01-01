@@ -68,6 +68,13 @@ enum NativeEditPolicy {
 		if owner == "rv.data.KeyMapping" && key == "TargetIdentifier" || owner == "rv.data.Timestamp" && key == "seconds" && value == nil {
 			return "keyed identity"
 		}
+		if owner == "rv.data.Slide" && key == "element_build_order_v2" ||
+			owner == "rv.data.Slide.Element" && ["reveal_from_index", "reveal_type"].contains(key) ||
+			owner == "rv.data.Slide.Element.Build" && key == "elementUUID" ||
+			owner == "rv.data.Slide.Element.ChildBuild" && key == "index"
+		{
+			return "use a build or delivery operation"
+		}
 		if owner == "rv.data.Action" && key == "type" {
 			return "replace the typed action"
 		}
@@ -119,6 +126,9 @@ enum NativeEditPolicy {
 			return operations.map(\.rawValue)
 		}
 		guard let field = node.field else { return [] }
+		if node.owner == "rv.data.Slide.Element", ["build_in", "build_out", "childBuilds"].contains(field.protoName) {
+			return []
+		}
 		if field.isRepeated {
 			if field.isNativeTree || ["cues", "arrangements", "node_states"].contains(field.protoName) && ["rv.data.Presentation", "rv.data.PlaylistLocalDocument"].contains(node.owner) {
 				return []

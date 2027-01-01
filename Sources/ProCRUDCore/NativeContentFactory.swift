@@ -62,20 +62,17 @@ enum NativeContentFactory {
 	}
 
 	static func element(_ identifier: UUID, bounds: CGRect, name: String = "", text content: String?, info: Int64 = 2, fill: Value? = nil) throws -> Value {
-		guard bounds.width > 0, bounds.height > 0, !bounds.isInfinite, !bounds.isNull else {
+		guard bounds.size.width > 0, bounds.size.height > 0, !bounds.isInfinite, !bounds.isNull, bounds.minX.isFinite, bounds.minY.isFinite, bounds.maxX.isFinite, bounds.maxY.isFinite else {
 			throw NativeSemanticError.invalidValue(path: "/bounds", expected: "positive dimensions")
 		}
 		func point(_ x: Double, _ y: Double) -> Value {
 			.map(["x": .number(x), "y": .number(y)])
 		}
-		let points = [point(0, 0), point(1, 0), point(1, 1), point(0, 1)].map { point in
-			Value.map(["point": point, "q0": point, "q1": point, "curved": .boolean(false)])
-		}
-		var graphic: [String: Value] = [
+		var graphic: [String: Value] = try [
 			"uuid": id(identifier), "name": .string(name), "hidden": .boolean(false), "locked": .boolean(false),
 			"bounds": .map(["origin": point(bounds.origin.x, bounds.origin.y), "size": .map(["width": .number(bounds.width), "height": .number(bounds.height)])]),
 			"aspect_ratio_locked": .boolean(false), "rotation": .number(0), "opacity": .number(1), "flipMode": .integer(0),
-			"path": .map(["closed": .boolean(true), "points": .list(points), "shape": .map(["type": .integer(1), "AdditionalData": .null])]),
+			"path": NativeShape.rectangle.path(nil),
 			"fill": .map(["enable": .boolean(fill != nil), "FillType": union("color", fill ?? color(0.13, 0.59, 0.95))]),
 			"stroke": .map(["width": .number(3), "color": white, "style": .integer(0), "enable": .boolean(false)]),
 			"feather": .map(["enable": .boolean(false), "radius": .number(0.05), "style": .integer(0)]), "shadow": shadow,

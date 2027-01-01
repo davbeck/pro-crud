@@ -156,7 +156,7 @@ struct NativeTextEditingTests {
 		#expect(after == expected)
 	}
 
-	@Test func activeDeliveryIsRejectedBeforeChangingNativeText() throws {
+	@Test func malformedDeliveryIsRejectedBeforeChangingNativeText() throws {
 		let source = try stream()
 		let document = LoroDoc()
 		_ = try document.import(bytes: #require(source.snapshot))
@@ -234,5 +234,29 @@ extension NativeTextEditingTests {
 		#expect(actual.width == expected.width)
 		#expect(actual.height == expected.height)
 		#expect(try occupiedPixels(in: actual) == occupiedPixels(in: expected))
+	}
+}
+
+extension NativeTextEditingTests {
+	@Test(arguments: [1, 2, 3])
+	func authoredStudioSlideOccupancyMatchesTheNativeExport(slide: Int) throws {
+		let base = NativeEditingFixture.root
+		let document = try PresentationLoader.load(from: base.appendingPathComponent("Studio.pro"))
+		let bitmap = try PresentationRenderer(document: document).render(cue: document.orderedCues[slide - 1])
+		let exported = try #require(NSBitmapImageRep(data: NativeEditingFixture.read("Studio/\(slide).png")))
+		let actual = try #require(bitmap.cgImage)
+		let expected = try #require(exported.cgImage)
+		#expect(actual.width == expected.width)
+		#expect(actual.height == expected.height)
+		let difference = try occupiedPixels(in: actual).symmetricDifference(occupiedPixels(in: expected))
+		if slide == 1 {
+			// Expose the exact edge discrepancy from the independent export.
+			// Keep other differences outside this known issue.
+			withKnownIssue("Native shape and label rasterization differs at 24 edge pixels in Studio, slide 1.") {
+				#expect(difference.isEmpty)
+			} matching: { _ in difference.count == 24 }
+		} else {
+			#expect(difference.isEmpty)
+		}
 	}
 }

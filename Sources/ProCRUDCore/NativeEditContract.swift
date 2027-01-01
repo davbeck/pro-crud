@@ -34,6 +34,24 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 	case deduplicateResource = "deduplicate-resource"
 	case removeResource = "remove-resource"
 	case restoreResource = "restore-resource"
+	case addTextElement = "add-text-element"
+	case addShape = "add-shape"
+	case setShape = "set-shape"
+	case setElementText = "set-element-text"
+	case setBackground = "set-background"
+	case resizeSlide = "resize-slide"
+	case transformElements = "transform-elements"
+	case alignElements = "align-elements"
+	case layerElements = "layer-elements"
+	case copyElements = "copy-elements"
+	case removeElements = "remove-elements"
+	case setTextDelivery = "set-text-delivery"
+	case setBuild = "set-build"
+	case removeBuild = "remove-build"
+	case setBuildOrder = "set-build-order"
+	case formatText = "format-text"
+	case replaceTextRange = "replace-text-range"
+	case setTextAttribute = "set-text-attribute"
 	case setField = "set-field"
 	case resetField = "reset-field"
 	case insertEntry = "insert-entry"
@@ -117,6 +135,9 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 		}
 		let after = ["after": "uuid?"]
 		let anchor = ["afterPath": "string"]
+		let slide = ["path": "string", "element": "uuid"]
+		let selection = ["path": "string", "elements": "uuid[]"]
+		let frame = ["path": "string", "element": "uuid", "name": "string", "x": "number", "y": "number", "width": "number", "height": "number"]
 		let both: [NativeWorkspaceStream.Scope] = [.shared, .client]
 		switch self {
 		case .addLibrary, .addLibraryFolder: return operation(["LibraryData"], ["path": "string"], optional: anchor, "Exact relative library path under an existing folder.")
@@ -154,6 +175,24 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 		case .deduplicateResource: return operation(NativeRoot.kinds, ["path": "string", "to": "string"], scopes: both, "Consolidate byte-identical managed files and their consumers at the retained path.")
 		case .removeResource: return operation(NativeRoot.kinds, ["path": "string"], scopes: both, "Retire one unreferenced file under Media/ after inspecting all consumers.")
 		case .restoreResource: return operation(NativeRoot.kinds, ["path": "string", "receipt": "uuid"], scopes: both, "Restore a retired file by its original managed path and first transaction receipt.")
+		case .addTextElement: return operation(NativeRoot.kinds, frame, optional: after, content: true, scopes: both, "Target a base Slide. Append an editable text box or insert after a sibling. Bounds are in slide points.")
+		case .addShape: return operation(NativeRoot.kinds, frame.merging(["shape": "shape"]) { a, _ in a }, optional: ["color": "value", "options": "value", "after": "uuid"], scopes: both, "Append a shape or insert after a sibling. Use rectangle, roundedRectangle, ellipse, triangle, rightTriangle, diamond, star, polygon, arrow, doubleArrow or custom. Optional RGBA color.")
+		case .setShape: return operation(NativeRoot.kinds, selection.merging(["shape": "shape"]) { a, _ in a }, optional: ["options": "value"], scopes: both, "Replace geometry and preserve style. Options include roundness, count, innerRadius, arrow x/y or custom points with x/y and optional q0/q1 pairs.")
+		case .setElementText: return operation(NativeRoot.kinds, slide, content: true, scopes: both, "Replace the full text in any base Slide. Refresh By Bullet delivery.")
+		case .setBackground: return operation(NativeRoot.kinds, ["path": "string", "color": "value"], scopes: both, "Set a base Slide background to red/green/blue with optional alpha, or null to clear.")
+		case .resizeSlide: return operation(NativeRoot.kinds, ["path": "string", "width": "number", "height": "number", "scale": "boolean"], scopes: both, "Resize the canvas. With scale, resize and reposition element frames and guides.")
+		case .transformElements: return operation(NativeRoot.kinds, selection, optional: ["dx": "number", "dy": "number", "scaleX": "number", "scaleY": "number"], scopes: both, "Scale about the selection origin, then translate by dx and dy.")
+		case .alignElements: return operation(NativeRoot.kinds, selection.merging(["alignment": "alignment", "canvas": "boolean"]) { a, _ in a }, scopes: both, "Align left, right, top, bottom, center or middle, distributeHorizontally or distributeVertically relative to the canvas or selection.")
+		case .layerElements: return operation(NativeRoot.kinds, selection, optional: after, scopes: both, "Place in the requested front-to-back order after an unselected sibling or at the front.")
+		case .copyElements: return operation(NativeRoot.kinds, ["path": "string", "elements": "uuid[]", "source": "uuid", "sourcePath": "string", "namespace": "uuid"], optional: ["after": "uuid", "sourceScope": "scope"], scopes: both, "Copy selected elements and their builds in source order with new IDs from a fresh namespace. Append unless after is supplied.")
+		case .removeElements: return operation(NativeRoot.kinds, selection, scopes: both, "Remove selected elements and their builds after unlinking other consumers.")
+		case .setTextDelivery: return operation(NativeRoot.kinds, slide.merging(["initiallyVisible": "nonnegative?"]) { a, _ in a }, optional: ["mode": "delivery"], scopes: both, "Use bullet (default), underline or allAtOnce. Initially visible counts text units, including the base text for underline. Null clears the entrance and delivery.")
+		case .setBuild: return operation(NativeRoot.kinds, slide.merging(["side": "side", "build": "uuid", "start": "start", "delay": "seconds"]) { a, _ in a }, optional: ["transition": "value"], scopes: both, "Set an in or out build. Start onClick, withPrevious, afterPrevious or withSlide. Omit transition to retain it or use Cut for a new build.")
+		case .removeBuild: return operation(NativeRoot.kinds, slide.merging(["side": "side"]) { a, _ in a }, scopes: both, "Remove a build and its scheduled steps. Side is in or out.")
+		case .setBuildOrder: return operation(NativeRoot.kinds, ["path": "string", "builds": "uuid[]"], scopes: both, "Supply every scheduled build once, with each exit following its element's entrance and delivery.")
+		case .formatText: return operation(NativeRoot.kinds, ["path": "string", "element": "uuid", "style": "value"], optional: ["start": "nonnegative", "end": "nonnegative"], scopes: both, "Use native font, paragraph_style, text_solid_fill and decoration fields. Omit both offsets for the whole text or supply a half-open UTF-16 range.")
+		case .replaceTextRange: return operation(NativeRoot.kinds, ["path": "string", "element": "uuid", "start": "nonnegative", "end": "nonnegative"], content: true, scopes: both, "Replace or insert text at a half-open UTF-16 range. Retain unaffected runs and adjust custom attributes.")
+		case .setTextAttribute: return operation(NativeRoot.kinds, ["path": "string", "element": "uuid", "start": "nonnegative", "end": "nonnegative", "attribute": "string", "value": "value"], scopes: both, "Set a native custom attribute such as chord, capitalization or should_preserve_foreground_color over a half-open UTF-16 range. Use null to remove that attribute.")
 		case .setField: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], scopes: both, "Set one editable property using its native type.")
 		case .resetField: return operation(NativeRoot.kinds, ["path": "string"], scopes: both, "Clear an optional property or selected union member.")
 		case .insertEntry: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], optional: anchor, scopes: both, "Insert into a collection. Supply a fresh identity when required. Omit afterPath for first position.")

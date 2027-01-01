@@ -51,6 +51,14 @@ public indirect enum NativeEditValue: Sendable, Equatable, Codable {
 		return nil
 	}
 
+	var double: Double? {
+		switch self {
+		case let .number(n) where n.isFinite: n
+		case let .integer(n): Double(n)
+		default: nil
+		}
+	}
+
 	var int: Int? {
 		if case let .integer(value) = self {
 			return Int(exactly: value)
@@ -242,7 +250,18 @@ private struct NativeEditArguments {
 				continue
 			}
 			switch (type, value) {
-			case ("nonnegative", _) where (value.int ?? -1) >= 0: break
+			case let ("delivery", .string(s)) where NativeDeliveryMode(rawValue: s) != nil: break
+			case let ("shape", .string(s)) where NativeShape(rawValue: s) != nil: break
+			case let ("alignment", .string(s)) where NativeSlideEdit.Alignment(rawValue: s) != nil: break
+			case let ("side", .string(s)) where NativeBuildSide(rawValue: s) != nil: break
+			case let ("start", .string(s)) where NativeBuildStart(rawValue: s) != nil: break
+			case ("number", _) where value.double != nil: break
+			case ("nonnegative?", .null): break
+			case ("nonnegative", _), ("nonnegative?", _):
+				if (value.int ?? -1) < 0 {
+					invalid(key, "Expected a nonnegative integer.")
+				}
+			case ("seconds", _) where (value.double ?? -1) >= 0: break
 			case let ("role", .string(role)) where NativeMediaRole(rawValue: role) != nil: break
 			case let ("resource", .string(path)) where !path.isEmpty: break
 			case ("positive", _) where (value.int ?? 0) > 0: break
@@ -276,6 +295,18 @@ private struct NativeEditArguments {
 		}
 		func id(_ key: String) throws -> UUID {
 			guard let value = fields[key]?.uuid else { throw missing(key) }
+			return value
+		}
+		func number(_ key: String) throws -> Double {
+			guard let value = fields[key]?.double else { throw missing(key) }
+			return value
+		}
+		func option<T: RawRepresentable>(_ key: String) throws -> T where T.RawValue == String {
+			guard let value = try T(rawValue: string(key)) else { throw missing(key) }
+			return value
+		}
+		func value(_ key: String) throws -> NativeEditValue {
+			guard let value = fields[key] else { throw missing(key) }
 			return value
 		}
 		func flag(_ key: String) throws -> Bool {
@@ -319,6 +350,16 @@ private struct NativeEditArguments {
 				return .rtf(bytes)
 			}
 			return try .text(string("text"))
+		}
+		func textRange() throws -> Range<Int> {
+			guard let start = fields["start"]?.int, let end = fields["end"]?.int, start <= end else { throw missing("start/end") }
+			return start ..< end
+		}
+		func bounds() throws -> CGRect {
+			try CGRect(x: number("x"), y: number("y"), width: number("width"), height: number("height"))
+		}
+		func slide(_ change: NativeSlideEdit.Change) throws -> NativePresentationEdit {
+			try .slide(.init(string("path"), change))
 		}
 		let after = fields["after"]?.uuid, arrangement = fields["arrangement"]?.uuid
 		let edit: NativePresentationEdit
@@ -379,6 +420,32 @@ private struct NativeEditArguments {
 		case .relocateResource, .deduplicateResource: edit = try .resource(.relocate(path: string("path"), to: string("to"), deduplicate: command == .deduplicateResource))
 		case .removeResource: edit = try .resource(.remove(path: string("path")))
 		case .restoreResource: edit = try .resource(.restore(path: string("path"), receipt: id("receipt")))
+		case .addTextElement: edit = try slide(.addText(id: id("element"), name: string("name"), bounds: bounds(), content: text(), after: after))
+		case .addShape: edit = try slide(.addShape(id: id("element"), name: string("name"), bounds: bounds(), shape: option("shape"), options: fields["options"], color: fields["color"], after: after))
+		case .setShape: edit = try slide(.shape(elements: ids("elements"), shape: option("shape"), options: fields["options"]))
+		case .setElementText: edit = try slide(.text(element: id("element"), content: text()))
+		case .setBackground:
+			let color = try value("color")
+			edit = try slide(.background(color: color == .null ? nil : color))
+		case .resizeSlide: edit = try slide(.resize(size: .init(width: number("width"), height: number("height")), scale: flag("scale")))
+		case .transformElements:
+			guard ["dx", "dy", "scaleX", "scaleY"].contains(where: { fields[$0] != nil }) else { throw missing("transform") }
+			edit = try slide(.transform(elements: ids("elements"), dx: fields["dx"]?.double ?? 0, dy: fields["dy"]?.double ?? 0, scaleX: fields["scaleX"]?.double ?? 1, scaleY: fields["scaleY"]?.double ?? 1))
+		case .alignElements: edit = try slide(.align(elements: ids("elements"), alignment: option("alignment"), canvas: flag("canvas")))
+		case .layerElements: edit = try slide(.layer(elements: ids("elements"), after: after))
+		case .copyElements: edit = try slide(.copy(source: .init(documentID: id("source"), scope: fields["sourceScope"]?.scope ?? .shared), path: string("sourcePath"), elements: ids("elements"), namespace: id("namespace"), after: after))
+		case .removeElements: edit = try slide(.remove(elements: ids("elements")))
+		case .setTextDelivery:
+			let mode: NativeDeliveryMode = try fields["mode"] == nil ? .bullet : option("mode")
+			edit = try slide(.delivery(element: id("element"), initiallyVisible: fields["initiallyVisible"]?.int, mode: mode))
+		case .setBuild: edit = try slide(.build(element: id("element"), side: option("side"), build: id("build"), start: option("start"), delay: number("delay"), transition: fields["transition"]))
+		case .removeBuild: edit = try slide(.removeBuild(element: id("element"), side: option("side")))
+		case .setBuildOrder: edit = try slide(.order(ids("builds")))
+		case .formatText:
+			let range = try fields["start"] == nil && fields["end"] == nil ? nil : textRange()
+			edit = try slide(.format(element: id("element"), range: range, style: value("style")))
+		case .replaceTextRange: edit = try slide(.replaceText(element: id("element"), range: textRange(), content: text()))
+		case .setTextAttribute: edit = try slide(.attribute(element: id("element"), range: textRange(), key: string("attribute"), value: value("value")))
 		case .setField, .insertEntry:
 			guard let value = fields["value"] else { throw missing("value") }
 			let path = try string("path")

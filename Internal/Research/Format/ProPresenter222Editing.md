@@ -188,3 +188,42 @@ The closed store showed the relocated action and fill matched to their one
 new asset and final path, and the imported pair matched to the existing
 bundle asset UUID and SharedRectangle.png. Each pair had distinct occurrence
 UUIDs. The unrelated video association and transformation ID were unchanged.
+
+## Slides, typography and delivery
+
+Studio was created in Default in the disposable copy via 34 ordered CLI
+operations. The two original slides have a 1920×1080 canvas. The first
+contains one example of each of the eleven native shape types, including
+a hand-authored cubic path and a six-point star. The second uses a panel,
+three shapes copied from the first slide with fresh IDs, and three lines
+of text. Alignment, distribution, a resize to 1280×720 and a resize back
+ran against the same native draft.
+
+The next seven edits used Avenir Next, bold and italic runs, a custom
+capitalization range, a replacement within the underlined line and a
+half-second child delay. The editor showed the five steps in the requested
+order, with Dissolve on the text and a Cut exit. The first object is
+frontmost. Placing the panel first obscured the poem. Return in the native
+editor created a third slide from the second, with fresh identities,
+cleared text, the same geometry and a parent text entrance even with no
+paragraphs. The original two cues acquired empty default text submessages
+on their graphic elements with null RTF and absent attributes.
+
+Moved each poem to the front, filled the third slide with three underlined
+runs, set the title and reopened. Exported Studio.pro and three PNGs from
+File → Export → Slide Images with PNG, slide background omitted and Include
+Media Actions enabled. The two text slides have identical occupied pixel
+sets when rendered from the export. The first has 24 differing edge pixels
+around the rounded rectangle, ellipse, polygon, custom curve and label.
+There are also color and alpha differences. These are rendering differences,
+independent of native acceptance of the editable elements.
+
+Switched both text objects to Underline inside ProPresenter. The editor
+listed the base text as step one, then Daybreak on slide two or One, two,
+three on slide three. Selected Build From 3 (two) on slide three and saved.
+The resulting reveal type is 2. A single underlined run retained the old
+first child and its 0.5 second delay. Three underlined runs yielded three
+children, indexed 0 through 2. With reveal_from_index 2 only the last two
+children were scheduled, between the panel entrance and the poem exit.
+The fixture tests compare the entire native slide after mapping the two
+newly assigned child UUIDs.

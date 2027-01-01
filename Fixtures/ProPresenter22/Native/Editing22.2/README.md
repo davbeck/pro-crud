@@ -30,3 +30,17 @@ workspace database or external media are included.
 The manifests omit the local workspace ID. They identify the original
 test streams and are inputs for fixture tests, not commands for another
 user's workspace.
+
+## Studio
+
+The sequential Studio histories use the same 22.2 build and schema. The
+three PNGs are untouched exports at 1920×1080 with Avenir Next installed.
+
+| File | Source |
+| --- | --- |
+| design.json, design.loro | CLI authoring in Default, including all eleven native shape types and a five-step object and paragraph schedule |
+| style.json, style.loro | Seven CLI edits to the design, including partial RTF styling, a custom capitalization range and a delayed child |
+| style-continued.loro | The same history after creating a continuation slide with Return in the native editor |
+| front.json, front.loro | CLI reordering and underlined text on the continuation slide |
+| Studio.pro, Studio/1.png through Studio/3.png | File → Export → Presentation and Slide Images from front.loro, PNG without slide background, Include Media Actions on |
+| underline.loro | The same document after setting Underline in ProPresenter on slides two and three, with Build From set to the first and third items respectively |
