@@ -39,6 +39,31 @@
     "fixtures": ["second-actions.json"],
     "section": "action-controls"
   },
+  "audio-devices-and-local-interfaces": {
+    "edited": {
+      "Workspace": {
+        "/root": ["audio_settings", "selected_library_name"],
+        "/root/audio_settings": ["monitor_device", "monitor_on_mains", "output_setup"],
+        "/root/audio_settings/monitor_device": ["formats", "name", "output_channel_count", "renderID"],
+        "/root/audio_settings/monitor_device/formats/*": ["bit_depth", "sample_rate", "type"],
+        "/root/audio_settings/output_setup": ["audio_delay", "audio_device", "logical_channels", "master_level", "physical_chanels"],
+        "/root/audio_settings/output_setup/logical_channels/*": ["index", "muted", "name", "physical_audio_channels", "solo", "test_tone"],
+        "/root/audio_settings/output_setup/logical_channels/*/physical_audio_channels/*": ["index", "muted", "solo", "test_tone"],
+        "/root/audio_settings/output_setup/physical_chanels/*": ["index", "mute_enable", "solo_enable", "tone_enable"]
+      },
+      "Workspace.client": {
+        "/root/digital_audio_setup": ["enable_sdi_ndi_device", "main_output_device", "monitor_on_mains", "sdi_ndi_device"],
+        "/root/digital_audio_setup/buses/*": ["master_level", "solo"],
+        "/root/digital_audio_setup/monitor_device": ["formats", "name", "renderID", "routing"],
+        "/root/digital_audio_setup/monitor_device/formats/*": ["bit_depth", "sample_rate", "type"],
+        "/root/digital_audio_setup/monitor_device/routing": ["channels", "master_channel"],
+        "/root/digital_audio_setup/monitor_device/routing/channels/*": ["solo_enable"],
+        "/root/digital_audio_setup/monitor_device/routing/map/*": ["channel_index"]
+      }
+    },
+    "fixtures": ["network-names.json", "studio-outputs.json", "studio-shared-audio.json"],
+    "section": "audio-devices-and-local-interfaces"
+  },
   "audio-setup-and-route-ownership": {
     "edited": {
       "Workspace": {
@@ -1403,6 +1428,26 @@
     "fixtures": ["move-entries.json"],
     "section": "entry-transfer-and-recovery"
   },
+  "input-sources-and-disabled-main": {
+    "edited": {
+      "Workspace": {
+        "/root/audio_settings/monitor_device": ["input_channel_count"],
+        "/root/cloud_video_inputs/*": ["thumbnail_path"]
+      },
+      "Workspace.client": {
+        "/root": ["digital_audio_setup"],
+        "/root/audio_inputs/*/Source": ["audio_device", "video_device"],
+        "/root/audio_inputs/*/behavior_mode/Mode": ["off"],
+        "/root/digital_audio_setup": ["monitor_device"],
+        "/root/video_inputs/*": ["audio_type"],
+        "/root/video_inputs/*/AltAudioSource": ["audio_device", "video_device"],
+        "/root/video_inputs/*/video_input_device": ["aircast", "audio_routing", "format_index"],
+        "/root/video_inputs/*/video_input_device/aircast": ["password", "password_enabled", "service_name"]
+      }
+    },
+    "fixtures": ["vision-sources.json", "studio-offline.json"],
+    "section": "input-sources-and-disabled-main"
+  },
   "inputs-and-copyright-defaults": {
     "edited": {
       "Ccli": {
@@ -1432,14 +1477,6 @@
       }
     },
     "fixtures": ["inputs.json", "input-remove.json"],
-    "retained": {
-      "Workspace": {
-        "/root/cloud_video_inputs/*": ["thumbnail_path"]
-      },
-      "Workspace.client": {
-        "/root/video_inputs/*": ["audio_type"]
-      }
-    },
     "section": "inputs-and-copyright-defaults"
   },
   "linked-controls-shortcuts-and-recurring-events": {
@@ -2457,11 +2494,6 @@
       }
     },
     "fixtures": ["relay-inputs.json", "relay-data.json", "relay-graphics.json", "relay-media.json", "relay-stage.json", "relay-theme.json", "relay-props.json", "relay-mask.json", "relay-ccli.json"],
-    "retained": {
-      "Workspace.client": {
-        "/root/audio_inputs/*/behavior_mode/Mode": ["off"]
-      }
-    },
     "section": "relay-slides-across-six-owners"
   },
   "second-calendar-and-shortcut-check": {

@@ -18,7 +18,7 @@ public struct NativeEditingCoverage: Encodable, Sendable {
 	}
 
 	public enum Owner: String, Encodable, Sendable {
-		case shared, client, identity, provider, projection, runtime, migration, obsolete, discarded
+		case shared, client, identity, provider, projection, runtime, migration, obsolete, discarded, constant
 	}
 
 	public struct Trial: Encodable, Sendable {
@@ -174,10 +174,11 @@ public struct NativeEditingCoverage: Encodable, Sendable {
 		let owner: Owner
 		switch reason {
 		case "obsolete storage": owner = .obsolete
-		case NativeEditPolicy.discardedGradient: owner = .discarded
+		case NativeEditPolicy.discardedGradient, NativeEditPolicy.discardedUDPInterface: owner = .discarded
+		case NativeEditPolicy.fixedShadowStyle: owner = .constant
 		case NativeEditPolicy.provider: owner = .provider
 		case "client playlist shell projection": owner = .projection
-		case "connection state", "live Look state": owner = .runtime
+		case "connection state", "live Look state", NativeEditPolicy.testTone: owner = .runtime
 		case "migration metadata": owner = .migration
 		case "identity" where message.name == "rv.data.TemplateIdentification": owner = .shared
 		case "identity", "keyed identity", "playlist kind": owner = .identity
@@ -206,7 +207,8 @@ public struct NativeEditingCoverage: Encodable, Sendable {
 		let evidence: String?
 		switch owner {
 		case .shared, .client: evidence = observation.flatMap { $0.edited ? index.trials[$0.trial]?.evidence : nil }
-		case .discarded: evidence = Self.notes + "canvas-size-and-presentation-properties"
+		case .runtime where reason == NativeEditPolicy.testTone: evidence = Self.notes + "input-sources-and-disabled-main"
+		case .discarded: evidence = Self.notes + (reason == NativeEditPolicy.discardedUDPInterface ? "audio-devices-and-local-interfaces" : "canvas-size-and-presentation-properties")
 		default: evidence = Self.notes + "field-ownership-in-the-coverage-matrix"
 		}
 		let status = Self.capabilities(root: root, node: node, owner: owner, operations: actions, evidence: evidence, retained: observation != nil)

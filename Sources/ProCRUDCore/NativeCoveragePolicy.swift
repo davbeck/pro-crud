@@ -247,7 +247,7 @@ extension NativeEditingCoverage {
 		}
 		let edit: Status
 		switch owner {
-		case .projection, .runtime, .provider, .migration, .identity, .discarded: edit = .inapplicable
+		case .projection, .runtime, .provider, .migration, .identity, .discarded, .constant: edit = .inapplicable
 		case .client, .shared:
 			if operations.isEmpty {
 				edit = node.readOnly == nil ? .untested : .blocked

@@ -30,6 +30,9 @@ public enum NativeFieldEdit: Codable, Equatable, Sendable {
 enum NativeEditPolicy {
 	static let connected = "connected structure requires local link or visibility operations"
 	static let provider = "provider-owned data"
+	static let testTone = "ProPresenter 22.2 resets test tones on reopen. Test tones are temporary routing controls."
+	static let fixedShadowStyle = "The only shadow style on ProPresenter 22.2 is STYLE_DROP. Set enable, color, angle, offset, radius and opacity on the shadow."
+	static let discardedUDPInterface = "ProPresenter 22.2 resets the UDP interface to Any on reopen, including interfaces selected in Settings."
 	static let discardedGradient = "ProPresenter 22.2 replaces Presentation background gradients with black. Use a solid color or a gradient on an element."
 	static func protectedContent(owner: String, key: String) -> String? {
 		if owner == "rv.data.Background", key == "gradient" {
@@ -73,6 +76,18 @@ enum NativeEditPolicy {
 	static func restriction(owner: String, key: String, value: NativeWorkspaceValue?) -> String? {
 		if let reason = protectedContent(owner: owner, key: key) {
 			return reason
+		}
+		if (owner == "rv.data.DigitalAudio.Bus" && key == "test_tone") || (owner == "rv.data.DigitalAudio.Device.Channel" && key == "tone_enable") {
+			return testTone
+		}
+		if owner == "rv.data.DigitalAudio.Setup", key == "disable_main_output_device" {
+			return "use set-audio-output so Main and its disabled state agree"
+		}
+		if owner == "rv.data.CommunicationDevice.UDPHardware", key == "interface_id" {
+			return discardedUDPInterface
+		}
+		if owner == "rv.data.Graphics.Shadow", key == "style" {
+			return fixedShadowStyle
 		}
 		if ["uuid", "id", "identity_schema_version"].contains(key) {
 			return "identity"
@@ -143,6 +158,9 @@ enum NativeEditPolicy {
 	static func operations(for node: NativeNode) -> [String] {
 		guard node.readOnly == nil else { return [] }
 		var operations: [NativeEditCommand] = []
+		if node.owner == "rv.data.DigitalAudio.Setup", node.field?.protoName == "main_output_device" {
+			return []
+		}
 		if let index = node.oneof {
 			if case let .map(values) = node.value, case let .string(member) = values["__tag"], protectedContent(owner: node.owner, key: member) != nil {
 				return []

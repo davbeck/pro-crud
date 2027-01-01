@@ -60,7 +60,9 @@ public enum NativeDeviceKind: String, CaseIterable, Codable, Sendable {
 		case "tcp_network", "udp_network":
 			guard let port = data["port"]?.int, (1 ... 65535).contains(port) else { throw NativeSemanticError.invalidValue(path: path + "/port", expected: "TCP or UDP port from 1 through 65535") }
 			let address = data["address"]?.string ?? ""
-			let name = (address.isEmpty ? "Any" : address) + ":" + String(port)
+			// Settings shows the interface for a listener and the host for a connection.
+			let endpoint = address.isEmpty ? data["interface_id"]?.string ?? "" : address
+			let name = (endpoint.isEmpty ? "Any" : endpoint) + ":" + String(port)
 			data.merge(["mode": .integer(self == .globalCache ? 0 : 1), "name": .string(name), "address": .string(""), "interface_id": .string("")]) { value, _ in value }
 		case "serial":
 			// Never copy this machine's first available serial interface.
@@ -106,6 +108,10 @@ extension NativeWorkspaceDraft {
 		var table = try NativeDeviceTable(shared: shared, local: local)
 		try table.apply(edit)
 		switch edit {
+		case let .bind(_, .object(wrappers)?, _):
+			if case let .object(fields) = wrappers["udp_network"], let interface = fields["interface_id"]?.string, !interface.isEmpty {
+				warnings.append(.init(code: .udpInterface, path: "/hardware/udp_network/interface_id", message: NativeEditPolicy.discardedUDPInterface))
+			}
 		case let .add(id, _, _, _): assigned["device"] = id
 		case let .duplicate(source, id, _): assigned["device"] = id; remapped[source] = id
 		case let .update(id, name?, _):

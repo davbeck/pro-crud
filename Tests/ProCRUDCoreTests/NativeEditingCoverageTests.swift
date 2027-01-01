@@ -45,6 +45,22 @@ struct NativeEditingCoverageTests {
 		#expect(allFields.count == 1327)
 	}
 
+	@Test func constantsAndDiscardedInterfacesHaveEvidenceAndDoNotAdvertisePersistentWrites() throws {
+		let fields = try Matrix(fields: true).roots.flatMap { $0.fields ?? [] }
+		let styles = fields.filter { $0.owner == .constant }
+		try #require(!styles.isEmpty)
+		for entry in styles {
+			#expect(entry.cases == ["STYLE_DROP": 0])
+			#expect(entry.operations.isEmpty)
+			#expect(entry.status.edit == .inapplicable)
+		}
+		let interface = try #require(fields.first { $0.message == "rv.data.CommunicationDevice.UDPHardware" && $0.field == "interface_id" })
+		#expect(interface.owner == .discarded)
+		#expect(interface.evidence?.hasSuffix("#audio-devices-and-local-interfaces") == true)
+		#expect(interface.operations.isEmpty)
+		#expect(fields.contains { $0.message == "rv.data.CommunicationDevice.TCPHardware" && $0.field == "interface_id" && $0.operations.contains(.bindDevice) })
+	}
+
 	@Test func operationProofsResolveToTheDeclaredTestsCommandsAndAcceptanceSections() throws {
 		let matrix = try Matrix(fields: true)
 		#expect(Set(matrix.operations.map(\.command)) == Set(NativeEditCommand.allCases))

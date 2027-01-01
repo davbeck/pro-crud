@@ -45,6 +45,27 @@ struct NativeInputEditingTests {
 		return try #require(try editor.resolve(path).value)
 	}
 
+	@Test func offlineInputsKeepTheirSourceAndAlternateAudioOnTheRightClientOnly() throws {
+		let result = try run("vision-sources", in: initial())
+		let audio = try value(result, scope: .client, "/root/audio_inputs").array(at: "/")
+		let video = try value(result, scope: .client, "/root/video_inputs").array(at: "/")
+		let shared = try value(result, scope: .shared, "/root/cloud_video_inputs").array(at: "/")
+		#expect(audio.count == 2)
+		#expect(video.count == 6)
+		#expect(video.compactMap(\.nativeID) == shared.compactMap(\.nativeID))
+		#expect(try audio.map { try $0.object(at: "/").required("Source", at: "/").tagged(at: "/").tag } == ["audio_device", "video_device"])
+		for (index, tag) in ["audio_device", "video_device"].enumerated() {
+			let local = try video[index + 1].object(at: "/")
+			let common = try shared[index + 1].object(at: "/")
+			#expect(local["audio_type"] == .integer(2))
+			#expect(try local.required("AltAudioSource", at: "/").tagged(at: "/").tag == tag)
+			#expect(try local.required("video_input_device", at: "/").object(at: "/")["format_index"] == .integer(2))
+			#expect(local["thumbnail_path"] == nil)
+			#expect(common["thumbnail_path"] != nil)
+			#expect(common["video_input_device"] == nil && common["AltAudioSource"] == nil)
+		}
+	}
+
 	@Test func recreatesNativeInputRowsAndMovableCopyrightTokens() throws {
 		let before = try initial()
 		let saved = try run("input-control", in: before)

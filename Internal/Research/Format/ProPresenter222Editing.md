@@ -707,6 +707,10 @@ selector pattern. References back to the same type, such as actions
 on media markers, do not require infinite paths. Use the concrete
 `workspace targets --fields` listing to resolve each occurrence.
 
+* Graphics.Shadow.style has a single defined value, STYLE_DROP (0).
+  The object and text editors only offer a drop shadow. The style
+  has no alternative setting. Shadow visibility, softness, opacity,
+  angle, offset and color are independently editable.
 * Option 51301 excludes obsolete storage from the native adapter.
   A legacy protobuf may still use that field. See the
   [schema and storage observations](ProPresenter22Storage.md#native-document-representation).
@@ -1334,3 +1338,72 @@ including all three disabled header actions, all 37 cue actions
 with 33 disabled, and the original playlist links. No action was
 triggered. These are separate observations from the losses seen
 with the native template creation and insertion menus.
+
+
+## Audio devices and local interfaces
+
+In Studio Atlas used Devices with Auto Reconnect off. With UDP Listen,
+Via showed Any for en0 (Wi-Fi), en3 (Ethernet) and the loopback
+interface. Changed the first to Wi-Fi in Settings. The device name
+became en0:36755. On returning from the device list, Settings still
+showed Wi-Fi and the saved UDP record carried interface_id en0 and
+an empty address. Retained this control, added a second identical
+listener on en3 and repeated with an address and a matching name
+(network-names). On restart, even the native control reverted to
+Any. All three interface IDs became empty. The same two adapters
+on TCP Accept On retained their interface IDs and labels. A second
+parser, Sony BVS, also reset the UDP interface on Listen and Connect
+To. On this build Via for UDP is not a durable setting. A bind
+request with a specific UDP interface gets a warning. None of the
+test devices was connected.
+
+In Audio, changed a master solo and then turned off the second bus
+solo. The only new solo persisted on bus 1. The old shared
+audio_settings record and selected_library_name were initially
+absent. studio-shared-audio set the compatibility record with
+separate output and monitor devices, two logical channels, crossed
+physical channels and test tones explicitly off. The record and
+library selection survived exactly, independently of the devices
+used by this Mac. Audio settings on this computer use the client
+digital_audio_setup and the shared count.
+
+studio-outputs created four buses and three separate outputs.
+The app showed System Setting for Inspector, the offline Studio House
+for Main and SDI & NDI enabled. Both popovers showed Relay One and
+Off Air muted and Relay Two solo. Renamed Announce to Speech Booth
+in the SDI routing popover. The next save retained all the other
+bus settings and every channel and route on Main and SDI, comparing
+by channel_index. The monitor's automatic stereo routing expanded
+from two rows to four. A Main device with disable_main_output_device
+set was re-enabled on launch.
+
+
+## Input sources and disabled Main
+
+Cleared both Main and Inspector device assignments with studio-offline
+and disabled SDI & NDI. Audio showed None for Main, Listen On Main
+for Inspector and Enable off for SDI. The absent devices, disabled
+state, settings and custom routing matched on the next read when
+comparing the map by channel_index. The only exceptions were two
+temporary test tones. Both reset to false. The logical test was on
+a muted bus with no route. The physical test was on a muted channel
+of a disabled device. No playback or test output was requested in
+the UI. With a named device the earlier trial demonstrates why the
+disable flag alone does not survive. The positive disable operation
+clears Main and a contradictory request to both assign and disable
+Main is now rejected. The earlier studio-outputs manifest records
+the negative control.
+
+vision-sources added five inputs with shared thumbnail locations
+and two local audio sources. Inputs showed all five names, a
+disconnected Dolly0 with Stagebox Program audio, and a disconnected
+Dolly1 with Reference video as the alternate audio source.
+The two audio inputs both showed Off. One displayed Stagebox Booth,
+the other Foldback with the AirCast name Offline monitor. This was
+an offline binding with password protection off and a dummy value.
+No hardware, live video or network service was required. Shared
+thumbnail URLs stayed in the shared document and the device
+settings stayed in the local document. Automatic audio maps on
+the two video devices were expanded to fan 16 input channels
+into four buses. The alternate sources, format index, routing
+on the audio-only devices and all other local input settings matched.

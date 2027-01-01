@@ -68,6 +68,28 @@ struct NativeDeviceEditingTests {
 		}
 	}
 
+	@Test func networkListenersUseTheInterfaceNameAndReportNativeUDPResets() throws {
+		let before = try Fixture.snapshot(sources())
+		let stream = try #require(before.streams.first?.identity.documentID)
+		let id = UUID()
+		let insert = Op(documentID: stream, edit: .device(.add(id, kind: .amp, name: "Studio", behavior: nil)))
+		for transport in ["udp_network", "tcp_network"] {
+			let hardware: Input = .object([transport: .object(["port": .integer(36755), "mode": .integer(1), "interface_id": .string("en0")])])
+			let bind = Op(documentID: stream, scope: .client, edit: .device(.bind(id, hardware: hardware, autoReconnect: false)))
+			let plan = try NativeBatchPreparation(batch: .init(operations: [insert, bind]), snapshot: before, collectIssues: true)
+			try #require(plan.issues.isEmpty)
+			let expected: [NativeEditWarning.Code] = transport == "udp_network" ? [.udpInterface] : []
+			#expect(plan.outcomes[1].warnings.map(\.code) == expected)
+			let saved = plan.patches.reduce(before) { $0.replacing($1) }
+			let row = try #require(devices(saved, scope: .client).first).object(at: "/")
+			let settings = try row.required("HardwareType", at: "/").tagged(at: "/").value.object(at: "/")
+			#expect(settings["name"] == .string("en0:36755"))
+			#expect(settings["interface_id"] == .string("en0"))
+			#expect(row["auto_reconnect"] == .boolean(false))
+			#expect(row["connected"] == .boolean(false))
+		}
+	}
+
 	@Test func rejectsUnsupportedOrInvalidHardwareAndLeavesSharedStateAlone() throws {
 		let before = try Fixture.snapshot(sources())
 		let stream = try #require(before.streams.first?.identity.documentID)

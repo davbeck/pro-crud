@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "batchID": "EBAE7241-4064-571F-83E7-2038B31EADFC",
+  "operations": [
+    {
+      "op": "set-field",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "path": "/root/audio_settings",
+      "value": {
+        "output_setup": {
+          "uuid": "EA41AAA6-B8DE-5329-9326-19ABA00237EC",
+          "audio_device": {
+            "name": "Legacy",
+            "renderID": "org.example.apollo.Legacy",
+            "input_channel_count": 0,
+            "output_channel_count": 2,
+            "formats": [
+              {
+                "sample_rate": 48000,
+                "bit_depth": 32,
+                "type": 1
+              }
+            ]
+          },
+          "logical_channels": [
+            {
+              "uuid": "35F0A349-D7DB-559F-85F2-E1213EDEB85D",
+              "name": "Track 1",
+              "index": 0,
+              "muted": true,
+              "solo": false,
+              "test_tone": false,
+              "physical_audio_channels": [
+                {
+                  "index": 1,
+                  "muted": true,
+                  "solo": false,
+                  "test_tone": false
+                }
+              ]
+            },
+            {
+              "uuid": "282522A9-435B-56B7-99D4-18DB4ACF05A3",
+              "name": "Track 2",
+              "index": 1,
+              "muted": true,
+              "solo": true,
+              "test_tone": false,
+              "physical_audio_channels": [
+                {
+                  "index": 0,
+                  "muted": true,
+                  "solo": true,
+                  "test_tone": false
+                }
+              ]
+            }
+          ],
+          "master_level": -7,
+          "audio_delay": 0.25,
+          "physical_chanels": [
+            {
+              "index": 0,
+              "mute_enable": true,
+              "solo_enable": true,
+              "tone_enable": false
+            },
+            {
+              "index": 1,
+              "mute_enable": true,
+              "solo_enable": false,
+              "tone_enable": false
+            }
+          ]
+        },
+        "monitor_device": {
+          "name": "Solo",
+          "renderID": "org.example.apollo.Solo",
+          "input_channel_count": 0,
+          "output_channel_count": 2,
+          "formats": [
+            {
+              "sample_rate": 48000,
+              "bit_depth": 32,
+              "type": 1
+            }
+          ]
+        },
+        "monitor_on_mains": true
+      }
+    },
+    {
+      "op": "set-field",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "path": "/root/selected_library_name",
+      "value": "Default"
+    }
+  ]
+}

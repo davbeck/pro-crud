@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "batchID": "75F0598A-65C3-57E1-A7D6-290779381004",
+  "operations": [
+    {
+      "op": "set-audio-output",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "output": "main",
+      "device": null,
+      "enabled": false
+    },
+    {
+      "op": "set-audio-output",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "output": "monitor",
+      "device": null,
+      "enabled": false
+    },
+    {
+      "op": "set-audio-output",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "output": "sdiNDI",
+      "enabled": false
+    },
+    {
+      "op": "set-audio-channel",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "output": "sdiNDI",
+      "channel": null,
+      "settings": {
+        "mute_enable": true,
+        "level": -60
+      }
+    },
+    {
+      "op": "set-audio-channel",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "output": "sdiNDI",
+      "channel": 15,
+      "settings": {
+        "level": -60,
+        "mute_enable": true,
+        "tone_enable": true
+      }
+    },
+    {
+      "op": "set-audio-routing",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "output": "sdiNDI",
+      "channels": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "op": "set-audio-bus",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "bus": 3,
+      "settings": {
+        "master_level": -60,
+        "solo": false,
+        "muted": true,
+        "test_tone": true
+      }
+    },
+    {
+      "op": "set-field",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "path": "/root/audio_settings/monitor_device/input_channel_count",
+      "value": 2
+    }
+  ]
+}

@@ -76,6 +76,41 @@ struct NativeDigitalAudioTests {
 		}
 	}
 
+	@Test func disablingMainRemovesItsAssignmentAndRebindingRestoresOutput() throws {
+		let initial = try Fixture.snapshot(sources(2))
+		let workspace = try #require(initial.streams.first?.identity.documentID)
+		func main(_ device: Input?, _ enabled: Bool?) -> Op {
+			Op(documentID: workspace, scope: .client, edit: .digitalAudio(.output(.main, device: device, enabled: enabled)))
+		}
+		let disable = main(nil, false)
+		let result = try NativeBatchPreparation(batch: .init(operations: [disable]), snapshot: initial, collectIssues: true)
+		try #require(result.issues.isEmpty)
+		#expect(result.outcomes[0].warnings.map(\.code) == [.unbindMainAudio])
+		let saved = result.patches.reduce(initial) { $0.replacing($1) }
+		let silent = try sound(saved)
+		#expect(silent["disable_main_output_device"] == .boolean(true))
+		#expect(silent.optional("main_output_device") == nil)
+		#expect(try NativeLocalWorkspaceWriter.prepare([disable], in: saved).isEmpty)
+		let device: Input = .object(["name": .string("Studio House"), "renderID": .string("studio"), "routing": .object(["channels": .array([.object([:])])])])
+		for invalid in [main(device, false), main(nil, true), main(.null, true)] {
+			#expect(throws: (any Error).self) { try NativeLocalWorkspaceWriter.prepare([invalid], in: saved) }
+		}
+		let restored = try NativeLocalWorkspaceWriter.prepare([main(device, nil)], in: saved).reduce(saved) { $0.replacing($1) }
+		let active = try sound(restored)
+		#expect(active["disable_main_output_device"] == .boolean(false))
+		#expect(try active.required("main_output_device", at: "/").object(at: "/")["name"] == .string("Studio House"))
+	}
+
+	@Test func toneRequestsWarnAndLeaveUnrelatedControlsIntact() throws {
+		let source = try Fixture.snapshot(sources(2))
+		let workspace = try #require(source.streams.first?.identity.documentID)
+		let edits: [NativeDigitalAudioEdit] = [.bus(index: 0, settings: .object(["test_tone": .boolean(true)])), .channel(.sdiNDI, index: 0, settings: .object(["tone_enable": .boolean(true)])), .bus(index: 1, settings: .object(["muted": .boolean(true)]))]
+		let operations = edits.map { Op(documentID: workspace, scope: .client, edit: .digitalAudio($0)) }
+		let plan = try NativeBatchPreparation(batch: .init(operations: operations), snapshot: source, collectIssues: true)
+		try #require(plan.issues.isEmpty)
+		#expect(plan.outcomes.map { $0.warnings.map(\.code) } == [[.audioTestTone], [.audioTestTone], []])
+	}
+
 	@Test func localMonitorBindingMuteAndUnbindCannotEditSharedCount() throws {
 		let initial = try Fixture.snapshot(sources(2))
 		let workspace = try #require(initial.streams.first?.identity.documentID)
@@ -94,6 +129,7 @@ struct NativeDigitalAudioTests {
 		let disable = op(.output(.monitor, device: .null, enabled: nil))
 		let cleared = try NativeLocalWorkspaceWriter.prepare([disable], in: active).reduce(active) { $0.replacing($1) }
 		#expect(try sound(cleared) == sound(initial))
+		#expect(try NativeLocalWorkspaceWriter.prepare([disable], in: cleared).isEmpty)
 		let count = Op(documentID: workspace, edit: .field(.set(path: "/root/audio_channel_count", value: .integer(5))))
 		#expect(throws: (any Error).self) { try NativeLocalWorkspaceWriter.prepare([count], in: initial) }
 	}

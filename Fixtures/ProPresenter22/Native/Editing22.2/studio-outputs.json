@@ -1,0 +1,658 @@
+{
+  "version": 1,
+  "batchID": "B8CFFD61-4843-5138-BCD0-16FB5B7D77DC",
+  "operations": [
+    {
+      "op": "add-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "name": "Video Listen",
+      "kind": "sonyBVS",
+      "device": "59574CAD-5F62-50EA-B5AC-601AC77D07F2"
+    },
+    {
+      "op": "bind-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "scope": "client",
+      "device": "59574CAD-5F62-50EA-B5AC-601AC77D07F2",
+      "hardware": {
+        "udp_network": {
+          "port": 36763,
+          "mode": 1,
+          "interface_id": "en0",
+          "address": ""
+        }
+      },
+      "autoReconnect": false
+    },
+    {
+      "op": "add-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "name": "Video Connect",
+      "kind": "sonyBVS",
+      "device": "345157D6-8DB7-5106-9B91-DBA7CDB5F520"
+    },
+    {
+      "op": "bind-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "scope": "client",
+      "device": "345157D6-8DB7-5106-9B91-DBA7CDB5F520",
+      "hardware": {
+        "udp_network": {
+          "port": 36764,
+          "mode": 0,
+          "interface_id": "en0",
+          "address": "127.0.0.1"
+        }
+      },
+      "autoReconnect": false
+    },
+    {
+      "op": "set-audio-channel-count",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "count": 4
+    },
+    {
+      "op": "set-audio-bus",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "bus": 0,
+      "settings": {
+        "name": "Relay One",
+        "muted": true,
+        "solo": false
+      }
+    },
+    {
+      "op": "set-audio-bus",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "bus": 1,
+      "settings": {
+        "name": "Relay Two",
+        "master_level": -4,
+        "solo": true
+      }
+    },
+    {
+      "op": "set-audio-bus",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "bus": 2,
+      "settings": {
+        "name": "Announce",
+        "master_level": -8
+      }
+    },
+    {
+      "op": "set-audio-bus",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "bus": 3,
+      "settings": {
+        "name": "Off Air",
+        "muted": true,
+        "master_level": -30
+      }
+    },
+    {
+      "op": "set-audio-output",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "output": "monitor",
+      "device": {
+        "routing": {
+          "channels": [
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            }
+          ],
+          "map": [
+            {
+              "channel_index": 0,
+              "mapped_indices": [
+                0
+              ]
+            },
+            {
+              "channel_index": 1,
+              "mapped_indices": [
+                1
+              ]
+            }
+          ],
+          "is_custom_map": false
+        },
+        "name": "System Setting",
+        "renderID": "System Setting",
+        "formats": [
+          {
+            "sample_rate": 48000,
+            "bit_depth": 32,
+            "type": 1
+          }
+        ]
+      },
+      "enabled": true
+    },
+    {
+      "op": "set-audio-output",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "output": "main",
+      "device": {
+        "routing": {
+          "channels": [
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            }
+          ],
+          "map": [
+            {
+              "channel_index": 0,
+              "mapped_indices": [
+                0
+              ]
+            },
+            {
+              "channel_index": 1,
+              "mapped_indices": [
+                1
+              ]
+            },
+            {
+              "channel_index": 2,
+              "mapped_indices": [
+                2
+              ]
+            },
+            {
+              "channel_index": 3,
+              "mapped_indices": [
+                3
+              ]
+            }
+          ],
+          "is_custom_map": false,
+          "master_channel": {
+            "mute_enable": false,
+            "solo_enable": false,
+            "tone_enable": false,
+            "audio_delay": 0,
+            "level": 0
+          }
+        },
+        "name": "Studio House",
+        "renderID": "org.example.StudioHouse",
+        "formats": [
+          {
+            "sample_rate": 44100,
+            "bit_depth": 24,
+            "type": 1
+          }
+        ]
+      },
+      "enabled": false
+    },
+    {
+      "op": "set-audio-output",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "output": "sdiNDI",
+      "device": {
+        "routing": {
+          "channels": [
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            },
+            {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            }
+          ],
+          "map": [
+            {
+              "channel_index": 0,
+              "mapped_indices": [
+                0
+              ]
+            },
+            {
+              "channel_index": 1,
+              "mapped_indices": [
+                1
+              ]
+            },
+            {
+              "channel_index": 2,
+              "mapped_indices": [
+                2
+              ]
+            },
+            {
+              "channel_index": 3,
+              "mapped_indices": [
+                3
+              ]
+            }
+          ],
+          "is_custom_map": false,
+          "master_channel": {
+            "mute_enable": false,
+            "solo_enable": false,
+            "tone_enable": false,
+            "audio_delay": 0,
+            "level": 0
+          }
+        },
+        "name": "SDI NDI",
+        "renderID": "",
+        "formats": []
+      },
+      "enabled": true
+    },
+    {
+      "op": "set-audio-routing",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "output": "main",
+      "channels": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [],
+        [
+          2
+        ],
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "op": "set-audio-routing",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "output": "sdiNDI",
+      "channels": [
+        [
+          2
+        ],
+        [
+          2
+        ],
+        [],
+        [],
+        [
+          0,
+          1
+        ],
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "op": "set-audio-channel",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "output": "main",
+      "channel": null,
+      "settings": {
+        "mute_enable": true,
+        "level": -16,
+        "audio_delay": 0.1
+      }
+    },
+    {
+      "op": "set-audio-channel",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "output": "main",
+      "channel": 1,
+      "settings": {
+        "solo_enable": true,
+        "level": -11
+      }
+    },
+    {
+      "op": "set-audio-channel",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "output": "sdiNDI",
+      "channel": 4,
+      "settings": {
+        "mute_enable": true,
+        "level": -10,
+        "audio_delay": 0.125
+      }
+    }
+  ]
+}

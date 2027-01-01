@@ -41,6 +41,14 @@ extension NativeWorkspaceDraft {
 			guard key.scope == .client else { throw NativeSemanticError.invalidValue(path: "/scope", expected: "client") }
 			let count = try fields(shared).required("audio_channel_count", at: "/root").int(at: "/audio_channel_count")
 			try setup.local(edit, count: count)
+			switch edit {
+			case .output(.main, .none, false) where before.optional("main_output_device") != nil:
+				warnings.append(.init(code: .unbindMainAudio, path: path + "/main_output_device", message: "Disabling Main removes its device assignment and custom routes. ProPresenter re-enables Main if the device stays assigned."))
+			case let .bus(_, .object(values)) where values["test_tone"] == .boolean(true),
+			     let .channel(_, _, .object(values)) where values["tone_enable"] == .boolean(true):
+				warnings.append(.init(code: .audioTestTone, path: "/settings", message: NativeEditPolicy.testTone))
+			default: break
+			}
 		}
 		guard before != setup.data else { return }
 		try mutate(client.identity.key) { document in
@@ -143,9 +151,15 @@ private struct NativeDigitalAudioSetup {
 			data["buses"] = .list(rows)
 		case let .output(output, device, enabled):
 			guard device != nil || enabled != nil else { throw NativeEditIssue(.manifest, "Specify a device or enabled state.") }
-			if let device {
+			if output == .main, enabled == false {
+				// Even an offline Main device re-enables that output on the next launch.
+				guard device == nil || device == .null else {
+					throw NativeSemanticError.invalidValue(path: "/device", expected: "omit the Main device or set it to null when disabling Main")
+				}
+				data[output.field] = nil
+			} else if let device {
 				if device == .null {
-					data[output.field] = .null
+					data[output.field] = nil
 				} else {
 					let input = try builder.message(device, type: "rv.data.DigitalAudio.Device", path: "/device")
 					let fields = try input.object(at: "/device")
@@ -155,7 +169,8 @@ private struct NativeDigitalAudioSetup {
 					data[output.field] = input
 				}
 			}
-			if let active = enabled ?? (device == .null ? false : nil) {
+			let implicit = device.flatMap { $0 == .null ? false : (output == .main ? true : nil) }
+			if let active = enabled ?? implicit {
 				guard !active || data.optional(output.field) != nil else { throw NativeSemanticError.missingReference(path: "/device", identity: output.field) }
 				switch output {
 				case .main: data["disable_main_output_device"] = .boolean(!active)

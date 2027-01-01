@@ -1,0 +1,1098 @@
+{
+  "version": 1,
+  "batchID": "11A15D88-6095-5763-BFD3-F39CD9DA985F",
+  "operations": [
+    {
+      "op": "add-input",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "input": "075D42D3-48C0-5A9E-B41C-7AD77F23F4E5",
+      "name": "Freestanding 1",
+      "kind": "audio"
+    },
+    {
+      "op": "bind-input",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "input": "075D42D3-48C0-5A9E-B41C-7AD77F23F4E5",
+      "kind": "audio",
+      "source": {
+        "audio_device": {
+          "routing": {
+            "channels": [
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              }
+            ],
+            "map": [
+              {
+                "channel_index": 0,
+                "mapped_indices": [
+                  0
+                ]
+              },
+              {
+                "channel_index": 1,
+                "mapped_indices": [
+                  1
+                ]
+              },
+              {
+                "channel_index": 2,
+                "mapped_indices": [
+                  2
+                ]
+              },
+              {
+                "channel_index": 3,
+                "mapped_indices": [
+                  3
+                ]
+              }
+            ],
+            "is_custom_map": false,
+            "master_channel": {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            }
+          },
+          "name": "Stagebox Booth",
+          "renderID": "org.example.stagebox.Booth",
+          "formats": [
+            {
+              "sample_rate": 44100,
+              "bit_depth": 24,
+              "type": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add-input",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "input": "FE444868-C054-5FD1-A641-4430B1CE99B6",
+      "name": "Freestanding 2",
+      "kind": "audio"
+    },
+    {
+      "op": "bind-input",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "input": "FE444868-C054-5FD1-A641-4430B1CE99B6",
+      "kind": "audio",
+      "source": {
+        "video_device": {
+          "type": 8,
+          "name": "Foldback",
+          "unique_id": "org.example.vision.Foldback",
+          "model_id": "com.example.Camera",
+          "format_index": 2,
+          "audio_routing": {
+            "channels": [
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              }
+            ],
+            "map": [
+              {
+                "channel_index": 0,
+                "mapped_indices": [
+                  0
+                ]
+              },
+              {
+                "channel_index": 1,
+                "mapped_indices": [
+                  1
+                ]
+              },
+              {
+                "channel_index": 2,
+                "mapped_indices": [
+                  2
+                ]
+              },
+              {
+                "channel_index": 3,
+                "mapped_indices": [
+                  3
+                ]
+              }
+            ],
+            "is_custom_map": false
+          },
+          "aircast": {
+            "service_name": "Offline monitor",
+            "password": "unused",
+            "password_enabled": false
+          }
+        }
+      }
+    },
+    {
+      "op": "set-audio-input-mode",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "input": "FE444868-C054-5FD1-A641-4430B1CE99B6",
+      "mode": "off"
+    },
+    {
+      "op": "add-input",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "input": "422C75E5-1233-5BF5-A832-60059C5B5D1B",
+      "name": "Vision 1",
+      "kind": "video"
+    },
+    {
+      "op": "bind-input",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "input": "422C75E5-1233-5BF5-A832-60059C5B5D1B",
+      "kind": "video",
+      "source": {
+        "video_device": {
+          "type": 6,
+          "name": "Dolly0",
+          "unique_id": "org.example.vision.Dolly0",
+          "model_id": "com.example.Camera",
+          "format_index": 2,
+          "audio_routing": {
+            "channels": [
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              }
+            ],
+            "map": [
+              {
+                "channel_index": 0,
+                "mapped_indices": [
+                  0
+                ]
+              },
+              {
+                "channel_index": 1,
+                "mapped_indices": [
+                  1
+                ]
+              },
+              {
+                "channel_index": 2,
+                "mapped_indices": [
+                  2
+                ]
+              },
+              {
+                "channel_index": 3,
+                "mapped_indices": [
+                  3
+                ]
+              }
+            ],
+            "is_custom_map": false
+          }
+        }
+      }
+    },
+    {
+      "op": "set-video-input",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "input": "422C75E5-1233-5BF5-A832-60059C5B5D1B",
+      "settings": {
+        "audio_device": {
+          "routing": {
+            "channels": [
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              }
+            ],
+            "map": [
+              {
+                "channel_index": 0,
+                "mapped_indices": [
+                  0
+                ]
+              },
+              {
+                "channel_index": 1,
+                "mapped_indices": [
+                  1
+                ]
+              },
+              {
+                "channel_index": 2,
+                "mapped_indices": [
+                  2
+                ]
+              },
+              {
+                "channel_index": 3,
+                "mapped_indices": [
+                  3
+                ]
+              }
+            ],
+            "is_custom_map": false,
+            "master_channel": {
+              "mute_enable": false,
+              "solo_enable": false,
+              "tone_enable": false,
+              "audio_delay": 0,
+              "level": 0
+            }
+          },
+          "name": "Stagebox Program",
+          "renderID": "org.example.stagebox.Program",
+          "formats": [
+            {
+              "sample_rate": 44100,
+              "bit_depth": 24,
+              "type": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "set-resource-url",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "path": "/root/cloud_video_inputs/@422C75E5-1233-5BF5-A832-60059C5B5D1B/thumbnail_path",
+      "location": {
+        "relative_path": "Thumbnails/Camera.png"
+      }
+    },
+    {
+      "op": "add-input",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "input": "61D5616D-5D63-523A-A3F8-1AE928E7FEA1",
+      "name": "Vision 2",
+      "kind": "video"
+    },
+    {
+      "op": "bind-input",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "input": "61D5616D-5D63-523A-A3F8-1AE928E7FEA1",
+      "kind": "video",
+      "source": {
+        "video_device": {
+          "type": 6,
+          "name": "Dolly1",
+          "unique_id": "org.example.vision.Dolly1",
+          "model_id": "com.example.Camera",
+          "format_index": 2,
+          "audio_routing": {
+            "channels": [
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              }
+            ],
+            "map": [
+              {
+                "channel_index": 0,
+                "mapped_indices": [
+                  0
+                ]
+              },
+              {
+                "channel_index": 1,
+                "mapped_indices": [
+                  1
+                ]
+              },
+              {
+                "channel_index": 2,
+                "mapped_indices": [
+                  2
+                ]
+              },
+              {
+                "channel_index": 3,
+                "mapped_indices": [
+                  3
+                ]
+              }
+            ],
+            "is_custom_map": false
+          }
+        }
+      }
+    },
+    {
+      "op": "set-video-input",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "input": "61D5616D-5D63-523A-A3F8-1AE928E7FEA1",
+      "settings": {
+        "video_device": {
+          "type": 6,
+          "name": "Reference",
+          "unique_id": "org.example.vision.Reference",
+          "model_id": "com.example.Camera",
+          "format_index": 2,
+          "audio_routing": {
+            "channels": [
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              },
+              {
+                "mute_enable": false,
+                "solo_enable": false,
+                "tone_enable": false,
+                "audio_delay": 0,
+                "level": 0
+              }
+            ],
+            "map": [
+              {
+                "channel_index": 0,
+                "mapped_indices": [
+                  0
+                ]
+              },
+              {
+                "channel_index": 1,
+                "mapped_indices": [
+                  1
+                ]
+              },
+              {
+                "channel_index": 2,
+                "mapped_indices": [
+                  2
+                ]
+              },
+              {
+                "channel_index": 3,
+                "mapped_indices": [
+                  3
+                ]
+              }
+            ],
+            "is_custom_map": false
+          }
+        }
+      }
+    },
+    {
+      "op": "set-resource-url",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "path": "/root/cloud_video_inputs/@61D5616D-5D63-523A-A3F8-1AE928E7FEA1/thumbnail_path",
+      "location": {
+        "absolute_string": "file:///Example/Stage.png"
+      }
+    },
+    {
+      "op": "add-input",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "input": "A1D61ECB-68C5-573E-80A7-66B5EC2655C4",
+      "name": "Vision 3",
+      "kind": "video"
+    },
+    {
+      "op": "set-resource-url",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "path": "/root/cloud_video_inputs/@A1D61ECB-68C5-573E-80A7-66B5EC2655C4/thumbnail_path",
+      "location": {
+        "external": {
+          "path": "Preview/View.png",
+          "macos": {
+            "volume_name": "Studio Archive"
+          }
+        }
+      }
+    },
+    {
+      "op": "add-input",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "input": "BC129FBC-3826-5706-8962-619006E3B948",
+      "name": "Vision 4",
+      "kind": "video"
+    },
+    {
+      "op": "set-resource-url",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "path": "/root/cloud_video_inputs/@BC129FBC-3826-5706-8962-619006E3B948/thumbnail_path",
+      "location": {
+        "external": {
+          "path": "Images/Stage.png",
+          "win32": {
+            "drive_letter": "T",
+            "volume_name": "Gallery"
+          }
+        }
+      }
+    },
+    {
+      "op": "add-input",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "input": "65B2475C-A62D-55B9-8494-950ED5B25E53",
+      "name": "Vision 5",
+      "kind": "video"
+    },
+    {
+      "op": "set-resource-url",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "path": "/root/cloud_video_inputs/@65B2475C-A62D-55B9-8494-950ED5B25E53/thumbnail_path",
+      "location": {
+        "external": {
+          "path": "Views/Venue.png",
+          "win32": {
+            "network_share": true,
+            "volume_name": "Video"
+          }
+        }
+      }
+    }
+  ]
+}
