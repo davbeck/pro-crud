@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "batchID": "575790CA-A53C-5408-8C5D-A325AE44A21C",
+  "operations": [
+    {
+      "op": "insert-entry",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "scope": "client",
+      "path": "/root/patterns",
+      "value": {
+        "uuid": "89E1B5CB-AA25-44E1-B3CD-F713547AEF1C",
+        "name_localization_key": "",
+        "properties": [
+          {
+            "name_localization_key": "FOCUS_TEST_PATTERN_SHOW_GRID_label",
+            "bool_property": {
+              "value": true,
+              "dependent_properties": [
+                {
+                  "name_localization_key": "FOCUS_TEST_PATTERN_GRID_SPACING_label",
+                  "int_property": {
+                    "value": 56
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "op": "insert-entry",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "scope": "client",
+      "path": "/root/patterns",
+      "value": {
+        "uuid": "2A012A27-D42E-4A4D-B505-740E88AE40B3",
+        "name_localization_key": "",
+        "properties": [
+          {
+            "name_localization_key": "RADAR_TEST_PATTERN_SHOW_GRID_label",
+            "bool_property": {
+              "value": false,
+              "dependent_properties": [
+                {
+                  "name_localization_key": "RADAR_TEST_PATTERN_GRID_SPACING_label",
+                  "int_property": {
+                    "value": 51
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "op": "insert-entry",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "scope": "client",
+      "path": "/root/patterns/@14101144-6137-4D46-AA9B-60EE5C8C7C44/properties",
+      "value": {
+        "name_localization_key": "BLEND_GRID_TEST_PATTERN_SHOW_GRID_label",
+        "bool_property": {
+          "value": true,
+          "dependent_properties": [
+            {
+              "name_localization_key": "BLEND_GRID_TEST_PATTERN_GRID_SPACING_label",
+              "double_property": {
+                "value": 64
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "set-test-pattern",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "scope": "client",
+      "pattern": "focus",
+      "properties": {}
+    }
+  ]
+}

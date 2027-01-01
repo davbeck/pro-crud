@@ -83,6 +83,17 @@ struct NativeEditingCoverageTests {
 				#expect(manifestOps[path]?.contains(op.command.rawValue) == true)
 			}
 		}
+		for trial in matrix.trials.values {
+			paths.insert(trial.evidence)
+			#expect(!trial.fixtures.isEmpty)
+			files.formUnion(trial.fixtures)
+			for path in trial.fixtures where manifestOps[path] == nil {
+				let url = Fixture.repo.appendingPathComponent(path)
+				let batch = try Fixture.manifest(url.deletingPathExtension().lastPathComponent)
+				#expect(batch.issues.isEmpty, "\(path) \(batch.issues)")
+				#expect(!batch.operations.isEmpty)
+			}
+		}
 		for store in matrix.otherStores {
 			files.formUnion(["Sources/ProCRUDCore/" + store.core, "Tests/ProCRUDCoreTests/" + store.test])
 			paths.insert(store.evidence)
@@ -94,6 +105,42 @@ struct NativeEditingCoverageTests {
 			#expect(path.hasPrefix(Matrix.notes))
 			#expect(sections.contains(String(path.dropFirst(Matrix.notes.count))), "\(path)")
 		}
+	}
+
+	@Test func reviewedSelectorsResolveInJustTheirOwnRootAndScope() throws {
+		let matrix = try Matrix(fields: true)
+		let index = try NativeFieldEvidence.index.get()
+		var referenced = Set<String>()
+		var remaining = index.observations
+		for root in matrix.roots {
+			let key = root.kind + (root.scope == .client ? ".client" : "")
+			for field in try #require(root.fields) {
+				let observation = remaining[key]?.removeValue(forKey: field.path)
+				guard let observation else {
+					#expect(field.trial == nil)
+					#expect(field.status.edit != .nativeVerified && field.status.preserve != .nativeVerified)
+					continue
+				}
+				referenced.insert(observation.trial)
+				let trial = try #require(matrix.trials[observation.trial])
+				#expect(field.trial == observation.trial)
+				#expect(field.status.preserve == .nativeVerified)
+				#expect(field.status.edit == (observation.edited ? .nativeVerified : .implemented))
+				#expect(field.evidence == (observation.edited ? trial.evidence : nil))
+				#expect(!field.operations.isEmpty)
+			}
+		}
+		let unresolved = remaining.filter { !$0.value.isEmpty }
+		#expect(unresolved.isEmpty)
+		#expect(referenced == Set(index.trials.keys))
+		let single = try Matrix(kind: "Presentation", owner: "Presentation.CCLI", editStatus: .nativeVerified)
+		let expected = Set(single.roots.flatMap { ($0.fields ?? []).compactMap(\.trial) })
+		#expect(!expected.isEmpty && Set(single.trials.keys) == expected)
+	}
+
+	@Test func aRetainedDefaultCannotOverrideAnIntentionalEdit() throws {
+		let data = Data(#"{"trial":{"section":"controls","fixtures":["controls.json"],"edited":{"Calendar":{"/root":["active"]}},"retained":{"Calendar":{"/root":["active"]}}}}"#.utf8)
+		#expect(throws: DecodingError.self) { try NativeFieldEvidence(data: data) }
 	}
 
 	@Test func clientShellCannotInheritAProviderLinkException() throws {

@@ -734,6 +734,18 @@ evidence applies only to the named owner and property. An implemented
 operation without a native trial stays separate from a verified edit.
 The status of rendering or interchange never promotes editing status.
 
+The [22.2 trial index](../../../Sources/ProCRUDCore/Resources/edit-trials-22.2.json)
+lists the manifest sequence and the canonical paths reviewed for each trial.
+Keys under `edited` record deliberate changes or native controls. Keys under
+`retained` record values such as initial text settings or file metadata that
+survived but were not individually selected. Those paths qualify preservation
+only. The first review used the [offline comparison](../../Testing/ProPresenterNativeAcceptance.md#comparing-field-edits)
+on 33 three-way trials in the local copies, alongside the original controlled
+edits. Use the same comparison when extending the index. Confirm the intended
+operation and continued edit against the named fixtures before moving a field
+from `retained` to `edited`. Keep the two lists disjoint within each scope.
+A change to the canonical path or access policy needs a new review.
+
 ## Studio Orbit mixed editing trial
 
 On the duplicated local test workspace, `orbit.json` made 31 changes

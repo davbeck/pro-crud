@@ -21,6 +21,11 @@ public struct NativeEditingCoverage: Encodable, Sendable {
 		case shared, client, identity, provider, projection, runtime, migration, obsolete, discarded
 	}
 
+	public struct Trial: Encodable, Sendable {
+		public let evidence: String
+		public let fixtures: [String]
+	}
+
 	public struct Field: Encodable, Sendable {
 		public let path: String
 		public let message: String
@@ -37,6 +42,7 @@ public struct NativeEditingCoverage: Encodable, Sendable {
 		public let operations: [NativeEditCommand]
 		public let status: Capabilities
 		public let evidence: String?
+		public let trial: String?
 	}
 
 	public struct Root: Encodable, Sendable {
@@ -80,6 +86,7 @@ public struct NativeEditingCoverage: Encodable, Sendable {
 	public let syncEvidence = "Internal/Research/Format/ProPresenter22CloudSync.md"
 	public let operations: [Operation]
 	public let roots: [Root]
+	public let trials: [String: Trial]
 	public let otherStores: [External]
 	public let fileIntents: [String: [NativeEditCommand]]
 	public let observedGaps: [NativeWorkspaceReferences.Gap]?
@@ -87,7 +94,7 @@ public struct NativeEditingCoverage: Encodable, Sendable {
 	public let ownershipEvidence = NativeEditingCoverage.notes + "field-ownership-in-the-coverage-matrix"
 	public let scopeNames = ["0": "shared", "1": "client"]
 	public let prerequisites = "Resolve a registered local root, quit ProPresenter and preflight against the current revision. Inspect individual targets and references for instance-specific restrictions. ProPresenter handles Cloud delivery."
-	public let evidenceScope = "Operation evidence applies to the recorded workflow. Field evidence is specific to an owner and property. Fields use one path per declaring message and access policy. * selects an entry. Native controls use a disposable local workspace for both modes."
+	public let evidenceScope = "Operation evidence applies to the recorded workflow. Field evidence is specific to an owner and property. Fields use one path per declaring message and access policy. * selects an entry. Retained values can qualify preservation independently of editing. Match the trial key to trials for the reviewed fixtures. Native controls use a disposable local workspace for both modes."
 	static let notes = "Internal/Research/Format/ProPresenter222Editing.md#"
 	static let fixtures = "Fixtures/ProPresenter22/Native/Editing22.2/"
 
@@ -99,6 +106,8 @@ public struct NativeEditingCoverage: Encodable, Sendable {
 		guard !supported.isEmpty else { throw NativeEditIssue(.invalidTarget, "No native root for the requested kind and scope.") }
 		observedGaps = try snapshot.map { try NativeWorkspaceReferences(snapshot: $0).uninspected }
 		let contracts = NativeEditCommand.allCases.map(\.contract)
+		let index = try NativeFieldEvidence.index.get()
+		var selectedTrials = Set<String>()
 		var groups = [Root]()
 		for root in supported {
 			let names = contracts.filter { $0.scopesByKind[root.kind]?.contains(root.scope) == true }.map(\.op)
@@ -113,12 +122,15 @@ public struct NativeEditingCoverage: Encodable, Sendable {
 				}
 				let message = try schema.message(named: step.route.type)
 				for field in message.fields {
-					let result = Self.entry(field, step: step, root: root, message: message, schema: schema, choices: choices)
+					let result = Self.entry(field, step: step, root: root, message: message, schema: schema, choices: choices, index: index)
 					if let command,!result.operations.contains(command) {
 						continue
 					}
 					if let editStatus, result.status.edit != editStatus {
 						continue
+					}
+					if let trial = result.trial {
+						selectedTrials.insert(trial)
 					}
 					entries.append(result)
 				}
@@ -135,6 +147,7 @@ public struct NativeEditingCoverage: Encodable, Sendable {
 			throw NativeEditIssue(.invalidTarget, "No matching field in \(owner).")
 		}
 		roots = groups
+		trials = index.trials.filter { selectedTrials.contains($0.key) }
 		let available = Set(groups.flatMap(\.operations))
 		operations = contracts.compactMap { contract in
 			let op = contract.op
@@ -153,7 +166,7 @@ public struct NativeEditingCoverage: Encodable, Sendable {
 		]
 	}
 
-	static func entry(_ field: NativeNode.Field, step: NativeEditSchema.Step, root: NativeEditSchema.Root, message: ProtobufSchema.MessageDescriptor, schema: ProtobufSchema, choices: Set<NativeEditCommand>) -> Field {
+	static func entry(_ field: NativeNode.Field, step: NativeEditSchema.Step, root: NativeEditSchema.Root, message: ProtobufSchema.MessageDescriptor, schema: ProtobufSchema, choices: Set<NativeEditCommand>, index: NativeFieldEvidence) -> Field {
 		let reason = NativeEditSchema.restriction(step, field: field, in: message)
 		let path = NativeEditSchema.fieldPath(step, field: field, in: message)
 		let node = NativeNode(path: path, route: [], parent: step.path, owner: message.name, field: field, message: field.isMessage ? field.typeName : nil, oneof: nil, collection: field.isRepeated, index: nil, mapKey: nil, value: nil, readOnly: reason)
@@ -189,15 +202,16 @@ public struct NativeEditingCoverage: Encodable, Sendable {
 		let union = field.oneof.map { message.oneofNames[$0] }
 		let actions = Self.operations(node: node, step: step, choices: choices, owner: owner, schema: schema)
 		let relation = NativeWorkspaceReferences.relation(node)
+		let observation = index.observations[root.evidenceKey]?[path]
 		let evidence: String?
 		switch owner {
-		case .shared, .client: evidence = Self.acceptance(root: root, node: node)
+		case .shared, .client: evidence = observation.flatMap { $0.edited ? index.trials[$0.trial]?.evidence : nil }
 		case .discarded: evidence = Self.notes + "canvas-size-and-presentation-properties"
 		default: evidence = Self.notes + "field-ownership-in-the-coverage-matrix"
 		}
-		let status = Self.capabilities(root: root, node: node, owner: owner, operations: actions, evidence: evidence)
+		let status = Self.capabilities(root: root, node: node, owner: owner, operations: actions, evidence: evidence, retained: observation != nil)
 		return .init(path: path, message: message.name, field: key, number: field.number, type: field.typeName ?? String(describing: field.type),
 		             cases: field.typeName.flatMap { schema.enums[$0] }, oneof: union, storage: storage, optional: field.isNativeOptional,
-		             owner: owner, restriction: reason, relation: relation, operations: actions, status: status, evidence: evidence)
+		             owner: owner, restriction: reason, relation: relation, operations: actions, status: status, evidence: evidence, trial: observation?.trial)
 	}
 }

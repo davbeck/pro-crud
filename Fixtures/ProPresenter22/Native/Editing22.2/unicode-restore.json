@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "batchID": "F07775FA-6AD4-582C-94E5-B38697EE077B",
+  "operations": [
+    {
+      "op": "remove-message",
+      "stream": "E03F32FA-2768-57A0-B38D-F92F98CBE392",
+      "message": "E6FA08A7-A345-5400-B811-E245B5612145"
+    },
+    {
+      "op": "remove-message",
+      "stream": "E03F32FA-2768-57A0-B38D-F92F98CBE392",
+      "message": "834AAAC2-EC8C-516E-AC03-14BB8116F0D1"
+    },
+    {
+      "op": "remove-message",
+      "stream": "E03F32FA-2768-57A0-B38D-F92F98CBE392",
+      "message": "C4AE9BD1-2A85-5FE8-BF2E-FD530C342904"
+    },
+    {
+      "op": "remove-message",
+      "stream": "E03F32FA-2768-57A0-B38D-F92F98CBE392",
+      "message": "81DBF587-BA01-5434-82D8-48CC16E52ADF"
+    },
+    {
+      "op": "remove-message",
+      "stream": "E03F32FA-2768-57A0-B38D-F92F98CBE392",
+      "message": "B78E2483-32E8-530B-BDD3-4025CD620263"
+    },
+    {
+      "op": "remove-message",
+      "stream": "E03F32FA-2768-57A0-B38D-F92F98CBE392",
+      "message": "75741E6F-3589-50C0-A36D-07990B2CFCC2"
+    }
+  ]
+}

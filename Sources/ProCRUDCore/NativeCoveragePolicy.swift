@@ -236,76 +236,7 @@ extension NativeEditCommand {
 }
 
 extension NativeEditingCoverage {
-	static func acceptance(root: NativeEditSchema.Root, node: NativeNode) -> String? {
-		guard let key = node.field?.protoName else { return nil }
-		let type = String(node.owner.dropFirst("rv.data.".count))
-		let section: String?
-		switch (root.kind, type, key) {
-		case ("Presentation", "Presentation", "content_destination"), ("Presentation", "Presentation", "background"), ("Presentation", "Presentation", "ccli"), ("Presentation", "Presentation", "music"), ("Presentation", "Presentation", "music_key"), ("Presentation", "Presentation.Music", _), ("Presentation", "MusicKeyScale", _), ("Presentation", "Background", "color"), ("Presentation", "Background", "is_enabled"), ("Presentation", "Presentation.CCLI", "artwork"), ("Presentation", "Presentation.CCLI", "song_number"), ("Presentation", "Presentation.CCLI", "display"), ("Presentation", "Presentation.CCLI", "artist_credits"), ("Presentation", "Presentation.CCLI", "album"), ("Presentation", "Presentation.CCLI", "copyright_year"), ("Presentation", "Slide", "size"), ("Presentation", "Slide", "guidelines"), ("Presentation", "PresentationSlide", "template_guidelines"), ("Presentation", "AlignmentGuide", "location"), ("Presentation", "AlignmentGuide", "orientation"), ("Presentation", "Slide.Element", "text_scroller"), ("Presentation", "Slide.Element.TextScroller", _), ("Presentation", "Graphics.Element", "rotation"), ("Presentation", "Graphics.Element", "opacity"), ("Presentation", "Graphics.Element", "locked"), ("Presentation", "Graphics.Element", "aspect_ratio_locked"), ("Presentation", "Graphics.Element", "flipMode"), ("Presentation", "Graphics.Element", "hidden"), ("Presentation", "Graphics.Fill", "gradient"), ("Presentation", "Graphics.Gradient", _), ("Presentation", "Graphics.Gradient.ColorStop", _), ("Presentation", "Graphics.Stroke", "style"), ("Presentation", "Graphics.Stroke", "width"), ("Presentation", "Graphics.Stroke", "enable"), ("Presentation", "Graphics.Text", "margins"), ("Presentation", "Graphics.EdgeInsets", _), ("Presentation", "Graphics.Text.Attributes.CustomAttribute", "chord"), ("Presentation", "Cue", "completion_target_uuid"), ("Presentation", "Cue", "completion_action_uuid"):
-			section = "canvas-size-and-presentation-properties"
-		case ("Presentation", "Presentation", "timeline"), ("Presentation", "Presentation", "slide_show_duration"), ("Presentation", "Presentation.Timeline", "duration"), ("Presentation", "Presentation.Timeline", "loop"), ("Presentation", "Presentation.Timeline", "timecode_enable"), ("Presentation", "Presentation.Timeline", "timecode_offset"), ("Presentation", "Presentation.Timeline", "cues_v2"), ("Presentation", "Presentation.Timeline.Cue", "trigger_time"), ("Presentation", "Presentation.Timeline.Cue", "name"), ("Presentation", "Presentation.Timeline.Cue", "action"), ("Presentation", "Presentation.Timeline.Cue", "cue_id"), ("Presentation", "Cue", "name"), ("Presentation", "Action.Label", "text"): section = "timeline-events-and-timecode"
-		case ("PlaylistMedia", "Action.MediaType", _) where ["markers"].contains(key):
-			section = "media-settings-and-playback-markers"
-		case ("PlaylistMedia", "Action.MediaType.PlaybackMarker", _) where ["name", "color", "time", "actions"].contains(key):
-			section = "media-settings-and-playback-markers"
-		case ("PlaylistMedia", "Media.TransportProperties", _) where ["in_point", "out_point", "play_rate", "playback_behavior", "times_to_loop", "retrigger", "fade_in_duration", "fade_out_duration"].contains(key):
-			section = "media-settings-and-playback-markers"
-		case ("PlaylistMedia", "Media.VideoProperties", _) where ["soft_loop", "soft_loop_duration", "hardware_decoding", "end_behavior", "thumbnail_position"].contains(key):
-			section = "media-settings-and-playback-markers"
-		case ("PlaylistMedia", "Media.DrawingProperties", _) where ["flipped_vertically", "flipped_horizontally", "scale_alignment", "scale_behavior", "crop_enable", "crop_insets", "native_rotation", "custom_image_rotation", "custom_image_bounds", "custom_image_aspect_locked", "alpha_inverted"].contains(key):
-			section = "media-settings-and-playback-markers"
-		case ("PlaylistMedia", "Media.AudioProperties", _) where ["volume"].contains(key):
-			section = "media-settings-and-playback-markers"
-		case ("PlaylistMedia", "Graphics.EdgeInsets", _) where ["left", "right", "top", "bottom"].contains(key):
-			section = "media-settings-and-playback-markers"
-		case ("Effect", "Effect.Preset", "name"), ("Effect", "Effect.Preset", "effects"),
-		     ("Transition", "Transition.Preset", "name"), ("Transition", "Transition.Preset", "transition"),
-		     ("Transition", "Transition", "duration"), ("Transition", "Transition", "favorite_uuid"), ("Transition", "Transition", "effect"),
-		     ("Presentation", "Presentation", "transition"), ("Presentation", "PresentationSlide", "transition"), ("Presentation", "Action.MediaType", "transition"),
-		     ("Presentation", "Transition", "duration"), ("Presentation", "Transition", "effect"), ("Presentation", "Transition", "text_animation"),
-		     ("Presentation", "Transition", "favorite_uuid"), ("Presentation", "Transition.TextAnimation", "duration"), ("Presentation", "Transition.TextAnimation", "effect"),
-		     ("PlaylistMedia", "Media.DrawingProperties", "effects"), ("Presentation", "Media.DrawingProperties", "effects"),
-		     ("PlaylistMedia", "Media.DrawingProperties", "selected_effect_preset_uuid"), ("Presentation", "Media.DrawingProperties", "selected_effect_preset_uuid"),
-		     ("PlaylistMedia", "Effect", "enabled"), ("Effect", "Effect", "variables"), ("Effect", "Effect", "enabled"), ("Effect", "Effect", "render_id"):
-			section = "effect-and-transition-documents"
-		case ("Stage", "Slide.Element", "data_links"), ("Stage", "Slide.Element.DataLink.VisibilityLink", "conditions"), ("Stage", "Slide.Element.DataLink.VisibilityLink", "visibility_criterion"):
-			section = "slide-data-links-and-visibility"
-		case ("Stage", "Slide.Element.DataLink", _) where NativeDataLinkKind(rawValue: key) != nil:
-			section = "slide-data-links-and-visibility"
-		case ("Presentation", "Presentation", "notes"), ("Presentation", "Presentation", "name"), ("Presentation", "Presentation", "chord_chart"), ("Presentation", "PresentationSlide", "chord_chart"), ("Presentation", "PresentationSlide.Notes", "rtf_data"), ("Presentation", "Presentation", "selected_arrangement"), ("Presentation", "Presentation.Arrangement", "name"), ("Presentation", "Presentation.CCLI", "author"), ("Presentation", "Presentation.CCLI", "publisher"), ("Presentation", "Action.DocumentType", "selected_arrangement"), ("Workspace", "DigitalAudio.Setup", "disable_main_output_device"), ("Workspace", "VideoInput", "video_input_device"), ("Workspace", "ProPresenterScreen", "arrangement_single"), ("Workspace", "CloudProPresenterScreen", "size"), ("PlaylistLibrary", "PlaylistItem.Presentation", "arrangement"), ("PlaylistLibrary", "PlaylistItem.Presentation", "arrangement_name"), ("PlaylistLibrary", "PlaylistItem.Presentation", "document_path"), ("PlaylistLibrary", "PlaylistItem.PlanningCenter", "linked_data"), ("PlaylistTemplates", "PlaylistItem.Presentation", "arrangement"), ("PlaylistTemplates", "PlaylistItem.Presentation", "arrangement_name"), ("PlaylistTemplates", "PlaylistItem.Presentation", "document_path"), ("PlaylistTemplates", "PlaylistItem.Placeholder", "linked_data"), ("Groups", "Group", "name"), ("Groups", "Group", "color"), ("Groups", "GroupsDocument", "groups"):
-			section = "studio-orbit-mixed-editing-trial"
-		case ("Workspace", "ProPresenterWorkspace", "audio_channel_count"), ("Workspace", "DigitalAudio.Bus", "name"), ("Workspace", "DigitalAudio.Bus", "muted"), ("Workspace", "DigitalAudio.Device.Channel", "mute_enable"), ("Workspace", "DigitalAudio.Device.Channel", "audio_delay"), ("Workspace", "DigitalAudio.Device.Channel", "level"), ("Workspace", "DigitalAudio.Device.Map", "mapped_indices"), ("Workspace", "DigitalAudio.Device.Routing", "is_custom_map"):
-			section = "audio-setup-and-route-ownership"
-		case ("Workspace", "Recording.Preset", "name"), ("Workspace", "Recording.Stream.Encoder", "frameRate"), ("Workspace", "Recording.Stream.Encoder", "video_bitrate"), ("Workspace", "Recording.Stream.Encoder", "video_width"), ("Workspace", "Recording.Stream.Encoder", "video_height"), ("Workspace", "Recording.LocalStream", "audio_map"):
-			section = "capture-settings"
-		case ("CommunicationDevices", "CommunicationDeviceCloud", "behavior"), ("CommunicationDevices", "CommunicationDeviceCloud", "name"), ("CommunicationDevices", "CommunicationDeviceCloud", "device_type"), ("CommunicationDevices", "CommunicationDevice.TCPHardware", "port"), ("CommunicationDevices", "CommunicationDevice.TCPHardware", "name"), ("CommunicationDevices", "CommunicationDevice.TCPHardware", "mode"), ("CommunicationDevices", "CommunicationDeviceLocal", "auto_reconnect"):
-			section = "disconnected-communication-devices"
-		case ("Ccli", "CCLIDocument", "enable_ccli_display"), ("Ccli", "CCLIDocument", "display_type"), ("Ccli", "CopyrightLayout", "tokens_v2"), ("Workspace", "VideoInput", "user_description"), ("Workspace", "AudioInput", "user_description"), ("Workspace", "AudioInput.BehaviorMode.AutoOn", "linked_video_inputs"):
-			section = "inputs-and-copyright-defaults"
-		case ("Presentation", "Presentation", "cues"), ("Presentation", "Presentation", "arrangements"), ("Presentation", "Presentation", "cue_group_placements"), ("Presentation", "Presentation.Arrangement", "group_identifiers_v2"):
-			section = "catalog-and-placement-transaction"
-		case ("Presentation", "Presentation.CCLI", "song_title"), ("Timers", "Timer", "name"), ("Macros", "MacrosDocument.Macro", "actions"):
-			section = "shared-and-client-transaction"
-		case ("Presentation", "Cue", "actions"), ("Presentation", "Action", "isEnabled"), ("Presentation", "Action", "delay_time"), ("Presentation", "Cue", "completion_time"), ("Presentation", "Cue", "completion_target_type"), ("Presentation", "HotKey", "code"):
-			section = "action-controls"
-		case ("Presentation", "Graphics.Text", "rtf_data"), ("Presentation", "Slide", "elements"), ("Presentation", "Graphics.Element", "bounds"), ("Presentation", "Graphics.Element", "path"), ("Presentation", "Graphics.Element", "name"), ("Presentation", "Slide", "element_build_order_v2"), ("Presentation", "Slide.Element", "build_in"):
-			section = "slides-typography-and-delivery"
-		case ("Theme", "Template.Document", "slides"), ("Theme", "Graphics.Text", "rtf_data"), ("Theme", "Template.Slide", "name"):
-			section = "template-application-linked-uses-and-reflow"
-		case ("Messages", "Message", "message_text"), ("Messages", "Message", "tokens"), ("Messages", "Message", "name"), ("Messages", "LocalMessage", "token_values"):
-			section = "message-definitions-values-and-actions"
-		case ("Calendar", "Calendar", "events"), ("Calendar", "Calendar.Event", "recurrence_limit_date"), ("KeyMappings", "KeyMapping", "keyboard"), ("KeyMappings", "KeyMapping", "midi"):
-			section = "second-calendar-and-shortcut-check"
-		case ("Stage", "Stage.Layout", "name"), ("Workspace", "CloudProPresenterScreen", "name"), ("Workspace", "ProPresenterLocalWorkspace", "stage_layout_mappings"), ("Props", "PropDocument.PropCollection", "cues"):
-			section = "output-screens-stage-assignments-and-reusable-canvases"
-		case ("PlaylistLibrary", "PlaylistNodeLocal", "expanded"), ("PlaylistLibrary", "PlaylistNode", "name"), ("PlaylistLibrary", "PlaylistDocument", "playlists"), ("PlaylistAudio", "PlaylistDocument", "playlists"), ("PlaylistMedia", "PlaylistDocument", "live_video_playlist_nodes"), ("PlaylistTemplates", "PlaylistTemplate", "templates"):
-			section = "playlist-trees-templates-and-client-expansion"
-		default: section = nil
-		}
-		return section.map { notes + $0 }
-	}
-
-	static func capabilities(root: NativeEditSchema.Root, node: NativeNode, owner: Owner, operations: [NativeEditCommand], evidence: String?) -> Capabilities {
+	static func capabilities(root: NativeEditSchema.Root, node: NativeNode, owner: Owner, operations: [NativeEditCommand], evidence: String?, retained: Bool) -> Capabilities {
 		if owner == .obsolete {
 			return .init(inspect: .inapplicable, preserve: .inapplicable, edit: .inapplicable, render: .inapplicable, interchange: .untested)
 		}
@@ -323,7 +254,7 @@ extension NativeEditingCoverage {
 		let visual = node.owner.hasPrefix("rv.data.Graphics.") || node.owner.hasPrefix("rv.data.Slide") || node.owner.hasPrefix("rv.data.Media") || node.owner.hasPrefix("rv.data.Transition")
 		let rendered = root.kind == "Presentation" && ["rv.data.Graphics.Text", "rv.data.Graphics.Element"].contains(node.owner) && ["bounds", "rtf_data", "path"].contains(node.field?.protoName ?? "")
 		let exported = root.scope == .shared && ["Presentation", "Theme", "PlaylistLibrary", "PlaylistAudio", "PlaylistMedia"].contains(root.kind)
-		return .init(inspect: .implemented, preserve: .implemented, edit: edit,
+		return .init(inspect: .implemented, preserve: retained ? .nativeVerified : .implemented, edit: edit,
 		             render: rendered ? .implemented : (visual ? .untested : .inapplicable),
 		             interchange: exported ? .untested : .inapplicable)
 	}

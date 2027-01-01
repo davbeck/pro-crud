@@ -1,0 +1,874 @@
+{
+  "action-controls": {
+    "edited": {
+      "KeyMappings": {
+        "/root": ["keymappings"],
+        "/root/keymappings/*/keyboard": ["key_equivalent", "key_equivalent_modifier_flags"],
+        "/root/keymappings/*/midi": ["channel", "pitch", "velocity"]
+      },
+      "Macros": {
+        "/root/macro_collections/*/macros/*": ["name"]
+      },
+      "Presentation": {
+        "/root/cues/*": ["actions", "completion_target_type", "completion_time"],
+        "/root/cues/*/actions/*": ["delay_time", "isEnabled", "name"],
+        "/root/cues/*/actions/*/ActionTypeData": ["audience_look", "capture", "clear", "clear_group", "communication", "macro", "message", "playlist_item", "prop", "timer"],
+        "/root/cues/*/actions/*/ActionTypeData/audience_look": ["identification"],
+        "/root/cues/*/actions/*/ActionTypeData/capture/CaptureAction": ["start"],
+        "/root/cues/*/actions/*/ActionTypeData/clear": ["content_destination"],
+        "/root/cues/*/actions/*/ActionTypeData/clear_group": ["identification"],
+        "/root/cues/*/actions/*/ActionTypeData/communication": ["device_identification"],
+        "/root/cues/*/actions/*/ActionTypeData/communication/CommandTypeData": ["midi_command"],
+        "/root/cues/*/actions/*/ActionTypeData/communication/CommandTypeData/midi_command": ["channel", "state"],
+        "/root/cues/*/actions/*/ActionTypeData/macro": ["identification"],
+        "/root/cues/*/actions/*/ActionTypeData/media/element/TypeProperties": ["live_video"],
+        "/root/cues/*/actions/*/ActionTypeData/media/element/TypeProperties/live_video": ["drawing"],
+        "/root/cues/*/actions/*/ActionTypeData/message": ["message_identificaton"],
+        "/root/cues/*/actions/*/ActionTypeData/playlist_item": ["playlist_name", "playlist_uuid"],
+        "/root/cues/*/actions/*/ActionTypeData/prop": ["identification"],
+        "/root/cues/*/actions/*/ActionTypeData/prop/TriggerType": ["trigger"],
+        "/root/cues/*/actions/*/ActionTypeData/prop/TriggerType/trigger": ["auto_clear_enabled", "auto_clear_follows_prop_duration"],
+        "/root/cues/*/actions/*/ActionTypeData/timer": ["action_type", "timer_configuration", "timer_identification"],
+        "/root/cues/*/actions/*/ActionTypeData/timer/timer_configuration": ["allows_overrun"],
+        "/root/cues/*/actions/*/ActionTypeData/timer/timer_configuration/TimerType": ["countdown"],
+        "/root/cues/*/actions/*/ActionTypeData/timer/timer_configuration/TimerType/countdown": ["duration"],
+        "/root/cues/*/actions/*/ActionTypeData/timer/timer_identification": ["parameter_name", "parameter_uuid", "parent_collection"],
+        "/root/cues/*/hot_key": ["code"]
+      }
+    },
+    "fixtures": ["second-actions.json"],
+    "retained": {
+      "Presentation": {
+        "/root/cues/*/actions/*/ActionTypeData/media": ["layer_type"],
+        "/root/cues/*/actions/*/ActionTypeData/media/element/TypeProperties/image/drawing": ["alpha_type"],
+        "/root/cues/*/actions/*/ActionTypeData/media/element/TypeProperties/live_video": ["audio"]
+      }
+    },
+    "section": "action-controls"
+  },
+  "audio-setup-and-route-ownership": {
+    "edited": {
+      "Workspace": {
+        "/root": ["audio_channel_count"]
+      },
+      "Workspace.client": {
+        "/root/digital_audio_setup": ["buses"],
+        "/root/digital_audio_setup/buses/*": ["muted", "name"],
+        "/root/digital_audio_setup/monitor_device/routing": ["is_custom_map", "map"],
+        "/root/digital_audio_setup/monitor_device/routing/channels/*": ["audio_delay", "level", "mute_enable"],
+        "/root/digital_audio_setup/monitor_device/routing/map/*": ["mapped_indices"]
+      }
+    },
+    "fixtures": ["routing.json", "routing-remove.json"],
+    "section": "audio-setup-and-route-ownership"
+  },
+  "canvas-size-and-presentation-properties": {
+    "edited": {
+      "Presentation": {
+        "/root": ["background", "ccli", "content_destination", "music", "music_key"],
+        "/root/background": ["is_enabled"],
+        "/root/background/Fill": ["color"],
+        "/root/background/Fill/color": ["alpha", "blue", "green", "red"],
+        "/root/bible_reference/chapter_range": ["end"],
+        "/root/ccli": ["album", "artist_credits", "artwork", "copyright_year", "display", "song_number"],
+        "/root/cue_group_placements/*/Kind": ["cue", "group"],
+        "/root/cue_group_placements/*/Kind/group": ["name"],
+        "/root/cues/*": ["completion_action_type", "completion_action_uuid", "completion_target_uuid", "hot_key"],
+        "/root/cues/*/actions/*": ["type"],
+        "/root/cues/*/actions/*/ActionTypeData/media/element/TypeProperties/image/drawing/crop_insets": ["bottom", "left", "right", "top"],
+        "/root/cues/*/actions/*/ActionTypeData/media/element/TypeProperties/image/drawing/custom_image_bounds/origin": ["x", "y"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation": ["notes", "template_guidelines"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide": ["guidelines", "size"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*": ["text_scroller"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/build_in": ["delayTime", "elementUUID"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element": ["aspect_ratio_locked", "fill", "flipMode", "hidden", "locked", "opacity", "rotation", "shadow", "stroke"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/fill": ["enable"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/fill/FillType": ["color", "gradient"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/path": ["closed", "points", "shape"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/path/points/*": ["curved", "point", "q0", "q1"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/path/shape": ["type"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/path/shape/AdditionalData": ["rounded_rectangle"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/path/shape/AdditionalData/rounded_rectangle": ["roundness"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/shadow": ["angle", "enable", "offset", "opacity", "radius"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/stroke": ["enable", "style", "width"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/text": ["margins"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/text_scroller": ["fade_left", "fade_right", "repeat_distance", "scroll_rate", "scrolling_direction", "should_repeat", "should_scroll", "starts_off_screen"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/size": ["height", "width"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/notes/attributes": ["custom_attributes", "font", "kerning", "paragraph_style"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/notes/attributes/custom_attributes/*": ["range"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/notes/attributes/custom_attributes/*/Attribute": ["chord"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/notes/attributes/fill": ["text_solid_fill"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/notes/attributes/fill/text_gradient_fill/gradient": ["angle", "length", "stops", "type"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/notes/attributes/fill/text_gradient_fill/gradient/stops/*": ["blend_point", "color", "position"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/notes/attributes/font": ["bold", "family", "name", "size"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/notes/attributes/paragraph_style": ["first_line_head_indent", "head_indent", "line_spacing", "paragraph_spacing"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/template_guidelines/*": ["location", "orientation"],
+        "/root/music": ["original", "original_music_key", "user", "user_music_key"],
+        "/root/music/original": ["music_key", "music_scale"]
+      }
+    },
+    "fixtures": ["poster.json", "wide-studio.json", "canvas-arrange.json"],
+    "retained": {
+      "Presentation": {
+        "/root/chord_chart": ["platform"],
+        "/root/cues/*": ["isEnabled"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*": ["info"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/build_in": ["transition"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element": ["feather"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/Mask": ["text_line_mask"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/feather": ["radius"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/shadow": ["color"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/stroke": ["color"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/text": ["chord_pro", "shadow", "transformDelimiter", "vertical_alignment"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/text/chord_pro": ["color"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/notes/attributes/paragraph_style": ["alignment", "default_tab_interval", "line_height_multiple"],
+        "/root/transition/effect": ["behavior_description", "category", "enabled", "name", "render_id"]
+      }
+    },
+    "section": "canvas-size-and-presentation-properties"
+  },
+  "capture-settings": {
+    "edited": {
+      "Presentation": {
+        "/root/cues/*/actions/*/ActionTypeData/capture/CaptureAction/start": ["preset_identification"]
+      },
+      "Workspace": {
+        "/root/record_settings": ["presets"],
+        "/root/record_settings/presets/*": ["name", "streams"],
+        "/root/record_settings/presets/*/streams/*": ["destinations", "encoder"],
+        "/root/record_settings/presets/*/streams/*/Source": ["output_screen"],
+        "/root/record_settings/presets/*/streams/*/Source/output_screen": ["screen_id", "screen_name"],
+        "/root/record_settings/presets/*/streams/*/encoder": ["audio_bitrate", "codec", "frameRate", "video_bitrate", "video_height", "video_width"]
+      },
+      "Workspace.client": {
+        "/root/record_settings": ["presets"],
+        "/root/record_settings/active_preset": ["name", "streams"],
+        "/root/record_settings/active_preset/streams/*": ["destinations", "encoder"],
+        "/root/record_settings/active_preset/streams/*/Source": ["output_screen"],
+        "/root/record_settings/active_preset/streams/*/Source/output_screen": ["screen_id", "screen_name"],
+        "/root/record_settings/active_preset/streams/*/encoder": ["audio_bitrate", "codec", "frameRate", "video_bitrate", "video_height", "video_width"],
+        "/root/record_settings/presets/*": ["streams"],
+        "/root/record_settings/presets/*/streams/*": ["audio_map", "destinations", "isAudioCustomMapped"]
+      }
+    },
+    "fixtures": ["record.json", "record-remove.json"],
+    "section": "capture-settings"
+  },
+  "catalog-and-placement-transaction": {
+    "edited": {
+      "Presentation": {
+        "/root": ["arrangements", "cue_group_placements", "cues"],
+        "/root/arrangements/*": ["group_identifiers_v2"]
+      }
+    },
+    "fixtures": ["catalog.json", "structure.json", "remove.json", "restore.json"],
+    "section": "catalog-and-placement-transaction"
+  },
+  "disconnected-communication-devices": {
+    "edited": {
+      "CommunicationDevices": {
+        "/root": ["devices"],
+        "/root/devices/*": ["behavior", "device_type", "name"]
+      },
+      "CommunicationDevices.client": {
+        "/root/devices/*": ["auto_reconnect"],
+        "/root/devices/*/HardwareType": ["tcp_network"],
+        "/root/devices/*/HardwareType/tcp_network": ["address", "mode", "name", "port"]
+      },
+      "Presentation": {
+        "/root/cues/*/actions/*/ActionTypeData/communication/CommandTypeData/midi_command": ["intensity", "note"]
+      }
+    },
+    "fixtures": ["devices.json", "device-remove.json"],
+    "retained": {
+      "CommunicationDevices.client": {
+        "/root/devices/*": ["bundle_identifier", "bundle_name"]
+      }
+    },
+    "section": "disconnected-communication-devices"
+  },
+  "effect-and-transition-documents": {
+    "edited": {
+      "Effect": {
+        "/root": ["effects", "name"],
+        "/root/effects/*": ["behavior_description", "enabled", "name", "render_id", "variables"],
+        "/root/effects/*/variables/*": ["description", "name"],
+        "/root/effects/*/variables/*/Type": ["color", "float"],
+        "/root/effects/*/variables/*/Type/color": ["color"],
+        "/root/effects/*/variables/*/Type/color/color": ["alpha", "blue", "green", "red"],
+        "/root/effects/*/variables/*/Type/float": ["value"]
+      },
+      "PlaylistMedia": {
+        "/root/playlists/*": ["name"],
+        "/root/playlists/*/Kind/item/ItemType/cue": ["name"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*": ["name", "type"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media": ["element"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media/element": ["asset_id"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media/element/TypeProperties": ["video"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media/element/TypeProperties/audio/file": ["local_url"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media/element/TypeProperties/image": ["file"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media/element/TypeProperties/image/drawing": ["effects", "selected_effect_preset_uuid"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media/element/TypeProperties/video": ["audio", "drawing", "file", "transport", "video"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media/element/TypeProperties/web_content/url/RelativeFilePath": ["local"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media/element/TypeProperties/web_content/url/RelativeFilePath/local": ["path", "root"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media/element/metadata": ["color_format", "format"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media/transition/effect": ["behavior_description", "enabled", "name", "render_id", "variables"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media/transition/effect/variables/*": ["description", "name"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media/transition/effect/variables/*/Type": ["color", "float"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media/transition/effect/variables/*/Type/color": ["color"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media/transition/effect/variables/*/Type/float": ["value"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/label": ["text"],
+        "/root/playlists/*/Kind/item/ItemType/header/color": ["alpha", "blue", "green", "red"]
+      },
+      "Presentation": {
+        "/root": ["transition"],
+        "/root/cues/*/actions/*/ActionTypeData/media": ["markers", "transition"],
+        "/root/cues/*/actions/*/ActionTypeData/media/element/TypeProperties/image/drawing": ["effects", "selected_effect_preset_uuid"],
+        "/root/cues/*/actions/*/ActionTypeData/media/markers/*": ["color", "name", "time"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation": ["transition"],
+        "/root/transition": ["duration", "effect", "favorite_uuid", "text_animation"],
+        "/root/transition/effect": ["variables"],
+        "/root/transition/effect/variables/*": ["description", "name"],
+        "/root/transition/effect/variables/*/Type": ["color", "direction", "float", "grouping"],
+        "/root/transition/effect/variables/*/Type/color": ["color"],
+        "/root/transition/effect/variables/*/Type/direction": ["direction"],
+        "/root/transition/effect/variables/*/Type/float": ["value"],
+        "/root/transition/effect/variables/*/Type/grouping": ["grouping"],
+        "/root/transition/text_animation": ["duration", "effect"]
+      },
+      "Transition": {
+        "/root": ["name", "transition"],
+        "/root/transition": ["duration", "effect", "favorite_uuid", "text_animation"],
+        "/root/transition/effect": ["behavior_description", "category", "enabled", "name", "render_id", "variables"],
+        "/root/transition/effect/variables/*": ["description", "name"],
+        "/root/transition/effect/variables/*/Type": ["direction", "grouping"],
+        "/root/transition/effect/variables/*/Type/direction": ["direction"],
+        "/root/transition/effect/variables/*/Type/grouping": ["grouping"],
+        "/root/transition/text_animation": ["duration", "effect"]
+      }
+    },
+    "fixtures": ["transit.json", "favorites.json", "gallery.json"],
+    "retained": {
+      "PlaylistMedia": {
+        "/root/playlists/*/Kind/item/ItemType/cue": ["completion_action_type", "isEnabled"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*": ["duration", "isEnabled", "label"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media/element": ["identity_schema_version", "metadata"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media/element/TypeProperties/audio/transport": ["end_point"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media/element/TypeProperties/image/drawing": ["alpha_type", "natural_size"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media/element/TypeProperties/video/video": ["frame_rate"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/size": ["height", "width"]
+      }
+    },
+    "section": "effect-and-transition-documents"
+  },
+  "entry-transfer-and-recovery": {
+    "edited": {
+      "Macros": {
+        "/root": ["macro_collections"],
+        "/root/macro_collections/*": ["macros", "name"],
+        "/root/macro_collections/*/macros/*/actions/*/ActionTypeData": ["audience_look", "timer"],
+        "/root/macro_collections/*/macros/*/actions/*/ActionTypeData/audience_look": ["identification"]
+      }
+    },
+    "fixtures": ["move-entries.json"],
+    "section": "entry-transfer-and-recovery"
+  },
+  "inputs-and-copyright-defaults": {
+    "edited": {
+      "Ccli": {
+        "/root": ["display_type", "enable_ccli_display"],
+        "/root/layout": ["tokens_v2"],
+        "/root/layout/tokens_v2/*": ["text", "token_type"]
+      },
+      "Presentation": {
+        "/root/cues/*/actions/*/ActionTypeData": ["audio_input"],
+        "/root/cues/*/actions/*/ActionTypeData/audio_input": ["behavior_mode", "override_mode", "override_volume", "volume"],
+        "/root/cues/*/actions/*/ActionTypeData/audio_input/behavior_mode/Mode": ["auto_on"],
+        "/root/cues/*/actions/*/ActionTypeData/audio_input/behavior_mode/Mode/auto_on": ["linked_video_inputs"],
+        "/root/cues/*/actions/*/ActionTypeData/media/element/TypeProperties/live_video/live_video": ["live_video_index"]
+      },
+      "Workspace": {
+        "/root": ["cloud_audio_inputs", "cloud_video_inputs"],
+        "/root/cloud_audio_inputs/*": ["user_description"],
+        "/root/cloud_video_inputs/*": ["user_description"]
+      },
+      "Workspace.client": {
+        "/root": ["video_inputs"],
+        "/root/audio_inputs/*": ["behavior_mode", "user_description"],
+        "/root/audio_inputs/*/behavior_mode/Mode": ["auto_on"],
+        "/root/audio_inputs/*/behavior_mode/Mode/auto_on": ["linked_video_inputs"],
+        "/root/pro_screens/*/background_color": ["alpha", "blue", "green", "red"],
+        "/root/video_inputs/*": ["alpha_type", "display_color", "user_description"]
+      }
+    },
+    "fixtures": ["inputs.json", "input-remove.json"],
+    "retained": {
+      "Workspace": {
+        "/root/cloud_video_inputs/*": ["thumbnail_path"],
+        "/root/cloud_video_inputs/*/thumbnail_path": ["platform"]
+      },
+      "Workspace.client": {
+        "/root/video_inputs/*": ["audio_type"]
+      }
+    },
+    "section": "inputs-and-copyright-defaults"
+  },
+  "linked-controls-shortcuts-and-recurring-events": {
+    "edited": {
+      "Calendar": {
+        "/root": ["active"],
+        "/root/events/*": ["actions", "date", "description", "name", "recurrence_days"],
+        "/root/events/*/actions/*": ["isEnabled", "label", "name", "type"],
+        "/root/events/*/actions/*/ActionTypeData": ["macro"],
+        "/root/events/*/actions/*/ActionTypeData/macro": ["identification"],
+        "/root/events/*/actions/*/ActionTypeData/timer/timer_identification": ["parameter_name", "parameter_uuid"],
+        "/root/events/*/actions/*/label": ["text"],
+        "/root/events/*/date": ["seconds"]
+      },
+      "ClearGroups": {
+        "/root": ["groups"],
+        "/root/groups/*": ["icon_tint_color", "image_type", "is_icon_tinted", "layer_targets", "name"],
+        "/root/groups/*/icon_tint_color": ["alpha", "blue", "green", "red"]
+      },
+      "CommunicationDevices.client": {
+        "/root": ["devices"],
+        "/root/devices/*/HardwareType": ["midi"]
+      },
+      "Labels": {
+        "/root": ["labels"],
+        "/root/labels/*": ["color", "text"],
+        "/root/labels/*/color": ["alpha", "blue", "green", "red"]
+      },
+      "Macros": {
+        "/root/macro_collections/*/macros/*": ["color", "image_type"],
+        "/root/macro_collections/*/macros/*/actions/*": ["delay_time", "isEnabled", "label", "name", "type"],
+        "/root/macro_collections/*/macros/*/actions/*/ActionTypeData": ["clear_group", "communication", "prop"],
+        "/root/macro_collections/*/macros/*/actions/*/ActionTypeData/clear_group": ["identification"],
+        "/root/macro_collections/*/macros/*/actions/*/ActionTypeData/communication": ["description", "device_identification"],
+        "/root/macro_collections/*/macros/*/actions/*/ActionTypeData/communication/CommandTypeData": ["midi_command"],
+        "/root/macro_collections/*/macros/*/actions/*/ActionTypeData/communication/CommandTypeData/midi_command": ["channel", "intensity", "note"],
+        "/root/macro_collections/*/macros/*/actions/*/ActionTypeData/prop": ["identification"],
+        "/root/macro_collections/*/macros/*/actions/*/ActionTypeData/prop/TriggerType": ["trigger"],
+        "/root/macro_collections/*/macros/*/actions/*/ActionTypeData/timer": ["action_type", "timer_identification"],
+        "/root/macro_collections/*/macros/*/actions/*/ActionTypeData/timer/timer_identification": ["parameter_name", "parameter_uuid"],
+        "/root/macro_collections/*/macros/*/actions/*/label": ["text"],
+        "/root/macro_collections/*/macros/*/color": ["alpha", "blue", "green", "red"]
+      },
+      "Props": {
+        "/root/prop_collections/*/cues/*": ["isEnabled", "name"],
+        "/root/prop_collections/*/cues/*/actions/*": ["isEnabled", "name", "type"],
+        "/root/prop_collections/*/cues/*/actions/*/ActionTypeData/media/element/TypeProperties/image/drawing/custom_image_bounds": ["origin", "size"],
+        "/root/prop_collections/*/cues/*/actions/*/ActionTypeData/media/element/TypeProperties/image/drawing/custom_image_bounds/origin": ["x", "y"],
+        "/root/prop_collections/*/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide": ["size"],
+        "/root/prop_collections/*/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*": ["element", "info", "text_scroller"],
+        "/root/prop_collections/*/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element": ["bounds", "fill", "name", "path", "text"],
+        "/root/prop_collections/*/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/fill": ["enable"],
+        "/root/prop_collections/*/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/fill/FillType": ["color"],
+        "/root/prop_collections/*/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/path": ["closed", "points", "shape"],
+        "/root/prop_collections/*/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/path/points/*": ["point", "q0", "q1"],
+        "/root/prop_collections/*/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/path/shape": ["type"],
+        "/root/prop_collections/*/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/text": ["rtf_data"],
+        "/root/prop_collections/*/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/size": ["height", "width"],
+        "/root/prop_collections/*/cues/*/actions/*/ActionTypeData/slide/Slide/prop": ["auto_clear_duration", "auto_clear_enabled"],
+        "/root/prop_collections/*/cues/*/actions/*/label": ["text"],
+        "/root/transition/effect/variables/*/Type/color/color": ["alpha", "blue", "green", "red"]
+      },
+      "Timers": {
+        "/root": ["timers"]
+      },
+      "Timers.client": {
+        "/root": ["timers"],
+        "/root/timers/*": ["configuration"],
+        "/root/timers/*/configuration": ["allows_overrun"],
+        "/root/timers/*/configuration/TimerType": ["countdown"],
+        "/root/timers/*/configuration/TimerType/countdown": ["duration"]
+      }
+    },
+    "fixtures": ["controls.json"],
+    "retained": {
+      "Props": {
+        "/root/prop_collections/*/cues/*": ["completion_action_type"],
+        "/root/prop_collections/*/cues/*/actions/*": ["label"],
+        "/root/prop_collections/*/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element": ["feather", "opacity", "shadow", "stroke"],
+        "/root/prop_collections/*/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/Mask": ["text_line_mask"],
+        "/root/prop_collections/*/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/feather": ["radius"],
+        "/root/prop_collections/*/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/shadow": ["angle", "color", "offset", "opacity", "radius"],
+        "/root/prop_collections/*/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/stroke": ["color", "width"],
+        "/root/prop_collections/*/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/text": ["attributes", "chord_pro", "shadow", "transformDelimiter", "vertical_alignment"],
+        "/root/prop_collections/*/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/text/chord_pro": ["color"],
+        "/root/prop_collections/*/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/text_scroller": ["repeat_distance", "scroll_rate", "should_repeat"],
+        "/root/prop_collections/*/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/notes/attributes": ["font", "ligature_style", "paragraph_style"],
+        "/root/prop_collections/*/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/notes/attributes/fill": ["text_solid_fill"],
+        "/root/prop_collections/*/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/notes/attributes/font": ["family", "name", "size"],
+        "/root/prop_collections/*/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/notes/attributes/paragraph_style": ["alignment", "default_tab_interval", "line_height_multiple"]
+      }
+    },
+    "section": "linked-controls-shortcuts-and-recurring-events"
+  },
+  "media-settings-and-playback-markers": {
+    "edited": {
+      "Effect": {
+        "/root/effects/*/variables/*/Type": ["int"],
+        "/root/effects/*/variables/*/Type/int": ["value"]
+      },
+      "PlaylistMedia": {
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData": ["clear"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/clear": ["content_destination"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media": ["markers"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media/element/TypeProperties/audio/audio": ["volume"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media/element/TypeProperties/audio/transport": ["fade_in_duration", "fade_out_duration", "in_point", "out_point", "play_rate", "playback_behavior", "retrigger", "times_to_loop"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media/element/TypeProperties/image/drawing": ["alpha_inverted", "crop_enable", "crop_insets", "custom_image_aspect_locked", "custom_image_bounds", "custom_image_rotation", "flipped_horizontally", "flipped_vertically", "native_rotation", "scale_alignment", "scale_behavior"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media/element/TypeProperties/image/drawing/crop_insets": ["bottom", "left", "right", "top"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media/element/TypeProperties/image/drawing/custom_image_bounds/origin": ["x", "y"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media/element/TypeProperties/video/video": ["end_behavior", "hardware_decoding", "soft_loop", "soft_loop_duration", "thumbnail_position"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media/markers/*": ["actions", "color", "name", "time"]
+      }
+    },
+    "fixtures": ["reel.json", "replica.json"],
+    "section": "media-settings-and-playback-markers"
+  },
+  "message-definitions-values-and-actions": {
+    "edited": {
+      "Messages": {
+        "/root": ["messages"],
+        "/root/messages/*": ["clear_type", "message_text", "time_to_remove", "tokens"],
+        "/root/messages/*/tokens/*/TokenType": ["clock", "text", "timer"],
+        "/root/messages/*/tokens/*/TokenType/text": ["name"],
+        "/root/messages/*/tokens/*/TokenType/timer": ["name", "timer_uuid"]
+      },
+      "Messages.client": {
+        "/root/messages/*": ["token_values"],
+        "/root/messages/*/token_values/*": ["token_id"],
+        "/root/messages/*/token_values/*/TokenValueType": ["timer"],
+        "/root/messages/*/token_values/*/TokenValueType/timer": ["configuration", "format"],
+        "/root/messages/*/token_values/*/TokenValueType/timer/configuration/TimerType": ["countdown"],
+        "/root/messages/*/token_values/*/TokenValueType/timer/configuration/TimerType/countdown": ["duration"],
+        "/root/messages/*/token_values/*/TokenValueType/timer/format": ["minute"]
+      }
+    },
+    "fixtures": ["messages.json", "unicode-restore.json"],
+    "section": "message-definitions-values-and-actions"
+  },
+  "output-screens-stage-assignments-and-reusable-canvases": {
+    "edited": {
+      "Props": {
+        "/root/prop_collections/*": ["cues"],
+        "/root/prop_collections/*/cues/*": ["actions"],
+        "/root/prop_collections/*/cues/*/actions/*/ActionTypeData": ["slide"],
+        "/root/prop_collections/*/cues/*/actions/*/ActionTypeData/slide/Slide": ["prop"],
+        "/root/prop_collections/*/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide": ["elements"],
+        "/root/prop_collections/*/cues/*/actions/*/ActionTypeData/slide/Slide/prop": ["base_slide"]
+      },
+      "Stage": {
+        "/root": ["layouts"],
+        "/root/layouts/*": ["name", "slide"],
+        "/root/layouts/*/slide": ["background_color", "draws_background_color", "elements", "size"],
+        "/root/layouts/*/slide/background_color": ["alpha", "blue", "green", "red"],
+        "/root/layouts/*/slide/elements/*": ["element"],
+        "/root/layouts/*/slide/elements/*/element": ["bounds", "name", "text"],
+        "/root/layouts/*/slide/elements/*/element/bounds": ["origin", "size"],
+        "/root/layouts/*/slide/elements/*/element/bounds/origin": ["x", "y"],
+        "/root/layouts/*/slide/elements/*/element/text": ["rtf_data"],
+        "/root/layouts/*/slide/size": ["height", "width"]
+      },
+      "TestPatterns.client": {
+        "/root/patterns/*/properties/*/PropertyType": ["bool_property"],
+        "/root/patterns/*/properties/*/PropertyType/bool_property": ["value"],
+        "/root/patterns/*/properties/*/PropertyType/font_property/value": ["bold", "family", "name", "size"],
+        "/root/patterns/*/properties/*/PropertyType/string_property": ["value"],
+        "/root/state": ["specific_screen", "test_pattern_id"]
+      },
+      "Workspace": {
+        "/root": ["audience_looks", "cloud_output_screens"],
+        "/root/audience_looks/*": ["screen_looks", "transition_duration"],
+        "/root/audience_looks/*/screen_looks/*": ["mask_uuid"],
+        "/root/cloud_output_screens/*": ["name"],
+        "/root/cloud_output_screens/*/size": ["height", "width"],
+        "/root/masks/*": ["name"],
+        "/root/masks/*/base_slide": ["size"],
+        "/root/masks/*/base_slide/background_color": ["alpha", "blue", "green", "red"],
+        "/root/masks/*/base_slide/elements/*/element": ["bounds", "fill", "name", "path"],
+        "/root/masks/*/base_slide/elements/*/element/bounds": ["origin", "size"],
+        "/root/masks/*/base_slide/elements/*/element/bounds/origin": ["x", "y"],
+        "/root/masks/*/base_slide/elements/*/element/fill": ["enable"],
+        "/root/masks/*/base_slide/elements/*/element/fill/FillType": ["color"],
+        "/root/masks/*/base_slide/elements/*/element/path": ["closed", "points", "shape"],
+        "/root/masks/*/base_slide/elements/*/element/path/points/*": ["point", "q0", "q1"],
+        "/root/masks/*/base_slide/elements/*/element/path/shape": ["type"]
+      },
+      "Workspace.client": {
+        "/root": ["pro_screens", "stage_layout_mappings"],
+        "/root/pro_screens/*/Arrangement": ["arrangement_combined", "arrangement_edge_blend"],
+        "/root/pro_screens/*/Arrangement/arrangement_combined": ["columns", "rows", "screens"],
+        "/root/pro_screens/*/Arrangement/arrangement_edge_blend": ["edge_blends", "screen_count", "screens"],
+        "/root/pro_screens/*/Arrangement/arrangement_edge_blend/edge_blends/*": ["bottom_screen", "left_screen", "right_screen", "top_screen"],
+        "/root/pro_screens/*/Arrangement/arrangement_edge_blend/edge_blends/*/first_screen": ["intensity", "radius"],
+        "/root/pro_screens/*/Arrangement/arrangement_single/screens/*": ["color_adjustment", "corner_pinning_enabled"],
+        "/root/pro_screens/*/Arrangement/arrangement_single/screens/*/bounds": ["origin"],
+        "/root/pro_screens/*/Arrangement/arrangement_single/screens/*/bounds/origin": ["x", "y"],
+        "/root/pro_screens/*/Arrangement/arrangement_single/screens/*/color_adjustment": ["red_level"],
+        "/root/stage_layout_mappings/*/screen": ["parameter_name", "parameter_uuid"]
+      }
+    },
+    "fixtures": ["studio-output.json", "duplicate-screen.json", "pattern-trial.json", "grid.json", "splits.json", "finish-splits.json"],
+    "retained": {
+      "Stage": {
+        "/root/layouts/*/slide/elements/*": ["info", "text_scroller"],
+        "/root/layouts/*/slide/elements/*/element": ["feather", "fill", "opacity", "path", "shadow", "stroke"],
+        "/root/layouts/*/slide/elements/*/element/Mask": ["text_line_mask"],
+        "/root/layouts/*/slide/elements/*/element/feather": ["radius"],
+        "/root/layouts/*/slide/elements/*/element/fill/FillType": ["color"],
+        "/root/layouts/*/slide/elements/*/element/path": ["closed", "points", "shape"],
+        "/root/layouts/*/slide/elements/*/element/path/shape": ["type"],
+        "/root/layouts/*/slide/elements/*/element/shadow": ["angle", "color", "offset", "opacity", "radius"],
+        "/root/layouts/*/slide/elements/*/element/stroke": ["color", "width"],
+        "/root/layouts/*/slide/elements/*/element/text": ["attributes", "chord_pro", "shadow", "transformDelimiter", "vertical_alignment"],
+        "/root/layouts/*/slide/elements/*/element/text/attributes": ["font", "ligature_style", "paragraph_style"],
+        "/root/layouts/*/slide/elements/*/element/text/attributes/fill": ["text_solid_fill"],
+        "/root/layouts/*/slide/elements/*/element/text/attributes/font": ["family", "name", "size"],
+        "/root/layouts/*/slide/elements/*/element/text/attributes/paragraph_style": ["alignment", "default_tab_interval", "line_height_multiple"],
+        "/root/layouts/*/slide/elements/*/element/text/chord_pro": ["color"],
+        "/root/layouts/*/slide/elements/*/text_scroller": ["repeat_distance", "scroll_rate", "should_repeat"]
+      },
+      "TestPatterns.client": {
+        "/root/patterns/*/properties/*": ["name_localization_key"]
+      },
+      "Workspace": {
+        "/root/masks/*/base_slide/elements/*": ["text_scroller"],
+        "/root/masks/*/base_slide/elements/*/element": ["feather", "opacity", "shadow", "stroke"],
+        "/root/masks/*/base_slide/elements/*/element/Mask": ["text_line_mask"],
+        "/root/masks/*/base_slide/elements/*/element/feather": ["radius"],
+        "/root/masks/*/base_slide/elements/*/element/shadow": ["angle", "color", "offset", "opacity", "radius"],
+        "/root/masks/*/base_slide/elements/*/element/stroke": ["color", "width"],
+        "/root/masks/*/base_slide/elements/*/text_scroller": ["repeat_distance", "scroll_rate", "should_repeat"]
+      },
+      "Workspace.client": {
+        "/root/pro_screens/*/Arrangement/arrangement_single/screens/*": ["blended_edges"]
+      }
+    },
+    "section": "output-screens-stage-assignments-and-reusable-canvases"
+  },
+  "playlist-adoption-and-local-reconciliation": {
+    "edited": {
+      "PlaylistLibrary": {
+        "/root/playlists/*/Kind/item/ItemType": ["placeholder"],
+        "/root/playlists/*/Kind/item/ItemType/header/color": ["blue"],
+        "/root/playlists/*/Kind/item/ItemType/placeholder": ["linked_data"],
+        "/root/playlists/*/Kind/item/ItemType/planning_center/linked_data/ItemType": ["presentation"],
+        "/root/playlists/*/Kind/item/ItemType/presentation": ["user_music_key"],
+        "/root/playlists/*/Kind/item/ItemType/presentation/user_music_key": ["music_key", "music_scale"]
+      }
+    },
+    "fixtures": ["offline-return.json", "stored.json", "refresh.json", "recall.json"],
+    "section": "playlist-adoption-and-local-reconciliation"
+  },
+  "playlist-trees-templates-and-client-expansion": {
+    "edited": {
+      "PlaylistAudio": {
+        "/root": ["playlists"],
+        "/root/playlists/*": ["name"],
+        "/root/playlists/*/Kind": ["playlist"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*": ["name", "type"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media/MediaType": ["audio"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media/element": ["asset_id"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media/element/TypeProperties/audio": ["file"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media/element/TypeProperties/audio/file": ["local_url"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media/element/TypeProperties/web_content/url/RelativeFilePath": ["local"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media/element/TypeProperties/web_content/url/RelativeFilePath/local": ["path", "root"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/label": ["text"]
+      },
+      "PlaylistAudio.client": {
+        "/root/node_states/*": ["expanded"]
+      },
+      "PlaylistLibrary": {
+        "/root": ["playlists"],
+        "/root/playlists/*": ["name"]
+      },
+      "PlaylistLibrary.client": {
+        "/root/node_states/*": ["expanded"]
+      },
+      "PlaylistMedia": {
+        "/root": ["live_video_playlist_nodes"],
+        "/root/playlists/*/Kind": ["item", "playlist"],
+        "/root/playlists/*/Kind/item/ItemType": ["cue"],
+        "/root/playlists/*/Kind/item/ItemType/cue": ["actions"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData": ["media"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media/element/TypeProperties": ["image", "live_video"],
+        "/root/playlists/*/Kind/playlist/LinkData": ["smart_directory"],
+        "/root/playlists/*/Kind/playlist/LinkData/smart_directory": ["smart_directory"],
+        "/root/playlists/*/Kind/playlist/LinkData/smart_directory/smart_directory": ["platform"],
+        "/root/playlists/*/Kind/playlist/LinkData/smart_directory/smart_directory/Storage": ["absolute_string"]
+      },
+      "PlaylistMedia.client": {
+        "/root/node_states/*": ["expanded"]
+      },
+      "PlaylistTemplates": {
+        "/root": ["templates"],
+        "/root/templates/*": ["name", "playlist_items"],
+        "/root/templates/*/playlist_items/*": ["is_hidden"],
+        "/root/templates/*/playlist_items/*/ItemType": ["header", "placeholder", "presentation"],
+        "/root/templates/*/playlist_items/*/ItemType/header": ["color"],
+        "/root/templates/*/playlist_items/*/ItemType/header/color": ["alpha", "blue"],
+        "/root/templates/*/playlist_items/*/ItemType/presentation/document_path": ["platform"],
+        "/root/templates/*/playlist_items/*/ItemType/presentation/document_path/RelativeFilePath": ["local"],
+        "/root/templates/*/playlist_items/*/ItemType/presentation/document_path/RelativeFilePath/local": ["root"]
+      }
+    },
+    "fixtures": ["tree.json", "clips.json", "video-input.json", "folder.json"],
+    "retained": {
+      "PlaylistAudio": {
+        "/root/playlists/*/Kind/item/ItemType/cue": ["completion_action_type", "isEnabled"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*": ["isEnabled", "label"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media/MediaType/audio": ["times_to_loop"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media/element": ["identity_schema_version"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media/element/TypeProperties/audio/audio": ["volume"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media/element/TypeProperties/audio/transport": ["play_rate", "playback_behavior", "retrigger", "times_to_loop"]
+      },
+      "PlaylistMedia": {
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media/element/TypeProperties/audio/audio": ["audio_channels"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media/element/TypeProperties/audio/audio/audio_channels/*": ["index"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media/element/TypeProperties/image": ["drawing"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media/element/TypeProperties/live_video": ["audio", "drawing"]
+      }
+    },
+    "section": "playlist-trees-templates-and-client-expansion"
+  },
+  "second-calendar-and-shortcut-check": {
+    "edited": {
+      "Calendar": {
+        "/root": ["events"],
+        "/root/events/*": ["recurrence_excluded_dates_v2", "recurrence_limit_date"]
+      },
+      "Groups": {
+        "/root/groups/*/hotKey": ["code"]
+      },
+      "KeyMappings": {
+        "/root/keymappings/*": ["keyboard", "midi"]
+      }
+    },
+    "fixtures": ["customize.json", "shortcuts.json", "split-calendar.json"],
+    "section": "second-calendar-and-shortcut-check"
+  },
+  "shared-and-client-transaction": {
+    "edited": {
+      "Macros": {
+        "/root/macro_collections/*/macros/*": ["actions"]
+      },
+      "Presentation": {
+        "/root/ccli": ["song_title"]
+      },
+      "Timers": {
+        "/root/timers/*": ["name"]
+      }
+    },
+    "fixtures": ["mixed.json"],
+    "section": "shared-and-client-transaction"
+  },
+  "slide-data-links-and-visibility": {
+    "edited": {
+      "Stage": {
+        "/root/layouts/*/slide/elements/*": ["data_links"],
+        "/root/layouts/*/slide/elements/*/data_links/*/PropertyType": ["alternate_fill", "alternate_text", "audio_countdown", "auto_advance_time_remaining", "capture_status_color", "capture_status_text", "ccli_text", "chord_chart", "chord_pro_chart", "clock_text", "file_feed", "group_color", "group_name", "output_screen", "pco_live", "playback_marker_color", "playback_marker_text", "playlist_item", "presentation", "presentation_notes", "rss_feed", "slide_Label_Color", "slide_Label_Text", "slide_count", "slide_image", "slide_text", "stage_message", "timecode_status", "timecode_text", "timer_text", "video_countdown", "visibility_link"],
+        "/root/layouts/*/slide/elements/*/data_links/*/PropertyType/alternate_fill": ["other_element_name", "other_element_uuid"],
+        "/root/layouts/*/slide/elements/*/data_links/*/PropertyType/alternate_text": ["other_element_name", "other_element_uuid", "text_transform"],
+        "/root/layouts/*/slide/elements/*/data_links/*/PropertyType/audio_countdown": ["color_triggers", "timer_format"],
+        "/root/layouts/*/slide/elements/*/data_links/*/PropertyType/auto_advance_time_remaining": ["timer_format"],
+        "/root/layouts/*/slide/elements/*/data_links/*/PropertyType/capture_status_text/TextType": ["elapsed_time", "status_text"],
+        "/root/layouts/*/slide/elements/*/data_links/*/PropertyType/capture_status_text/TextType/elapsed_time": ["timer_format"],
+        "/root/layouts/*/slide/elements/*/data_links/*/PropertyType/file_feed": ["url"],
+        "/root/layouts/*/slide/elements/*/data_links/*/PropertyType/group_color": ["groupSource"],
+        "/root/layouts/*/slide/elements/*/data_links/*/PropertyType/group_name": ["groupSource"],
+        "/root/layouts/*/slide/elements/*/data_links/*/PropertyType/pco_live": ["countdown_type", "theme"],
+        "/root/layouts/*/slide/elements/*/data_links/*/PropertyType/playback_marker_text/TextType": ["time"],
+        "/root/layouts/*/slide/elements/*/data_links/*/PropertyType/playback_marker_text/TextType/time": ["format"],
+        "/root/layouts/*/slide/elements/*/data_links/*/PropertyType/playlist_item": ["playlistItemSource", "showArrangement"],
+        "/root/layouts/*/slide/elements/*/data_links/*/PropertyType/rss_feed": ["text_delimiter", "url"],
+        "/root/layouts/*/slide/elements/*/data_links/*/PropertyType/rss_feed/url": ["platform"],
+        "/root/layouts/*/slide/elements/*/data_links/*/PropertyType/rss_feed/url/RelativeFilePath": ["local"],
+        "/root/layouts/*/slide/elements/*/data_links/*/PropertyType/rss_feed/url/RelativeFilePath/local": ["path", "root"],
+        "/root/layouts/*/slide/elements/*/data_links/*/PropertyType/rss_feed/url/Storage": ["absolute_string"],
+        "/root/layouts/*/slide/elements/*/data_links/*/PropertyType/slide_count": ["slideCountSourceType"],
+        "/root/layouts/*/slide/elements/*/data_links/*/PropertyType/stage_message": ["flash_color", "should_flash"],
+        "/root/layouts/*/slide/elements/*/data_links/*/PropertyType/timer_text": ["color_triggers", "timer_format"],
+        "/root/layouts/*/slide/elements/*/data_links/*/PropertyType/timer_text/color_triggers/*": ["color", "time"],
+        "/root/layouts/*/slide/elements/*/data_links/*/PropertyType/video_countdown": ["color_triggers"],
+        "/root/layouts/*/slide/elements/*/data_links/*/PropertyType/visibility_link": ["conditions", "visibility_criterion"],
+        "/root/layouts/*/slide/elements/*/data_links/*/PropertyType/visibility_link/conditions/*/ConditionType": ["audio_countdown_visibility", "capture_session_visibility", "element_visibility", "timer_visibility", "video_countdown_visibility", "video_input_visibility"],
+        "/root/layouts/*/slide/elements/*/data_links/*/PropertyType/visibility_link/conditions/*/ConditionType/capture_session_visibility": ["visibility_criterion"],
+        "/root/layouts/*/slide/elements/*/data_links/*/PropertyType/visibility_link/conditions/*/ConditionType/element_visibility": ["other_element_name", "other_element_uuid"],
+        "/root/layouts/*/slide/elements/*/data_links/*/PropertyType/visibility_link/conditions/*/ConditionType/timer_visibility": ["timer_name", "timer_uuid", "visibility_criterion"],
+        "/root/layouts/*/slide/elements/*/data_links/*/PropertyType/visibility_link/conditions/*/ConditionType/video_countdown_visibility": ["visibility_criterion"],
+        "/root/layouts/*/slide/elements/*/element/fill": ["enable"]
+      }
+    },
+    "fixtures": ["signals.json", "signals-next.json"],
+    "section": "slide-data-links-and-visibility"
+  },
+  "slides-typography-and-delivery": {
+    "edited": {
+      "Presentation": {
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide": ["element_build_order_v2", "elements"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*": ["build_in"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element": ["bounds", "name", "path"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/text": ["rtf_data"]
+      }
+    },
+    "fixtures": ["design.json", "style.json"],
+    "section": "slides-typography-and-delivery"
+  },
+  "studio-orbit-mixed-editing-trial": {
+    "edited": {
+      "Groups": {
+        "/root": ["groups"],
+        "/root/groups/*": ["color", "name"],
+        "/root/groups/*/color": ["alpha", "blue", "green", "red"]
+      },
+      "LibraryData": {
+        "/root/rootLibrary/ChildType/libraryChildren": ["libraries"],
+        "/root/rootLibrary/ChildType/libraryChildren/libraries/*/ChildType": ["libraryChildren"],
+        "/root/rootLibrary/ChildType/libraryItems": ["items"],
+        "/root/rootLibrary/ChildType/libraryItems/items/*": ["url"],
+        "/root/rootLibrary/url": ["platform"],
+        "/root/rootLibrary/url/RelativeFilePath": ["local"],
+        "/root/rootLibrary/url/RelativeFilePath/local": ["path"]
+      },
+      "PlaylistLibrary": {
+        "/root/playlists/*/Kind": ["group", "item", "playlist"],
+        "/root/playlists/*/Kind/item": ["is_hidden"],
+        "/root/playlists/*/Kind/item/ItemType": ["header", "presentation"],
+        "/root/playlists/*/Kind/item/ItemType/header": ["color"],
+        "/root/playlists/*/Kind/item/ItemType/header/color": ["alpha"],
+        "/root/playlists/*/Kind/item/ItemType/planning_center": ["linked_data"],
+        "/root/playlists/*/Kind/item/ItemType/planning_center/linked_data": ["name"],
+        "/root/playlists/*/Kind/item/ItemType/presentation": ["arrangement", "arrangement_name", "content_destination", "document_path"],
+        "/root/playlists/*/Kind/item/ItemType/presentation/document_path": ["platform"],
+        "/root/playlists/*/Kind/item/ItemType/presentation/document_path/RelativeFilePath": ["local"],
+        "/root/playlists/*/Kind/item/ItemType/presentation/document_path/RelativeFilePath/local": ["path", "root"]
+      },
+      "PlaylistLibrary.client": {
+        "/root": ["node_states"]
+      },
+      "PlaylistTemplates": {
+        "/root/templates/*/playlist_items/*": ["name"],
+        "/root/templates/*/playlist_items/*/ItemType/placeholder": ["linked_data"],
+        "/root/templates/*/playlist_items/*/ItemType/presentation": ["arrangement", "arrangement_name", "document_path"],
+        "/root/templates/*/playlist_items/*/ItemType/presentation/document_path/RelativeFilePath/local": ["path"]
+      },
+      "Presentation": {
+        "/root": ["chord_chart", "name", "notes", "selected_arrangement"],
+        "/root/arrangements/*": ["name"],
+        "/root/ccli": ["author", "publisher"],
+        "/root/chord_chart/RelativeFilePath": ["local"],
+        "/root/chord_chart/RelativeFilePath/local": ["path", "root"],
+        "/root/cues/*/actions/*": ["label"],
+        "/root/cues/*/actions/*/ActionTypeData": ["presentation_document"],
+        "/root/cues/*/actions/*/ActionTypeData/media/element/TypeProperties": ["image"],
+        "/root/cues/*/actions/*/ActionTypeData/media/element/TypeProperties/audio/file": ["local_url"],
+        "/root/cues/*/actions/*/ActionTypeData/media/element/TypeProperties/image": ["drawing", "file"],
+        "/root/cues/*/actions/*/ActionTypeData/media/element/TypeProperties/image/drawing": ["natural_size"],
+        "/root/cues/*/actions/*/ActionTypeData/presentation_document": ["selected_arrangement"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation": ["chord_chart"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/notes": ["rtf_data"]
+      },
+      "TestPatterns.client": {
+        "/root": ["patterns"]
+      },
+      "Workspace": {
+        "/root/cloud_output_screens/*": ["screen_type", "size"]
+      },
+      "Workspace.client": {
+        "/root/digital_audio_setup": ["disable_main_output_device"],
+        "/root/pro_screens/*": ["name", "screen_type"],
+        "/root/pro_screens/*/Arrangement": ["arrangement_single"],
+        "/root/pro_screens/*/Arrangement/arrangement_single": ["screens"],
+        "/root/pro_screens/*/Arrangement/arrangement_single/screens/*": ["bounds", "name", "output_display"],
+        "/root/pro_screens/*/Arrangement/arrangement_single/screens/*/output_display": ["deviceName", "mode", "name", "type"],
+        "/root/pro_screens/*/Arrangement/arrangement_single/screens/*/output_display/mode": ["height", "name", "refresh_rate", "width"],
+        "/root/pro_screens/*/RenderingEnabledOptional": ["rendering_enabled"],
+        "/root/video_inputs/*": ["video_input_device"],
+        "/root/video_inputs/*/video_input_device": ["model_id", "name", "type", "unique_id"]
+      }
+    },
+    "fixtures": ["orbit.json", "charts.json", "clean-charts.json", "return-chart.json", "orbit-links.json", "orbit-settings.json", "orbit-remove.json"],
+    "retained": {
+      "Workspace.client": {
+        "/root/pro_screens/*": ["background_color"],
+        "/root/pro_screens/*/Arrangement/arrangement_single/screens/*": ["alpha_settings", "color", "subscreen_unit_rect"],
+        "/root/pro_screens/*/Arrangement/arrangement_single/screens/*/alpha_settings": ["mode"],
+        "/root/pro_screens/*/Arrangement/arrangement_single/screens/*/bounds": ["size"],
+        "/root/pro_screens/*/Arrangement/arrangement_single/screens/*/bounds/size": ["height", "width"],
+        "/root/pro_screens/*/Arrangement/arrangement_single/screens/*/output_display": ["hdr_max_nits_offset", "render_id"]
+      }
+    },
+    "section": "studio-orbit-mixed-editing-trial"
+  },
+  "template-application-linked-uses-and-reflow": {
+    "edited": {
+      "Messages": {
+        "/root/messages/*": ["template", "title"],
+        "/root/messages/*/template": ["name", "slide_name", "slide_uuid", "uuid"]
+      },
+      "Presentation": {
+        "/root/bible_reference/chapter_range": ["start"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*": ["childBuilds"]
+      },
+      "Theme": {
+        "/root": ["slides"],
+        "/root/slides/*": ["name"],
+        "/root/slides/*/base_slide/elements/*/element/text": ["rtf_data"]
+      },
+      "Workspace": {
+        "/root/audience_looks/*": ["name"],
+        "/root/audience_looks/*/screen_looks/*": ["announcements_enabled", "live_video_enabled", "messages_layer_enabled", "presentation_background_enabled", "presentation_foreground_enabled", "pro_screen_uuid", "props_layer_enabled", "template_document_file_path", "template_slide_uuid"],
+        "/root/cloud_video_inputs/*/thumbnail_path/RelativeFilePath": ["local"],
+        "/root/cloud_video_inputs/*/thumbnail_path/RelativeFilePath/local": ["path", "root"]
+      }
+    },
+    "fixtures": ["join.json", "link.json", "show.json"],
+    "section": "template-application-linked-uses-and-reflow"
+  },
+  "timeline-events-and-timecode": {
+    "edited": {
+      "Presentation": {
+        "/root": ["timeline"],
+        "/root/SlideShow": ["slide_show_duration"],
+        "/root/cues/*": ["name"],
+        "/root/cues/*/actions/*/ActionTypeData": ["media", "slide", "slide_destination"],
+        "/root/cues/*/actions/*/ActionTypeData/media": ["element"],
+        "/root/cues/*/actions/*/ActionTypeData/media/MediaType": ["audio"],
+        "/root/cues/*/actions/*/ActionTypeData/media/element": ["asset_id"],
+        "/root/cues/*/actions/*/ActionTypeData/media/element/TypeProperties": ["audio"],
+        "/root/cues/*/actions/*/ActionTypeData/media/element/TypeProperties/audio": ["source"],
+        "/root/cues/*/actions/*/ActionTypeData/media/element/TypeProperties/audio/source/SourceType": ["file"],
+        "/root/cues/*/actions/*/ActionTypeData/media/element/TypeProperties/audio/source/SourceType/file": ["url"],
+        "/root/cues/*/actions/*/ActionTypeData/media/element/TypeProperties/web_content/url": ["platform"],
+        "/root/cues/*/actions/*/ActionTypeData/media/element/TypeProperties/web_content/url/RelativeFilePath": ["local"],
+        "/root/cues/*/actions/*/ActionTypeData/media/element/TypeProperties/web_content/url/RelativeFilePath/local": ["path", "root"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide": ["presentation"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation": ["base_slide"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*": ["element"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element": ["text"],
+        "/root/cues/*/actions/*/ActionTypeData/slide_destination": ["slide_target"],
+        "/root/cues/*/actions/*/label": ["text"],
+        "/root/timeline": ["cues_v2", "duration", "loop", "timecode_enable", "timecode_offset"],
+        "/root/timeline/cues_v2/*": ["name", "trigger_time"],
+        "/root/timeline/cues_v2/*/trigger_info": ["action", "cue_id"]
+      }
+    },
+    "fixtures": ["timing.json", "reverse-time.json", "interval.json"],
+    "retained": {
+      "Presentation": {
+        "/root/cues/*/actions/*": ["duration"],
+        "/root/cues/*/actions/*/ActionTypeData/media/element": ["identity_schema_version", "metadata"],
+        "/root/cues/*/actions/*/ActionTypeData/media/element/TypeProperties/audio": ["audio", "transport"],
+        "/root/cues/*/actions/*/ActionTypeData/media/element/TypeProperties/audio/audio": ["audio_channels", "volume"],
+        "/root/cues/*/actions/*/ActionTypeData/media/element/TypeProperties/audio/transport": ["end_point", "out_point", "play_rate", "playback_behavior", "retrigger", "times_to_loop"],
+        "/root/cues/*/actions/*/ActionTypeData/media/element/TypeProperties/image/drawing/custom_image_bounds": ["origin", "size"],
+        "/root/cues/*/actions/*/ActionTypeData/media/element/metadata": ["artist", "color_format", "format", "manufacture_url"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/text": ["attributes"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/notes/attributes": ["ligature_style"]
+      }
+    },
+    "section": "timeline-events-and-timecode"
+  }
+}
