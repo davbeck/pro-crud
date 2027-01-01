@@ -368,3 +368,58 @@ The next CLI batch restored May 7, skipped May 2, detached May 9 as
 Studio Single, replaced the renamed macro's shortcut, set both a MIDI
 and a keyboard assignment on Studio Reset, removed the menu override
 and cleared G. The disabled schedule retained six active occurrences.
+
+## Second calendar and shortcut check
+
+Reopened after the CLI edits. The Calendar window still showed Calendar
+Enabled off, with Studio Meeting on April 30, May 7, 14, 16, 21 and
+Studio Single on May 9, all at 11 AM. The shortcut table showed C, R
+and P with the assigned modifiers, but no W next to Studio Clock Native.
+Editing it to Control-Option-Shift-W created a second entry with the
+same UUID and new name, leaving the previous name in the map.
+The reassigned-KeyMappings history contains both. The CLI now matches
+the complete identity, follows a definition rename in the same batch
+and migrates a unique stale mapping on explicit assignment. Removing
+a binding by UUID removes its old aliases too.
+
+After this keyboard edit the Studio Reset MIDI tuple had returned to
+zero. Values in the KeyMappings MIDI fields therefore cannot establish
+that a particular note triggers an action. The Devices MIDI Map is a
+separate setting.
+
+## Action controls
+
+On the first Studio Verse slide, used Add Action for Studio Preview,
+Studio Clear, Stage + Audience, Studio Standby → Trigger, Studio Clock
+Native, Stop Capture, Session Audio Native, Photo Bin, Studio Input,
+Studio Countdown, Studio Prompt, Studio MIDI Local → MIDI Note Off and
+Clear → Announcement. Used Hot Key to set U. The dialog accepted A–Z
+and stored code 21. The menu exposed edit and removal entries for the
+individual actions. No playback, capture or hardware action was run.
+The native-actions history continues verse-joined. The test manifest
+uses the native UUIDs so every stored field can be compared directly.
+
+The timer action used Reset and Start with a snapshot of the client
+countdown settings. The macro and prop included the parent collection's
+name and UUID. Playlist actions recorded both ID and name, left item
+selection empty and disabled retrigger. The video input was a media
+action with input layer 3, an audio selection and 16 channels. The earlier
+playlist live input retained layer 0 and an empty selection. These are
+distinct authoring contexts.
+
+The CLI authored the same 13 actions with fresh IDs on slide two,
+disabled the communication command and changed Stop Capture to a
+disabled Start Capture with a 1.25-second delay. Added a Look to the
+timeline at 36.5 seconds, set Y, renamed the macro to Studio Clock
+Continued and set a MIDI shortcut on Studio Reset. All three changed
+streams replayed unchanged. After reopen the grid displayed U and Y,
+matching video input labels and both sets of badges. The menu resolved
+the new macro name and exposed all action editors. Key Mappings showed
+Control-Option-Shift-W against Studio Clock Continued. Closing without
+further keyboard edits retained the MIDI tuple byte-for-byte.
+
+Changed the second slide's destination to Stage and set Go to Next
+Timer with Loop to Beginning. The timer field read 8.55 seconds and the
+badge displayed 8.6. The only changes between second-actions and
+continued-actions were the destination (2 to 1), time (0 to 8.55),
+completion action (1 to 3) and target (0 to 4).

@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "operations": [
+    {
+      "op": "add-action",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "kind": "audience-look",
+      "path": "/root/cues/@5835565E-8F02-5F53-9DAD-D7F684C64EE9/actions",
+      "action": "FCC9DBA0-A93A-4289-B681-5B95A2EA1DE1",
+      "target": "51BE9B25-AD9E-59DB-AAF3-57EC13FBD538"
+    },
+    {
+      "op": "add-action",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "kind": "clear-group",
+      "path": "/root/cues/@5835565E-8F02-5F53-9DAD-D7F684C64EE9/actions",
+      "action": "399ABA6D-3332-4E3E-937C-B7D8328F9A31",
+      "target": "D4C1CB09-FE34-5075-BB58-2A10EC776BEF"
+    },
+    {
+      "op": "add-action",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "kind": "slide-destination",
+      "path": "/root/cues/@5835565E-8F02-5F53-9DAD-D7F684C64EE9/actions",
+      "action": "00F8B20F-5ED3-4DFC-814E-CE194DF6C571",
+      "payload": {
+        "slide_target": 2
+      }
+    },
+    {
+      "op": "add-action",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "kind": "prop",
+      "path": "/root/cues/@5835565E-8F02-5F53-9DAD-D7F684C64EE9/actions",
+      "action": "4F0EE3DE-8831-46E6-9522-BB2DFD501789",
+      "target": "FCC9936E-DE62-54C9-95A4-13C0C6A332D4"
+    },
+    {
+      "op": "add-action",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "kind": "macro",
+      "path": "/root/cues/@5835565E-8F02-5F53-9DAD-D7F684C64EE9/actions",
+      "action": "281CF6E0-C623-46D1-8220-75CCC5A868A9",
+      "target": "166E4565-8335-524C-93FB-53FE7A8747C9"
+    },
+    {
+      "op": "add-action",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "kind": "capture",
+      "path": "/root/cues/@5835565E-8F02-5F53-9DAD-D7F684C64EE9/actions",
+      "action": "3F1DF982-8C08-4414-952B-73EFF3DB948A"
+    },
+    {
+      "op": "add-action",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "kind": "audio-playlist",
+      "path": "/root/cues/@5835565E-8F02-5F53-9DAD-D7F684C64EE9/actions",
+      "action": "0924C959-BA05-4102-8401-1775B61A552D",
+      "target": "55047B8C-843F-529B-96B2-B8061E1194B9"
+    },
+    {
+      "op": "add-action",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "kind": "media-playlist",
+      "path": "/root/cues/@5835565E-8F02-5F53-9DAD-D7F684C64EE9/actions",
+      "action": "80CC1269-DAD6-4462-B4D8-D4388BC5FDC2",
+      "target": "D65C1A94-D054-53E2-91FC-B6439DE04C9C"
+    },
+    {
+      "op": "add-media-action",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "role": "media",
+      "name": "",
+      "liveVideo": 0,
+      "occurrence": "33431381-91AD-4B3F-8107-8D84A37EF2FC",
+      "asset": "AD13410F-DE81-4412-8D99-D664C63EDACE",
+      "path": "/root/cues/@5835565E-8F02-5F53-9DAD-D7F684C64EE9/actions",
+      "action": "F742501F-4E6E-46D5-A1BC-418263D11CFB"
+    },
+    {
+      "op": "add-action",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "kind": "timer",
+      "path": "/root/cues/@5835565E-8F02-5F53-9DAD-D7F684C64EE9/actions",
+      "action": "66B88478-A579-418E-9920-57E34F5179EC",
+      "target": "134A0479-0A4B-5A42-86DE-126A1D578EA8"
+    },
+    {
+      "op": "add-action",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "kind": "message",
+      "path": "/root/cues/@5835565E-8F02-5F53-9DAD-D7F684C64EE9/actions",
+      "action": "1A4DB8AD-A94A-40C2-92D1-46F3F0433607",
+      "target": "9631CD07-1473-51A9-AC7A-13BE7EB8EF4E"
+    },
+    {
+      "op": "add-action",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "kind": "communication",
+      "path": "/root/cues/@5835565E-8F02-5F53-9DAD-D7F684C64EE9/actions",
+      "action": "DB299B6D-F526-4B64-A873-091BBA94D043",
+      "target": "34CF57A7-0042-55E7-9007-218BBE7E3098",
+      "payload": {
+        "midi_command": {
+          "state": 1,
+          "channel": 1,
+          "note": 0,
+          "intensity": 0
+        }
+      }
+    },
+    {
+      "op": "add-action",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "kind": "clear",
+      "path": "/root/cues/@5835565E-8F02-5F53-9DAD-D7F684C64EE9/actions",
+      "action": "C917C582-1BFB-442A-A677-E642A7D24974",
+      "payload": {
+        "content_destination": 1
+      }
+    },
+    {
+      "op": "set-hot-key",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "path": "/root/cues/@5835565E-8F02-5F53-9DAD-D7F684C64EE9",
+      "letter": "U"
+    }
+  ]
+}

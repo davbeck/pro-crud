@@ -253,6 +253,9 @@ private struct NativeEditArguments {
 				continue
 			}
 			switch (type, value) {
+			case let ("completionDestination", .string(s)) where NativeCompletionDestination(rawValue: s) != nil: break
+			case let ("completionTrigger", .string(s)) where NativeCompletionTrigger(rawValue: s) != nil: break
+			case let ("actionKind", .string(name)) where NativeActionKind(rawValue: name) != nil: break
 			case let ("delivery", .string(s)) where NativeDeliveryMode(rawValue: s) != nil: break
 			case let ("actions", .string(s)) where TemplateActionPolicy(rawValue: s) != nil: break
 			case let ("paths", .array(list)) where !list.isEmpty && list.allSatisfy { $0.string != nil }: break
@@ -517,6 +520,18 @@ private struct NativeEditArguments {
 			default: try .detach(event: id("newEvent"), includeFuture: flag("includeFuture"))
 			}
 			edit = try .automation(.occurrence(event: id("event"), seconds: seconds, timeZone: string("timeZone"), edit: change))
+		case .addAction, .replaceAction, .addTimelineAction:
+			let spec = try NativeActionSpec(kind: option("kind"), target: fields["target"]?.uuid, item: fields["item"]?.uuid, screen: fields["screen"]?.uuid, payload: fields["payload"] ?? .object([:]), name: fields["name"]?.string, label: fields["label"], enabled: fields["enabled"] == nil ? nil : flag("enabled"), delay: fields["delay"]?.double, duration: fields["duration"]?.double)
+			switch command {
+			case .addAction: edit = try .action(.add(path: string("path"), action: id("action"), spec: spec, after: anchor))
+			case .addTimelineAction: edit = try .action(.timeline(action: id("action"), at: number("time"), name: fields["timelineName"]?.string ?? "", spec: spec, after: anchor))
+			default: edit = try .action(.replace(path: string("path"), spec: spec))
+			}
+		case .setCueCompletion:
+			let destination: NativeCompletionDestination = try option("destination")
+			let trigger: NativeCompletionTrigger = try option("trigger")
+			guard (destination == .cue) == (fields["cue"] != nil), (trigger == .action) == (fields["action"] != nil), (trigger == .time) == (fields["time"] != nil) else { throw missing("trigger") }
+			edit = try .automation(.completion(path: string("path"), destination: destination, cue: fields["cue"]?.uuid, trigger: trigger, action: fields["action"]?.uuid, time: fields["time"]?.double))
 		case .setField, .insertEntry:
 			guard let value = fields["value"] else { throw missing("value") }
 			let path = try string("path")

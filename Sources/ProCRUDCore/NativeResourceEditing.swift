@@ -26,10 +26,29 @@ extension NativeWorkspaceDraft {
 			try relocateResource(path, to: to, deduplicate: deduplicate)
 		case let .addMediaAction(path, action, occurrence, role, name, source, asset, after):
 			let media = try materialize(source, asset: asset, playlist: identity.kind.hasPrefix("Playlist"))
-			let value = try media.action(action, occurrence: occurrence, role: role, name: name)
+			let value = try media.action(action, occurrence: occurrence, role: role, name: name, playlist: identity.kind.hasPrefix("Playlist"))
+			var liveLabel: String?
+			if case let .liveVideo(index) = source, role == .media, identity.kind == "Presentation",
+			   let workspace = current.streams.first(where: { $0.identity.kind == "Workspace" && $0.identity.scope == .shared })
+			{
+				let root = try workspace.decodedValue().object(at: "/").required("root", at: "/").object(at: "/root")
+				if let inputs = try root.optional("cloud_video_inputs")?.array(at: "/root/cloud_video_inputs"), inputs.indices.contains(index),
+				   case let .string(description) = try inputs[index].object(at: "/input")["user_description"], !description.isEmpty
+				{
+					liveLabel = "Input \(index + 1): " + description
+				}
+			}
 			try mutate(key) { document in
 				let editor = NativeObjectEditor(document: document, identity: identity)
-				try editor.insert(value, in: editor.resolve(path, as: "rv.data.Action"), after: after)
+				let list = try editor.resolve(path, as: "rv.data.Action")
+				if let liveLabel, list.owner == "rv.data.Cue", let actions = try list.value?.array(at: path) {
+					for entry in actions {
+						guard let id = entry.nativeID, case let .map(fields) = entry, fields["type"] == .integer(11), case let .map(label) = fields["label"], label.optional("text") == nil else { continue }
+						try editor.assign(.string(liveLabel), to: editor.resolve(path + "/@" + id.uuidString + "/label/text"))
+						break
+					}
+				}
+				try editor.insert(value, in: list, after: after)
 			}
 			assigned = ["asset": media.asset, "occurrence": occurrence, "action": action]
 			mediaOccurrences.insert(occurrence)

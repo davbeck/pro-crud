@@ -55,3 +55,19 @@ three PNGs are untouched exports at 1920×1080 with Avenir Next installed.
 | Studio Forms.proTheme, Studio Verse.pro | File → Export → Themes (Studio Forms alone) and Presentation after the native save |
 | join.json, verse-joined.loro | Joining three slots on the same history with the CLI |
 | link.json, show.json | CLI manifests for a Message and a copy of the disposable Look. Tests reconstruct the source screen, Look and empty Message list using their recorded IDs |
+
+## Playlist and automation controls
+
+The source is the disposable 22.2 copy described in
+[the trial notes](../../../../Internal/Research/Format/ProPresenter222Editing.md).
+All saved histories were captured with ProPresenter closed.
+
+| Files | Source |
+| --- | --- |
+| before-plays, plays, input and natives histories | The same library, audio, media and template trees before and after tree.json, clips.json and video-input.json, then native rename, duplicate and continuation trials. The two Messages histories record the previously linked Studio Prompt. |
+| Quiet Tone.m4a | Original short generated audio source for the disposable audio playlist |
+| controls-before and controls histories, controls.json | CLI batch across ten shared and client streams on the copy |
+| controls-native histories | Changed streams after editing devices, shortcuts, macros and repeating events in ProPresenter. shortcuts.json reproduces the assignments preceding the macro rename. split-calendar.json uses the new event UUIDs from the native trial. |
+| reassigned-KeyMappings.loro | Old and current macro names with one UUID following native reassignment |
+| native-actions.json and native-actions.loro | First Studio Verse cue after adding thirteen actions and hotkey U in ProPresenter. The test recreates the playlist and Look targets using their original UUIDs. |
+| second-actions.loro and continued-actions.loro | CLI second cue and timeline actions on that history, followed by native Stage destination and Go to Next Timer edits |

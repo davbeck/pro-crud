@@ -10,6 +10,9 @@ public struct NativeWorkspaceReferences: Encodable, Sendable {
 
 	public struct Definition: Encodable, Hashable, Sendable {
 		public let address: Address
+		public let kind: String
+		public let parent: Address?
+		public let category: String?
 		public let type: String
 		public let id: UUID
 		public let name: String?
@@ -27,6 +30,8 @@ public struct NativeWorkspaceReferences: Encodable, Sendable {
 		public let targetName: String?
 		public let targetPath: String?
 		public let targetType: String?
+		public let targetKind: String?
+		public let parentID: UUID?
 		public let resolution: Resolution
 		public let destinations: [Address]
 	}
@@ -73,6 +78,16 @@ public struct NativeWorkspaceReferences: Encodable, Sendable {
 				if let type = edge.type {
 					candidates.removeAll { $0.type != type }
 				}
+				if let kind = edge.kind {
+					candidates.removeAll { $0.kind != kind }
+				}
+				if let category = edge.category {
+					candidates.removeAll { $0.category != category }
+				}
+				if let parent = edge.parent {
+					let owners = Set((byID[parent] ?? []).map(\.address))
+					candidates.removeAll { candidate in candidate.parent.map(owners.contains) != true }
+				}
 				if let owner = edge.document {
 					candidates.removeAll { $0.address.stream.documentID != owner }
 				}
@@ -85,7 +100,7 @@ public struct NativeWorkspaceReferences: Encodable, Sendable {
 				}
 				let resolution: Link.Resolution = edge.role ?? (candidates.count == 1 ? .resolved : candidates.isEmpty ? .unresolved : .ambiguous)
 				return Link(source: edge.source, relation: edge.relation, targetID: edge.id, targetName: edge.name, targetPath: edge.path,
-				            targetType: edge.type, resolution: resolution, destinations: candidates.map(\.address))
+				            targetType: edge.type, targetKind: edge.kind, parentID: edge.parent, resolution: resolution, destinations: candidates.map(\.address))
 			}
 		}
 	}
@@ -100,6 +115,9 @@ private struct NativeReferenceSlice {
 		var name: String?
 		var path: String?
 		var type: String?
+		var kind: String?
+		var category: String?
+		var parent: UUID?
 		var document: UUID?
 		var catalogPath: String?
 		var role: Index.Link.Resolution?
@@ -109,12 +127,14 @@ private struct NativeReferenceSlice {
 	var definitions: [Index.Definition] = []
 	var edges: [Edge] = []
 	var gaps: [Index.Gap] = []
+	private var playlistTargets: [String: (kind: String, parent: UUID?)] = [:]
+	private var tokenOwners: [String: UUID] = [:]
 
 	init(_ stream: NativeWorkspaceStream) throws {
 		try Task.checkCancellation()
 		identity = stream.identity
 		if let path = identity.corePath {
-			definitions.append(.init(address: address("/root"), type: identity.kind, id: identity.documentID,
+			definitions.append(.init(address: address("/root"), kind: identity.kind, parent: nil, category: nil, type: identity.kind, id: identity.documentID,
 			                         name: identity.kind == "Theme" ? String(path.dropLast("/Theme".count)) : path.split(separator: "/").last.map(String.init), corePath: path))
 		}
 		do {
@@ -154,6 +174,17 @@ private struct NativeReferenceSlice {
 
 	private mutating func record(_ object: [String: NativeWorkspaceValue], node: NativeNode, type: String, pairedPaths: inout [String: String]) throws {
 		let path = node.path
+		if type == "Action", case let .integer(code) = object["type"],
+		   let kind = NativeActionKind.allCases.first(where: { $0.code == code }), kind.member == "playlist_item", let target = kind.target,
+		   case let .map(data) = object["ActionTypeData"], case let .map(payload) = data["playlist_item"]
+		{
+			playlistTargets[path + "/ActionTypeData/playlist_item"] = try (target.kind, payload.optional("playlist_uuid")?.uuid(at: path))
+		}
+		if type == "Action.MessageType", case let .map(identifier) = object["message_identificaton"], let message = try identifier.optional("parameter_uuid")?.uuid(at: path) {
+			tokenOwners[path + "/content"] = message
+		} else if type == "LocalMessage", let message = node.id {
+			tokenOwners[path + "/token_values"] = message
+		}
 		if type == "URL", let value = node.value {
 			guard let (root, raw) = value.localResource else {
 				if case let .map(storage) = object["Storage"], case let .string(tag) = storage["__tag"], case let .string(raw) = storage[tag] {
@@ -178,15 +209,23 @@ private struct NativeReferenceSlice {
 			let id = try object.optional("parameter_uuid")?.uuid(at: path)
 			let name = try object.optional("parameter_name")?.text(at: path)
 			if id != nil || name?.isEmpty == false {
-				edges.append(.init(source: address(path), relation: "collection", id: id, name: name, type: Self.collectionType(path)))
+				let parent = try object.optional("parent_collection")?.object(at: path).optional("parameter_uuid")?.uuid(at: path)
+				let prop = path.hasSuffix("/prop/identification") || path.hasSuffix("/prop_identifier")
+				edges.append(.init(source: address(path), relation: "collection", id: id, name: name, type: Self.collectionType(path), kind: prop ? "Props" : nil, parent: parent))
 			}
 		}
 		for (id, name, target) in Self.namedPairs[type] ?? [] where object.optional(id) == nil {
 			if case let .string(value) = object[name], !value.isEmpty {
-				edges.append(.init(source: address(path + "/" + name), relation: name, name: value, type: target, catalogPath: pairedPaths[path]))
+				var link = Edge(source: address(path + "/" + name), relation: name, name: value, type: target, catalogPath: pairedPaths[path])
+				if let playlist = playlistTargets[path] {
+					link.kind = playlist.kind
+					link.category = id == "playlist_uuid" ? "playlist" : "item"
+					link.parent = id == "item_uuid" ? playlist.parent : nil
+				}
+				edges.append(link)
 			}
 		}
-		guard let id = node.id, object["uuid"] != nil || object["id"] != nil, type != "Presentation" else { return }
+		guard let id = node.id, object["uuid"] != nil || object["id"] != nil || type == "ProMask", type != "Presentation" else { return }
 		if type == "Presentation.CueGroupPlacementNode" {
 			if case let .map(kind) = object["Kind"], kind["__tag"] == .string("cue") {
 				edges.append(.init(source: address(path + "/uuid"), relation: "placement", id: id, type: "Cue", document: identity.documentID))
@@ -197,7 +236,12 @@ private struct NativeReferenceSlice {
 			edges.append(.init(source: address(path), relation: type, id: id, type: target,
 			                   role: type == "PlaylistNodeLocal" || type == "PlaylistLocal" ? .clientState : nil))
 		} else if type != "Effect" {
-			definitions.append(.init(address: address(path), type: type, id: id, name: node.name, corePath: nil))
+			var parent = node.parent
+			if ["Cue", "MacrosDocument.Macro", "Message.Token"].contains(type), let list = parent, let slash = list.lastIndex(of: "/") {
+				parent = String(list[..<slash])
+			}
+			let category = try object.optional("Kind")?.object(at: path).optional("__tag")?.text(at: path)
+			definitions.append(.init(address: address(path), kind: identity.kind, parent: parent.map(address), category: category, type: type, id: id, name: node.name, corePath: nil))
 		}
 	}
 
@@ -207,6 +251,14 @@ private struct NativeReferenceSlice {
 		var edge = Edge(source: address(node.path), relation: key, id: id, type: Self.referenceTypes[key])
 		if node.owner == "rv.data.Presentation" || node.owner == "rv.data.Presentation.Arrangement" || Self.localKeys.contains(key) {
 			edge.document = identity.documentID
+		}
+		if let playlist = playlistTargets[parent] {
+			edge.kind = playlist.kind
+			edge.category = key == "playlist_uuid" ? "playlist" : "item"
+			edge.parent = key == "item_uuid" ? playlist.parent : nil
+		}
+		if key == "token_id", let slash = parent.lastIndex(of: "/") {
+			edge.parent = tokenOwners[String(parent[..<slash])]
 		}
 		if key == "asset_id" {
 			edge.role = .resource
@@ -227,6 +279,7 @@ private struct NativeReferenceSlice {
 	}
 
 	private static let mirrors = [
+		"ProPresenterScreen": "CloudProPresenterScreen", "VideoInput": "CloudVideoInput", "AudioInput": "CloudAudioInput",
 		"PlaylistNodeLocal": "PlaylistNode", "PlaylistLocal": "PlaylistNode", "LocalTimer": "Timer", "LocalMessage": "Message",
 		"CommunicationDeviceLocal": "CommunicationDeviceCloud", "Recording.LocalPreset": "Recording.Preset", "Recording.LocalStream": "Recording.Stream",
 		"TemplateIdentification": "Theme", "Action.LayerIdentification": "Layer", "EdgeBlend.Screen": "Screen",
@@ -238,7 +291,7 @@ private struct NativeReferenceSlice {
 	]
 	private static let localKeys: Set<String> = ["cue_id", "elementUUID", "element_build_order_v2", "other_element_uuid", "completion_target_uuid", "completion_action_uuid", "group_identifiers_v2"]
 	private static let referenceTypes = [
-		"pro_screen_uuid": "CloudProPresenterScreen", "screen_id": "CloudProPresenterScreen", "specific_screen": "CloudProPresenterScreen",
+		"completion_target_uuid": "Cue", "completion_action_uuid": "Action", "mask_uuid": "ProMask", "pro_screen_uuid": "CloudProPresenterScreen", "screen_id": "CloudProPresenterScreen", "specific_screen": "CloudProPresenterScreen",
 		"timer_uuid": "Timer", "macro_id": "MacrosDocument.Macro", "prop_cue_uuid": "Cue", "token_id": "Message.Token",
 		"playlist_uuid": "PlaylistNode", "playlist_item_uuid": "PlaylistNode", "item_uuid": "PlaylistNode",
 		"selected_arrangement": "Presentation.Arrangement", "arrangement": "Presentation.Arrangement",
@@ -251,7 +304,8 @@ private struct NativeReferenceSlice {
 
 	private static func collectionType(_ path: String) -> String? {
 		for (suffix, type) in [
-			("/timer_identification", "Timer"), ("/timer_identifier", "Timer"), ("/macro/identification", "MacrosDocument.Macro"),
+			("/prop/identification/parent_collection", "PropDocument.PropCollection"), ("/macro/identification/parent_collection", "MacrosDocument.MacroCollection"),
+			("/mask/identification", "ProMask"), ("/screen", "CloudProPresenterScreen"), ("/timer_identification", "Timer"), ("/timer_identifier", "Timer"), ("/macro/identification", "MacrosDocument.Macro"),
 			("/macro_identifier", "MacrosDocument.Macro"), ("/prop/identification", "Cue"), ("/prop_identifier", "Cue"),
 			("/clear_group/identification", "ClearGroupsDocument.ClearGroup"), ("/clear_group_identifier", "ClearGroupsDocument.ClearGroup"),
 			("/presentation_document/identification", "Presentation"), ("/layout", "Stage.Layout"), ("/audience_look/identification", "ProAudienceLook"),
@@ -320,6 +374,8 @@ extension NativeWorkspaceReferences {
 		let path: String?
 		let name: String?
 		let type: String?
+		let kind: String?
+		let parentID: UUID?
 
 		init(_ link: Link) {
 			stream = link.source.stream
@@ -328,6 +384,8 @@ extension NativeWorkspaceReferences {
 			path = link.targetPath
 			name = id == nil ? link.targetName : nil
 			type = link.targetType
+			kind = link.targetKind
+			parentID = link.parentID
 		}
 	}
 

@@ -128,13 +128,7 @@ struct NativeValueBuilder {
 	static func validateAction(_ fields: [String: Value], at path: String) throws {
 		let type = try fields.required("type", at: path).int(at: path)
 		let selection = try fields.required("ActionTypeData", at: path).tagged(at: path)
-		let types: [String: [Int]] = [
-			"stage": [1], "media": [2, 12, 13], "timer": [3], "communication": [4], "clear": [5],
-			"prop": [6], "mask": [7], "message": [8], "multi_screen": [10], "slide": [11, 15],
-			"presentation_document": [14], "external_presentation": [17], "audience_look": [18], "audio_input": [19],
-			"playlist_item": [20, 21, 26], "slide_destination": [22], "macro": [23], "clear_group": [24], "capture": [25],
-		]
-		guard types[selection.tag]?.contains(type) == true else {
+		guard NativeActionKind.allCases.contains(where: { $0.code == type && $0.member == selection.tag }) else {
 			throw NativeSemanticError.invalidValue(path: path, expected: "matching action type and \(selection.tag) payload")
 		}
 		if selection.tag == "slide" {

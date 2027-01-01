@@ -1,8 +1,8 @@
 import Foundation
 
 /// The shortcut editor indexes menu commands by their localization key.
-/// Other stored shortcut categories use an object UUID and a fallback name.
-/// ProPresenter keeps the original key when that object is renamed.
+/// Other shortcuts use both UUID and display name. After a native
+/// rename, an earlier entry can survive alongside the active one.
 public enum NativeShortcutTarget: Codable, Hashable, Sendable {
 	case menu(String)
 	case macro(UUID)
@@ -71,10 +71,15 @@ public enum NativeShortcutTarget: Codable, Hashable, Sendable {
 	}
 }
 
-struct NativeKeyMappingProjection {
+struct NativeKeyMappingProjection: Hashable {
 	typealias Value = NativeWorkspaceValue
 	let target: NativeShortcutTarget
 	let name: String
+
+	init(target: NativeShortcutTarget, name: String) {
+		self.target = target
+		self.name = name
+	}
 
 	init(_ value: Value, path: String) throws {
 		let entry = try value.object(at: path)
@@ -108,14 +113,14 @@ struct NativeKeyMappingProjection {
 		return try String(decoding: encoder.encode(identity), as: UTF8.self)
 	}
 
-	static func indexed(_ entries: [String: Value], path: String) throws -> [NativeShortcutTarget: String] {
-		var index: [NativeShortcutTarget: String] = [:]
+	static func indexed(_ entries: [String: Value], path: String) throws -> [Self: String] {
+		var index: [Self: String] = [:]
 		for key in entries.keys.sorted() {
 			let selected = try Self(entries.required(key, at: path), path: path + "/" + key)
 			guard let actual = try? JSONDecoder().decode([String: String].self, from: Data(key.utf8)), actual == selected.identity else {
 				throw NativeSemanticError.invalidValue(path: path + "/" + key, expected: "shortcut map key matching its TargetIdentifier")
 			}
-			guard index.updateValue(key, forKey: selected.target) == nil else { throw NativeSemanticError.duplicateIdentity(path: path, identity: key) }
+			guard index.updateValue(key, forKey: selected) == nil else { throw NativeSemanticError.duplicateIdentity(path: path, identity: key) }
 		}
 		return index
 	}

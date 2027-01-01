@@ -194,9 +194,10 @@ struct NativeMediaAuthoring {
 		])
 	}
 
-	func action(_ id: UUID, occurrence: UUID, role: NativeMediaRole, name: String) throws -> Value {
+	func action(_ id: UUID, occurrence: UUID, role: NativeMediaRole, name: String, playlist: Bool = false) throws -> Value {
 		let subtype: Value
-		if role == .media, properties["source"]?.sourceType == .string("file") {
+		let input = !playlist && role == .media && kind == "live_video"
+		if input || role == .media && properties["source"]?.sourceType == .string("file") {
 			subtype = Factory.union("audio", .map(["audio_type": .integer(0)]))
 		} else if kind == "audio" || properties["source"]?.sourceType == .string("hls") {
 			subtype = Factory.union("audio", .map(["audio_type": .integer(0), "playback_behavior": .integer(0), "loop_time": .number(0), "times_to_loop": .integer(1)]))
@@ -204,12 +205,22 @@ struct NativeMediaAuthoring {
 			subtype = .map(["__tag": .null])
 		}
 		let duration = try properties["transport"]?.object(at: "/transport")["end_point"] ?? .number(0)
-		let body: Value = try .map([
-			"element": value(occurrence: occurrence), "markers": .list([]), "MediaType": subtype,
-			"layer_type": .integer(role == .foreground ? 1 : 0),
+		var element = try value(occurrence: occurrence)
+		if input {
+			var fields = try element.object(at: "/element")
+			fields["uuid"] = Factory.id(occurrence)
+			fields["asset_id"] = Factory.id(asset)
+			var meta = try metadata.object(at: "/metadata")
+			meta["manufacture_url"] = meta.optional("manufacture_url") ?? Factory.url()
+			fields["metadata"] = .map(meta)
+			element = .map(fields)
+		}
+		let body: Value = .map([
+			"element": element, "markers": .list([]), "MediaType": subtype,
+			"layer_type": .integer(input ? 3 : role == .foreground ? 1 : 0),
 		])
 		return .map(["uuid": Factory.id(id), "type": .integer(role.actionType), "isEnabled": .boolean(true), "name": .string(name),
-		             "label": .map(["text": .string(name), "color": .null]), "delay_time": .number(0), "duration": role == .media ? duration : .number(0),
+		             "label": .map(["text": name.isEmpty ? .null : .string(name), "color": .null]), "delay_time": .number(0), "duration": role == .media ? duration : .number(0),
 		             "ActionTypeData": Factory.union("media", body)])
 	}
 }

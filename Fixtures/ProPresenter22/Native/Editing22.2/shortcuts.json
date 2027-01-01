@@ -43,13 +43,6 @@
     },
     {
       "op": "set-field",
-      "stream": "DEEDC043-67CD-5656-88C2-0060B6789D2A",
-      "scope": "shared",
-      "path": "/root/macro_collections/@32A493ED-E455-58BF-BB4C-80EFB872C528/macros/@166E4565-8335-524C-93FB-53FE7A8747C9/name",
-      "value": "Studio Clock Native"
-    },
-    {
-      "op": "set-field",
       "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
       "scope": "shared",
       "path": "/root/devices/@34CF57A7-0042-55E7-9007-218BBE7E3098/name",

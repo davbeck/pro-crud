@@ -61,12 +61,13 @@ struct NativeWorkspaceDraft {
 		remapped.removeAll()
 		resourcesReused.removeAll()
 		resourceChanges.removeAll()
-		let before = current.streams.first { $0.identity.key == operation.key && $0.identity.kind == "Theme" }
+		let before = current.streams.first { $0.identity.key == operation.key }
 		switch operation.edit {
 		case let .reflow(edit): try reflow(edit, key: operation.key)
 		case let .design(edit): try design(edit, key: operation.key)
 		case let .playlistContent(edit): try playlistContent(edit, key: operation.key)
 		case let .automation(edit): try automation(edit, key: operation.key)
+		case let .action(edit): try action(edit, key: operation.key)
 		case let .slide(edit):
 			let source = try stream(operation.key)
 			let context = current
@@ -99,7 +100,11 @@ struct NativeWorkspaceDraft {
 			try mutate(operation.key) { doc in try NativeLocalPatch.apply(operation.edit, to: doc, identity: source.identity, context: context) }
 		}
 		if let before, let after = current.streams.first(where: { $0.identity.key == operation.key }) {
-			try refreshTemplateLinks(from: before, to: after)
+			if before.identity.kind == "Theme" {
+				try refreshTemplateLinks(from: before, to: after)
+			} else if case let .field(.set(path, .string(name))) = operation.edit, path.hasSuffix("/name"), before.versionVector != after.versionVector {
+				try refreshShortcut(from: before, path: path, name: name)
+			}
 		}
 	}
 

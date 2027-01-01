@@ -197,8 +197,8 @@ struct NativeBatchPreparation {
 		if !collectIssues, !issues.isEmpty {
 			throw NativeEditFailure(issues: issues)
 		}
-		let themes = Set(snapshot.streams.filter { $0.identity.kind == "Theme" }.map(\.identity.key))
-		if batch.operations.contains(where: { $0.edit.needsOrderedDraft || themes.contains($0.key) }) {
+		let linked = Set(snapshot.streams.filter { ["Theme", "Macros", "Props", "ClearGroups"].contains($0.identity.kind) }.map(\.identity.key))
+		if batch.operations.contains(where: { $0.edit.needsOrderedDraft || linked.contains($0.key) }) {
 			try prepareOrdered(batch: batch, snapshot: snapshot, collectIssues: collectIssues, cloud: cloud, reportChanges: reportChanges)
 			return
 		}

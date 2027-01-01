@@ -81,6 +81,10 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 	case restoreOccurrence = "restore-occurrence"
 	case endRecurrence = "end-recurrence"
 	case detachOccurrence = "detach-occurrence"
+	case addAction = "add-action"
+	case replaceAction = "replace-action"
+	case addTimelineAction = "add-timeline-action"
+	case setCueCompletion = "set-cue-completion"
 	case setField = "set-field"
 	case resetField = "reset-field"
 	case insertEntry = "insert-entry"
@@ -255,6 +259,27 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 				fields["newEvent"] = "uuid"; fields["includeFuture"] = "boolean"
 			}
 			return operation(["Calendar"], fields, "Select a recurring event occurrence by Unix seconds and time zone from workspace schedule. Detach to edit just this occurrence or this and future ones using newEvent. End stops the series before this occurrence.")
+		case .addAction, .replaceAction, .addTimelineAction:
+			let owners = ["Presentation", "Theme", "Macros", "Calendar", "Props", "PlaylistTemplates"] + playlists
+			var required = ["kind": "actionKind"]
+			if self != .replaceAction {
+				required["action"] = "uuid"
+			}
+			if self == .addTimelineAction {
+				required["time"] = "seconds"
+			} else {
+				required["path"] = "string"
+			}
+			var extra = ["target": "uuid", "screen": "uuid", "item": "uuid", "name": "string", "label": "value", "payload": "value", "enabled": "boolean", "delay": "seconds", "duration": "seconds"]
+			if self != .replaceAction {
+				extra["afterPath"] = "string"
+			}
+			if self == .addTimelineAction {
+				extra["timelineName"] = "string"
+			}
+			return operation(self == .addTimelineAction ? presentation : owners, required, optional: extra, "Use workspace actions for kind and payload. Target a definition by UUID, a playlist and optional item, or a stage layout and screen. Add to an actions list or replace one action in place. Use add-media-action for media.")
+		case .setCueCompletion:
+			return operation(["Presentation", "Props", "PlaylistTemplates"] + playlists, ["path": "string", "destination": "completionDestination", "trigger": "completionTrigger"], optional: ["cue": "uuid", "action": "uuid", "time": "seconds"], "Set a cue's completion rule. Use next, first, random, cue with a cue UUID or none. Trigger on first, last, action with an action UUID or time with nonnegative seconds.")
 		case .setField: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], scopes: both, "Set one editable property using its native type.")
 		case .resetField: return operation(NativeRoot.kinds, ["path": "string"], scopes: both, "Clear an optional property or selected union member.")
 		case .insertEntry: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], optional: anchor, scopes: both, "Insert into a collection. Supply a fresh identity when required. Omit afterPath for first position.")

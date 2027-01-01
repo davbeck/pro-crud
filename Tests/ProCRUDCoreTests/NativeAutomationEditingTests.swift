@@ -104,11 +104,22 @@ struct NativeAutomationEditingTests {
 		let keys = try shortcuts(result)
 		#expect(keys.count == 4)
 		let clock = try #require(keys.first(where: { $0.macroIdentifier.parameterUuid.string == macro.uuidString }))
-		#expect(clock.macroIdentifier.parameterName == "Studio Clock")
+		#expect(clock.macroIdentifier.parameterName == "Studio Clock Native")
 		#expect(clock.keyboard.keyEquivalent == "w")
 		#expect(clock.midi.velocity == 65 && clock.midi.pitch == 43)
 		#expect(try NativeLocalWorkspaceWriter.prepare(edits, in: result).isEmpty)
 		let remove = Operation(documentID: stream, edit: .automation(.removeShortcut(.macro(macro))))
+		let aliasBindings = try Fixture.control("KeyMappings", "reassigned")
+		let aliases = try Fixture.snapshot([aliasBindings, definitions, Fixture.control("ClearGroups"), Fixture.control("Props")])
+		#expect(try shortcuts(aliases).filter { $0.macroIdentifier.parameterUuid.string == macro.uuidString }.count == 2)
+		#expect(try NativeLocalWorkspaceWriter.prepare([mapping(key, nil)], in: aliases).isEmpty)
+		let cleaned = try NativeLocalWorkspaceWriter.prepare([remove], in: aliases).reduce(aliases) { $0.replacing($1) }
+		#expect(try shortcuts(cleaned).filter { $0.macroIdentifier.parameterUuid.string == macro.uuidString }.isEmpty)
+		let rename = Operation(documentID: definitions.identity.documentID, edit: .field(.set(path: "/root/macro_collections/@32A493ED-E455-58BF-BB4C-80EFB872C528/macros/@\(macro)/name", value: .string("Studio Clock Continued"))))
+		let renamed = try NativeLocalWorkspaceWriter.prepare([rename], in: result).reduce(result) { $0.replacing($1) }
+		let continued = try #require(try shortcuts(renamed).first(where: { $0.macroIdentifier.parameterUuid.string == macro.uuidString }))
+		#expect(continued.macroIdentifier.parameterName == "Studio Clock Continued")
+		#expect(continued.keyboard == clock.keyboard && continued.midi == clock.midi)
 		let removed = try NativeLocalWorkspaceWriter.prepare([remove], in: result).reduce(result) { $0.replacing($1) }
 		#expect(try shortcuts(removed).count == 3)
 		#expect(try NativeLocalWorkspaceWriter.prepare([remove], in: removed).isEmpty)
