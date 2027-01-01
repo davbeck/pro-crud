@@ -122,34 +122,48 @@ public struct NativeCloudSyncStatus: Encodable, Sendable {
 	public let workspaceID: UUID
 	public let documentID: UUID
 	public let operationID: UUID
+	public let operationKind: String
 	public let cloudSync: Status
 
 	public static func read(operationID: UUID, in root: URL) throws -> Self {
 		let (workspaceID, database) = try NativeWorkspaceSnapshot.openStore(at: root)
 		let hex = operationID.uuidString.replacingOccurrences(of: "-", with: "")
 		let rows = try database.query("""
-		SELECT s.document_id, s.scope, s.kind, s.core_path, s.availability, s.snapshot,
+		SELECT r.document_id, r.scope, s.kind, s.core_path, s.availability, s.snapshot,
 		       s.version_vector, s.sha256, s.byte_count, s.updated_at_ms,
 		       CASE WHEN s.last_shared_version_vector_absence_reason IS NULL THEN s.last_shared_version_vector END,
-		       s.location_type, r.durable_version_vector
-		FROM workspace_operation_receipts r JOIN workspace_streams s USING (document_id, scope)
-		WHERE r.operation_id=X'\(hex)' AND r.operation_kind IN ('patch','publish-ready-document') AND r.scope=0 AND r.disposition=0
-		""") { row in
-			try (NativeWorkspaceSnapshot.readStream(row), WorkspaceDatabase.data(row, 12))
+		       s.location_type, r.durable_version_vector, r.operation_kind
+		FROM workspace_operation_receipts r LEFT JOIN workspace_streams s USING (document_id, scope)
+		WHERE r.operation_id=X'\(hex)' AND r.operation_kind IN ('patch','publish-ready-document','move-document','remove-document')
+		      AND r.scope=0 AND r.disposition=0
+		""") { row -> Self in
+			guard let id = WorkspaceDatabase.data(row, 0), id.count == 16, let kind = WorkspaceDatabase.text(row, 13),
+			      let bytes = WorkspaceDatabase.data(row, 12)
+			else {
+				throw NativeWorkspaceError.invalidStream("Invalid shared edit receipt for operation \(operationID).")
+			}
+			let documentID = UUID(uuid: id.withUnsafeBytes { $0.loadUnaligned(as: uuid_t.self) })
+			var status = Status.unverified
+			// A path-only move can leave the vector unchanged. A removal
+			// deletes the stream entirely. Neither can be confirmed by
+			// the document history, even if the ID is later restored.
+			if kind == "patch" || kind == "publish-ready-document", WorkspaceDatabase.text(row, 2) != nil {
+				status = try historyStatus(NativeWorkspaceSnapshot.readStream(row), vector: bytes)
+			}
+			return .init(workspaceID: workspaceID, documentID: documentID, operationID: operationID, operationKind: kind, cloudSync: status)
 		}
-		guard let (stream, bytes) = rows.first, let bytes else {
-			throw NativeWorkspaceError.invalidStream("No shared patch receipt and document for operation \(operationID) in this workspace.")
+		guard let result = rows.first else {
+			throw NativeWorkspaceError.invalidStream("No shared edit receipt for operation \(operationID) in this workspace.")
 		}
+		return result
+	}
+
+	private static func historyStatus(_ stream: NativeWorkspaceStream, vector: Data) throws -> Status {
+		guard stream.identity.availability == .available else { return .unverified }
 		let current = try stream.verifiedDocument().oplogVv()
-		let edit = try VersionVector.decode(bytes: bytes)
-		let status: Status
-		if let shared = stream.lastSharedVersionVector, let confirmed = try? VersionVector.decode(bytes: shared),
-		   current.includesVv(other: confirmed), current.includesVv(other: edit)
-		{
-			status = confirmed.includesVv(other: edit) ? .confirmed : .pending
-		} else {
-			status = .unverified
-		}
-		return Self(workspaceID: workspaceID, documentID: stream.identity.documentID, operationID: operationID, cloudSync: status)
+		let edit = try VersionVector.decode(bytes: vector)
+		guard let shared = stream.lastSharedVersionVector, let confirmed = try? VersionVector.decode(bytes: shared),
+		      current.includesVv(other: confirmed), current.includesVv(other: edit) else { return .unverified }
+		return confirmed.includesVv(other: edit) ? .confirmed : .pending
 	}
 }
