@@ -30,6 +30,7 @@ public struct NativeActionSpec: Codable, Equatable, Sendable {
 }
 
 public enum NativeActionEdit: Codable, Equatable, Sendable {
+	case copy(path: String, source: UUID, sourcePath: String, actions: [UUID]?, namespace: UUID, bindings: [String: UUID], after: String?)
 	case add(path: String, action: UUID, spec: NativeActionSpec, after: String?)
 	case replace(path: String, spec: NativeActionSpec)
 	case notes(path: String, content: NativeSlideNotesContent)
@@ -43,6 +44,9 @@ extension NativeWorkspaceDraft {
 		let author = try NativeActionAuthor(snapshot: current)
 		let id: UUID
 		switch edit {
+		case let .copy(path, source, sourcePath, selection, namespace, bindings, after):
+			try copyActions(from: source, sourcePath: sourcePath, actions: selection, to: key, path: path, namespace: namespace, bindings: bindings, after: after)
+			return
 		case let .add(path, action, spec, after):
 			id = action
 			let value = try author.make(id, spec: spec)
@@ -289,5 +293,46 @@ extension NativeActionAuthor {
 			guard try selection.value.object(at: path).required("base_slide", at: path).nativeID != nil else { throw NativeSemanticError.invalidValue(path: path, expected: "identified base slide") }
 		default: break
 		}
+	}
+}
+
+extension NativeWorkspaceDraft {
+	/// Resolve a selection before changing its owner. Collecting every child
+	/// first preserves references between copied actions, including media
+	/// markers, even when the selection comes from the destination list.
+	mutating func copyActions(from source: UUID, sourcePath: String, actions: [UUID]?, to key: NativeStreamKey, path: String, namespace: UUID, bindings: [String: UUID], after: String?) throws {
+		let origin = try stream(.init(documentID: source, scope: .shared))
+		let reader = try NativeObjectEditor(document: origin.verifiedDocument(), identity: origin.identity)
+		let list = try reader.entry(sourcePath, operation: .copyActions)
+		let rows = try list.value?.array(at: sourcePath) ?? []
+		var byID: [UUID: NativeWorkspaceValue] = [:]
+		var order: [UUID] = []
+		for row in rows {
+			guard let id = row.nativeID else { throw NativeSemanticError.invalidValue(path: sourcePath, expected: "identified actions") }
+			guard byID.updateValue(row, forKey: id) == nil else { throw NativeSemanticError.duplicateIdentity(path: sourcePath, identity: id.uuidString) }
+			order.append(id)
+		}
+		let requested = actions ?? order
+		guard !requested.isEmpty, Set(requested).count == requested.count else {
+			throw NativeSemanticError.invalidValue(path: sourcePath, expected: "one or more distinct action IDs")
+		}
+		let selected = try requested.map { id in
+			guard let value = byID[id] else { throw NativeSemanticError.missingReference(path: sourcePath, identity: id.uuidString) }
+			return value
+		}
+		var copy = try NativeIdentityCopy(namespace: namespace)
+		for action in selected {
+			try copy.collect(action, type: "rv.data.Action")
+		}
+		try copy.bind(bindings)
+		let output = try selected.map { try copy.remap($0, type: "rv.data.Action") }
+		let destination = try stream(key).identity
+		try mutate(key) { document in
+			let writer = NativeObjectEditor(document: document, identity: destination)
+			let target = try writer.entry(path, operation: .copyActions)
+			try writer.insertEntries(output, in: target, after: after)
+		}
+		remapped = copy.identities
+		mediaOccurrences.formUnion(copy.occurrences.compactMap { copy.identities[$0] })
 	}
 }

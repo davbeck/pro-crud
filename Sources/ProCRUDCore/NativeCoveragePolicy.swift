@@ -193,6 +193,7 @@ extension NativeEditCommand {
 		// These workflows have local controls or continued native editing
 		// trials. Keep entries without an observed control at implemented.
 		switch self {
+		case .copyActions: return evidence.section
 		case .setTextMedia: return evidence.section
 		case .setElementProperties, .arrangeElements: return evidence.section
 		case .resizePresentation, .setPresentationBackground, .setPresentationDestination, .setSongCredits: return evidence.section

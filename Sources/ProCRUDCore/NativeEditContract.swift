@@ -164,6 +164,7 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 	case setElementProperties = "set-element-properties"
 	case arrangeElements = "arrange-elements"
 	case setTextMedia = "set-text-media"
+	case copyActions = "copy-actions"
 	case setField = "set-field"
 	case resetField = "reset-field"
 	case insertEntry = "insert-entry"
@@ -512,6 +513,8 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 		case .setSongCredits: return operation(presentation, [:], optional: ["title": "string?", "artist": "string?", "author": "string?", "album": "string?", "publisher": "string?", "year": "nonnegative", "songNumber": "nonnegative", "showOnScreen": "boolean", "artworkFile": "file?"], "Change individual CCLI credits. Clear text or artwork with null. Supply a local image file for embedded artwork. Use zero to clear the year or song number.")
 		case .setElementProperties: return operation(NativeRoot.kinds, ["path": "string", "elements": "uuid[]?"], optional: ["locked": "boolean", "aspectRatioLocked": "boolean", "hidden": "boolean", "opacity": "number", "rotation": "number", "flip": "axis"], scopes: both, "Edit the selected elements. Use elements=null for all. Opacity ranges from 0 to 1, rotation is in degrees, and horizontal, vertical or both toggles each element’s own flip state.")
 		case .arrangeElements: return operation(NativeRoot.kinds, selection.merging(["position": "layerPosition"]) { a, _ in a }, scopes: both, "Move selected layers forward, backward, to the front or to the back. Preserve relative stacking order. Use forward, backward, front or back.")
+		case .copyActions:
+			return operation(NativeRoot.kinds, ["path": "string", "source": "uuid", "sourcePath": "string", "namespace": "uuid"], optional: ["actions": "uuid[]", "bindings": "bindings", "afterPath": "string"], "Copy an action list or selected action UUIDs in the supplied order. Use a fresh namespace to assign stable identities to actions and their children. Use bindings to redirect external dependencies. Appends unless afterPath selects a destination sibling.")
 		case .setField: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], scopes: both, "Set one editable property using its native type.")
 		case .resetField: return operation(NativeRoot.kinds, ["path": "string"], scopes: both, "Clear an optional property or selected union member.")
 		case .insertEntry: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], optional: anchor, scopes: both, "Insert into a collection. Supply a fresh identity when required. Omit afterPath for first position.")

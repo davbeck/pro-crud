@@ -39,6 +39,41 @@ struct NativePlaylistContentTests {
 		return try Fixture.stream(verse.verifiedDocument(), kind: "Presentation", id: verse.identity.documentID, path: "Default/Studio Verse")
 	}
 
+	@Test func templateActionTargetsStayOnThePlaylistButADuplicatedTreeTargetsItsOwnRows() throws {
+		let list = try sample("before-plays", "Library")
+		let templates = try sample("before-plays", "Templates")
+		let intro = try Fixture.manifest("booth-lists")
+		let initial = Fixture.snapshot([list, templates])
+		let first = Array(intro.operations.prefix(3))
+		let parent = try #require(UUID(uuidString: "93DB59CF-FECE-5A79-A81C-1E408059AC7A"))
+		let playlist = try #require(UUID(uuidString: "F58C3A0F-2679-5ED7-9D5E-8E5CEE198657"))
+		let header = try #require(UUID(uuidString: "1601A9AD-528C-575C-8599-7663E79368CB"))
+		let row = try #require(UUID(uuidString: "0DA9D7C7-C86B-54F5-AD8F-2EDE20DDD8B4"))
+		let duplicate = UUID()
+		let listID = list.identity.documentID
+		let path = "/root/playlists/@\(header.uuidString)/Kind/item/ItemType/header/actions"
+		let colorPath = String(path.dropLast("/actions".count)) + "/color"
+		let replaceColor = Op(documentID: listID, edit: .field(.set(path: colorPath, value: .object(["red": .number(0.5)]))))
+		let invalid = try NativeBatchPreparation(batch: .init(operations: first + [replaceColor]), snapshot: initial, collectIssues: true)
+		#expect(invalid.issues.map(\.code) == [.invalidTarget])
+		#expect(invalid.issues.first?.path == colorPath)
+		let action = Op(documentID: listID, edit: .action(.add(path: path, action: UUID(), spec: .init(kind: .libraryPlaylist, target: playlist, item: row, enabled: false), after: nil)))
+		let capture = Op(documentID: templates.identity.documentID, edit: .playlistContent(.capture(source: listID, playlist: playlist, name: "Linked", namespace: UUID(), path: nil)))
+		let copy = Op(documentID: listID, edit: .playlistContent(.duplicate(source: playlist, id: duplicate, parent: parent, name: "Other", after: nil, copyExpansion: false)))
+		let plan = try NativeBatchPreparation(batch: .init(operations: first + [action, capture, copy]), snapshot: initial, collectIssues: true)
+		try #require(plan.issues.isEmpty, "\(plan.issues)")
+		let snapshot = plan.patches.reduce(initial) { $0.replacing($1) }
+		let captured = try #require(plan.outcomes[4].remapped[row.uuidString])
+		let copied = try #require(plan.outcomes[5].remapped[row.uuidString])
+		#expect(captured != row && copied != row && captured != copied)
+		let graph = try NativeWorkspaceReferences(snapshot: snapshot)
+		let links = graph.links.filter { $0.relation == "item_uuid" }
+		#expect(links.count == 3)
+		#expect(links.allSatisfy { $0.resolution == .resolved })
+		#expect(links.contains { $0.source.stream == templates.identity.key && $0.targetID == row && $0.parentID == playlist })
+		#expect(links.contains { $0.source.stream == list.identity.key && $0.targetID == copied && $0.parentID == duplicate })
+	}
+
 	@Test func hierarchyCopyRemapsEveryItemAndKeepsSharedContentAndLocalExpansion() throws {
 		let batch = try Fixture.manifest("tree")
 		try #require(batch.issues.isEmpty)

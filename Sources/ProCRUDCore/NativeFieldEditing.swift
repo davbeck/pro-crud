@@ -173,7 +173,7 @@ enum NativeEditPolicy {
 			if node.collection {
 				var choices = [NativeEditCommand.insertEntry, .restoreEntry]
 				if node.message == "rv.data.Action" {
-					choices += [.addAction, .addMediaAction]
+					choices += [.addAction, .addMediaAction, .copyActions]
 				}
 				return choices.map(\.rawValue)
 			}
@@ -204,6 +204,9 @@ enum NativeFieldEditing {
 	static func apply(_ edit: NativeFieldEdit, document: LoroDoc, identity: NativeWorkspaceStream.Identity, moveToEnd: Bool = false) throws {
 		let target = try NativeDocumentTraversal.resolve(edit.path, in: document, identity: identity)
 		guard NativeEditPolicy.operations(for: target).contains(edit.command.rawValue) else {
+			if target.readOnly == nil, edit.command == .setField, target.message != nil, !target.collection, target.value != nil {
+				throw NativeEditIssue(.invalidTarget, "Edit the existing \(target.type) through its member fields.", path: edit.path)
+			}
 			throw NativeSemanticError.unsupportedNode(path: edit.path, kind: target.readOnly ?? "unsupported \(edit.command.rawValue) on \(target.type)")
 		}
 		if target.message != nil && (edit.command == .removeEntry || edit.command == .resetField) || target.oneof != nil {
@@ -301,13 +304,23 @@ enum NativeFieldEditing {
 	}
 
 	static func insert(_ value: NativeWorkspaceValue, in list: LoroMovableList, at position: UInt32, field: NativeNode.Field, path: String, schema: ProtobufSchema) throws {
-		if let id = value.nativeID, case let .list(values) = try NativeWorkspaceValue(list.getDeepValue()), values.contains(where: { $0.nativeID == id }) {
-			throw NativeSemanticError.duplicateIdentity(path: path, identity: id.uuidString)
+		try insert(contentsOf: [value], in: list, at: position, field: field, path: path, schema: schema)
+	}
+
+	static func insert(contentsOf additions: [NativeWorkspaceValue], in list: LoroMovableList, at position: UInt32, field: NativeNode.Field, path: String, schema: ProtobufSchema) throws {
+		if additions.contains(where: { $0.nativeID != nil }), case let .list(values) = try NativeWorkspaceValue(list.getDeepValue()) {
+			var ids = Set(values.compactMap(\.nativeID))
+			for id in additions.compactMap(\.nativeID) where !ids.insert(id).inserted {
+				throw NativeSemanticError.duplicateIdentity(path: path, identity: id.uuidString)
+			}
 		}
-		if let type = field.typeName, field.isMessage, type != "rv.data.UUID", try !schema.message(named: type).isNativeAtomic {
-			try NativeContainerAccess.write(value, to: list.insertContainer(pos: position, child: LoroMap()), message: type)
-		} else {
-			try list.insert(pos: position, v: NativeContainerAccess.atomic(value))
+		for (offset, value) in additions.enumerated() {
+			let index = position + UInt32(offset)
+			if let type = field.typeName, field.isMessage, type != "rv.data.UUID", try !schema.message(named: type).isNativeAtomic {
+				try NativeContainerAccess.write(value, to: list.insertContainer(pos: index, child: LoroMap()), message: type)
+			} else {
+				try list.insert(pos: index, v: NativeContainerAccess.atomic(value))
+			}
 		}
 	}
 

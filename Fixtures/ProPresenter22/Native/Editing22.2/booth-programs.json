@@ -1,0 +1,395 @@
+{
+  "version": 1,
+  "batchID": "3627E73A-AA28-5678-B767-4CF05780C3E2",
+  "operations": [
+    {
+      "op": "add-playlist-cue",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "parent": "F58C3A0F-2679-5ED7-9D5E-8E5CEE198657",
+      "name": "Control Program",
+      "node": "568AAD7F-4A97-5003-81E0-9BAB787A6ED1",
+      "cue": "A4592B95-077C-5BF0-B5EF-10A5487BBF92",
+      "after": "0DA9D7C7-C86B-54F5-AD8F-2EDE20DDD8B4"
+    },
+    {
+      "op": "set-field",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "path": "/root/playlists/@568AAD7F-4A97-5003-81E0-9BAB787A6ED1/Kind/item/ItemType/cue/isEnabled",
+      "value": false
+    },
+    {
+      "op": "set-field",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "path": "/root/playlists/@568AAD7F-4A97-5003-81E0-9BAB787A6ED1/Kind/item/ItemType/cue/completion_action_type",
+      "value": 1
+    },
+    {
+      "op": "copy-actions",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "source": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "sourcePath": "/root/cues/@B3816CBE-BFFD-577E-8291-B65622639FC7/actions",
+      "path": "/root/playlists/@568AAD7F-4A97-5003-81E0-9BAB787A6ED1/Kind/item/ItemType/cue/actions",
+      "namespace": "7F204794-0FB1-55FD-9F29-D052F552FF55",
+      "actions": [
+        "84DD49EB-29A9-584C-B352-6A3B2DC59DBF",
+        "2E66E625-D6B3-5B16-8042-D2978E9253A2",
+        "C3DA5ACA-44AE-527C-B051-1D89C9AA3E4D",
+        "3605A4FE-FE46-594A-82A1-71FEA62E5F73",
+        "56914283-E250-521F-8A23-6583F336BBC3",
+        "A36AB497-64F5-53A6-BF70-4B1BA9B5534C",
+        "FDD98228-1C83-59CE-9B9F-23CCC66CF501",
+        "04E06594-2104-5ACE-9AC9-2307D07770E4",
+        "64428525-8498-5124-B5BA-3E74A88F3CBD",
+        "1D57CD46-691D-5AFD-A12E-A672BC404D36",
+        "EA721FA0-0623-58BB-8A2F-4BACF20585BC",
+        "2DAFECFC-B24F-5C9D-A26A-AC4B0CD94614",
+        "CF5D626D-E1EE-53CA-BC28-D1BCC8FB7CDB",
+        "3EB0BC1F-56E1-5CEC-A6AF-A9EEB8352345",
+        "E6DA54DC-849B-5DC8-98FF-81D0834F9AA2",
+        "961B59C4-69AE-5805-86C4-DF9E2A0C6D94",
+        "E91851C2-2D2D-58FF-89E7-A106525577C7",
+        "7DEFB717-81D0-5E6D-9F1D-4FA90717993E",
+        "6805EE0B-7D68-56A7-B142-89044E185FC2",
+        "8C73F3E2-93C4-5C4A-868F-74A379670B87",
+        "653122FD-1307-569B-A0DF-DD6A7C762676",
+        "A51E71A1-74A5-57D7-9082-5BC69C0CC209",
+        "8FB6752B-8E86-5CBC-9C46-9E172F4F54E1",
+        "BCD1DD25-F84A-5323-AB14-64A2383798D7",
+        "FF79F935-52F3-52E2-B10D-D6F807996ED6",
+        "7A85339F-BCBA-5443-A889-00D56745F86C",
+        "902564A8-8477-54E1-9587-0ADFA6C65E89"
+      ]
+    },
+    {
+      "op": "copy-actions",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "source": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "sourcePath": "/root/cues/@4FF9A244-FF48-5933-A9BA-4193C2811F24/actions",
+      "path": "/root/playlists/@568AAD7F-4A97-5003-81E0-9BAB787A6ED1/Kind/item/ItemType/cue/actions",
+      "namespace": "4B776DCF-284B-58AD-A6C9-C798F37F37A9"
+    },
+    {
+      "op": "copy-actions",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "source": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "sourcePath": "/root/cues/@87813B9D-C8EC-509A-A369-453F3FA2F1A3/actions",
+      "path": "/root/playlists/@568AAD7F-4A97-5003-81E0-9BAB787A6ED1/Kind/item/ItemType/cue/actions",
+      "namespace": "71F479E2-C680-5EE2-A211-A697B9D791E0"
+    },
+    {
+      "op": "copy-actions",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "source": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "sourcePath": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions",
+      "path": "/root/playlists/@568AAD7F-4A97-5003-81E0-9BAB787A6ED1/Kind/item/ItemType/cue/actions",
+      "namespace": "28191A03-7145-5FFF-9888-7B54B0D16762"
+    },
+    {
+      "op": "copy-actions",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "source": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "sourcePath": "/root/cues/@D2D423DB-07BE-56FE-9469-7C8133EC3FE1/actions",
+      "path": "/root/playlists/@568AAD7F-4A97-5003-81E0-9BAB787A6ED1/Kind/item/ItemType/cue/actions",
+      "namespace": "EC327D97-E1C2-5D2C-A5EB-CBD60B4FF4D3"
+    },
+    {
+      "op": "set-field",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "path": "/root/playlists/@1601A9AD-528C-575C-8599-7663E79368CB/Kind/item/ItemType/header/color/red",
+      "value": 0.83
+    },
+    {
+      "op": "set-field",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "path": "/root/playlists/@1601A9AD-528C-575C-8599-7663E79368CB/Kind/item/ItemType/header/color/green",
+      "value": 0.56
+    },
+    {
+      "op": "set-field",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "path": "/root/playlists/@1601A9AD-528C-575C-8599-7663E79368CB/Kind/item/ItemType/header/color/blue",
+      "value": 0.27
+    },
+    {
+      "op": "set-field",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "path": "/root/playlists/@1601A9AD-528C-575C-8599-7663E79368CB/Kind/item/ItemType/header/color/alpha",
+      "value": 0.98
+    },
+    {
+      "op": "copy-actions",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "source": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "sourcePath": "/root/cues/@B3816CBE-BFFD-577E-8291-B65622639FC7/actions",
+      "path": "/root/playlists/@1601A9AD-528C-575C-8599-7663E79368CB/Kind/item/ItemType/header/actions",
+      "namespace": "11DBA771-422B-5E8A-96F2-8B017FC381D2",
+      "actions": [
+        "2E66E625-D6B3-5B16-8042-D2978E9253A2",
+        "E6DA54DC-849B-5DC8-98FF-81D0834F9AA2",
+        "C3DA5ACA-44AE-527C-B051-1D89C9AA3E4D"
+      ]
+    },
+    {
+      "op": "add-playlist-cue",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "parent": "22D207DF-958D-59D3-86B5-52CC27D73B4A",
+      "name": "Control Media",
+      "node": "2E7206D0-65FD-5389-8990-8614688DB507",
+      "cue": "2FB36C27-3626-5E9A-9243-374FE4215730",
+      "after": "7A167502-1AA1-5814-8049-952BED89ED0B"
+    },
+    {
+      "op": "set-field",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "path": "/root/playlists/@2E7206D0-65FD-5389-8990-8614688DB507/Kind/item/ItemType/cue/isEnabled",
+      "value": false
+    },
+    {
+      "op": "set-field",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "path": "/root/playlists/@2E7206D0-65FD-5389-8990-8614688DB507/Kind/item/ItemType/cue/completion_action_type",
+      "value": 1
+    },
+    {
+      "op": "copy-actions",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "source": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "sourcePath": "/root/cues/@B3816CBE-BFFD-577E-8291-B65622639FC7/actions",
+      "path": "/root/playlists/@2E7206D0-65FD-5389-8990-8614688DB507/Kind/item/ItemType/cue/actions",
+      "namespace": "F78977AB-D571-5F7F-B7BE-FD42516C2485",
+      "actions": [
+        "84DD49EB-29A9-584C-B352-6A3B2DC59DBF",
+        "2E66E625-D6B3-5B16-8042-D2978E9253A2",
+        "C3DA5ACA-44AE-527C-B051-1D89C9AA3E4D",
+        "3605A4FE-FE46-594A-82A1-71FEA62E5F73",
+        "56914283-E250-521F-8A23-6583F336BBC3",
+        "A36AB497-64F5-53A6-BF70-4B1BA9B5534C",
+        "FDD98228-1C83-59CE-9B9F-23CCC66CF501",
+        "04E06594-2104-5ACE-9AC9-2307D07770E4",
+        "64428525-8498-5124-B5BA-3E74A88F3CBD",
+        "1D57CD46-691D-5AFD-A12E-A672BC404D36",
+        "EA721FA0-0623-58BB-8A2F-4BACF20585BC",
+        "2DAFECFC-B24F-5C9D-A26A-AC4B0CD94614",
+        "CF5D626D-E1EE-53CA-BC28-D1BCC8FB7CDB",
+        "3EB0BC1F-56E1-5CEC-A6AF-A9EEB8352345",
+        "E6DA54DC-849B-5DC8-98FF-81D0834F9AA2",
+        "961B59C4-69AE-5805-86C4-DF9E2A0C6D94",
+        "E91851C2-2D2D-58FF-89E7-A106525577C7",
+        "7DEFB717-81D0-5E6D-9F1D-4FA90717993E",
+        "6805EE0B-7D68-56A7-B142-89044E185FC2",
+        "8C73F3E2-93C4-5C4A-868F-74A379670B87",
+        "653122FD-1307-569B-A0DF-DD6A7C762676",
+        "A51E71A1-74A5-57D7-9082-5BC69C0CC209",
+        "8FB6752B-8E86-5CBC-9C46-9E172F4F54E1",
+        "BCD1DD25-F84A-5323-AB14-64A2383798D7",
+        "FF79F935-52F3-52E2-B10D-D6F807996ED6",
+        "7A85339F-BCBA-5443-A889-00D56745F86C",
+        "902564A8-8477-54E1-9587-0ADFA6C65E89"
+      ]
+    },
+    {
+      "op": "copy-actions",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "source": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "sourcePath": "/root/cues/@4FF9A244-FF48-5933-A9BA-4193C2811F24/actions",
+      "path": "/root/playlists/@2E7206D0-65FD-5389-8990-8614688DB507/Kind/item/ItemType/cue/actions",
+      "namespace": "32444B11-3019-53DA-9444-6B09A577D469"
+    },
+    {
+      "op": "copy-actions",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "source": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "sourcePath": "/root/cues/@87813B9D-C8EC-509A-A369-453F3FA2F1A3/actions",
+      "path": "/root/playlists/@2E7206D0-65FD-5389-8990-8614688DB507/Kind/item/ItemType/cue/actions",
+      "namespace": "002C67C0-2EBF-5246-961F-3FB3E98C5E49"
+    },
+    {
+      "op": "copy-actions",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "source": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "sourcePath": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions",
+      "path": "/root/playlists/@2E7206D0-65FD-5389-8990-8614688DB507/Kind/item/ItemType/cue/actions",
+      "namespace": "0B691673-9D0A-5A33-82F0-A1FE0A679583"
+    },
+    {
+      "op": "copy-actions",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "source": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "sourcePath": "/root/cues/@D2D423DB-07BE-56FE-9469-7C8133EC3FE1/actions",
+      "path": "/root/playlists/@2E7206D0-65FD-5389-8990-8614688DB507/Kind/item/ItemType/cue/actions",
+      "namespace": "375A7F45-6139-5776-82D7-68EA5C65FA70"
+    },
+    {
+      "op": "set-field",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "path": "/root/playlists/@B7638CF5-A5F3-51E8-8A59-5BFCAED0790B/Kind/item/ItemType/header/color/red",
+      "value": 0.83
+    },
+    {
+      "op": "set-field",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "path": "/root/playlists/@B7638CF5-A5F3-51E8-8A59-5BFCAED0790B/Kind/item/ItemType/header/color/green",
+      "value": 0.56
+    },
+    {
+      "op": "set-field",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "path": "/root/playlists/@B7638CF5-A5F3-51E8-8A59-5BFCAED0790B/Kind/item/ItemType/header/color/blue",
+      "value": 0.27
+    },
+    {
+      "op": "set-field",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "path": "/root/playlists/@B7638CF5-A5F3-51E8-8A59-5BFCAED0790B/Kind/item/ItemType/header/color/alpha",
+      "value": 0.98
+    },
+    {
+      "op": "copy-actions",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "source": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "sourcePath": "/root/cues/@B3816CBE-BFFD-577E-8291-B65622639FC7/actions",
+      "path": "/root/playlists/@B7638CF5-A5F3-51E8-8A59-5BFCAED0790B/Kind/item/ItemType/header/actions",
+      "namespace": "07B3278F-3871-58C8-AED0-B8B75461D675",
+      "actions": [
+        "2E66E625-D6B3-5B16-8042-D2978E9253A2",
+        "E6DA54DC-849B-5DC8-98FF-81D0834F9AA2",
+        "C3DA5ACA-44AE-527C-B051-1D89C9AA3E4D"
+      ]
+    },
+    {
+      "op": "add-playlist-cue",
+      "stream": "BD42ED50-41B7-5028-8922-2BD782F79BCE",
+      "parent": "981BC983-5984-59E3-9AD1-5FBB65F080E1",
+      "name": "Control Audio",
+      "node": "B7FDFDD9-C40B-5CC0-A815-D46AFDDB9053",
+      "cue": "47CC6B0D-CE02-5A85-9D4A-3DEBDAD1CA1D",
+      "after": "5EE1100E-7CBA-56B4-94A8-87AD67E45AF4"
+    },
+    {
+      "op": "set-field",
+      "stream": "BD42ED50-41B7-5028-8922-2BD782F79BCE",
+      "path": "/root/playlists/@B7FDFDD9-C40B-5CC0-A815-D46AFDDB9053/Kind/item/ItemType/cue/isEnabled",
+      "value": false
+    },
+    {
+      "op": "set-field",
+      "stream": "BD42ED50-41B7-5028-8922-2BD782F79BCE",
+      "path": "/root/playlists/@B7FDFDD9-C40B-5CC0-A815-D46AFDDB9053/Kind/item/ItemType/cue/completion_action_type",
+      "value": 1
+    },
+    {
+      "op": "copy-actions",
+      "stream": "BD42ED50-41B7-5028-8922-2BD782F79BCE",
+      "source": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "sourcePath": "/root/cues/@B3816CBE-BFFD-577E-8291-B65622639FC7/actions",
+      "path": "/root/playlists/@B7FDFDD9-C40B-5CC0-A815-D46AFDDB9053/Kind/item/ItemType/cue/actions",
+      "namespace": "B36D796B-4C5D-5DF3-BDE6-DCFE11FE5D3D",
+      "actions": [
+        "84DD49EB-29A9-584C-B352-6A3B2DC59DBF",
+        "2E66E625-D6B3-5B16-8042-D2978E9253A2",
+        "C3DA5ACA-44AE-527C-B051-1D89C9AA3E4D",
+        "3605A4FE-FE46-594A-82A1-71FEA62E5F73",
+        "56914283-E250-521F-8A23-6583F336BBC3",
+        "A36AB497-64F5-53A6-BF70-4B1BA9B5534C",
+        "FDD98228-1C83-59CE-9B9F-23CCC66CF501",
+        "04E06594-2104-5ACE-9AC9-2307D07770E4",
+        "64428525-8498-5124-B5BA-3E74A88F3CBD",
+        "1D57CD46-691D-5AFD-A12E-A672BC404D36",
+        "EA721FA0-0623-58BB-8A2F-4BACF20585BC",
+        "2DAFECFC-B24F-5C9D-A26A-AC4B0CD94614",
+        "CF5D626D-E1EE-53CA-BC28-D1BCC8FB7CDB",
+        "3EB0BC1F-56E1-5CEC-A6AF-A9EEB8352345",
+        "E6DA54DC-849B-5DC8-98FF-81D0834F9AA2",
+        "961B59C4-69AE-5805-86C4-DF9E2A0C6D94",
+        "E91851C2-2D2D-58FF-89E7-A106525577C7",
+        "7DEFB717-81D0-5E6D-9F1D-4FA90717993E",
+        "6805EE0B-7D68-56A7-B142-89044E185FC2",
+        "8C73F3E2-93C4-5C4A-868F-74A379670B87",
+        "653122FD-1307-569B-A0DF-DD6A7C762676",
+        "A51E71A1-74A5-57D7-9082-5BC69C0CC209",
+        "8FB6752B-8E86-5CBC-9C46-9E172F4F54E1",
+        "BCD1DD25-F84A-5323-AB14-64A2383798D7",
+        "FF79F935-52F3-52E2-B10D-D6F807996ED6",
+        "7A85339F-BCBA-5443-A889-00D56745F86C",
+        "902564A8-8477-54E1-9587-0ADFA6C65E89"
+      ]
+    },
+    {
+      "op": "copy-actions",
+      "stream": "BD42ED50-41B7-5028-8922-2BD782F79BCE",
+      "source": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "sourcePath": "/root/cues/@4FF9A244-FF48-5933-A9BA-4193C2811F24/actions",
+      "path": "/root/playlists/@B7FDFDD9-C40B-5CC0-A815-D46AFDDB9053/Kind/item/ItemType/cue/actions",
+      "namespace": "844993CD-59FC-5323-B557-8D7A2E95F5CA"
+    },
+    {
+      "op": "copy-actions",
+      "stream": "BD42ED50-41B7-5028-8922-2BD782F79BCE",
+      "source": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "sourcePath": "/root/cues/@87813B9D-C8EC-509A-A369-453F3FA2F1A3/actions",
+      "path": "/root/playlists/@B7FDFDD9-C40B-5CC0-A815-D46AFDDB9053/Kind/item/ItemType/cue/actions",
+      "namespace": "FFB4ED23-B74F-5F49-9213-B887E62A99D8"
+    },
+    {
+      "op": "copy-actions",
+      "stream": "BD42ED50-41B7-5028-8922-2BD782F79BCE",
+      "source": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "sourcePath": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions",
+      "path": "/root/playlists/@B7FDFDD9-C40B-5CC0-A815-D46AFDDB9053/Kind/item/ItemType/cue/actions",
+      "namespace": "CF1B2CE7-CD21-58DA-A10D-F4F5A73F6D5C"
+    },
+    {
+      "op": "copy-actions",
+      "stream": "BD42ED50-41B7-5028-8922-2BD782F79BCE",
+      "source": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "sourcePath": "/root/cues/@D2D423DB-07BE-56FE-9469-7C8133EC3FE1/actions",
+      "path": "/root/playlists/@B7FDFDD9-C40B-5CC0-A815-D46AFDDB9053/Kind/item/ItemType/cue/actions",
+      "namespace": "30CF5361-E381-56BB-896B-047BA53AE292"
+    },
+    {
+      "op": "set-field",
+      "stream": "BD42ED50-41B7-5028-8922-2BD782F79BCE",
+      "path": "/root/playlists/@247131EC-9432-5808-84F2-4538228CDF52/Kind/item/ItemType/header/color/red",
+      "value": 0.83
+    },
+    {
+      "op": "set-field",
+      "stream": "BD42ED50-41B7-5028-8922-2BD782F79BCE",
+      "path": "/root/playlists/@247131EC-9432-5808-84F2-4538228CDF52/Kind/item/ItemType/header/color/green",
+      "value": 0.56
+    },
+    {
+      "op": "set-field",
+      "stream": "BD42ED50-41B7-5028-8922-2BD782F79BCE",
+      "path": "/root/playlists/@247131EC-9432-5808-84F2-4538228CDF52/Kind/item/ItemType/header/color/blue",
+      "value": 0.27
+    },
+    {
+      "op": "set-field",
+      "stream": "BD42ED50-41B7-5028-8922-2BD782F79BCE",
+      "path": "/root/playlists/@247131EC-9432-5808-84F2-4538228CDF52/Kind/item/ItemType/header/color/alpha",
+      "value": 0.98
+    },
+    {
+      "op": "copy-actions",
+      "stream": "BD42ED50-41B7-5028-8922-2BD782F79BCE",
+      "source": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "sourcePath": "/root/cues/@B3816CBE-BFFD-577E-8291-B65622639FC7/actions",
+      "path": "/root/playlists/@247131EC-9432-5808-84F2-4538228CDF52/Kind/item/ItemType/header/actions",
+      "namespace": "DF47B8F1-4D9C-5157-B5FC-8BDEF1AE9E88",
+      "actions": [
+        "2E66E625-D6B3-5B16-8042-D2978E9253A2",
+        "E6DA54DC-849B-5DC8-98FF-81D0834F9AA2",
+        "C3DA5ACA-44AE-527C-B051-1D89C9AA3E4D"
+      ]
+    },
+    {
+      "op": "save-playlist-template",
+      "stream": "33F263CE-95E2-51E9-9115-C5C2DD77EC92",
+      "source": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "playlist": "F58C3A0F-2679-5ED7-9D5E-8E5CEE198657",
+      "name": "Relay Control Sheet",
+      "namespace": "F045A3A9-CAF4-5B8E-A77D-858D610B90D6"
+    }
+  ]
+}

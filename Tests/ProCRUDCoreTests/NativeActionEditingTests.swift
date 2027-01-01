@@ -94,6 +94,70 @@ struct NativeActionEditingTests {
 		#expect(before.versionVector == draft.current.streams[0].versionVector)
 	}
 
+	@Test func orderedCopiesOfBothSourcesMatchTheNativeCalendarSave() throws {
+		let control = try Fixture.control("Calendar", "copies")
+		let key = control.identity.key
+		let relay = try Fixture.presentation("booth-relay")
+		let panel = try Fixture.presentation("booth-conductor")
+		let event = try Fixture.intrinsic("Calendar", id: key.documentID, ["events": .list([]), "active": .boolean(true)])
+		var draft = NativeWorkspaceDraft(Fixture.snapshot([event, relay, panel]))
+		for name in ["booth-desk", "booth-copies"] {
+			let batch = try Fixture.manifest(name)
+			try #require(batch.issues.isEmpty)
+			for operation in batch.operations where operation.key == key {
+				try draft.apply(operation)
+			}
+		}
+		let result = try draft.stream(key)
+		#expect(try result.decodedValue() == control.decodedValue())
+		#expect(try draft.stream(relay.identity.key).versionVector == relay.versionVector)
+		#expect(try draft.stream(panel.identity.key).versionVector == panel.versionVector)
+		let media = try NativeMediaInventory(snapshot: draft.current)
+		let originals = media.occurrences.filter { $0.documentID != key.documentID }
+		let copies = media.occurrences.filter { $0.documentID == key.documentID }
+		#expect(!copies.isEmpty)
+		#expect(Set(originals.map(\.reference.assetID)) == Set(copies.map(\.reference.assetID)))
+		#expect(Set(originals.map(\.reference.referenceID)).isDisjoint(with: copies.map(\.reference.referenceID)))
+	}
+
+	@Test func selectedActionsCopyInOrderWithinTheSameListAndReplay() throws {
+		let source = try Fixture.presentation("native-actions")
+		let original = try selected(source, path).array(at: path)
+		let anchor = try #require(original.first?.nativeID)
+		let selectedIDs = try [13, 3, 6].map { index in try #require(original[index].nativeID) }
+		let namespace = UUID()
+		func copy(_ selection: [UUID]?, _ after: String? = nil) -> Op {
+			.init(documentID: source.identity.documentID, edit: .action(.copy(path: path, source: source.identity.documentID, sourcePath: path, actions: selection, namespace: namespace, bindings: [:], after: after)))
+		}
+		let batch = NativeEditBatch(operations: [copy(selectedIDs, path + "/@" + anchor.uuidString)], batchID: UUID())
+		try Fixture.withStore([source]) { store in
+			let before = try store.read()
+			for invalid in [copy([]), copy([anchor, anchor]), copy([UUID()]), copy(selectedIDs, path)] {
+				#expect(throws: (any Error).self) { try store.apply(.init(operations: [invalid])) }
+			}
+			#expect(try store.read().revision == before.revision)
+			let preview = try NativeBatchPreparation(batch: batch, snapshot: before, collectIssues: true)
+			try #require(preview.issues.isEmpty, "\(preview.issues)")
+			let remap = try #require(preview.outcomes.first?.remapped)
+			_ = try store.apply(batch)
+			let after = try #require(try store.read().streams.first)
+			let rows = try selected(after, path).array(at: path)
+			try #require(rows.count == original.count + 3)
+			#expect([rows[0]] + rows.dropFirst(4) == original)
+			for (offset, old) in selectedIDs.enumerated() {
+				let row = try #require(original.first { $0.nativeID == old })
+				var expected = try row.object(at: path)
+				let fresh = try #require(remap[old.uuidString])
+				#expect(fresh != old)
+				expected["uuid"] = NativeContentFactory.id(fresh)
+				#expect(rows[offset + 1] == .map(expected))
+			}
+			#expect(try store.apply(batch).allSatisfy(\.alreadyApplied))
+			#expect(throws: (any Error).self) { try store.apply(.init(operations: batch.operations, batchID: UUID())) }
+			#expect(try store.read().streams.first?.versionVector == after.versionVector)
+		}
+	}
+
 	@Test func timelineInvocationKeepsDefinitionIndependentAndProtectsDeletion() throws {
 		let snapshot = try sources()
 		let timer = try #require(UUID(uuidString: "134A0479-0A4B-5A42-86DE-126A1D578EA8"))

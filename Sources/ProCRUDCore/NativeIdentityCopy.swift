@@ -10,6 +10,7 @@ struct NativeIdentityCopy {
 	let importingProviderSnapshot: Bool
 	private(set) var identities: [UUID: UUID] = [:]
 	private(set) var occurrences = Set<UUID>()
+	private var playlistItemIDs = Set<UUID>()
 
 	init(namespace: UUID, importingProviderSnapshot: Bool = false) throws {
 		self.importingProviderSnapshot = importingProviderSnapshot
@@ -102,6 +103,13 @@ struct NativeIdentityCopy {
 			if type == "rv.data.Recording.Stream.Destination.Resi" || (type == "rv.data.Media" && key == "provider") {
 				continue
 			}
+			// A template row or embedded item can be copied from a playlist
+			// node with the same UUID. Actions still address the real node.
+			if type == "rv.data.Action.PlaylistItemType", key == "item_uuid", !collecting,
+			   try playlistItemIDs.contains(child.uuid(at: key))
+			{
+				continue
+			}
 			if collecting, nested == "rv.data.UUID", ["id", "uuid"].contains(key),
 			   !["rv.data.TemplateIdentification", "rv.data.EdgeBlend.Screen"].contains(type),
 			   // Template capture and reflow retain build effects. Preset copies own fresh effects.
@@ -109,6 +117,9 @@ struct NativeIdentityCopy {
 			{
 				let old = try child.uuid(at: key)
 				identities[old] = Self.derived(namespace, old.uuidString)
+				if type == "rv.data.PlaylistItem" {
+					playlistItemIDs.insert(old)
+				}
 				if type == "rv.data.Media" {
 					occurrences.insert(old)
 				}

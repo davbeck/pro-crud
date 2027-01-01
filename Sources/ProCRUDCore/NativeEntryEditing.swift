@@ -25,9 +25,9 @@ extension NativeObjectEditor {
 	/// position, and recovery uses the saved index when no anchor is given.
 	func insertEntry(_ value: Value, in target: NativeNode, after: String?, position: Int? = nil) throws {
 		guard target.collection, let field = target.field,!field.isNativeTree else { throw NativeSemanticError.invalidValue(path: target.path, expected: "a native list or map") }
-		let slot = try target.slot(in: document)
-		let schema = try ProtobufSchema.nativeWorkspace()
 		if let key = field.nativeMapKey, let type = field.typeName {
+			let slot = try target.slot(in: document)
+			let schema = try ProtobufSchema.nativeWorkspace()
 			guard after == nil else { throw NativeSemanticError.invalidValue(path: target.path, expected: "no anchor on a keyed map") }
 			let name = try NativeValueBuilder.key(value, key: key, path: target.path)
 			let map: LoroMap
@@ -46,6 +46,13 @@ extension NativeObjectEditor {
 			}
 			return
 		}
+		try insertEntries([value], in: target, after: after, position: position)
+	}
+
+	func insertEntries(_ additions: [Value], in target: NativeNode, after: String?, position: Int? = nil) throws {
+		guard target.collection, let field = target.field, !field.isNativeTree, field.nativeMapKey == nil else { throw NativeSemanticError.invalidValue(path: target.path, expected: "native list") }
+		let slot = try target.slot(in: document)
+		let schema = try ProtobufSchema.nativeWorkspace()
 		let values = try target.value?.array(at: target.path) ?? []
 		let index: Int
 		if let after {
@@ -62,7 +69,7 @@ extension NativeObjectEditor {
 		}
 		if field.isAtomicList(in: schema) {
 			var changed = values
-			changed.insert(value, at: index)
+			changed.insert(contentsOf: additions, at: index)
 			try NativeFieldEditing.assign(.list(changed), field: field, slot: slot, path: target.path, schema: schema)
 			return
 		}
@@ -74,7 +81,7 @@ extension NativeObjectEditor {
 		} else {
 			throw NativeSemanticError.invalidValue(path: target.path, expected: "native movable list")
 		}
-		try NativeFieldEditing.insert(value, in: list, at: UInt32(index), field: field, path: target.path, schema: schema)
+		try NativeFieldEditing.insert(contentsOf: additions, in: list, at: UInt32(index), field: field, path: target.path, schema: schema)
 	}
 
 	func replaceEntry(_ path: String, input: NativeEditValue) throws {

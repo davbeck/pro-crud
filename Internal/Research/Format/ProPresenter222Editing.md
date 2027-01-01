@@ -1246,3 +1246,52 @@ The booth manifests use these additional controls.
   and a native default background the presentation matched. The snapshot
   included the original timer reference in the built-in layout and no
   new unresolved local links.
+
+## Copying actions across owners
+
+On 22.2 build 369229837, applied booth-programs and booth-copies to
+Studio Atlas, then replayed them. The 40 and 16 instructions changed
+four and five streams respectively. Replay returned the nine original
+receipts. No new unresolved reference appeared. Reopened ProPresenter
+and used the context menu on Control Program. It showed edit commands
+for both Relay Sources invocations, Stage, Overture, Encore, start and
+stop capture, Relay Doors, four Input 2 audio actions, Relay MIDI,
+Relay Switcher, Slide Destination, Relay Mix, Relay Desk, Relay Reset,
+Relay Media, Relay Audio, Relay Recording, Camera Stage Right and
+Relay Channel. No action was triggered.
+
+Each of the three playlist types had a disabled cue containing 27
+explicitly selected actions and four additional copies of complete
+lists from Studio Relay, for 37 actions total. Each header contained
+three selected actions in the requested order. Relay Scene and the
+future calendar event used the same 37-action construction. The prop,
+Theme and copyright template each received the 27 selections and six
+source actions. The actions include an explicitly disabled invocation,
+a stop without an alert, a zero-velocity MIDI release and a fixed
+prop duration with follow disabled. The copies-Calendar control
+matches the entire event reconstructed from booth-relay and
+booth-conductor, including the nested media and object identities.
+
+Renamed Control Program to Control Booth in the UI. The playlist
+item, nested cue and first ordinary media action changed name. In
+the three playlist streams and Macros, the app also resolved the
+station file into a workspace-relative URL and refreshed metadata
+for the two available files, including artist, codec and color format.
+The new occurrence IDs, asset bindings and order were retained.
+Calendar, Props, Theme and Ccli matched their pre-launch data.
+
+The CLI captured the library playlist as Relay Control Sheet. The
+native save kept all the copied header and cue actions in that template.
+A playlist action identifies a live playlist and its child node.
+Copying to a template makes a new template item ID. That ID cannot be
+substituted for the item_uuid of a playlist action. A duplicate playlist
+tree, in contrast, has its own valid target nodes.
+
+For comparison, used **Save As Playlist Template** on the same source
+in the app. This produced a separate template. Its header had no
+actions. Its cue had 37 rows but mask, multi-screen, library playlist,
+two foreground media and one background media rows had type zero and
+empty payloads. Audio and media playlist actions had no item UUID or
+name. The original CLI template remained unchanged. Capture in the
+CLI preserves the stored actions and their destinations. Native editing
+through this menu can lose those settings.

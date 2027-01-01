@@ -30,6 +30,7 @@ extension NativeEditCommand {
 		case .setPresentationBackground, .setPresentationDestination, .setSongCredits: .init("PresentationSettings", "CanvasScaling", "canvas-size-and-presentation-properties")
 		case .setElementProperties, .arrangeElements:.init("ElementSelection", "CanvasScaling", "canvas-size-and-presentation-properties")
 		case .setTextMedia: .init("ResourceEditing", "TextFill", "text-fills-and-typography")
+		case .copyActions: .init("ActionEditing", "ActionEditing", "copying-actions-across-owners")
 		case .addLibrary, .addLibraryFolder, .moveLibrary, .reorderLibrary, .removeLibrary, .createPresentation, .createTheme, .duplicateDocument, .moveDocument, .reorderDocument, .removeDocument, .restoreDocument:
 			.init("CatalogEditing", "CatalogEditing", "catalog-and-placement-transaction")
 		case .addCueGroup, .addCue, .addSlide, .duplicateCue, .duplicateCueGroup, .placeCue, .moveCueGroup, .removeCue, .removeCueGroup:
@@ -126,6 +127,7 @@ extension NativeEditCommand {
 extension NativeEditCommand {
 	var example: String? {
 		switch self {
+		case .copyActions: "booth-copies.json"
 		case .setField, .insertEntry, .duplicateEntry, .setText: "mixed.json"
 		case .addLibrary, .createPresentation, .createTheme, .duplicateDocument, .moveDocument, .addPlaylist, .addPlaylistPresentation, .setCopyrightTitle, .renameCueGroup, .addArrangement, .setPlaylistExpanded: "catalog.json"
 		case .addCueGroup, .addCue, .addSlide, .duplicateCue, .duplicateCueGroup, .placeCue, .moveCueGroup, .removeCue, .removeCueGroup: "structure.json"
