@@ -129,6 +129,88 @@ struct NativePresetEditingTests {
 }
 
 extension NativePresetEditingTests {
+	@Test func transitionRenderersExpandInTransitionsAndInNestedAnimations() throws {
+		let catalog = try NativeEffectCatalog()
+		#expect(Set(catalog.transitionRenderers.map(\.name)) == ["Cut", "Dissolve", "Move In", "Fade Reveal", "Mask Reveal", "Blur Reveal", "Blur Reveal Random", "Zoom Reveal", "Zoom Blur Reveal"])
+		#expect(catalog.variableChoices["motion"]?["EFFECT_MOTION_GROW"] == 2)
+		#expect(catalog.variableChoices["motion_style"]?["EFFECT_MOTION_STYLE_DRAMATIC"] == 4)
+		let token = UUID().uuidString
+		let id = NativeEditValue.string(token)
+		func authored(_ name: String, _ values: [String: NativeEditValue]) throws -> Value {
+			try NativePreset.transition.input(.object([
+				"duration": .number(0.5),
+				"effect": .object(["renderer": .string("Dissolve"), "uuid": .string(UUID().uuidString)]),
+				"text_animation": .object(["duration": .number(0.75), "effect": .object(["renderer": .string(name), "uuid": id, "values": .object(values)])]),
+			]))
+		}
+		for renderer in catalog.transitionRenderers where renderer.name.contains("Reveal") {
+			let data = try authored(renderer.name, ["Grouping": .string("EFFECT_GROUPING_WORD")]).object(at: "/")
+			try NativePreset.checkTransition(data, path: "/")
+			let animation = try data.required("text_animation", at: "/").object(at: "/")
+			let effect = try animation.required("effect", at: "/").object(at: "/")
+			#expect(effect["render_id"] == .string(renderer.renderID))
+			#expect(effect["uuid"] == .string(token))
+			let variables = try effect.required("variables", at: "/").array(at: "/")
+			let grouping = try #require(variables.first).object(at: "/").required("Type", at: "/").tagged(at: "/")
+			#expect(grouping.tag == "grouping")
+			#expect(grouping.value == .map(["grouping": .integer(2)]))
+		}
+		#expect(throws: (any Error).self) { try authored("Blur", [:]) }
+		#expect(throws: (any Error).self) { try authored("Fade Reveal", ["Motion": .integer(3)]) }
+		#expect(throws: (any Error).self) { try authored("Mask Reveal", ["Motion": .integer(1)]) }
+	}
+
+	@Test func theAnimationFavoriteIsIndependentOfTheEnclosingTransition() throws {
+		let pair = try Fixture.manifest("evening-presets")
+		let source = try #require(pair.operations.first { op in
+			guard case .preset(.favorite) = op.edit else { return false }
+			return true
+		})
+		let enclosing = try #require(pair.operations.last)
+		let nested = "/root/transition/text_animation"
+		try Fixture.withStore(Fixture.favorites()) { store in
+			let receipts = try store.apply(pair)
+			#expect(receipts.count == 3)
+			#expect(try store.apply(pair).allSatisfy(\.alreadyApplied))
+			let original = try store.read()
+			let lyrics = try #require(original.streams.first { $0.identity.key == source.key })
+			let originalID = try #require(root(lyrics)["uuid"])
+			func parent(_ state: NativeWorkspaceSnapshot) throws -> [String: Value] {
+				let document = try #require(state.streams.first { $0.identity.key == enclosing.key })
+				return try root(document).required("transition", at: "/").object(at: "/")
+			}
+			let scene = try parent(original)
+			let animation = try scene.required("text_animation", at: "/").object(at: "/")
+			#expect(animation["favorite_uuid"] == originalID)
+			#expect(scene["favorite_uuid"] != originalID)
+			let choices = try NativeWorkspaceTargets(snapshot: original, operation: .unlinkPreset)
+			let target = try #require(choices.documents.first { $0.identity.key == enclosing.key })
+			#expect(target.targets.map(\.path) == [nested])
+			let change = Operation(documentID: source.documentID, edit: .field(.set(path: "/root/transition/duration", value: .number(1.25))))
+			let reapply = Operation(documentID: source.documentID, edit: .preset(.reapply))
+			_ = try store.apply(.init(operations: [change, reapply]))
+			let refreshed = try store.read()
+			let after = try parent(refreshed)
+			#expect(after["favorite_uuid"] == scene["favorite_uuid"])
+			#expect(after["effect"] == scene["effect"])
+			let text = try after.required("text_animation", at: "/").object(at: "/")
+			#expect(text["effect"] == animation["effect"])
+			#expect(text["duration"] == .number(1.25))
+			#expect(try NativeLocalWorkspaceWriter.prepare([reapply], in: refreshed).isEmpty)
+			let remove = Operation(documentID: source.documentID, edit: .catalog(.remove))
+			let unlink = Operation(documentID: enclosing.documentID, edit: .preset(.unlink(path: nested)))
+			let outer = Operation(documentID: enclosing.documentID, edit: .preset(.unlink(path: "/root/transition")))
+			#expect(throws: (any Error).self) { try store.apply(.init(operations: [remove])) }
+			#expect(throws: (any Error).self) { try store.apply(.init(operations: [outer])) }
+			_ = try store.apply(.init(operations: [unlink, remove]))
+			let detached = try parent(store.read())
+			#expect(detached["favorite_uuid"] == scene["favorite_uuid"])
+			let inline = try detached.required("text_animation", at: "/").object(at: "/")
+			#expect(inline.optional("favorite_uuid") == nil)
+			#expect(inline["effect"] == text["effect"])
+		}
+	}
+
 	@Test func reproducesAllNativeMediaEffectDefaultsIncludingTheTypedParameters() throws {
 		let controls = try Fixture.history("palette-Effect", kind: "Effect", id: #require(UUID(uuidString: "6480F5CE-BF49-4072-9B8B-7F82730EC25B")), path: "Studio Controls")
 		let values = try root(controls).required("effects", at: "/").array(at: "/")

@@ -12,6 +12,12 @@ enum NativePreset: String, Sendable {
 		self.init(rawValue: kind)
 	}
 
+	/// The outer Transition in a favorite owns its definition ID. The
+	/// animation inside it can use an independent favorite.
+	static func canLink(in identity: NativeWorkspaceStream.Identity, path: String) -> Bool {
+		NativePreset(kind: identity.kind) == nil || (identity.kind == "Transition" && path == "/root/transition/text_animation")
+	}
+
 	init?(consumer type: String?) {
 		switch type {
 		case "rv.data.Transition", "rv.data.Transition.TextAnimation": self = .transition

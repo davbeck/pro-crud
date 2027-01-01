@@ -37,7 +37,7 @@ extension NativeWorkspaceDraft {
 				let editor = NativeObjectEditor(document: document, identity: identity)
 				let node = try editor.resolve(path)
 				let kind = try NativePreset(selection: node)
-				guard NativePreset(kind: identity.kind) == nil else { throw NativeSemanticError.invalidValue(path: path, expected: "an inline consumer") }
+				guard NativePreset.canLink(in: identity, path: path) else { throw NativeSemanticError.invalidValue(path: path, expected: "an inline consumer") }
 				try editor.update([kind.reference: .null], at: node)
 			}
 		case .reapply:
@@ -109,7 +109,7 @@ extension NativeWorkspaceDraft {
 
 	private mutating func applyPreset(_ source: NativeWorkspaceStream, path: String, key: NativeStreamKey) throws {
 		let identity = try stream(key).identity
-		guard let kind = NativePreset(kind: source.identity.kind), NativePreset(kind: identity.kind) == nil else { throw NativeSemanticError.invalidValue(path: path, expected: "an inline consumer") }
+		guard let kind = NativePreset(kind: source.identity.kind), source.identity.key != key, NativePreset.canLink(in: identity, path: path) else { throw NativeSemanticError.invalidValue(path: path, expected: "an inline consumer") }
 		let root = try source.decodedValue().object(at: "/").required("root", at: "/").object(at: "/root")
 		let id = try root.required("uuid", at: "/root").uuid(at: "/root/uuid")
 		let copy = try kind.copy(root.required(kind.field, at: "/root"), namespace: NativeIdentityCopy.derived(key.documentID, path))

@@ -39,10 +39,10 @@ enum NativeTargetCommands {
 		case .addMediaAction, .addAction, .setActionNotes: return false // action collections or their owning action
 		case .linkResource, .setResourceUrl:
 			return node.field?.protoName != "template_document_file_path" && node.value?.catalogResource(kind: identity.kind) == nil
-		case .applyPreset: return NativePreset(kind: identity.kind) == nil
+		case .applyPreset: return NativePreset.canLink(in: identity, path: node.path)
 		case .unlinkPreset:
 			guard case let .map(fields) = node.value, let preset = NativePreset(consumer: node.message) else { return false }
-			return NativePreset(kind: identity.kind) == nil && fields.optional(preset.reference) != nil
+			return NativePreset.canLink(in: identity, path: node.path) && fields.optional(preset.reference) != nil
 		case .setTransition: return true
 		case .setMedia: return node.message == "rv.data.Media" || (node.value != nil && node.value != .null)
 		case .removePlaybackMarker:

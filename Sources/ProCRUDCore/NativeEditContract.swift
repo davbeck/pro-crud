@@ -483,13 +483,13 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 		case .savePreset:
 			return operation(["Effect", "Transition"], ["name": "string", "preset": "uuid", "source": "uuid", "path": "string"], "Capture a source stream's Media.DrawingProperties effects or Transition at path into a new stream and preset UUID. Use apply-preset to associate an inline use.")
 		case .applyPreset:
-			return operation(NativeRoot.kinds.filter { $0 != "Transition" }, ["path": "string", "preset": "uuid"], "Apply a preset by definition UUID to a Transition field or Media.DrawingProperties. Each consumer keeps an inline copy.")
+			return operation(NativeRoot.kinds, ["path": "string", "preset": "uuid"], "Apply a preset by definition UUID to a Transition, its text_animation or Media.DrawingProperties. Each consumer keeps an inline copy.")
 		case .unlinkPreset:
-			return operation(NativeRoot.kinds.filter { $0 != "Transition" }, ["path": "string"], "Detach a Transition or Media.DrawingProperties from its preset while keeping the inline copy.")
+			return operation(NativeRoot.kinds, ["path": "string"], "Detach a Transition, text_animation or Media.DrawingProperties from its preset while keeping the inline copy.")
 		case .reapplyPreset:
 			return operation(["Effect", "Transition"], [:], "Refresh all consumers of this preset stream with its current settings.")
 		case .setTransition:
-			return operation(NativeRoot.kinds, ["path": "string", "value": "value"], "Replace one Transition or Transition.TextAnimation, including duration, effect and optional text_animation. Pass null to reset an optional field.")
+			return operation(NativeRoot.kinds, ["path": "string", "value": "value"], "Replace one Transition or Transition.TextAnimation, including duration, effect and optional text_animation. An effect accepts renderer, uuid and named values from workspace effects. Pass null to reset an optional field.")
 		case .setMediaEffects:
 			return operation(NativeRoot.kinds, ["path": "string", "effects": "value"], "Replace the ordered effects on Media.DrawingProperties or an Effect.Preset root, retaining unrelated geometry. An inline replacement detaches the preset. See workspace effects for names, parameters and defaults.")
 		case .setMediaProperties:

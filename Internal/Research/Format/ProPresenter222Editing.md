@@ -1407,3 +1407,52 @@ settings stayed in the local document. Automatic audio maps on
 the two video devices were expanded to fan 16 input channels
 into four buses. The alternate sources, format index, routing
 on the audio-only devices and all other local input settings matched.
+
+## Evening scene transitions
+
+The local 22.2 documents contained nine different transition renderers.
+Read their renderer IDs, parameter order, descriptions and kinds. The
+catalog offers these configurations by name including the six Reveal
+effects. Some are builds in the installed Themes. The parameter samples
+are observed values, not a claim that the Reset button chooses these
+values for every animation. In particular, the same type of animation
+can use a different grouping or direction. The 38 media effects remain
+a separate list. Native objects can specify other renderer IDs.
+
+In Studio Atlas created Evening Lyrics (Blur Reveal by word, from
+the right, Grow, Dramatic), Evening Scene (Move In from the top
+with Evening Lyrics as the text animation) and Evening Wash (Toon
+then Color Swap). Each definition, inline effect, animation and
+catalog document had a separate identity. The text animation target
+in the Scene definition points to the Lyrics definition. Reapply,
+unlink and deletion are tested for that nested target separately
+from the outer favorite's self-reference.
+
+Added a disabled Encore cue to Studio Conductor with notes, chart,
+guide, video player, playback marker time with format, capture
+status, countdown and arrangement selection. Used Evening Scene on
+the slide and the player build and Evening Wash on the video.
+Copied the action list to the three playlist trees, Macros, Calendar,
+Props, the Theme and Ccli. Captured the Library list into a template
+and copied the three added elements to Stage and the workspace mask.
+The Media playlist had the ordinary branch changes and retained
+the Video Inputs branch. It also retained the indexed Relay Recording
+audio channels from the earlier booth-programs copy.
+
+On launch the second slide was disabled, showed the four objects,
+both lines of notes, and a chart with a Remove button. The player
+inspector showed Relay Station.mp4 and Scale + Blur. Build In showed
+Evening Scene, From Top, 0.45 s. Changed this instance to From
+Bottom. The name gained an asterisk. After saving and quitting the
+only change to the transition was direction from 2 to 128. Neither
+favorite link changed. All three preset definitions matched the
+applied state. The app refreshed three metadata fields on the
+selected video and populated a default text map on some copies of
+the rectangle. Checked the copies by their individual slide, action
+and element identities. The ordered effects, grouping, motion,
+directions, timer, links, notes, chart and other settings survived.
+Only the original built-in Stage timer remained unresolved.
+
+The same restart retained a bound Main device and the separate
+monitor device with monitor_on_mains true. Main was enabled and
+the monitor setting survived with its device assignment intact.

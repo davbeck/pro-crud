@@ -17,7 +17,7 @@ struct WorkspaceDataLinks: ParsableCommand {
 }
 
 struct WorkspaceEffects: ParsableCommand {
-	static let configuration = CommandConfiguration(commandName: "effects", abstract: "List media effects and their parameters. Pass a workspace for saved presets and examples of transitions in use.")
+	static let configuration = CommandConfiguration(commandName: "effects", abstract: "List media effects, transition renderers, text animations and parameters. Pass a workspace for presets and examples in use.")
 	@Argument(help: "Optional local workspace root.") var input: String?
 
 	func run() throws {

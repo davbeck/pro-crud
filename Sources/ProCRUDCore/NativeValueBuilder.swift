@@ -100,7 +100,10 @@ struct NativeValueBuilder {
 			if let reason = NativeEditPolicy.protectedContent(owner: type, key: name), item != .null {
 				throw NativeSemanticError.unsupportedNode(path: "\(path)/\(name)", kind: reason)
 			}
-			let child = try value(item, field: field, path: "\(path)/\(name)")
+			let childPath = "\(path)/\(name)"
+			let renderer = name == "effect" && (type == "rv.data.Transition" || type == "rv.data.Transition.TextAnimation")
+			let input = try renderer ? NativeEffectCatalog.expandTransition(item, path: childPath) : item
+			let child = try value(input, field: field, path: childPath)
 			if let group = field.oneof {
 				let wrapper = descriptor.oneofNames[group]
 				guard result[wrapper] == nil, child != .null else { throw NativeSemanticError.invalidValue(path: path, expected: "one active member of \(wrapper)") }

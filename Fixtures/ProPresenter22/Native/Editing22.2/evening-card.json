@@ -1,0 +1,221 @@
+{
+  "version": 1,
+  "batchID": "2633EB46-1437-5D5D-A51F-595A05A1EBC9",
+  "operations": [
+    {
+      "op": "add-slide",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "group": "56F2A04A-10F0-5155-8B01-BD32455C0CDB",
+      "after": "B3816CBE-BFFD-577E-8291-B65622639FC7",
+      "text": "Encore",
+      "width": 1920,
+      "height": 1080,
+      "cue": "8ADCD6CF-7206-58D3-9B74-5318F4CBD513",
+      "action": "BE2FAD01-B8B7-5DEF-A1F0-CC8C1EBD66CB",
+      "slide": "BAD9B0F7-9724-5B2A-8949-981BB4296937",
+      "element": "C8F2AA7E-3C66-50DE-B4E9-2B4E0726D14E"
+    },
+    {
+      "op": "set-field",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "path": "/root/cues/@8ADCD6CF-7206-58D3-9B74-5318F4CBD513/isEnabled",
+      "value": false
+    },
+    {
+      "op": "set-action-notes",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "path": "/root/cues/@8ADCD6CF-7206-58D3-9B74-5318F4CBD513/actions/@BE2FAD01-B8B7-5DEF-A1F0-CC8C1EBD66CB",
+      "text": "Leave room for applause.\nCheck the playback marker."
+    },
+    {
+      "op": "insert-entry",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "path": "/root/cues/@8ADCD6CF-7206-58D3-9B74-5318F4CBD513/actions/@BE2FAD01-B8B7-5DEF-A1F0-CC8C1EBD66CB/ActionTypeData/slide/Slide/presentation/template_guidelines",
+      "value": {
+        "uuid": "20949D73-AD79-50F4-B3F4-69A5FE65EDFF",
+        "orientation": 1,
+        "location": 740
+      }
+    },
+    {
+      "op": "link-resource",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "path": "/root/cues/@8ADCD6CF-7206-58D3-9B74-5318F4CBD513/actions/@BE2FAD01-B8B7-5DEF-A1F0-CC8C1EBD66CB/ActionTypeData/slide/Slide/presentation/chord_chart",
+      "file": "Studio Orbit.pdf",
+      "destination": "Media/Charts/Encore.pdf"
+    },
+    {
+      "op": "apply-preset",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "preset": "50387166-7874-51BE-8F34-5CA8393A4B71",
+      "path": "/root/cues/@8ADCD6CF-7206-58D3-9B74-5318F4CBD513/actions/@BE2FAD01-B8B7-5DEF-A1F0-CC8C1EBD66CB/ActionTypeData/slide/Slide/presentation/transition"
+    },
+    {
+      "op": "add-shape",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "path": "/root/cues/@8ADCD6CF-7206-58D3-9B74-5318F4CBD513/actions/@BE2FAD01-B8B7-5DEF-A1F0-CC8C1EBD66CB/ActionTypeData/slide/Slide/presentation/base_slide",
+      "name": "Player",
+      "element": "32B01F50-672D-556B-BBAF-6DD5774CC73B",
+      "shape": "rectangle",
+      "x": 154,
+      "y": 65,
+      "width": 1560,
+      "height": 665
+    },
+    {
+      "op": "set-media",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "path": "/root/cues/@8ADCD6CF-7206-58D3-9B74-5318F4CBD513/actions/@BE2FAD01-B8B7-5DEF-A1F0-CC8C1EBD66CB/ActionTypeData/slide/Slide/presentation/base_slide/elements/@32B01F50-672D-556B-BBAF-6DD5774CC73B/element/fill",
+      "occurrence": "866E832C-EF89-5E7D-88BE-CE806F511681",
+      "from": {
+        "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+        "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@542B100F-6E44-58DD-BE62-1380E4E73EE6/ActionTypeData/media/element"
+      }
+    },
+    {
+      "op": "apply-preset",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "preset": "9E0CEA59-2553-5F4A-8625-40F37654D4DB",
+      "path": "/root/cues/@8ADCD6CF-7206-58D3-9B74-5318F4CBD513/actions/@BE2FAD01-B8B7-5DEF-A1F0-CC8C1EBD66CB/ActionTypeData/slide/Slide/presentation/base_slide/elements/@32B01F50-672D-556B-BBAF-6DD5774CC73B/element/fill/FillType/media/TypeProperties/video/drawing"
+    },
+    {
+      "op": "set-build",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "build": "12372869-98CD-550D-9C1B-F270DF57F088",
+      "path": "/root/cues/@8ADCD6CF-7206-58D3-9B74-5318F4CBD513/actions/@BE2FAD01-B8B7-5DEF-A1F0-CC8C1EBD66CB/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "32B01F50-672D-556B-BBAF-6DD5774CC73B",
+      "side": "in",
+      "start": "onClick",
+      "delay": 0.25,
+      "transition": {
+        "duration": 0.75,
+        "effect": {
+          "renderer": "Move In",
+          "uuid": "218548CB-3FE4-5DAC-81AB-B7987ABE241A",
+          "values": {
+            "Direction": "EFFECT_DIRECTION_TOP"
+          }
+        }
+      }
+    },
+    {
+      "op": "apply-preset",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "preset": "50387166-7874-51BE-8F34-5CA8393A4B71",
+      "path": "/root/cues/@8ADCD6CF-7206-58D3-9B74-5318F4CBD513/actions/@BE2FAD01-B8B7-5DEF-A1F0-CC8C1EBD66CB/ActionTypeData/slide/Slide/presentation/base_slide/elements/@32B01F50-672D-556B-BBAF-6DD5774CC73B/build_in/transition"
+    },
+    {
+      "op": "add-text-element",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "path": "/root/cues/@8ADCD6CF-7206-58D3-9B74-5318F4CBD513/actions/@BE2FAD01-B8B7-5DEF-A1F0-CC8C1EBD66CB/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "6C1E794A-B71A-5929-8C0B-C1D2C94B3200",
+      "name": "Capture Link",
+      "width": 830,
+      "height": 180,
+      "x": 60,
+      "y": 805,
+      "text": "Capture"
+    },
+    {
+      "op": "set-data-link",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "path": "/root/cues/@8ADCD6CF-7206-58D3-9B74-5318F4CBD513/actions/@BE2FAD01-B8B7-5DEF-A1F0-CC8C1EBD66CB/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "6C1E794A-B71A-5929-8C0B-C1D2C94B3200",
+      "kind": "capture_status_text",
+      "payload": {
+        "status_text": {}
+      }
+    },
+    {
+      "op": "add-text-element",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "path": "/root/cues/@8ADCD6CF-7206-58D3-9B74-5318F4CBD513/actions/@BE2FAD01-B8B7-5DEF-A1F0-CC8C1EBD66CB/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "6A739FD8-7970-553B-B4CA-A4CD4BC44759",
+      "name": "Marker Link",
+      "width": 830,
+      "height": 180,
+      "x": 995,
+      "y": 805,
+      "text": "Marker"
+    },
+    {
+      "op": "set-data-link",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "path": "/root/cues/@8ADCD6CF-7206-58D3-9B74-5318F4CBD513/actions/@BE2FAD01-B8B7-5DEF-A1F0-CC8C1EBD66CB/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "6A739FD8-7970-553B-B4CA-A4CD4BC44759",
+      "kind": "playback_marker_text",
+      "payload": {
+        "identifier": {
+          "destination": 2,
+          "type": 4,
+          "name": "Station Cue"
+        },
+        "should_use_marker_color": true,
+        "time": {
+          "format": {
+            "hour": 4,
+            "minute": 2,
+            "second": 2,
+            "millisecond": 0,
+            "is_24_hour_time": false,
+            "is_wall_clock_time": false,
+            "show_milliseconds_under_minute_only": false
+          }
+        }
+      }
+    },
+    {
+      "op": "add-action",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "kind": "timer",
+      "action": "1AED144A-4D0F-5EC5-8E39-A0C468AF35F8",
+      "name": "Studio Countdown",
+      "path": "/root/cues/@8ADCD6CF-7206-58D3-9B74-5318F4CBD513/actions",
+      "enabled": false,
+      "label": {
+        "text": "Studio Countdown",
+        "color": {
+          "red": 0.2235294117647059,
+          "green": 0.7098039215686275,
+          "blue": 0.5843137254901961,
+          "alpha": 1
+        }
+      },
+      "delay": 0.125,
+      "duration": 1.75,
+      "target": "A910270E-567F-5C49-A9D6-8B7701640A1D",
+      "payload": {
+        "timer_configuration": {
+          "countdown": {
+            "duration": 183
+          },
+          "allows_overrun": true
+        }
+      }
+    },
+    {
+      "op": "add-action",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "kind": "presentation-document",
+      "action": "D7943ABB-C792-5B62-9B9D-E776BAEFB127",
+      "name": "Opening Rotation",
+      "path": "/root/cues/@8ADCD6CF-7206-58D3-9B74-5318F4CBD513/actions",
+      "enabled": false,
+      "label": {
+        "text": "Opening Rotation",
+        "color": {
+          "red": 0.2235294117647059,
+          "green": 0.7098039215686275,
+          "blue": 0.5843137254901961,
+          "alpha": 1
+        }
+      },
+      "delay": 0.125,
+      "duration": 1.75,
+      "payload": {
+        "content_destination": 1,
+        "selected_arrangement": "07882AAB-A53D-57F6-90D1-104187986517"
+      }
+    }
+  ]
+}

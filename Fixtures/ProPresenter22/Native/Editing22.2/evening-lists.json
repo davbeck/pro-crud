@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "batchID": "4A250B44-1600-5625-A4D2-01B3772B358C",
+  "operations": [
+    {
+      "op": "copy-actions",
+      "stream": "DEEDC043-67CD-5656-88C2-0060B6789D2A",
+      "source": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "sourcePath": "/root/cues/@8ADCD6CF-7206-58D3-9B74-5318F4CBD513/actions",
+      "path": "/root/macro_collections/@616AB8D4-AB06-52E1-AC28-24D0572C5DBE/macros/@18B0C92B-30E1-5D6F-A12C-31E303605EF1/actions",
+      "namespace": "21959CC4-694A-514E-BCC1-ABD3AFA8461C"
+    },
+    {
+      "op": "copy-actions",
+      "stream": "1B094386-B67D-5762-ABB0-BCADB5FB9E95",
+      "source": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "sourcePath": "/root/cues/@8ADCD6CF-7206-58D3-9B74-5318F4CBD513/actions",
+      "path": "/root/events/@64AEBCCC-5246-533D-BDB2-C1DFA90BDC2C/actions",
+      "namespace": "1B5512B3-3761-5E2F-BB62-26341E1F21B8"
+    },
+    {
+      "op": "copy-actions",
+      "stream": "5FF6B679-445B-5BA8-A6E2-E4CDE809A7A2",
+      "source": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "sourcePath": "/root/cues/@8ADCD6CF-7206-58D3-9B74-5318F4CBD513/actions",
+      "path": "/root/prop_collections/@B999FE81-A3F4-5A37-B62D-9B9E89B027D7/cues/@EF58CFF3-8ABB-556E-96FF-8C16393AF6B9/actions",
+      "namespace": "44FFD226-8804-5E6B-9B72-34065DD829C9"
+    },
+    {
+      "op": "copy-actions",
+      "stream": "AC633368-C2DD-5B08-97D8-AAB51A62275E",
+      "source": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "sourcePath": "/root/cues/@8ADCD6CF-7206-58D3-9B74-5318F4CBD513/actions",
+      "path": "/root/template/actions",
+      "namespace": "85350D0B-FB4B-5782-A6E5-6A55FD5B4EE5"
+    },
+    {
+      "op": "copy-actions",
+      "stream": "CCED8208-3C70-58B6-A0D2-9B1C6AC6B669",
+      "source": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "sourcePath": "/root/cues/@8ADCD6CF-7206-58D3-9B74-5318F4CBD513/actions",
+      "path": "/root/slides/@D7FE9033-C22F-5AC4-8099-270FE0A32313/actions",
+      "namespace": "90C31B4E-506A-504A-9F54-0DEF986CA840"
+    },
+    {
+      "op": "copy-actions",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "source": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "sourcePath": "/root/cues/@8ADCD6CF-7206-58D3-9B74-5318F4CBD513/actions",
+      "path": "/root/playlists/@568AAD7F-4A97-5003-81E0-9BAB787A6ED1/Kind/item/ItemType/cue/actions",
+      "namespace": "633B08C9-5C06-570E-B93D-6CAF36A195AB"
+    },
+    {
+      "op": "copy-actions",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "source": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "sourcePath": "/root/cues/@8ADCD6CF-7206-58D3-9B74-5318F4CBD513/actions",
+      "path": "/root/playlists/@2E7206D0-65FD-5389-8990-8614688DB507/Kind/item/ItemType/cue/actions",
+      "namespace": "3421669B-123A-536A-AC0E-793DA9C99738"
+    },
+    {
+      "op": "copy-actions",
+      "stream": "BD42ED50-41B7-5028-8922-2BD782F79BCE",
+      "source": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "sourcePath": "/root/cues/@8ADCD6CF-7206-58D3-9B74-5318F4CBD513/actions",
+      "path": "/root/playlists/@B7FDFDD9-C40B-5CC0-A815-D46AFDDB9053/Kind/item/ItemType/cue/actions",
+      "namespace": "735E2013-619F-55DD-8263-C01BF6C07425"
+    },
+    {
+      "op": "save-playlist-template",
+      "stream": "33F263CE-95E2-51E9-9115-C5C2DD77EC92",
+      "source": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "playlist": "F58C3A0F-2679-5ED7-9D5E-8E5CEE198657",
+      "name": "Evening Rehearsal",
+      "namespace": "2145FFC6-92C9-59AB-855B-0122BB500C33"
+    },
+    {
+      "op": "copy-elements",
+      "stream": "2BE86066-5D58-543A-BD94-7230FD03F6AA",
+      "source": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "sourcePath": "/root/cues/@8ADCD6CF-7206-58D3-9B74-5318F4CBD513/actions/@BE2FAD01-B8B7-5DEF-A1F0-CC8C1EBD66CB/ActionTypeData/slide/Slide/presentation/base_slide",
+      "path": "/root/layouts/@C84060A2-1B67-5DE4-AD01-C27FD6E2EE88/slide",
+      "elements": [
+        "32B01F50-672D-556B-BBAF-6DD5774CC73B",
+        "6C1E794A-B71A-5929-8C0B-C1D2C94B3200",
+        "6A739FD8-7970-553B-B4CA-A4CD4BC44759"
+      ],
+      "namespace": "9AF44F70-7FC3-5BB4-B2A1-35CD48C95628"
+    },
+    {
+      "op": "copy-elements",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "source": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "sourcePath": "/root/cues/@8ADCD6CF-7206-58D3-9B74-5318F4CBD513/actions/@BE2FAD01-B8B7-5DEF-A1F0-CC8C1EBD66CB/ActionTypeData/slide/Slide/presentation/base_slide",
+      "path": "/root/masks/@E5427F0B-59BF-5C3C-A88D-DBC64EC4986B/base_slide",
+      "elements": [
+        "32B01F50-672D-556B-BBAF-6DD5774CC73B",
+        "6C1E794A-B71A-5929-8C0B-C1D2C94B3200",
+        "6A739FD8-7970-553B-B4CA-A4CD4BC44759"
+      ],
+      "namespace": "AEE8504A-2A85-583E-A269-02850DB7AD31"
+    }
+  ]
+}
