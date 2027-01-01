@@ -614,3 +614,30 @@ stream IDs. Native routing rows can be reordered by channel index.
 Record-remove removed the copy, selected Studio Archive again and
 replayed without another write. These trials did not start capture,
 contact a streaming provider or save a key.
+
+## Disconnected communication devices
+
+Used Settings → Devices → Add with Auto Reconnect off for each of
+the ten available parsers. Device-control recreates the definitions
+and device-result contains the scoped native rows. The serial device
+name and interface ID were cleared for portability. All network
+interfaces were Any, addresses empty and MIDI ports unassigned.
+Checked the alternatives in the Hardware menus. AMP offers TCP, UDP
+and Serial, Sony BVS offers Serial and UDP, and VDCP offers TCP and
+Serial. The remaining seven have one transport each.
+
+In Art-Net, changed Universe from 0 to 3 and Sub-Net from 0 to 2.
+After reopening both were 0. The native ArtnetHardware message is
+empty. This trial does not establish persistence for those controls.
+The DMX Map base address is a separate preference.
+
+Applied devices, then replayed its three receipts. ProPresenter showed
+Studio Keyboard, Studio Port and Studio Other Port. Studio Port showed
+Device, Accept On and 19002. Studio Other Port showed Controller,
+Connect To and 19003. Auto Reconnect stayed off. Changing the first
+port with Tab and leaving the panel showed 19007 but reopened as
+19002. Entered 19007 again, pressed Return, reopened the panel and
+renamed the device to Studio Port Native. On quit only its shared
+name and local port and transport name changed. Device-remove deleted
+the duplicate and rebuilt the original assignment with defaults. At
+no point was Connect pressed or a communication action triggered.

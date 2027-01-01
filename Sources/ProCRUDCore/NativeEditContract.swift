@@ -127,6 +127,12 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 	case removeRecordingPreset = "remove-recording-preset"
 	case selectRecordingPreset = "select-recording-preset"
 	case setRecordingOutput = "set-recording-output"
+	case addDevice = "add-device"
+	case setDevice = "set-device"
+	case duplicateDevice = "duplicate-device"
+	case removeDevice = "remove-device"
+	case bindDevice = "bind-device"
+	case unbindDevice = "unbind-device"
 	case setField = "set-field"
 	case resetField = "reset-field"
 	case insertEntry = "insert-entry"
@@ -408,6 +414,14 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 		case .removeRecordingPreset: return operation(["Workspace"], ["preset": "uuid"], "Delete both saved records. A selected preset becomes an unnamed local setup. Rebind any capture actions in the batch.")
 		case .selectRecordingPreset: return operation(["Workspace"], ["preset": "uuid?"], optional: ["activeIDs": "uuid[]"], scopes: [.client], "Use a preset or null for No Preset. The local selection has its own stream IDs. Does not start recording.")
 		case .setRecordingOutput: return operation(["Workspace"], ["preset": "uuid", "recording": "uuid"], optional: ["channels": "channelMap", "folder": "string", "destination": "nonnegative"], scopes: [.client], "Change a recording stream’s local disk folder or channel map. Folder paths are absolute or home-relative. Each array in channels lists zero-based routes for a channel.")
+		case .addDevice:
+			let kinds = NativeDeviceKind.allCases.map { $0.rawValue + " (" + $0.transports.joined(separator: ", ") + ")" }.joined(separator: ", ")
+			return operation(["CommunicationDevices"], ["device": "uuid", "kind": "deviceKind", "name": "string"], optional: ["behavior": "deviceBehavior"], "Create a disconnected definition with the native parser defaults. Choose " + kinds + ".")
+		case .setDevice: return operation(["CommunicationDevices"], ["device": "uuid"], optional: ["name": "string", "behavior": "deviceBehavior"], "Rename the shared device, update invocation names or set behavior to controller or device.")
+		case .duplicateDevice: return operation(["CommunicationDevices"], ["device": "uuid", "id": "uuid", "name": "string"], "Duplicate a device and local assignment with connection and auto-reconnect off.")
+		case .removeDevice: return operation(["CommunicationDevices"], ["device": "uuid"], "Remove the definition and its local assignment after redirecting or removing actions.")
+		case .bindDevice: return operation(["CommunicationDevices"], ["device": "uuid"], optional: ["hardware": "value", "autoReconnect": "boolean"], scopes: [.client], "Set one supported hardware member (TCP and UDP require a port) or null for defaults. Auto-reconnect is a saved setting. This operation never connects a device.")
+		case .unbindDevice: return operation(["CommunicationDevices"], ["device": "uuid"], scopes: [.client], "Remove only this computer’s transport settings.")
 		case .setField: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], scopes: both, "Set one editable property using its native type.")
 		case .resetField: return operation(NativeRoot.kinds, ["path": "string"], scopes: both, "Clear an optional property or selected union member.")
 		case .insertEntry: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], optional: anchor, scopes: both, "Insert into a collection. Supply a fresh identity when required. Omit afterPath for first position.")

@@ -79,6 +79,7 @@ struct NativeWorkspaceDraft {
 		case let .input(edit): try input(edit, key: operation.key)
 		case let .copyright(edit): try copyright(edit, key: operation.key)
 		case let .recording(edit): try recording(edit, key: operation.key)
+		case let .device(edit): try device(edit, key: operation.key)
 		case let .slide(edit):
 			let source = try stream(operation.key)
 			let context = current
