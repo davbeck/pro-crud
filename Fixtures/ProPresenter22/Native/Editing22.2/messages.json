@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "batchID": "81049162-4FA7-58B4-9C5F-345206402F87",
+  "operations": [
+    {
+      "op": "add-message",
+      "stream": "E03F32FA-2768-57A0-B38D-F92F98CBE392",
+      "message": "2F94DCA8-4B64-5485-B035-16578C324895",
+      "title": "Studio Arrival",
+      "dismiss": "afterTimers",
+      "parts": [
+        "Please meet at ",
+        {
+          "id": "35AC0211-03CB-50EF-AF28-2A0E9A28FB00",
+          "text": "Entrance"
+        },
+        " in ",
+        {
+          "id": "EA03C070-C8C2-50B3-9D16-0DCD83C9B197",
+          "timer": "134A0479-0A4B-5A42-86DE-126A1D578EA8"
+        },
+        ".\nLocal time ",
+        {
+          "id": "A1E2AE8E-643E-5A88-8B7E-D5F2B6ED0037",
+          "clock": true
+        }
+      ],
+      "after": "476BF142-605A-4C90-8F8E-336C625511BD"
+    },
+    {
+      "op": "set-message-values",
+      "stream": "E03F32FA-2768-57A0-B38D-F92F98CBE392",
+      "message": "2F94DCA8-4B64-5485-B035-16578C324895",
+      "scope": "client",
+      "values": {
+        "35AC0211-03CB-50EF-AF28-2A0E9A28FB00": "Door Two",
+        "A1E2AE8E-643E-5A88-8B7E-D5F2B6ED0037": {
+          "format": {
+            "date_type": 0,
+            "time_format": 1,
+            "military_time_enabled": true
+          }
+        },
+        "EA03C070-C8C2-50B3-9D16-0DCD83C9B197": {
+          "configuration": {
+            "countdown": {
+              "duration": 95
+            },
+            "allows_overrun": false
+          },
+          "format": {
+            "hour": 0,
+            "minute": 1,
+            "second": 2
+          }
+        }
+      }
+    },
+    {
+      "op": "duplicate-message",
+      "stream": "E03F32FA-2768-57A0-B38D-F92F98CBE392",
+      "message": "2F94DCA8-4B64-5485-B035-16578C324895",
+      "id": "4D521497-41B8-552C-B93B-E05E436E71E6",
+      "title": "Studio Overflow"
+    },
+    {
+      "op": "set-message",
+      "stream": "E03F32FA-2768-57A0-B38D-F92F98CBE392",
+      "message": "2F94DCA8-4B64-5485-B035-16578C324895",
+      "parts": [
+        "🚪 ",
+        "Please meet at ",
+        {
+          "id": "35AC0211-03CB-50EF-AF28-2A0E9A28FB00",
+          "text": "Entrance"
+        },
+        " in ",
+        {
+          "id": "EA03C070-C8C2-50B3-9D16-0DCD83C9B197",
+          "timer": "134A0479-0A4B-5A42-86DE-126A1D578EA8"
+        },
+        ".\nLocal time ",
+        {
+          "id": "A1E2AE8E-643E-5A88-8B7E-D5F2B6ED0037",
+          "clock": true
+        },
+        "."
+      ],
+      "dismiss": "afterTime",
+      "seconds": 30
+    },
+    {
+      "op": "set-template-link",
+      "stream": "E03F32FA-2768-57A0-B38D-F92F98CBE392",
+      "path": "/root/messages/@2F94DCA8-4B64-5485-B035-16578C324895",
+      "theme": "A0CBAB0C-03E9-5181-A86C-7EED97D728C1",
+      "template": "77FBDD03-BB04-5F82-8B91-2C65E8071EF7"
+    }
+  ]
+}

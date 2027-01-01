@@ -40,6 +40,9 @@ extension NativeWorkspaceDraft {
 		switch edit {
 		case let .pattern(pattern):
 			try require("TestPatterns", .client)
+			if case let .configure(_, properties, _, _, _) = pattern, let spacing = properties["gridSpacing"], spacing != .null {
+				warnings.append(.init(code: .gridSpacingRestore, path: "/properties/gridSpacing", message: "ProPresenter 22.2 saves the spacing override but may reopen with the default of 40."))
+			}
 			try mutate(key) { doc in try NativeObjectEditor(document: doc, identity: identity).pattern(pattern) }
 		case let .add(id, name, role, size, part, output, enabled):
 			try require("Workspace")

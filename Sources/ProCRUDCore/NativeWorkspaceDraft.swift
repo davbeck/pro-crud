@@ -13,6 +13,7 @@ struct NativeWorkspaceDraft {
 	var remapped: [UUID: UUID] = [:]
 	var resourcesReused = Set<UUID>()
 	var templates: [NativeTemplateApplication] = []
+	var warnings: [NativeEditWarning] = []
 	var files: [NativeFilePlan] = []
 	var mediaOccurrences = Set<UUID>()
 	var resourceChanges: [NativeFileChange] = []
@@ -58,6 +59,7 @@ struct NativeWorkspaceDraft {
 	mutating func apply(_ operation: NativePresentationOperation) throws {
 		assigned.removeAll()
 		templates.removeAll()
+		warnings.removeAll()
 		remapped.removeAll()
 		resourcesReused.removeAll()
 		resourceChanges.removeAll()
@@ -73,6 +75,7 @@ struct NativeWorkspaceDraft {
 			guard let separator = path.lastIndex(of: "/") else { throw NativeSemanticError.invalidValue(path: path, expected: "list entry path") }
 			try entry(.transfer(.copy(id: id, bindings: [:]), source: nil, path: path, to: String(path[..<separator]), after: after), key: operation.key, duplicate: true)
 		case let .output(edit): try output(edit, key: operation.key)
+		case let .message(edit): try message(edit, key: operation.key)
 		case let .slide(edit):
 			let source = try stream(operation.key)
 			let context = current
@@ -129,7 +132,7 @@ struct NativeWorkspaceDraft {
 				changes += try NativeEditChange.compare(old?.decodedValue(), new?.decodedValue(), path: prefix)
 			}
 		}
-		return .init(index: index, target: target, status: changes.isEmpty && resourceChanges.allSatisfy { $0.disposition == .reuse } ? .unchanged : .changed, changes: changes, assigned: assigned, remapped: remapped, resources: resourceChanges, reused: resourcesReused.sorted { $0.uuidString < $1.uuidString }, templates: templates)
+		return .init(index: index, target: target, status: changes.isEmpty && resourceChanges.allSatisfy { $0.disposition == .reuse } ? .unchanged : .changed, changes: changes, assigned: assigned, remapped: remapped, resources: resourceChanges, reused: resourcesReused.sorted { $0.uuidString < $1.uuidString }, templates: templates, warnings: warnings)
 	}
 
 	func patches() throws -> [NativeLocalPatch] {

@@ -107,6 +107,11 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 	case setTestPattern = "set-test-pattern"
 	case resetTestPattern = "reset-test-pattern"
 	case arrangeScreen = "arrange-screen"
+	case addMessage = "add-message"
+	case setMessage = "set-message"
+	case duplicateMessage = "duplicate-message"
+	case removeMessage = "remove-message"
+	case setMessageValues = "set-message-values"
 	case setField = "set-field"
 	case resetField = "reset-field"
 	case insertEntry = "insert-entry"
@@ -292,14 +297,14 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 			} else {
 				required["path"] = "string"
 			}
-			var extra = ["target": "uuid", "screen": "uuid", "item": "uuid", "name": "string", "label": "value", "payload": "value", "enabled": "boolean", "delay": "seconds", "duration": "seconds"]
+			var extra = ["target": "uuid", "screen": "uuid", "item": "uuid", "values": "tokenValues", "name": "string", "label": "value", "payload": "value", "enabled": "boolean", "delay": "seconds", "duration": "seconds"]
 			if self != .replaceAction {
 				extra["afterPath"] = "string"
 			}
 			if self == .addTimelineAction {
 				extra["timelineName"] = "string"
 			}
-			return operation(self == .addTimelineAction ? presentation : owners, required, optional: extra, "Use workspace actions for kind and payload. Target a definition by UUID, a playlist and optional item, or a stage layout and screen. Add to an actions list or replace one action in place. Use add-media-action for media.")
+			return operation(self == .addTimelineAction ? presentation : owners, required, optional: extra, "Use workspace actions for kind and payload. Target a definition by UUID, a playlist and optional item, or a stage layout and screen. A Message target copies the local prompts into the shared action. Override them by token UUID with values or supply explicit payload.content. Add to an actions list or replace one action in place. Use add-media-action for media.")
 		case .setCueCompletion:
 			return operation(["Presentation", "Props", "PlaylistTemplates"] + playlists, ["path": "string", "destination": "completionDestination", "trigger": "completionTrigger"], optional: ["cue": "uuid", "action": "uuid", "time": "seconds"], "Set a cue's completion rule. Use next, first, random, cue with a cue UUID or none. Trigger on first, last, action with an action UUID or time with nonnegative seconds.")
 		case .copyEntry, .moveEntryTo:
@@ -349,6 +354,21 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 		case .setTestPattern: return operation(["TestPatterns"], ["pattern": "testPattern"], optional: ["properties": "value", "screen": "uuid", "location": "testLocation", "logo": "logoType", "identify": "boolean"], scopes: [.client], "Save the built-in pattern and any overrides. See workspace test-patterns. Null resets one property. Use screen or location all, audience or stage. Logo choices are none, proPresenter and user. This does not show a pattern.")
 		case .resetTestPattern: return operation(["TestPatterns"], ["pattern": "testPattern"], scopes: [.client], "Remove this pattern’s overrides without changing the selected pattern or screen.")
 		case .arrangeScreen: return operation(["Workspace"], ["screen": "uuid", "mode": "screenArrangement", "parts": "uuid[]", "width": "positive", "height": "positive"], optional: ["rows": "positive", "overlap": "nonnegative"], "Arrange a single output, mirror, grouped grid or edgeBlend row. Supply ordered part UUIDs and per-output pixel dimensions. Grouped uses rows. Edge blend uses overlap in pixels. Retain the parts to keep. Fresh part UUIDs create unassigned devices. Updates the shared size and this client’s arrangement.")
+		case .addMessage, .setMessage:
+			var required = ["message": "uuid"]
+			var extra = ["dismiss": "messageDismiss", "seconds": "seconds", "network": "boolean"]
+			if self == .addMessage {
+				required["title"] = "string"
+				required["parts"] = "messageParts"
+				extra["after"] = "uuid"
+			} else {
+				extra["title"] = "string"
+				extra["parts"] = "messageParts"
+			}
+			return operation(["Messages"], required, optional: extra, "Mix literal strings with objects containing an id and one of text (prompt name), timer (UUID) or clock (true). Keep token IDs to retain local values. Use manual, afterTime with seconds, or afterTimers for dismiss.")
+		case .duplicateMessage: return operation(["Messages"], ["message": "uuid", "id": "uuid", "title": "string"], "Duplicate a definition with fresh token IDs and matching local prompt values.")
+		case .removeMessage: return operation(["Messages"], ["message": "uuid"], "Remove a definition and its local prompts. Remove or rebind dependent actions in the same batch.")
+		case .setMessageValues: return operation(["Messages"], ["message": "uuid", "values": "tokenValues"], scopes: [.client], "Set local values by token UUID. Use a string for text, a format object for clocks, or configuration and format for timers. Null restores the default.")
 		case .setField: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], scopes: both, "Set one editable property using its native type.")
 		case .resetField: return operation(NativeRoot.kinds, ["path": "string"], scopes: both, "Clear an optional property or selected union member.")
 		case .insertEntry: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], optional: anchor, scopes: both, "Insert into a collection. Supply a fresh identity when required. Omit afterPath for first position.")

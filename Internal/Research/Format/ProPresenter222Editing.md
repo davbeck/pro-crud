@@ -508,5 +508,50 @@ The grid-client control records Focus after incrementing spacing from
 40 to 41 and hiding the grid. Spacing is an integer child of the Show
 Grid boolean even when off. The editor reproduces that row and preserves
 it across toggle changes. In the first reopens the panel showed 40 for
-externally supplied spacing, even with a nested integer. Storage equality
-alone does not establish that the panel restores this value.
+externally supplied spacing, even with a nested integer. After a native save of 41 and restart,
+turning Show Grid back on also displayed 40. Another save removed
+that override. The CLI warns about this native restoration behavior.
+
+## Message definitions, values and actions
+
+Used Add Token to enter four text prompts in Studio Tokens, then the
+adjacent menu to select Studio Countdown and System Clock. A literal
+prompt named System Clock is a different union member from the clock.
+The native shared record uses the token UUID in a dollar-brace marker
+in message_text. The client record references those UUIDs in reverse
+insertion order on the first save. ProPresenter rewrote those entries
+in body order on a later save. Text, timer configuration, timer format
+and clock format are per-computer. Web notifications stayed disabled.
+
+Starting from natives-Messages, message-control recreates both
+native-msg-Messages records, including Chapel in the Location prompt
+and the 15-second dismissal. Adding Studio Tokens to slide two in the
+app produced message-action.json. Its values are independent copies
+in body order, including Chapel and the 135-second timer configuration.
+
+The messages trial made Studio Arrival and a separate Studio Overflow
+copy. ProPresenter showed Door Two, 1:35 without overrun, 24 Hour,
+No Date and the selected time format. Overflow showed After Timer
+Expires. Arrival showed After 30 seconds. The UI let us edit the
+prompts and the app saved new values. The three-stream follow-up
+rebuilt the original message text, set Door Four, wrote Entrance A
+only to its slide action and removed the copy. After reopening, the
+editor showed all three attachments and Door Four. All batches
+replayed with no additional writes.
+
+### Unicode near the last token
+
+In 22.2 the final clock reopened as literal marker text after a door
+emoji at the start of the message. Pasting the same emoji into the
+native editor before an initially working copy reproduced the issue
+on re-selection. Continuing the body edit in the app dropped the clock
+from the token list while retaining the literal marker. The reference
+report detected the missing token.
+
+Isolated cases used the same clock type with a space after the prefix.
+A door emoji followed by the clock and zero or one trailing period
+failed. Three trailing periods worked. A decomposed acute e before
+the clock failed with no suffix, a precomposed é worked and so did
+the emoji after the clock. The preflight warning is a risk diagnostic
+based on these cases. It never normalizes or silently pads the message.
+The tests retain all six strings byte for byte.

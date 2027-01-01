@@ -6,6 +6,7 @@ public struct NativeActionSpec: Codable, Equatable, Sendable {
 	public let target: UUID?
 	public let item: UUID?
 	public let screen: UUID?
+	public let values: [UUID: NativeEditValue]?
 	public let payload: NativeEditValue
 	public let name: String?
 	public let label: NativeEditValue?
@@ -13,11 +14,12 @@ public struct NativeActionSpec: Codable, Equatable, Sendable {
 	public let delay: Double?
 	public let duration: Double?
 
-	public init(kind: NativeActionKind, target: UUID? = nil, item: UUID? = nil, screen: UUID? = nil, payload: NativeEditValue = .object([:]), name: String? = nil, label: NativeEditValue? = nil, enabled: Bool? = nil, delay: Double? = nil, duration: Double? = nil) {
+	public init(kind: NativeActionKind, target: UUID? = nil, item: UUID? = nil, screen: UUID? = nil, values: [UUID: NativeEditValue]? = nil, payload: NativeEditValue = .object([:]), name: String? = nil, label: NativeEditValue? = nil, enabled: Bool? = nil, delay: Double? = nil, duration: Double? = nil) {
 		self.kind = kind
 		self.target = target
 		self.item = item
 		self.screen = screen
+		self.values = values
 		self.payload = payload
 		self.name = name
 		self.label = label
@@ -97,6 +99,8 @@ struct NativeActionAuthor {
 		var name = ""
 		var defaults: [String: Input] = [:]
 		var configuration: Value?
+		var messageContent: Value?
+		guard spec.values == nil || kind == .message && spec.target != nil && fields["content"] == nil else { throw NativeEditIssue(.manifest, "Token values require a Message target without explicit content.") }
 		if let id = spec.target {
 			guard let reference = kind.target else { throw NativeEditIssue(.manifest, "This action uses payload fields without a target UUID.") }
 			let target = try definition(id, type: reference.type, in: reference.kind)
@@ -120,6 +124,9 @@ struct NativeActionAuthor {
 				fields[reference.field] = try identification(target)
 				if kind == .audienceLook {
 					name = target.name ?? ""
+				}
+				if kind == .message, fields["content"] == nil {
+					messageContent = try messageContentForAction(target, options: spec.values ?? [:])
 				}
 				if kind == .timer, fields["timer_configuration"] == nil {
 					configuration = try timerConfiguration(id)
@@ -165,6 +172,9 @@ struct NativeActionAuthor {
 		}
 		let input = Input.object(defaults.merging(fields) { _, value in value })
 		var payload = try builder.message(input, type: type, path: "/payload").object(at: "/payload")
+		if let messageContent {
+			payload["content"] = messageContent
+		}
 		if let configuration {
 			payload["timer_configuration"] = configuration
 		}
@@ -234,7 +244,7 @@ extension NativeActionAuthor {
 		return fields
 	}
 
-	private func timerConfiguration(_ id: UUID) throws -> Value? {
+	func timerConfiguration(_ id: UUID) throws -> Value? {
 		guard let stream = snapshot.streams.first(where: { $0.identity.kind == "Timers" && $0.identity.scope == .client }) else { return nil }
 		let root = try stream.decodedValue().object(at: "/").required("root", at: "/").object(at: "/root")
 		let matches = try root.required("timers", at: "/root").array(at: "/root/timers").filter { $0.nativeID == id }

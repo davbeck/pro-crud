@@ -253,6 +253,8 @@ private struct NativeEditArguments {
 				continue
 			}
 			switch (type, value) {
+			case let ("messageDismiss", .string(mode)) where NativeMessageDismiss(rawValue: mode) != nil: break
+			case ("messageParts", .array), ("tokenValues", .object): break
 			case let ("screenArrangement", .string(mode)) where NativeScreenArrangement(rawValue: mode) != nil: break
 			case let ("screenRole", .string(role)) where NativeScreenRole(rawValue: role) != nil: break
 			case ("boolean?", .null), ("boolean?", .boolean): break
@@ -540,7 +542,13 @@ private struct NativeEditArguments {
 			}
 			edit = try .automation(.occurrence(event: id("event"), seconds: seconds, timeZone: string("timeZone"), edit: change))
 		case .addAction, .replaceAction, .addTimelineAction:
-			let spec = try NativeActionSpec(kind: option("kind"), target: fields["target"]?.uuid, item: fields["item"]?.uuid, screen: fields["screen"]?.uuid, payload: fields["payload"] ?? .object([:]), name: fields["name"]?.string, label: fields["label"], enabled: fields["enabled"] == nil ? nil : flag("enabled"), delay: fields["delay"]?.double, duration: fields["duration"]?.double)
+			let tokenValues: [UUID: NativeEditValue]?
+			if case let .object(values) = fields["values"] {
+				tokenValues = try NativeMessagePart.values(values)
+			} else {
+				tokenValues = nil
+			}
+			let spec = try NativeActionSpec(kind: option("kind"), target: fields["target"]?.uuid, item: fields["item"]?.uuid, screen: fields["screen"]?.uuid, values: tokenValues, payload: fields["payload"] ?? .object([:]), name: fields["name"]?.string, label: fields["label"], enabled: fields["enabled"] == nil ? nil : flag("enabled"), delay: fields["delay"]?.double, duration: fields["duration"]?.double)
 			switch command {
 			case .addAction: edit = try .action(.add(path: string("path"), action: id("action"), spec: spec, after: anchor))
 			case .addTimelineAction: edit = try .action(.timeline(action: id("action"), at: number("time"), name: fields["timelineName"]?.string ?? "", spec: spec, after: anchor))
@@ -602,6 +610,25 @@ private struct NativeEditArguments {
 			edit = try .output(.pattern(.configure(option("pattern"), properties: properties, location: location, logo: fields["logo"]?.string.flatMap(NativeTestPatternEdit.Logo.init(rawValue:)), identify: fields["identify"] == nil ? nil : flag("identify"))))
 		case .resetTestPattern: edit = try .output(.pattern(.reset(option("pattern"))))
 		case .arrangeScreen: edit = try .output(.arrange(screen: id("screen"), mode: option("mode"), parts: ids("parts"), size: .init(width: number("width"), height: number("height")), rows: fields["rows"]?.int, overlap: fields["overlap"]?.int))
+		case .addMessage, .setMessage:
+			let parts: [NativeMessagePart]?
+			if case let .array(list) = fields["parts"] {
+				parts = try list.enumerated().map { try NativeMessagePart($0.element, index: $0.offset) }
+			} else {
+				parts = nil
+			}
+			let options = try NativeMessageOptions(dismiss: fields["dismiss"]?.string.flatMap(NativeMessageDismiss.init(rawValue:)), seconds: fields["seconds"]?.double, network: fields["network"] == nil ? nil : flag("network"))
+			if command == .addMessage {
+				guard let parts else { throw missing("parts") }
+				edit = try .message(.add(id: id("message"), title: string("title"), parts: parts, options: options, after: fields["after"]?.uuid))
+			} else {
+				edit = try .message(.update(id: id("message"), title: fields["title"]?.string, parts: parts, options: options))
+			}
+		case .duplicateMessage: edit = try .message(.duplicate(source: id("message"), id: id("id"), title: string("title")))
+		case .removeMessage: edit = try .message(.remove(id("message")))
+		case .setMessageValues:
+			guard case let .object(values) = fields["values"] else { throw missing("values") }
+			edit = try .message(.values(id("message"), NativeMessagePart.values(values)))
 		case .setField, .insertEntry:
 			guard let value = fields["value"] else { throw missing("value") }
 			let path = try string("path")

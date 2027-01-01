@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "batchID": "3F8C745E-E66A-55A8-ACF9-39763D93D74D",
+  "operations": [
+    {
+      "op": "remove-message",
+      "stream": "E03F32FA-2768-57A0-B38D-F92F98CBE392",
+      "message": "4D521497-41B8-552C-B93B-E05E436E71E6"
+    }
+  ]
+}

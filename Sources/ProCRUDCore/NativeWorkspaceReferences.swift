@@ -180,6 +180,11 @@ private struct NativeReferenceSlice {
 		{
 			playlistTargets[path + "/ActionTypeData/playlist_item"] = try (target.kind, payload.optional("playlist_uuid")?.uuid(at: path))
 		}
+		if type == "Message", let id = node.id, case let .string(body) = object["message_text"] {
+			for reference in NativeMessageBody.references(in: body) {
+				edges.append(.init(source: address(path + "/message_text"), relation: "message_text", id: reference.id, type: "Message.Token", parent: id, document: identity.documentID))
+			}
+		}
 		if type == "Action.MessageType", case let .map(identifier) = object["message_identificaton"], let message = try identifier.optional("parameter_uuid")?.uuid(at: path) {
 			tokenOwners[path + "/content"] = message
 		} else if type == "LocalMessage", let message = node.id {

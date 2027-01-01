@@ -132,6 +132,13 @@ extension NativeWorkspaceValue {
 	}
 }
 
+public struct NativeEditWarning: Encodable, Sendable, Equatable {
+	public enum Code: String, Encodable, Sendable { case messageTokenDisplay, gridSpacingRestore }
+	public let code: Code
+	public let path: String
+	public let message: String
+}
+
 public struct NativeOperationOutcome: Encodable, Sendable {
 	public enum Status: String, Encodable, Sendable { case changed, unchanged, blocked, replayed }
 	public let index: Int
@@ -143,8 +150,9 @@ public struct NativeOperationOutcome: Encodable, Sendable {
 	public let resources: [NativeFileChange]
 	public let reused: [UUID]
 	public let templates: [NativeTemplateApplication]
+	public let warnings: [NativeEditWarning]
 
-	init(index: Int, target: NativeStreamKey, status: Status, changes: [NativeEditChange], assigned: [String: UUID] = [:], remapped: [UUID: UUID] = [:], resources: [NativeFileChange] = [], reused: [UUID] = [], templates: [NativeTemplateApplication] = []) {
+	init(index: Int, target: NativeStreamKey, status: Status, changes: [NativeEditChange], assigned: [String: UUID] = [:], remapped: [UUID: UUID] = [:], resources: [NativeFileChange] = [], reused: [UUID] = [], templates: [NativeTemplateApplication] = [], warnings: [NativeEditWarning] = []) {
 		self.index = index
 		self.target = target
 		self.status = status
@@ -153,6 +161,7 @@ public struct NativeOperationOutcome: Encodable, Sendable {
 		self.resources = resources
 		self.reused = reused
 		self.templates = templates
+		self.warnings = warnings
 		self.remapped = Dictionary(uniqueKeysWithValues: remapped.map { ($0.key.uuidString, $0.value) })
 	}
 }

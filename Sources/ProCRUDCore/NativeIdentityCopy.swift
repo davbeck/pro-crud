@@ -67,6 +67,9 @@ struct NativeIdentityCopy {
 		let descriptor = try schema.message(named: type)
 		var object = try value.object(at: type)
 		let fields = descriptor.fieldsByName
+		if !collecting, type == "rv.data.Message", case let .string(body) = object["message_text"] {
+			object["message_text"] = .string(NativeMessageBody.remap(body, using: identities))
+		}
 		if type == "rv.data.ProviderInfo" || type.hasPrefix("rv.data.PlanningCenter") {
 			if importingProviderSnapshot {
 				return value
