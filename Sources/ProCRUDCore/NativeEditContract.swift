@@ -121,6 +121,12 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 	case setVideoInput = "set-video-input"
 	case bindInput = "bind-input"
 	case setCopyrightDisplay = "set-copyright-display"
+	case addRecordingPreset = "add-recording-preset"
+	case setRecordingPreset = "set-recording-preset"
+	case duplicateRecordingPreset = "duplicate-recording-preset"
+	case removeRecordingPreset = "remove-recording-preset"
+	case selectRecordingPreset = "select-recording-preset"
+	case setRecordingOutput = "set-recording-output"
 	case setField = "set-field"
 	case resetField = "reset-field"
 	case insertEntry = "insert-entry"
@@ -394,6 +400,14 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 			return operation(["Workspace"], ["input": "uuid", "kind": "inputKind", "source": "value"], scopes: [.client], "Specify a video_device or audio_device object, or null to clear the assignment. A video input requires a video device.")
 		case .setCopyrightDisplay:
 			return operation(["Ccli"], [:], optional: ["enabled": "boolean", "display": "copyrightDisplay", "license": "string", "parts": "copyrightParts"], "Set first, last, both or all slides. Mix literal strings and field objects for title, artist, author, publisher, year, license or song. Leaves reporting and accounts untouched.")
+		case .addRecordingPreset, .setRecordingPreset:
+			let creating = self == .addRecordingPreset
+			let content = ["name": "string", "streams": "recordingStreams"]
+			return operation(["Workspace"], creating ? content.merging(["preset": "uuid"]) { a, _ in a } : ["preset": "uuid"], optional: creating ? [:] : content, "Provide a name and streams. Each stream has id, optional screen UUID, native encoder and destinations (disk, rtmp, hls or resi). Retain stream IDs to preserve local paths and audio maps.")
+		case .duplicateRecordingPreset: return operation(["Workspace"], ["preset": "uuid", "id": "uuid", "name": "string"], "Copy a saved preset with new stream IDs and matching computer-specific destinations.")
+		case .removeRecordingPreset: return operation(["Workspace"], ["preset": "uuid"], "Delete both saved records. A selected preset becomes an unnamed local setup. Rebind any capture actions in the batch.")
+		case .selectRecordingPreset: return operation(["Workspace"], ["preset": "uuid?"], optional: ["activeIDs": "uuid[]"], scopes: [.client], "Use a preset or null for No Preset. The local selection has its own stream IDs. Does not start recording.")
+		case .setRecordingOutput: return operation(["Workspace"], ["preset": "uuid", "recording": "uuid"], optional: ["channels": "channelMap", "folder": "string", "destination": "nonnegative"], scopes: [.client], "Change a recording stream’s local disk folder or channel map. Folder paths are absolute or home-relative. Each array in channels lists zero-based routes for a channel.")
 		case .setField: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], scopes: both, "Set one editable property using its native type.")
 		case .resetField: return operation(NativeRoot.kinds, ["path": "string"], scopes: both, "Clear an optional property or selected union member.")
 		case .insertEntry: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], optional: anchor, scopes: both, "Insert into a collection. Supply a fresh identity when required. Omit afterPath for first position.")

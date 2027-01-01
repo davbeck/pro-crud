@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "batchID": "3C5F1ABC-22EB-5B8D-823C-942E66C5B5F3",
+  "operations": [
+    {
+      "op": "add-recording-preset",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "preset": "5828F5E3-A344-43C7-B1B7-448F28670832",
+      "name": "Studio Archive",
+      "streams": [
+        {
+          "id": "62B5EAC7-3221-4694-8C28-F7D68AE3DF5E",
+          "encoder": {
+            "codec": 1,
+            "frameRate": 4,
+            "video_width": 1280,
+            "video_height": 720,
+            "video_bitrate": 6000000,
+            "audio_bitrate": 128000,
+            "is_interlaced": false
+          },
+          "screen": "BE207A07-FC62-5F9C-8EC4-A46A66CD919B",
+          "destinations": [
+            {
+              "disk": {
+                "container": 2
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "op": "select-recording-preset",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "preset": "5828F5E3-A344-43C7-B1B7-448F28670832",
+      "activeIDs": [
+        "63A4544A-8E3C-42B0-9E91-61DE7C09A896"
+      ]
+    }
+  ]
+}

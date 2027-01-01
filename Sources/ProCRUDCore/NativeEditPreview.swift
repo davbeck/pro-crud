@@ -110,7 +110,11 @@ extension NativeWorkspaceValue {
 		case let .boolean(value): return .boolean(value)
 		case let .integer(value): return .integer(value)
 		case let .number(value): return .number(value)
-		case let .string(value): return .string(value)
+		case let .string(value):
+			if path.hasSuffix("/rtmp/key") || path.hasSuffix("/aircast/password") {
+				return .object(["configured": .boolean(!value.isEmpty)])
+			}
+			return .string(value)
 		case let .list(list): return .object(["count": .integer(Int64(list.count))])
 		case let .map(map):
 			var result: [String: NativeEditValue] = [:]

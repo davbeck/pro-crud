@@ -590,3 +590,27 @@ Input-remove deleted the copy and explicitly redirected Studio Rear to
 Studio Aux Left and Studio Monitor to Studio Mixer. The same manifests
 exercise rejection without a reference policy, dual-scope reordering
 and independent local source binding in the test suite.
+
+## Capture Settings
+
+Selected the virtual Studio Program screen and a Disk destination in
+Movies. Save As created Studio Archive at 720p30 (6 Mbps). Record-seed
+and record-result contain the two scoped record_settings values on
+either side of this operation. Record-control reproduces them, including
+the independent stream IDs in the paired active copies. Auto routing,
+Save As Studio Archive Control and a change to 1080p30 (20 Mbps) left
+the first preset on its original encoding when reselected.
+
+The record batch saved Studio Backup, crossed its audio channels, copied
+it to Studio Annex, selected the backup and added a capture action to a
+different document. Replay returned the original three receipts. On
+reopening, Capture Settings showed Studio Backup, Studio Program, Disk,
+Movies, 720p60 (16 Mbps). The routing window mapped channel 1 to R and
+channel 2 to L. Selected Studio Annex and changed its encoding to
+720p30 (10 Mbps), then chose No Preset. After quit, only the copy had
+changed in shared storage. The unnamed client copies retained the
+changed encoding and crossed routing with fresh matching preset and
+stream IDs. Native routing rows can be reordered by channel index.
+Record-remove removed the copy, selected Studio Archive again and
+replayed without another write. These trials did not start capture,
+contact a streaming provider or save a key.

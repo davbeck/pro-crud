@@ -256,7 +256,7 @@ private struct NativeEditArguments {
 			case let ("inputMode", .string(mode)) where NativeAudioInputMode(rawValue: mode) != nil: break
 			case let ("inputKind", .string(kind)) where NativeInputKind(rawValue: kind) != nil: break
 			case let ("copyrightDisplay", .string(mode)) where NativeCopyrightDisplay.Mode(rawValue: mode) != nil: break
-			case ("copyrightParts", .array): break
+			case ("copyrightParts", .array), ("recordingStreams", .array), ("channelMap", .array): break
 			case let ("messageDismiss", .string(mode)) where NativeMessageDismiss(rawValue: mode) != nil: break
 			case ("messageParts", .array), ("tokenValues", .object): break
 			case let ("screenArrangement", .string(mode)) where NativeScreenArrangement(rawValue: mode) != nil: break
@@ -649,6 +649,24 @@ private struct NativeEditArguments {
 				parts = nil
 			}
 			edit = try .copyright(.init(enabled: fields["enabled"] == nil ? nil : flag("enabled"), display: fields["display"]?.string.flatMap(NativeCopyrightDisplay.Mode.init(rawValue:)), license: fields["license"]?.string, parts: parts))
+		case .addRecordingPreset, .setRecordingPreset:
+			let streams: [NativeRecordingStream]?
+			if case let .array(rows) = fields["streams"] {
+				streams = try rows.enumerated().map { try NativeRecordingStream($0.element, index: $0.offset) }
+			} else {
+				streams = nil
+			}
+			if command == .addRecordingPreset {
+				guard let streams else { throw missing("streams") }
+				edit = try .recording(.add(id("preset"), name: string("name"), streams: streams))
+			} else {
+				edit = try .recording(.update(id("preset"), name: fields["name"]?.string, streams: streams))
+			}
+		case .duplicateRecordingPreset: edit = try .recording(.duplicate(id("preset"), id: id("id"), name: string("name")))
+		case .removeRecordingPreset: edit = try .recording(.remove(id("preset")))
+		case .selectRecordingPreset: edit = try .recording(.select(fields["preset"]?.uuid, activeIDs: fields["activeIDs"] == nil ? nil : ids("activeIDs")))
+		case .setRecordingOutput:
+			edit = try .recording(.output(id("preset"), recording: id("recording"), folder: fields["folder"]?.string, destination: fields["destination"]?.int, channels: fields["channels"].map { try NativeChannelMap($0) }))
 		case .setField, .insertEntry:
 			guard let value = fields["value"] else { throw missing("value") }
 			let path = try string("path")
