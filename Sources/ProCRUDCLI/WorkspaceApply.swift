@@ -17,6 +17,7 @@ struct WorkspaceTargets: ParsableCommand {
 	@Argument(help: "Exact native workspace root.") var input: String
 	@Option(help: "One exact native stream UUID.") var stream: String?
 	@Option(help: "Filter by shared or client scope.") var scope: WorkspaceDump.Scope?
+	@OptionGroup var target: NativeTargetOptions
 	@Flag(help: "Include individual properties and absent fields.") var fields = false
 	@Option(help: "Show direct path selectors for an operation, including absent optional fields. UUID-only and catalog commands use the document listing.") var operation: String?
 	@Option(help: "Show selectors with this native message type, such as Action.MediaType or Slide.") var message: String?
@@ -29,7 +30,7 @@ struct WorkspaceTargets: ParsableCommand {
 			throw ValidationError("--stream requires a UUID.")
 		}
 		let snapshot = try NativeWorkspaceSnapshot.read(from: URL(fileURLWithPath: input))
-		try print(prettyJSON(NativeWorkspaceTargets(snapshot: snapshot, streamID: id, scope: scope?.value, fields: fields, operation: edit, message: message)))
+		try print(prettyJSON(NativeWorkspaceTargets(snapshot: snapshot, streamID: id, scope: scope?.value, fields: fields, operation: edit, message: message, targetVersion: target.targetVersion ?? .installed)))
 	}
 }
 
@@ -64,6 +65,7 @@ struct WorkspaceOperations: ParsableCommand {
 
 struct WorkspaceBatchArguments: ParsableArguments {
 	@Argument(help: "Exact registered native workspace root.") var input: String
+	@OptionGroup var target: NativeTargetOptions
 	@Option(help: "Version-1 native edit manifest. All operations are prepared before any database write.") var file: String
 	@Option(help: "Exact local registry-v1.sqlite3 path.") var registry: String
 
@@ -77,7 +79,7 @@ struct WorkspaceBatchArguments: ParsableArguments {
 
 	func read() throws -> NativeEditBatch {
 		let manifest = URL(fileURLWithPath: file)
-		return try NativeEditBatch(data: Data(contentsOf: manifest), relativeTo: manifest.deletingLastPathComponent())
+		return try NativeEditBatch(data: Data(contentsOf: manifest), relativeTo: manifest.deletingLastPathComponent(), targetVersion: target.targetVersion)
 	}
 
 	func preview() throws {

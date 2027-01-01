@@ -32,8 +32,11 @@ enum NativeEditSchema {
 		return try Dictionary(uniqueKeysWithValues: roots.map { try ($0, paths($0.message, schema: schema)) })
 	}
 
-	static func paths(_ root: Root) throws -> [Step] {
-		try routes.get()[root] ?? []
+	static func paths(_ root: Root, targetVersion: NativeEditingTarget? = nil) throws -> [Step] {
+		if let targetVersion, !targetVersion.supportsAllKnownFields {
+			return try paths(root.message, schema: .nativeWorkspace(), targetVersion: targetVersion)
+		}
+		return try routes.get()[root] ?? []
 	}
 
 	static func restriction(_ step: Step, field: NativeNode.Field, in message: ProtobufSchema.MessageDescriptor) -> String? {
@@ -52,7 +55,7 @@ enum NativeEditSchema {
 		return step.path + "/" + union + field.protoName
 	}
 
-	private static func paths(_ root: String, schema: ProtobufSchema) throws -> [Step] {
+	private static func paths(_ root: String, schema: ProtobufSchema, targetVersion: NativeEditingTarget? = nil) throws -> [Step] {
 		let start = Route(type: root, restriction: nil, mapKey: nil)
 		var seen = Set([start])
 		var steps = [Step(route: start, path: "/root")]
@@ -62,7 +65,7 @@ enum NativeEditSchema {
 			index += 1
 			let message = try schema.message(named: step.route.type)
 			for field in message.fields where field.isMessage && !field.isExcludedFromNativeStorage {
-				guard let type = field.typeName, type != "rv.data.UUID" else { continue }
+				guard targetVersion?.supports(step.route.type, field.protoName) != false, let type = field.typeName, type != "rv.data.UUID" else { continue }
 				let child = Route(type: type, restriction: restriction(step, field: field, in: message), mapKey: field.nativeMapKey)
 				if seen.insert(child).inserted {
 					let path = fieldPath(step, field: field, in: message) + (field.isRepeated ? "/*" : "")

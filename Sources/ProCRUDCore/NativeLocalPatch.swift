@@ -157,7 +157,7 @@ public struct NativeLocalPatch: Sendable {
 		return patch
 	}
 
-	static func apply(_ edit: NativePresentationEdit, to document: LoroDoc, identity: NativeWorkspaceStream.Identity, context: NativeWorkspaceSnapshot?) throws {
+	static func apply(_ edit: NativePresentationEdit, to document: LoroDoc, identity: NativeWorkspaceStream.Identity, context: NativeWorkspaceSnapshot?, targetVersion: NativeEditingTarget? = nil) throws {
 		if case let .structure(change) = edit {
 			var editor = try NativeCueEditing(document: document, identity: identity)
 			try editor.apply(change)
@@ -170,7 +170,7 @@ public struct NativeLocalPatch: Sendable {
 			return try NativeFieldEditing.apply(change, document: document, identity: identity)
 		}
 		if case let .playlistExpanded(node, expanded) = edit {
-			try NativePlaylistEditing.setExpanded(expanded, node: node, document: document, identity: identity, context: context)
+			try NativePlaylistEditing.setExpanded(expanded, node: node, document: document, identity: identity, context: context, targetVersion: targetVersion)
 			return
 		}
 		guard identity.scope == .shared else { throw NativeSemanticError.invalidValue(path: identity.documentID.uuidString, expected: "shared native document stream") }

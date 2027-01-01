@@ -33,6 +33,7 @@ struct NativeBatchRequest: Encodable {
 	let workspaceID: UUID
 	let cloudID: UUID?
 	let revision: String?
+	let targetVersion: NativeEditingTarget?
 	let operations: [NativePresentationOperation]
 
 	init?(_ batch: NativeEditBatch, snapshot: NativeWorkspaceSnapshot, cloudID: UUID?) throws {
@@ -44,6 +45,7 @@ struct NativeBatchRequest: Encodable {
 		workspaceID = snapshot.workspaceID
 		self.cloudID = cloudID
 		revision = batch.revision
+		targetVersion = batch.targetVersion
 		operations = batch.operations
 	}
 
@@ -145,7 +147,7 @@ struct NativeBatchRequest: Encodable {
 			return NativeLocalCommitReceipt(member: member, alreadyApplied: true, workspaceID: workspaceID, cloudID: cloudID)
 		}
 		let outcomes = operations.enumerated().map { NativeOperationOutcome(index: $0.offset, target: $0.element.key, status: .replayed, changes: []) }
-		let batch = NativeEditBatch(operations: operations, workspaceID: workspaceID, batchID: batchID, revision: revision)
+		let batch = NativeEditBatch(operations: operations, workspaceID: workspaceID, batchID: batchID, revision: revision, targetVersion: targetVersion)
 		return .init(snapshot: snapshot, batch: batch, outcomes: outcomes, receipts: receipts)
 	}
 }

@@ -165,7 +165,7 @@ public enum NativeLocalWorkspaceWriter {
 			if let replay = try request?.replay(in: snapshot) {
 				return replay
 			}
-			let plan = try NativeBatchPreparation(batch: batch, snapshot: snapshot, collectIssues: false, cloud: registration.cloud, reportChanges: true)
+			let plan = try NativeBatchPreparation(batch: batch.forLocalEditing, snapshot: snapshot, collectIssues: false, cloud: registration.cloud, reportChanges: true)
 			var patches = plan.patches
 			if let request {
 				if patches.isEmpty, let first = batch.operations.first, let stream = snapshot.streams.first(where: { $0.identity.key == first.key }) {

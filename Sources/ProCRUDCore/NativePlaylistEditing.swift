@@ -175,7 +175,7 @@ enum NativePlaylistEditing {
 }
 
 extension NativePlaylistEditing {
-	static func setExpanded(_ expanded: Bool, node id: UUID, document: LoroDoc, identity: NativeWorkspaceStream.Identity, context: NativeWorkspaceSnapshot?) throws {
+	static func setExpanded(_ expanded: Bool, node id: UUID, document: LoroDoc, identity: NativeWorkspaceStream.Identity, context: NativeWorkspaceSnapshot?, targetVersion: NativeEditingTarget?) throws {
 		guard identity.scope == .client, ["PlaylistLibrary", "PlaylistMedia", "PlaylistAudio"].contains(identity.kind),
 		      let shared = context?.streams.first(where: { $0.identity.documentID == identity.documentID && $0.identity.kind == identity.kind && $0.identity.scope == .shared })
 		else { throw NativeSemanticError.invalidValue(path: "/node_states", expected: "client playlist with a matching shared stream") }
@@ -208,7 +208,9 @@ extension NativePlaylistEditing {
 		} else {
 			state = try states.insertContainer(key: id.uuidString, child: LoroMap())
 			try state.insert(key: "uuid", v: id.uuidString)
-			_ = try state.insertContainer(key: "shell_items", child: LoroMap())
+			if targetVersion?.supportsPlaylistShell != false {
+				_ = try state.insertContainer(key: "shell_items", child: LoroMap())
+			}
 		}
 		if state.get(key: "expanded")?.asValue() != .bool(value: expanded) {
 			try state.insert(key: "expanded", v: expanded)

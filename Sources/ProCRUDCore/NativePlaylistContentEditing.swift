@@ -118,7 +118,7 @@ extension NativeWorkspaceDraft {
 
 	private mutating func editExpansion(_ shared: NativeStreamKey, nodes: [NativePlaylistTree.Node], copy: NativeIdentityCopy?) throws {
 		let key = NativeStreamKey(documentID: shared.documentID, scope: .client)
-		try mutate(key) { document in
+		try mutate(key) { [targetVersion] document in
 			let states = try NativeContainerAccess.map(document.getMap(id: "root"), keys: ["node_states"])
 			for node in nodes {
 				let keys = states.keys().filter { UUID(uuidString: $0) == node.id }
@@ -130,8 +130,11 @@ extension NativeWorkspaceDraft {
 					guard states.get(key: id.uuidString) == nil else { throw NativeSemanticError.duplicateIdentity(path: "/node_states", identity: id.uuidString) }
 					// Only expansion is a user preference. The smart-playlist
 					// shell cache belongs to the app and is never duplicated.
-					let value: NativeWorkspaceValue = .map(["uuid": Content.id(id), "expanded": fields["expanded"] ?? .boolean(false), "shell_items": .map([:])])
-					try NativeContainerAccess.write(value, to: states.insertContainer(key: id.uuidString, child: LoroMap()), message: "rv.data.PlaylistNodeLocal")
+					var value = ["uuid": Content.id(id), "expanded": fields["expanded"] ?? .boolean(false)]
+					if targetVersion?.supportsPlaylistShell != false {
+						value["shell_items"] = .map([:])
+					}
+					try NativeContainerAccess.write(.map(value), to: states.insertContainer(key: id.uuidString, child: LoroMap()), message: "rv.data.PlaylistNodeLocal")
 				} else if copy == nil {
 					guard Set(fields.keys).isSubset(of: ["uuid", "expanded", "shell_items"]), try fields.optional("shell_items")?.object(at: name).isEmpty != false else {
 						throw NativeSemanticError.unsupportedNode(path: name, kind: "additional local state, keep expansion data")

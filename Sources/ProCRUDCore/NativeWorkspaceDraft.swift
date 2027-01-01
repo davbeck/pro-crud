@@ -7,6 +7,7 @@ import Loro
 /// cannot expose any of its dependent changes to later diagnostics.
 struct NativeWorkspaceDraft {
 	let original: NativeWorkspaceSnapshot
+	let targetVersion: NativeEditingTarget?
 	private(set) var current: NativeWorkspaceSnapshot
 	private(set) var touched: [NativeStreamKey] = []
 	var assigned: [String: UUID] = [:]
@@ -18,7 +19,8 @@ struct NativeWorkspaceDraft {
 	var mediaOccurrences = Set<UUID>()
 	var resourceChanges: [NativeFileChange] = []
 
-	init(_ snapshot: NativeWorkspaceSnapshot) {
+	init(_ snapshot: NativeWorkspaceSnapshot, targetVersion: NativeEditingTarget? = nil) {
+		self.targetVersion = targetVersion
 		original = snapshot
 		current = snapshot
 	}
@@ -114,7 +116,7 @@ struct NativeWorkspaceDraft {
 		default:
 			let context = current
 			let source = try stream(operation.key)
-			try mutate(operation.key) { doc in try NativeLocalPatch.apply(operation.edit, to: doc, identity: source.identity, context: context) }
+			try mutate(operation.key) { [targetVersion] doc in try NativeLocalPatch.apply(operation.edit, to: doc, identity: source.identity, context: context, targetVersion: targetVersion) }
 		}
 		if let before, let after = current.streams.first(where: { $0.identity.key == operation.key }) {
 			if before.identity.kind == "Theme" {
@@ -227,12 +229,18 @@ extension NativeWorkspaceStream {
 
 extension NativeBatchPreparation {
 	mutating func prepareOrdered(batch: NativeEditBatch, snapshot: NativeWorkspaceSnapshot, collectIssues: Bool, cloud: NativeCloudWorkspace?, reportChanges: Bool) throws {
-		var draft = NativeWorkspaceDraft(snapshot)
+		var draft = NativeWorkspaceDraft(snapshot, targetVersion: batch.targetVersion)
 		for (index, operation) in zip(batch.indices, batch.operations) {
 			do {
 				try Task.checkCancellation()
 				var next = draft
 				try next.apply(operation)
+				if let target = batch.targetVersion, !target.supportsAllKnownFields {
+					for key in next.touched {
+						guard let result = next.current.streams.first(where: { $0.identity.key == key }) else { continue }
+						try target.validate(result, replacing: draft.current.streams.first { $0.identity.key == key })
+					}
+				}
 				if collectIssues || reportChanges {
 					try outcomes.append(next.outcome(index: index, target: operation.key, since: draft.current))
 				}

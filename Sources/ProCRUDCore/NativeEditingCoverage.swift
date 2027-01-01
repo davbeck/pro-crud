@@ -76,6 +76,8 @@ public struct NativeEditingCoverage: Encodable, Sendable {
 		public let evidence: String
 	}
 
+	public let supportedSeries = "22.x"
+	public let targetVersion: NativeEditingTarget?
 	public let version = "22.2"
 	public let build = "369229837"
 	public let platform = "macOS"
@@ -94,13 +96,14 @@ public struct NativeEditingCoverage: Encodable, Sendable {
 	public let ownershipEvidence = NativeEditingCoverage.notes + "field-ownership-in-the-coverage-matrix"
 	public let scopeNames = ["0": "shared", "1": "client"]
 	public let prerequisites = "Resolve a registered local root, quit ProPresenter and preflight against the current revision. Inspect individual targets and references for instance-specific restrictions. ProPresenter handles Cloud delivery."
-	public let evidenceScope = "Operation evidence applies to the recorded workflow. Field evidence is specific to an owner and property. Fields use one path per declaring message and access policy. * selects an entry. Retained values can qualify preservation independently of editing. Match the trial key to trials for the reviewed fixtures. Native controls use a disposable local workspace for both modes."
+	public let evidenceScope = "Version and build identify the reference editor. The targetVersion filter selects fields available to the receiving editor. Operation evidence applies to the recorded workflow. Field evidence is specific to an owner and property. Fields use one path per declaring message and access policy. * selects an entry. Retained values can qualify preservation independently of editing. Match the trial key to trials for the reviewed fixtures. Native controls use a disposable local workspace for both modes."
 	static let notes = "Internal/Research/Format/ProPresenter222Editing.md#"
 	static let fixtures = "Fixtures/ProPresenter22/Native/Editing22.2/"
 
 	public init(snapshot: NativeWorkspaceSnapshot? = nil, kind: String? = nil, scope: NativeWorkspaceStream.Scope? = nil, fields: Bool = false,
-	            owner: String? = nil, command: NativeEditCommand? = nil, editStatus: Status? = nil) throws
+	            owner: String? = nil, command: NativeEditCommand? = nil, editStatus: Status? = nil, targetVersion: NativeEditingTarget? = nil) throws
 	{
+		self.targetVersion = targetVersion
 		let schema = try ProtobufSchema.nativeWorkspace()
 		let supported = NativeEditSchema.roots.filter { (kind == nil || kind == $0.kind) && (scope == nil || scope == $0.scope) }
 		guard !supported.isEmpty else { throw NativeEditIssue(.invalidTarget, "No native root for the requested kind and scope.") }
@@ -117,12 +120,12 @@ public struct NativeEditingCoverage: Encodable, Sendable {
 			}
 			var entries = [Field]()
 			let choices = Set(names)
-			for step in try NativeEditSchema.paths(root) {
+			for step in try NativeEditSchema.paths(root, targetVersion: targetVersion) {
 				if let owner, step.route.type != owner, step.route.type != "rv.data." + owner {
 					continue
 				}
 				let message = try schema.message(named: step.route.type)
-				for field in message.fields {
+				for field in message.fields where targetVersion?.supports(step.route.type, field.protoName) != false {
 					let result = Self.entry(field, step: step, root: root, message: message, schema: schema, choices: choices, index: index, controls: controls)
 					if let command,!result.operations.contains(command) {
 						continue

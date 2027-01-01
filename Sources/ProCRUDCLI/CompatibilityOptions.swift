@@ -2,10 +2,21 @@ import ArgumentParser
 import Foundation
 import ProCRUDCore
 
-extension ProPresenterTargetVersion: ExpressibleByArgument {}
+extension ProPresenterTargetVersion: ExpressibleByArgument {
+	public init?(argument: String) {
+		self.init(applicationVersion: argument)
+	}
+}
+
+extension NativeEditingTarget: ExpressibleByArgument {}
+
+struct NativeTargetOptions: ParsableArguments {
+	@Option(help: "Receiving native editor release, such as 22.0, 22.1 or 22.3.1. Defaults to the local 22.x installation when available.")
+	var targetVersion: NativeEditingTarget?
+}
 
 struct TargetVersionOptions: ParsableArguments {
-	@Option(help: "Output compatibility target: 21 or 22. New content and exports default to 22; ordinary edits preserve their source.")
+	@Option(help: "Output family 21 or 22. Dotted releases such as 21.4 and 22.1 use their major family. New content and exports default to 22. Ordinary edits preserve their source.")
 	var targetVersion: ProPresenterTargetVersion = .v22
 }
 

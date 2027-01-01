@@ -115,15 +115,17 @@ public struct NativeEditBatch: Sendable {
 	public let workspaceID: UUID?
 	public let batchID: UUID?
 	public let revision: String?
+	public private(set) var targetVersion: NativeEditingTarget?
 	public let operations: [NativePresentationOperation]
 	public let issues: [NativeEditIssue]
 	let indices: [Int]
 	let inputs: [URL: Data]
 
-	public init(operations: [NativePresentationOperation], workspaceID: UUID? = nil, batchID: UUID? = nil, revision: String? = nil) {
+	public init(operations: [NativePresentationOperation], workspaceID: UUID? = nil, batchID: UUID? = nil, revision: String? = nil, targetVersion: NativeEditingTarget? = nil) {
 		self.workspaceID = workspaceID
 		self.batchID = batchID
 		self.revision = revision
+		self.targetVersion = targetVersion
 		self.operations = operations
 		indices = Array(operations.indices)
 		issues = operations.isEmpty ? [.init(.manifest, "Provide at least one native edit operation.")] : []
@@ -132,10 +134,10 @@ public struct NativeEditBatch: Sendable {
 
 	/// Keep independently valid instructions available for a read-only analysis.
 	/// A batch with any issue is always rejected at publication.
-	public init(data: Data, relativeTo directory: URL) throws {
+	public init(data: Data, relativeTo directory: URL, targetVersion: NativeEditingTarget? = nil) throws {
 		let root = try JSONDecoder().decode([String: NativeEditValue].self, from: data)
 		var issues: [NativeEditIssue] = []
-		let allowed: Set = ["version", "operations", "workspaceID", "batchID", "revision"]
+		let allowed: Set = ["version", "operations", "workspaceID", "batchID", "revision", "targetVersion"]
 		for key in root.keys.sorted() where !allowed.contains(key) {
 			issues.append(.init(.manifest, "Unsupported manifest field.", path: "/\(key)"))
 		}
@@ -144,6 +146,14 @@ public struct NativeEditBatch: Sendable {
 		}
 		for key in ["workspaceID", "batchID"] where root[key] != nil && root[key]?.uuid == nil {
 			issues.append(.init(.manifest, "Expected a UUID.", path: "/\(key)"))
+		}
+		self.targetVersion = targetVersion
+		if let requested = root["targetVersion"] {
+			if let version = requested.string.flatMap(NativeEditingTarget.init(rawValue:)), targetVersion == nil || targetVersion == version {
+				self.targetVersion = version
+			} else {
+				issues.append(.init(.manifest, "Expected a 22.x editor release matching any explicit command-line target.", path: "/targetVersion"))
+			}
 		}
 		workspaceID = root["workspaceID"]?.uuid
 		batchID = root["batchID"]?.uuid
@@ -198,6 +208,14 @@ public struct NativeEditBatch: Sendable {
 		self.operations = operations
 		self.indices = indices
 		self.inputs = inputs
+	}
+
+	/// Only explicit inputs belong to a batch receipt. A retry after an app
+	/// update must still find the receipt recorded by the previous release.
+	var forLocalEditing: Self {
+		var batch = self
+		batch.targetVersion = targetVersion ?? .installed
+		return batch
 	}
 
 	public func validated() throws -> [NativePresentationOperation] {

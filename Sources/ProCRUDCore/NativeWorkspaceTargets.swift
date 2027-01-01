@@ -145,17 +145,19 @@ struct NativeDocumentTraversal {
 	let document: LoroDoc?
 	let only: String?
 	let includeAbsent: Bool
+	let targetVersion: NativeEditingTarget?
 	var unknown: [NativeProjectionIssue] = []
 	/// Only for offline comparison of complete dumps. A positional key is
 	/// never exposed to a writer or returned by target discovery.
 	private let comparingDumps: Bool
 
-	init(identity: NativeWorkspaceStream.Identity, document: LoroDoc? = nil, only: String? = nil, includeAbsent: Bool = false, comparingDumps: Bool = false) throws {
+	init(identity: NativeWorkspaceStream.Identity, document: LoroDoc? = nil, only: String? = nil, includeAbsent: Bool = false, comparingDumps: Bool = false, targetVersion: NativeEditingTarget? = nil) throws {
 		self.identity = identity
 		schema = try .nativeWorkspace()
 		self.document = document
 		self.only = only
 		self.includeAbsent = includeAbsent
+		self.targetVersion = targetVersion
 		self.comparingDumps = document == nil && comparingDumps
 	}
 
@@ -239,9 +241,14 @@ struct NativeDocumentTraversal {
 		let path = node.path + "/" + name
 		guard selected(path) else { return }
 		let owner = node.message ?? node.owner
+		let unavailable = targetVersion.flatMap { target -> String? in
+			guard !target.supports(owner, name) else { return nil }
+			return "Unavailable in ProPresenter \(target.rawValue)."
+		}
+		guard unavailable == nil || value != nil else { return }
 		// A connected item owns a local child. Its payload can be edited
 		// independently, while the service record and wrapper remain protected.
-		let restriction = NativeEditPolicy.childRestriction(owner: owner, name: name, mapKey: node.mapKey == nil ? nil : node.field?.nativeMapKey, field: field, value: node.value, parent: node.readOnly)
+		let restriction = unavailable ?? NativeEditPolicy.childRestriction(owner: owner, name: name, mapKey: node.mapKey == nil ? nil : node.field?.nativeMapKey, field: field, value: node.value, parent: node.readOnly)
 		try walk(.init(path: path, route: node.route + [.key(name)], parent: node.path, owner: owner, field: field,
 		               message: field.isMessage ? field.typeName : nil, oneof: nil, collection: field.isRepeated, index: nil, mapKey: nil, value: value, readOnly: restriction), body)
 	}
@@ -345,8 +352,10 @@ public struct NativeWorkspaceTargets: Encodable, Sendable {
 	public let workspaceID: UUID
 	public let revision: String
 	public let documents: [Document]
+	public let targetVersion: NativeEditingTarget?
 
-	public init(snapshot: NativeWorkspaceSnapshot, streamID: UUID? = nil, scope: NativeWorkspaceStream.Scope? = nil, fields: Bool = false, operation: NativeEditCommand? = nil, message: String? = nil) throws {
+	public init(snapshot: NativeWorkspaceSnapshot, streamID: UUID? = nil, scope: NativeWorkspaceStream.Scope? = nil, fields: Bool = false, operation: NativeEditCommand? = nil, message: String? = nil, targetVersion: NativeEditingTarget? = nil) throws {
+		self.targetVersion = targetVersion
 		workspaceID = snapshot.workspaceID
 		revision = try snapshot.revision
 		let streams = snapshot.streams.filter { (streamID == nil || $0.identity.documentID == streamID) && (scope == nil || $0.identity.scope == scope) }
@@ -362,7 +371,7 @@ public struct NativeWorkspaceTargets: Encodable, Sendable {
 			var targets: [Target] = []
 			do {
 				let document = try stream.verifiedDocument()
-				var traversal = try NativeDocumentTraversal(identity: stream.identity, document: document, includeAbsent: fields || filtered)
+				var traversal = try NativeDocumentTraversal(identity: stream.identity, document: document, includeAbsent: fields || filtered, targetVersion: targetVersion)
 				try traversal.visit(NativeWorkspaceValue(document.getDeepValue())) { node in
 					if let selectedType, node.message != selectedType {
 						return

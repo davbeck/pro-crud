@@ -174,16 +174,18 @@ public struct NativeEditPreview: Encodable, Sendable {
 	public let root: String
 	public let workspaceID: UUID?
 	public let cloudID: UUID?
+	public let targetVersion: NativeEditingTarget?
 	public let revision: String?
 	public let canApply: Bool
 	public let wouldChange: Bool
 	public let operations: [NativeOperationOutcome]
 	public let blockers: [NativeEditIssue]
 
-	init(root: URL, workspaceID: UUID?, cloudID: UUID?, revision: String?, operations: [NativeOperationOutcome], blockers: [NativeEditIssue]) {
+	init(root: URL, workspaceID: UUID?, cloudID: UUID?, targetVersion: NativeEditingTarget?, revision: String?, operations: [NativeOperationOutcome], blockers: [NativeEditIssue]) {
 		self.root = root.path
 		self.workspaceID = workspaceID
 		self.cloudID = cloudID
+		self.targetVersion = targetVersion
 		self.revision = revision
 		self.operations = operations.sorted { $0.index < $1.index }
 		self.blockers = blockers
@@ -243,7 +245,7 @@ struct NativeBatchPreparation {
 					do {
 						try Task.checkCancellation()
 						let before = collectIssues || reportChanges ? try NativeWorkspaceValue(document.getDeepValue()) : nil
-						try NativeLocalPatch.apply(edit, to: document, identity: source.identity, context: effective)
+						try NativeLocalPatch.apply(edit, to: document, identity: source.identity, context: effective, targetVersion: batch.targetVersion)
 						completed.append(edit)
 						if let before {
 							let changes = try NativeEditChange.compare(before, NativeWorkspaceValue(document.getDeepValue()))
@@ -257,11 +259,14 @@ struct NativeBatchPreparation {
 						// failing. Resume diagnostics from successful instructions only.
 						document = try source.verifiedDocument()
 						for prior in completed {
-							try NativeLocalPatch.apply(prior, to: document, identity: source.identity, context: effective)
+							try NativeLocalPatch.apply(prior, to: document, identity: source.identity, context: effective, targetVersion: batch.targetVersion)
 						}
 					}
 				}
 				if let patch = try NativeLocalPatch.finish(document, stream: source, workspaceID: snapshot.workspaceID, referenceReadSet: snapshot.streams) {
+					if let result = patch.stream(replacing: source) {
+						try batch.targetVersion?.validate(result, replacing: source)
+					}
 					changes[key] = patch
 					effective = effective.replacing(patch)
 					try cloud?.verify(source)
@@ -320,6 +325,7 @@ public extension NativeLocalWorkspaceWriter {
 	/// No writable SQLite handles, WAL initialization or receipts.
 	static func preflight(_ batch: NativeEditBatch, in root: URL, registry: URL) -> NativeEditPreview {
 		let root = root.resolvingSymlinksInPath()
+		let local = batch.forLocalEditing
 		var blockers: [NativeEditIssue] = []
 		var registration: NativeWriteRegistration?
 		do { try requireStoppedWriters() } catch { blockers.append(.init(error)) }
@@ -335,14 +341,14 @@ public extension NativeLocalWorkspaceWriter {
 				do {
 					let request = try NativeBatchRequest(batch, snapshot: snapshot, cloudID: registration.cloud?.id)
 					if let replay = try request?.replay(in: snapshot) {
-						return try .init(root: root, workspaceID: snapshot.workspaceID, cloudID: registration.cloud?.id, revision: snapshot.revision, operations: replay.operations, blockers: blockers)
+						return try .init(root: root, workspaceID: snapshot.workspaceID, cloudID: registration.cloud?.id, targetVersion: local.targetVersion, revision: snapshot.revision, operations: replay.operations, blockers: blockers)
 					}
 				} catch { blockers.append(.init(error)) }
 			}
-			let prepared = try NativeBatchPreparation(batch: batch, snapshot: snapshot, collectIssues: true, cloud: registration?.cloud)
-			return try .init(root: root, workspaceID: snapshot.workspaceID, cloudID: registration?.cloud?.id, revision: snapshot.revision, operations: prepared.outcomes, blockers: blockers + prepared.issues)
+			let prepared = try NativeBatchPreparation(batch: local, snapshot: snapshot, collectIssues: true, cloud: registration?.cloud)
+			return try .init(root: root, workspaceID: snapshot.workspaceID, cloudID: registration?.cloud?.id, targetVersion: local.targetVersion, revision: snapshot.revision, operations: prepared.outcomes, blockers: blockers + prepared.issues)
 		} catch {
-			return .init(root: root, workspaceID: registration?.workspaceID, cloudID: registration?.cloud?.id, revision: nil, operations: [], blockers: blockers + batch.issues + [.init(error)])
+			return .init(root: root, workspaceID: registration?.workspaceID, cloudID: registration?.cloud?.id, targetVersion: local.targetVersion, revision: nil, operations: [], blockers: blockers + batch.issues + [.init(error)])
 		}
 	}
 }

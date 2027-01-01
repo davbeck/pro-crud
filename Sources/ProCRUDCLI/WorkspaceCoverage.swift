@@ -10,6 +10,7 @@ struct WorkspaceCoverage: ParsableCommand {
 	@Option(help: "Show the fields declared by one message, such as Slide.Element.") var message: String?
 	@Option(help: "Filter by operation from workspace operations.") var operation: String?
 	@Option(help: "Filter by edit status. Use native-verified, implemented, untested, blocked or inapplicable.") var status: String?
+	@OptionGroup var target: NativeTargetOptions
 	@Flag(help: "Include field-level rows and enum values.") var fields = false
 
 	func run() throws {
@@ -18,7 +19,7 @@ struct WorkspaceCoverage: ParsableCommand {
 		guard operation == nil || edit != nil else { throw ValidationError("Unknown native edit operation.") }
 		guard status == nil || match != nil else { throw ValidationError("Unknown coverage status.") }
 		let snapshot = try input.map { try NativeWorkspaceSnapshot.read(from: URL(fileURLWithPath: $0)) }
-		let matrix = try NativeEditingCoverage(snapshot: snapshot, kind: kind, scope: scope?.value, fields: fields, owner: message, command: edit, editStatus: match)
+		let matrix = try NativeEditingCoverage(snapshot: snapshot, kind: kind, scope: scope?.value, fields: fields, owner: message, command: edit, editStatus: match, targetVersion: target.targetVersion ?? (snapshot == nil ? nil : .installed))
 		try print(prettyJSON(matrix))
 	}
 }
