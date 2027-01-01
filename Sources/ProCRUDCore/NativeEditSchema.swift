@@ -91,7 +91,7 @@ enum NativeEditSchema {
 extension NativeEditCommand {
 	var targetMessages: Set<String> {
 		switch self {
-		case .addTextElement, .addShape, .setShape, .setElementText, .setBackground, .resizeSlide, .transformElements, .alignElements,
+		case .setDataLink, .removeDataLink, .addTextElement, .addShape, .setShape, .setElementText, .setBackground, .resizeSlide, .transformElements, .alignElements,
 		     .layerElements, .copyElements, .removeElements, .setTextDelivery, .setBuild, .removeBuild, .setBuildOrder, .formatText, .replaceTextRange, .setTextAttribute, .applyTemplate:
 			["rv.data.Slide"]
 		case .addMediaAction, .addAction, .replaceAction: ["rv.data.Action"]

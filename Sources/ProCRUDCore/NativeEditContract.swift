@@ -140,6 +140,8 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 	case setAudioChannel = "set-audio-channel"
 	case setActionNotes = "set-action-notes"
 	case setResourceUrl = "set-resource-url"
+	case setDataLink = "set-data-link"
+	case removeDataLink = "remove-data-link"
 	case setField = "set-field"
 	case resetField = "reset-field"
 	case insertEntry = "insert-entry"
@@ -442,6 +444,12 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 		case .setAudioChannel: return operation(["Workspace"], ["output": "audioOutput", "channel": "nonnegative?", "settings": "value"], scopes: [.client], "Set audio_delay, level, mute_enable, solo_enable or tone_enable for a physical channel. Use null for the master channel.")
 		case .setActionNotes: return operation(NativeRoot.kinds, ["path": "string"], content: true, "Select a Presentation slide action by path in any shared owner, including a nested cue, playlist or timeline. Preserve notes attributes.")
 		case .setResourceUrl: return operation(NativeRoot.kinds, ["path": "string", "location": "value"], scopes: both, "Set a non-media URL without copying a file. Supply a native location with absolute_string, relative_path, local or external, or null to clear. Use link-resource to adopt a file.")
+		case .setDataLink, .removeDataLink:
+			var extra = ["occurrence": "string"]
+			if self == .setDataLink {
+				extra["target"] = "uuid"; extra["payload"] = "value"
+			}
+			return operation(NativeRoot.kinds, ["path": "string", "element": "uuid", "kind": "dataLinkKind"], optional: extra, "Select a base Slide and element. Use workspace data-links for the kind, target and payload. Replace the unique link of this kind or add it when absent. Supply an occurrence selector to disambiguate repeated links.")
 		case .setField: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], scopes: both, "Set one editable property using its native type.")
 		case .resetField: return operation(NativeRoot.kinds, ["path": "string"], scopes: both, "Clear an optional property or selected union member.")
 		case .insertEntry: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], optional: anchor, scopes: both, "Insert into a collection. Supply a fresh identity when required. Omit afterPath for first position.")

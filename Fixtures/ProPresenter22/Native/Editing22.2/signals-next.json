@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "batchID": "D5F8A782-04DD-58AA-91AD-C9ACA4EF8639",
+  "operations": [
+    {
+      "op": "remove-data-link",
+      "stream": "2BE86066-5D58-543A-BD94-7230FD03F6AA",
+      "path": "/root/layouts/@074CFFDC-6542-5FE2-87F3-A3E645A0A9C4/slide",
+      "element": "B2C878D2-CB7E-52A8-8EAE-30A0523323C8",
+      "kind": "alternate_text"
+    },
+    {
+      "op": "set-data-link",
+      "stream": "2BE86066-5D58-543A-BD94-7230FD03F6AA",
+      "path": "/root/layouts/@074CFFDC-6542-5FE2-87F3-A3E645A0A9C4/slide",
+      "element": "1FCA093B-41C2-599C-8878-8FF64B053241",
+      "kind": "slide_image",
+      "payload": {
+        "source_slide": 1
+      }
+    },
+    {
+      "op": "set-data-link",
+      "stream": "2BE86066-5D58-543A-BD94-7230FD03F6AA",
+      "path": "/root/layouts/@3E537DD3-6FC4-52A2-B357-8D5EB5A49F2B/slide",
+      "element": "3A0438F7-FBA7-5C09-BDF7-6BE668A52D1F",
+      "kind": "capture_status_text",
+      "payload": {
+        "status_text": {}
+      }
+    },
+    {
+      "op": "set-data-link",
+      "stream": "2BE86066-5D58-543A-BD94-7230FD03F6AA",
+      "path": "/root/layouts/@074CFFDC-6542-5FE2-87F3-A3E645A0A9C4/slide",
+      "element": "59C92F4A-B395-5E7B-BF30-5C820A307A43",
+      "kind": "visibility_link",
+      "payload": {
+        "conditions": [
+          {
+            "element_visibility": {
+              "other_element_uuid": "DD4A13DA-1737-5FF8-9477-B36F8FFEA930",
+              "visibility_criterion": 0
+            }
+          },
+          {
+            "timer_visibility": {
+              "timer_uuid": "134A0479-0A4B-5A42-86DE-126A1D578EA8",
+              "visibility_criterion": 2
+            }
+          }
+        ],
+        "visibility_criterion": 2
+      }
+    }
+  ]
+}

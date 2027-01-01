@@ -98,6 +98,10 @@ public struct NativeWorkspaceReferences: Encodable, Sendable {
 				if let owner = edge.document {
 					candidates.removeAll { $0.address.stream.documentID != owner }
 				}
+				if edge.type == "Graphics.Element", let list = edge.source.path.range(of: "/elements/", options: .backwards) {
+					let prefix = edge.source.path[...].prefix(upTo: list.upperBound)
+					candidates.removeAll { $0.address.stream != edge.source.stream || !$0.address.path.hasPrefix(prefix) }
+				}
 				if let catalogPath = edge.catalogPath {
 					let owners = Set((byPath[catalogPath] ?? []).map(\.id))
 					candidates.removeAll { !owners.contains($0.address.stream.documentID) }
@@ -317,6 +321,12 @@ private struct NativeReferenceSlice {
 		"TemplateIdentification": "Theme", "Action.LayerIdentification": "Layer", "EdgeBlend.Screen": "Screen",
 	]
 	private static let namedPairs = [
+		"Slide.Element.DataLink.AlternateElementText": [("other_element_uuid", "other_element_name", "Graphics.Element")],
+		"Slide.Element.DataLink.AlternateElementFill": [("other_element_uuid", "other_element_name", "Graphics.Element")],
+		"Slide.Element.DataLink.VisibilityLink.Condition.ElementVisibility": [("other_element_uuid", "other_element_name", "Graphics.Element")],
+		"Slide.Element.DataLink.TimerText": [("timer_uuid", "timer_name", "Timer")],
+		"Slide.Element.DataLink.VisibilityLink.Condition.TimerVisibility": [("timer_uuid", "timer_name", "Timer")],
+		"Slide.Element.DataLink.OutputScreen": [("screen_id", "screen_name", "CloudProPresenterScreen")],
 		"Action.PlaylistItemType": [("playlist_uuid", "playlist_name", "PlaylistNode"), ("item_uuid", "item_name", "PlaylistNode")],
 		"PlaylistItem.Presentation": [("arrangement", "arrangement_name", "Presentation.Arrangement")],
 		"TemplateIdentification": [("uuid", "name", "Theme"), ("slide_uuid", "slide_name", "Slide")],

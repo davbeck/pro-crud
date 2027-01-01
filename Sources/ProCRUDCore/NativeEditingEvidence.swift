@@ -20,6 +20,7 @@ extension NativeEditCommand {
 		switch self {
 		case .setResourceUrl: .init("ResourceLocation", "ResourceEditing", "resource-adoption-and-relocation")
 		case .setActionNotes: .init("ActionEditing", "ActionEditing", "action-controls")
+		case .setDataLink, .removeDataLink:.init("DataLinkEditing", "DataLink", "slide-data-links-and-visibility")
 		case .addLibrary, .addLibraryFolder, .moveLibrary, .reorderLibrary, .removeLibrary, .createPresentation, .createTheme, .duplicateDocument, .moveDocument, .reorderDocument, .removeDocument, .restoreDocument:
 			.init("CatalogEditing", "CatalogEditing", "catalog-and-placement-transaction")
 		case .addCueGroup, .addCue, .addSlide, .duplicateCue, .duplicateCueGroup, .placeCue, .moveCueGroup, .removeCue, .removeCueGroup:
@@ -162,6 +163,7 @@ extension NativeEditCommand {
 		case .restoreDocument: "restore.json"
 		case .restoreResource: "return-chart.json"
 		case .renameTemplate, .moveTemplate: "show.json"
+		case .setDataLink, .removeDataLink: "signals-next.json"
 		case .applyPlanningCenterSequence: "stored.json"
 		case .copyDocument: "transfer.json"
 		}

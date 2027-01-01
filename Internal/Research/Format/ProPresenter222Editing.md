@@ -794,3 +794,28 @@ Studio Monitor showed Mirror. Changed the last slide label in the native
 editor and quit again. Compared with the CLI result, that label was the
 only Presentation difference. The two placeholder outputs and disabled
 main audio state were retained. The trial used no hardware for playback.
+
+## Slide data links and visibility
+
+The `signals` batch on the duplicate workspace changed 74 operations, including
+restoring Main audio, registering the local Studio Feed text file and creating
+four Stage layouts. Each has eight objects. The 32 link kinds are exactly the
+active union members in 22.2. The current slide, timer, video and audio
+countdowns, capture and input conditions appeared as six distinct rows in the
+Shape inspector under “Any of the following conditions are met”. It showed
+Slide Text, Studio Countdown and Input 1: Studio Input. Screens listed all
+four layouts. Visiting them in Edit Layouts and moving the rule owner right
+one point changed x from 988 to 989 and inserted native text defaults on ten
+shapes. Every link in `signals-result.json` matched the pre-launch value.
+
+`signals-next` detached alternate text, changed the image to the next slide,
+switched capture elapsed time to status and replaced the rule with “None of
+the following conditions are met”. After relaunch the inspector had only
+“Slide Text / Has text” and “Studio Countdown / Is running”. The four changed
+positions (1, 5, 7 and 13, zero based) and the other 28 lists matched exactly
+after quit. Both commits replayed unchanged. The two unresolved default
+timer references elsewhere in Stage predated the trial. The projections
+retain only these test objects’ data link lists, in layout and element order.
+These trials check the saved links, including the local file, reserved
+`.invalid` RSS URL and saved provider options. They did not contact a feed
+or provider, or activate a Stage output.

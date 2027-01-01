@@ -87,6 +87,7 @@ extension NativeEditingCoverage {
 		case ("Template.Document", "slides"): [.addTemplate, .templateFromSlide, .moveTemplate]
 		case ("Template.Slide", "name"): [.renameTemplate]
 		case ("TemplateIdentification", _): [.setTemplateLink, .clearTemplateLink]
+		case ("Slide.Element", "data_links"), ("Slide.Element.DataLink", _): [.setDataLink, .removeDataLink]
 		case ("Slide", "elements"): [.addTextElement, .addShape, .copyElements, .removeElements, .layerElements, .applyTemplate]
 		case ("Slide", "size"): [.resizeSlide]
 		case ("Slide", "element_build_order_v2"): [.setBuildOrder]
@@ -146,6 +147,9 @@ extension NativeEditingCoverage {
 	}
 
 	private static func extra(_ type: String, field: NativeNode.Field) -> [NativeEditCommand] {
+		if type.hasPrefix("rv.data.Slide.Element.DataLink.") {
+			return [.setDataLink]
+		}
 		if type.hasPrefix("rv.data.Media.") {
 			return [.setMedia]
 		}
@@ -170,6 +174,7 @@ extension NativeEditCommand {
 		// These workflows have local controls or continued native editing
 		// trials. Keep entries without an observed control at implemented.
 		switch self {
+		case .setDataLink, .removeDataLink: return evidence.section
 		case .setActionNotes, .setResourceUrl, .addLibraryFolder, .moveLibrary, .reorderLibrary, .removeLibrary, .reorderDocument,
 		     .registerResource, .linkResource, .deduplicateResource, .removeResource, .restoreResource,
 		     .removeBuild, .clearTemplateLink, .removePlaylistSubtree, .clearPlaylistFolder, .setPlaylistPresentation,
@@ -215,6 +220,10 @@ extension NativeEditingCoverage {
 		let type = String(node.owner.dropFirst("rv.data.".count))
 		let section: String?
 		switch (root.kind, type, key) {
+		case ("Stage", "Slide.Element", "data_links"), ("Stage", "Slide.Element.DataLink.VisibilityLink", "conditions"), ("Stage", "Slide.Element.DataLink.VisibilityLink", "visibility_criterion"):
+			section = "slide-data-links-and-visibility"
+		case ("Stage", "Slide.Element.DataLink", _) where NativeDataLinkKind(rawValue: key) != nil:
+			section = "slide-data-links-and-visibility"
 		case ("Presentation", "Presentation", "notes"), ("Presentation", "Presentation", "name"), ("Presentation", "Presentation", "chord_chart"), ("Presentation", "PresentationSlide", "chord_chart"), ("Presentation", "PresentationSlide.Notes", "rtf_data"), ("Presentation", "Presentation", "selected_arrangement"), ("Presentation", "Presentation.Arrangement", "name"), ("Presentation", "Presentation.CCLI", "author"), ("Presentation", "Presentation.CCLI", "publisher"), ("Presentation", "Action.DocumentType", "selected_arrangement"), ("Workspace", "DigitalAudio.Setup", "disable_main_output_device"), ("Workspace", "VideoInput", "video_input_device"), ("Workspace", "ProPresenterScreen", "arrangement_single"), ("Workspace", "CloudProPresenterScreen", "size"), ("PlaylistLibrary", "PlaylistItem.Presentation", "arrangement"), ("PlaylistLibrary", "PlaylistItem.Presentation", "arrangement_name"), ("PlaylistLibrary", "PlaylistItem.Presentation", "document_path"), ("PlaylistLibrary", "PlaylistItem.PlanningCenter", "linked_data"), ("PlaylistTemplates", "PlaylistItem.Presentation", "arrangement"), ("PlaylistTemplates", "PlaylistItem.Presentation", "arrangement_name"), ("PlaylistTemplates", "PlaylistItem.Presentation", "document_path"), ("PlaylistTemplates", "PlaylistItem.Placeholder", "linked_data"), ("Groups", "Group", "name"), ("Groups", "Group", "color"), ("Groups", "GroupsDocument", "groups"):
 			section = "studio-orbit-mixed-editing-trial"
 		case ("Workspace", "ProPresenterWorkspace", "audio_channel_count"), ("Workspace", "DigitalAudio.Bus", "name"), ("Workspace", "DigitalAudio.Bus", "muted"), ("Workspace", "DigitalAudio.Device.Channel", "mute_enable"), ("Workspace", "DigitalAudio.Device.Channel", "audio_delay"), ("Workspace", "DigitalAudio.Device.Channel", "level"), ("Workspace", "DigitalAudio.Device.Map", "mapped_indices"), ("Workspace", "DigitalAudio.Device.Routing", "is_custom_map"):

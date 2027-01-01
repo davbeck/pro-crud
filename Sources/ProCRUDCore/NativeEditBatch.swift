@@ -271,6 +271,7 @@ private struct NativeEditArguments {
 			case let ("logoType", .string(name)) where NativeTestPatternEdit.Logo(rawValue: name) != nil: break
 			case let ("completionDestination", .string(s)) where NativeCompletionDestination(rawValue: s) != nil: break
 			case let ("completionTrigger", .string(s)) where NativeCompletionTrigger(rawValue: s) != nil: break
+			case let ("dataLinkKind", .string(name)) where NativeDataLinkKind(rawValue: name) != nil: break
 			case let ("actionKind", .string(name)) where NativeActionKind(rawValue: name) != nil: break
 			case let ("delivery", .string(s)) where NativeDeliveryMode(rawValue: s) != nil: break
 			case let ("actions", .string(s)) where TemplateActionPolicy(rawValue: s) != nil: break
@@ -694,6 +695,8 @@ private struct NativeEditArguments {
 		case .setAudioChannel: edit = try .digitalAudio(.channel(option("output"), index: fields["channel"]?.int, settings: value("settings")))
 		case .setResourceUrl: edit = try .resource(.url(path: string("path"), location: value("location")))
 		case .setActionNotes: edit = try .action(.notes(path: string("path"), content: notes()))
+		case .setDataLink: edit = try slide(.setDataLink(element: id("element"), kind: option("kind"), target: fields["target"]?.uuid, payload: fields["payload"] ?? .object([:]), occurrence: fields["occurrence"]?.string))
+		case .removeDataLink: edit = try slide(.removeDataLink(element: id("element"), kind: option("kind"), occurrence: fields["occurrence"]?.string))
 		case .setField, .insertEntry:
 			guard let value = fields["value"] else { throw missing("value") }
 			let path = try string("path")

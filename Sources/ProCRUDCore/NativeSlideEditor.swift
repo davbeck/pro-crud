@@ -30,6 +30,8 @@ public struct NativeSlideEdit: Codable, Sendable, Equatable {
 		case layer(elements: [UUID], after: UUID?)
 		case copy(source: NativeStreamKey, path: String, elements: [UUID], namespace: UUID, after: UUID?)
 		case remove(elements: [UUID])
+		case setDataLink(element: UUID, kind: NativeDataLinkKind, target: UUID? = nil, payload: NativeEditValue = .object([:]), occurrence: String? = nil)
+		case removeDataLink(element: UUID, kind: NativeDataLinkKind, occurrence: String? = nil)
 		case delivery(element: UUID, initiallyVisible: Int?, mode: NativeDeliveryMode = .bullet)
 		case build(element: UUID, side: NativeBuildSide, build: UUID, start: NativeBuildStart, delay: Double, transition: NativeEditValue?)
 		case removeBuild(element: UUID, side: NativeBuildSide)
@@ -152,6 +154,8 @@ struct NativeSlideEditor {
 			let other = try Self(editor: .init(document: document.verifiedDocument(), identity: document.identity), path: source)
 			result = try copy(from: other, ids: ids, namespace: namespace, after: after)
 		case let .remove(ids): try remove(ids)
+		case let .setDataLink(id, kind, target, payload, occurrence): try dataLink(id, kind: kind, target: target, payload: payload, occurrence: occurrence, context: context)
+		case let .removeDataLink(id, kind, occurrence): try dataLink(id, kind: kind, target: nil, payload: nil, occurrence: occurrence, context: context)
 		case let .delivery(id, visible, mode): try NativeBuildEditing.delivery(slide: slide, index: index(id), initiallyVisible: visible, native: native, mode: visible == nil ? nil : mode)
 		case let .build(id, side, build, start, delay, transition):
 			try setBuild(element: id, side: side, build: build, start: start, delay: delay, transition: transition)

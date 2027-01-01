@@ -7,3 +7,10 @@ struct WorkspaceActions: ParsableCommand {
 		try print(prettyJSON(NativeActionCatalog()))
 	}
 }
+
+struct WorkspaceDataLinks: ParsableCommand {
+	static let configuration = CommandConfiguration(commandName: "data-links", abstract: "List data sources and visibility conditions available on native slide elements.")
+	func run() throws {
+		try print(prettyJSON(NativeDataLinkCatalog()))
+	}
+}
