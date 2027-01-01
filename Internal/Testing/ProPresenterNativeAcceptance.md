@@ -17,6 +17,44 @@ already sync through ProPresenter. Test Cloud registration, availability and
 sync bookkeeping with fixtures. Do not request a Cloud workspace or a second
 client for editing acceptance.
 
+## Installed CLI and clean agent check
+
+The 22.2 editing trial used a universal arm64 and x86_64 release build and
+the two SwiftPM resource bundles. The architecture-specific bundles matched
+byte for byte. The installation was ad-hoc signed for local validation.
+Only the arm64 slice ran on the test Mac. No installer was distributed.
+
+Repeat these checks after changes to the installed interface.
+
+1. Stage the executable beside `ProCRUD_ProCRUDCore.bundle` and
+   `ProCRUD_ProCRUDCLI.bundle`. Verify both slices and the commit reported
+   by `--version`. Run `Scripts/cli-acceptance.sh` with `PRO_CRUD_BIN_PATH`
+   set to the installed executable.
+2. From outside the checkout, start with a clean environment, a new
+   `CODEX_HOME`, and the installed bin directory first on `PATH`. Keep
+   the test account's `HOME` so it can access its authorized registry.
+   Use `skill install --agent codex`. Verify both installed skill links
+   resolve inside the CLI bundle and compare the skill files and the
+   output of `docs format --document native-editing` with their sources.
+3. With the editor closed, use `workspace discover` and `workspace
+   operations`. Follow both manifests in the installed guide. Choose
+   unused IDs and names. Check that the registration preview creates
+   no root, then create and replay the registration. Read the catalog
+   ID from inventory. Compare `preflight` and `apply --dry-run` and
+   verify unchanged inventory before applying the service manifest.
+4. Inspect receipts, `contents`, `references` and the Presentation dump.
+   In the trial the catalog and Presentation each had a receipt. Retrying
+   reported both as already applied. The new Presentation retained
+   “Hold for the host.” as its notes.
+5. Select the slide with `targets --fields --operation apply-template`.
+   A second batch created a Theme, changed the template text, applied it
+   to the discovered slide, added a second slide in the existing group
+   and set song credits. The two slides rendered, the three references
+   resolved, coverage reported no observed gaps and replay made no change.
+6. Return to the original registration, detach disposable test roots with
+   `workspace manage` and verify the initial registrations and selection.
+   The registration operation preserves the workspace directories.
+
 ## Offline preflight harness
 
 `swift run NativeTestHarness --profile /path/profile.json --output /path/run.json`

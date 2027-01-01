@@ -21,9 +21,10 @@ enum NativeMediaRendering {
 		}
 		guard !reference.hasProvider else { throw NativeSemanticError.unsupportedNode(path: path, kind: "media provider association") }
 		guard let locator = reference.activeLocators.first else {
-			// A missing template resource leaves an explicitly empty URL.
-			// Never look up a superseded locator in the receiving document.
 			let error = NativeSemanticError.invalidValue(path: path, expected: "selected file locator")
+			// NativeTemplateMedia clears the URL when its resource is missing.
+			// A document with no URL at all is malformed.
+			guard media.hasURL, media.url.storage == nil, media.url.relativeFilePath == nil else { throw error }
 			throw RenderError.nativeMediaFile(path: path, source: "media " + reference.referenceID, underlyingError: error)
 		}
 		if contextRoot == nil, locator.relative != nil || locator.localPath != nil {

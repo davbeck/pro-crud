@@ -89,9 +89,11 @@ arm_scratch_path="$project_root/.build/release-arm64"
 intel_scratch_path="$project_root/.build/release-x86_64"
 
 # Keep build-tool dependencies on the host architecture when cross-compiling.
-swift build --build-system native -c release --triple "$arm_triple" \
+# Replan both slices so GitVersionPlugin embeds HEAD even when only the
+# commit changed since the last build in the same release directory.
+swift build --disable-build-manifest-caching --build-system native -c release --triple "$arm_triple" \
 	--scratch-path "$arm_scratch_path"
-swift build --build-system native -c release --triple "$intel_triple" \
+swift build --disable-build-manifest-caching --build-system native -c release --triple "$intel_triple" \
 	--scratch-path "$intel_scratch_path"
 
 arm_binary_directory=$(swift build --build-system native -c release --triple "$arm_triple" \

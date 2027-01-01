@@ -13,7 +13,9 @@ export/edit/reimport cycles.
 This plan expands [work package 6 of the 22 support plan](ProPresenter22Support.md#6-add-native-edits-only-after-persistence-semantics-are-proven).
 It covers local and Cloud-backed workspaces, shared documents and persistent
 per-computer settings. The [implementation status](ProPresenter22ImplementationStatus.md)
-records what works today. Everything below is a target until verified.
+records the verified scope for build 369229837, the coverage counts and
+the separate gates for other builds. Use `workspace coverage --fields` to
+inspect the corresponding evidence by root, property and operation.
 
 ## What counts as complete
 

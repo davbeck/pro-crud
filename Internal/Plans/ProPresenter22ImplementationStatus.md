@@ -1,14 +1,65 @@
 # ProPresenter 22 implementation status
 
-Tracking `ProPresenter22Support.md`. This branch is a **partial implementation**
-and must remain a draft; it does not satisfy the plan's completion criteria.
-Do not describe the entire ProPresenter 22 feature set or native writes as supported.
+## Native editing in 22.2
 
-[22.2 native editing](../Research/Format/ProPresenter222Editing.md) covers
-the scoped manifest, read-only planning, receipt replay, typed references,
-library and document lifecycle, and the first mixed shared/client and
-catalog acceptance trials. The editing matrix uses local acceptance for
-both workspace modes. The following investigations record earlier milestones.
+The [editing plan](ProPresenter22EditingParity.md) is implemented for
+**ProPresenter 22.2 on macOS, build 369229837**, `sqlite-v1` schema 9.
+Use the [native editing guide](../../Docs/Format/NativeEditing.md) for
+commands, selectors, operation constraints and recovery. This qualification
+covers saved state. Runtime playback, provider administration, complete
+interchange conversion and general rendering parity have separate gates in
+the [broader support plan](ProPresenter22Support.md).
+
+The [native trials](../Research/Format/ProPresenter222Editing.md) used
+macOS 27.0.1 (26A434) arm64 and Loro Swift 1.13.3. They cover document
+histories, registration and catalog changes, transfers, authored slides,
+Themes, media, playlists, automation, saved outputs, devices and client
+settings. The editor must be closed during writes. The qualified background
+Workspaces service and its Snapshots child can remain running.
+
+### Editing coverage
+
+`pro-crud workspace coverage --fields` combines the pinned descriptor,
+native root and scope, access rules and [reviewed trials](../../Sources/ProCRUDCore/Resources/edit-trials-22.2.json).
+A field in several access contexts counts once per context. Repeated
+occurrences in one document do not multiply the count.
+
+| Scope | Roots | Native-verified editable field contexts |
+| --- | ---: | ---: |
+| Shared | 23 | 7,364 |
+| Per computer | 8 | 335 |
+| Total | 31 | 7,699 |
+
+The other 3,795 of 11,494 contexts have explicit exclusions. They include
+2,043 client projections, 966 obsolete fields, 384 provider-owned fields,
+189 identity fields, 120 inactive fields, 34 runtime fields, 32 constants,
+14 migration markers and 13 discarded values. The [field review](../Research/Format/ProPresenter222Editing.md#field-ownership-in-the-coverage-matrix)
+distinguishes edits from preservation. The 35 trial groups cover the
+editable contexts. No editable field is classified solely by preservation.
+All 201 document operations have native evidence. The local registry
+has seven operations and this Mac's MIDI and DMX mappings have six.
+`workspace operations` reports each contract. The matrix tests check
+the registry, roots, descriptor paths, test sources, manifests and
+acceptance sections. A new field, owner or build needs its own review.
+
+Local acceptance covers both local and downloaded Cloud workspaces.
+[External changes already synchronize](../Research/Format/ProPresenter22CloudSync.md).
+The writer preserves Cloud identities and sync metadata. A local receipt
+establishes persistence, and `workspace sync-status` reports subsequent
+evidence from ProPresenter. Client-only changes stay local. Unavailable
+content, unknown storage, concurrent writers and stale inputs have their
+own diagnostics.
+
+The [installed CLI trial](../Testing/ProPresenterNativeAcceptance.md#installed-cli-and-clean-agent-check)
+exercises the packaged guide, skills, discovery, preflight, application,
+readback and replay. See the [rendering controls](../Research/Format/RenderingIssues/README.md#native-22-glyph-coverage)
+for the scope of exact comparisons and remaining differences.
+
+## Earlier 22 milestones
+
+The following notes record the state of each investigation when it was
+performed, including limitations at that point. For current native editing
+coverage, use the build and matrix above.
 
 `../Research/Format/ProPresenter22HLS.md` adds native video-source HLS creation,
 both export paths and same-workspace reimport evidence. Runtime classification
@@ -136,8 +187,8 @@ remains unfinished.
 and font-range edits, production plain-text and RTF transactions, byte-identical
 native reopens, continued native editing and independent Presentation exports.
 Static text replacement is qualified; text delivery/element builds are gated.
-The fresh 22 native PNG exposes a remaining CLI text-layout difference, retained
-as a precise known-issue comparison without changing any 21 references.
+The original CLI text-layout difference was later resolved in the
+[native glyph comparisons](../Research/Format/RenderingIssues/README.md#native-22-glyph-coverage).
 
 `../Research/Format/ProPresenter22ArrangementEditing.md` records independent
 native Master selection and arrangement naming, production batch rename/select,

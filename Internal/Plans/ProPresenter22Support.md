@@ -444,9 +444,12 @@ Bundle export includes all available dependencies, reports every unresolved one,
 and leaves URL/identity relationships coherent after native re-import.
 
 Two occurrences of one asset must have distinct reference IDs and share an
-`asset_id`. Replacing one occurrence changes only its asset association;
-relocation preserves asset identity; duplication creates new references while
-preserving intentional asset sharing. Cross-check the complete old-to-new
+`asset_id`. Duplication creates new references while preserving intentional
+asset sharing. For 22.2, [the relocation controls](../Research/Format/ProPresenter222Editing.md#resource-adoption-and-relocation)
+showed that the helper retained stale associations when either identity was
+reused. Relocation and content replacement keep the enclosing element or
+action but assign a new asset and new identities to the affected occurrences.
+Cross-check the complete old-to-new
 reference mapping and asset grouping in a controlled migration fixture.
 Include a stale projection cache carrying old IDs after the database has
 already advanced; this was observed in the beta.
@@ -458,7 +461,9 @@ defines the scope, implementation sequence and completion criteria for this
 package. Cover every persistent edit available in the native 22.x editor,
 including document and resource lifecycle, shared configuration and saved
 client settings. Existing interchange commands establish a minimum. Track
-native-only operations independently.
+native-only operations independently. The
+[22.2 implementation status](ProPresenter22ImplementationStatus.md#native-editing-in-222)
+records the qualified build, offline writing conditions and editing matrix.
 
 **Prerequisite:** packages 3–5 and controlled before/after native experiments.
 Native reads can ship before native writes. Retain the native import/export
