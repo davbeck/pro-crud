@@ -18,14 +18,18 @@ struct WorkspaceTargets: ParsableCommand {
 	@Option(help: "One exact native stream UUID.") var stream: String?
 	@Option(help: "Filter by shared or client scope.") var scope: WorkspaceDump.Scope?
 	@Flag(help: "Include individual properties and absent fields.") var fields = false
+	@Option(help: "Show direct path selectors for an operation, including absent optional fields. UUID-only and catalog commands use the document listing.") var operation: String?
+	@Option(help: "Show selectors with this native message type, such as Action.MediaType or Slide.") var message: String?
 
 	func run() throws {
+		let edit = operation.flatMap(NativeEditCommand.init(rawValue:))
+		guard operation == nil || edit != nil else { throw ValidationError("Unknown native edit operation.") }
 		let id = stream.flatMap(UUID.init(uuidString:))
 		if stream != nil, id == nil {
 			throw ValidationError("--stream requires a UUID.")
 		}
 		let snapshot = try NativeWorkspaceSnapshot.read(from: URL(fileURLWithPath: input))
-		try print(prettyJSON(NativeWorkspaceTargets(snapshot: snapshot, streamID: id, scope: scope?.value, fields: fields)))
+		try print(prettyJSON(NativeWorkspaceTargets(snapshot: snapshot, streamID: id, scope: scope?.value, fields: fields, operation: edit, message: message)))
 	}
 }
 

@@ -12,12 +12,17 @@ enum NativePreset: String, Sendable {
 		self.init(rawValue: kind)
 	}
 
-	init(selection: NativeNode) throws {
-		switch selection.message {
+	init?(consumer type: String?) {
+		switch type {
 		case "rv.data.Transition", "rv.data.Transition.TextAnimation": self = .transition
 		case "rv.data.Media.DrawingProperties": self = .effect
-		default: throw NativeSemanticError.invalidValue(path: selection.path, expected: "a Transition or Media.DrawingProperties selector")
+		default: return nil
 		}
+	}
+
+	init(selection: NativeNode) throws {
+		guard let kind = Self(consumer: selection.message) else { throw NativeSemanticError.invalidValue(path: selection.path, expected: "a Transition or Media.DrawingProperties selector") }
+		self = kind
 		guard !selection.collection else { throw NativeSemanticError.invalidValue(path: selection.path, expected: "one preset consumer") }
 	}
 

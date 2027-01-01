@@ -334,24 +334,40 @@ public struct NativeWorkspaceTargets: Encodable, Sendable {
 	public let revision: String
 	public let documents: [Document]
 
-	public init(snapshot: NativeWorkspaceSnapshot, streamID: UUID? = nil, scope: NativeWorkspaceStream.Scope? = nil, fields: Bool = false) throws {
+	public init(snapshot: NativeWorkspaceSnapshot, streamID: UUID? = nil, scope: NativeWorkspaceStream.Scope? = nil, fields: Bool = false, operation: NativeEditCommand? = nil, message: String? = nil) throws {
 		workspaceID = snapshot.workspaceID
 		revision = try snapshot.revision
 		let streams = snapshot.streams.filter { (streamID == nil || $0.identity.documentID == streamID) && (scope == nil || $0.identity.scope == scope) }
 		if streams.isEmpty, let streamID {
 			throw NativeSemanticError.missingReference(path: "/streams", identity: streamID.uuidString)
 		}
-		documents = streams.map { stream in
+		let selectedType = message.map { $0.hasPrefix("rv.data.") ? $0 : "rv.data." + $0 }
+		if let selectedType {
+			_ = try ProtobufSchema.nativeWorkspace().message(named: selectedType)
+		}
+		let filtered = operation != nil || selectedType != nil
+		documents = streams.compactMap { stream in
 			var targets: [Target] = []
 			do {
 				let document = try stream.verifiedDocument()
-				var traversal = try NativeDocumentTraversal(identity: stream.identity, document: document, includeAbsent: fields)
+				var traversal = try NativeDocumentTraversal(identity: stream.identity, document: document, includeAbsent: fields || filtered)
 				try traversal.visit(NativeWorkspaceValue(document.getDeepValue())) { node in
-					guard fields || node.path == "/root" || node.id != nil || node.index != nil || node.mapKey != nil || node.collection else { return }
-					let operations = NativeEditPolicy.operations(for: node)
+					if let selectedType, node.message != selectedType {
+						return
+					}
+					let include = fields || filtered || node.path == "/root" || node.id != nil || node.index != nil || node.mapKey != nil || node.collection
+					guard include || (node.message != nil && node.message != "rv.data.UUID") else { return }
+					let operations = NativeTargetCommands.operations(node, in: stream.identity)
+					if let operation, !operations.contains(operation.rawValue) {
+						return
+					}
+					guard include || !operations.isEmpty else { return }
 					targets.append(.init(path: node.path, parent: node.parent, index: node.index, id: node.id, name: node.name, type: node.type, collection: node.collection,
 					                     present: node.value != nil, value: fields && !node.collection && node.message == nil && node.oneof == nil ? node.value?.summary(at: node.path) : nil,
 					                     operations: operations, restriction: node.readOnly))
+				}
+				if filtered && targets.isEmpty && traversal.unknown.isEmpty {
+					return nil
 				}
 				return Document(identity: stream.identity, targets: targets, checkpoint: document.stateFrontiers().encode().base64EncodedString(), issues: traversal.unknown)
 			} catch {

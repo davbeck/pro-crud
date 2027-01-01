@@ -91,14 +91,16 @@ enum NativeEditSchema {
 extension NativeEditCommand {
 	var targetMessages: Set<String> {
 		switch self {
-		case .applyPreset, .unlinkPreset: ["rv.data.Media.DrawingProperties", "rv.data.Transition"]
+		case .applyPreset, .unlinkPreset: ["rv.data.Media.DrawingProperties", "rv.data.Transition", "rv.data.Transition.TextAnimation"]
+		case .setTemplateLink, .clearTemplateLink: ["rv.data.Message", "rv.data.ProAudienceLook.ProScreenLook"]
 		case .setTransition: ["rv.data.Transition", "rv.data.Transition.TextAnimation"]
 		case .setMediaEffects: ["rv.data.Media.DrawingProperties", "rv.data.Effect.Preset"]
 		case .setDataLink, .removeDataLink, .addTextElement, .addShape, .setShape, .setElementText, .setBackground, .resizeSlide, .transformElements, .alignElements,
 		     .layerElements, .copyElements, .removeElements, .setTextDelivery, .setBuild, .removeBuild, .setBuildOrder, .formatText, .replaceTextRange, .setTextAttribute, .applyTemplate:
 			["rv.data.Slide"]
 		case .addMediaAction, .addAction, .replaceAction: ["rv.data.Action"]
-		case .setMedia, .setMediaProperties: ["rv.data.Media"]
+		case .setMedia: ["rv.data.Media", "rv.data.Graphics.Fill"]
+		case .setMediaProperties: ["rv.data.Media"]
 		case .setPlaybackMarker, .removePlaybackMarker: ["rv.data.Action.MediaType"]
 		case .setResourceUrl, .linkResource: ["rv.data.URL"]
 		case .setActionNotes: ["rv.data.PresentationSlide"]
