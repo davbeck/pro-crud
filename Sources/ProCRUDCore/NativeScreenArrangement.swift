@@ -4,6 +4,22 @@ public enum NativeScreenArrangement: String, Codable, Sendable {
 	case single, mirror, grouped, edgeBlend
 }
 
+extension NativeWorkspaceDraft {
+	mutating func checkCornerPins(_ arrangement: NativeWorkspaceValue, screen: UUID) throws {
+		let path = "/root/pro_screens/@" + screen.uuidString + "/Arrangement"
+		let body = try arrangement.tagged(at: path).value.object(at: path)
+		for item in try body.required("screens", at: path).array(at: path) {
+			let part = try item.object(at: path)
+			guard part["corner_pinning_enabled"] == .boolean(true),
+			      case let .map(rect) = part["subscreen_unit_rect"], case let .map(size) = rect["size"],
+			      case let .number(width) = size["width"], case let .number(height) = size["height"],
+			      width < 1 || height < 1 else { continue }
+			warnings.append(.init(code: .croppedCornerPins, path: path, message: "ProPresenter 22.2 can rescale corner pin offsets when inspecting a cropped output. Check the local canvas size and offsets in Screen Configuration."))
+			return
+		}
+	}
+}
+
 extension NativeScreenConfiguration {
 	func arrange(_ mode: NativeScreenArrangement, parts: [UUID], size: CGSize, rows: Int?, overlap: Int?, route: NativeNode) throws -> (Value, CGSize) {
 		guard !parts.isEmpty, Set(parts).count == parts.count, (mode == .single) == (parts.count == 1), role == .audience || mode == .single,

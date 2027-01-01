@@ -99,6 +99,23 @@ struct NativeEntryEditingTests {
 		#expect(entries[0].path == first)
 	}
 
+	@Test func replacingOneOfTwoIdenticalClearTargetsKeepsTheOtherOccurrence() throws {
+		let first = try Fixture.manifest("panorama").operations[6]
+		let replacement = try Fixture.manifest("panorama-pins").operations[1]
+		func target(_ layer: Int64, _ destination: Int64) -> Value {
+			.map(["target_layer": .integer(layer), "content_destination": .integer(destination)])
+		}
+		let initial = [target(2, 0), target(4, 0), target(5, 1), target(7, 1)]
+		let group = Value.map(["uuid": .string("E9C7AD3D-91A2-5E69-ADDD-0BC86CE925C5"), "name": .string("Relay Reset"), "layer_targets": .list(initial)])
+		let clear = try Fixture.intrinsic("ClearGroups", id: first.key.documentID, ["groups": .list([group])])
+		let before = Fixture.snapshot([clear])
+		let edits = try NativeLocalWorkspaceWriter.prepare([first, replacement], in: before)
+		let after = edits.reduce(before) { $0.replacing($1) }
+		let root = try after.streams[0].decodedValue().object(at: "/").required("root", at: "/").object(at: "/")
+		let saved = try root.required("groups", at: "/").array(at: "/")[0].object(at: "/")
+		#expect(saved["layer_targets"] == .list([target(6, 0)] + initial))
+	}
+
 	@Test func reordersRestoresAndCopiesAtomicOccurrences() throws {
 		let event = UUID()
 		let path = "/root/events/@" + event.uuidString + "/recurrence_days"

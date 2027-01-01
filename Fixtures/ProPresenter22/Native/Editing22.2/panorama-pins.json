@@ -1,0 +1,370 @@
+{
+  "version": 1,
+  "batchID": "9A8EAFB7-2F15-536B-956A-A4055193F4A7",
+  "operations": [
+    {
+      "op": "set-screen-arrangement",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "screen": "0E737C6C-6467-5C67-8222-89BE1D045FB9",
+      "arrangement": {
+        "arrangement_edge_blend": {
+          "screens": [
+            {
+              "uuid": "E2984E96-2C33-5CD3-89F8-FBDDDA76C629",
+              "name": "West",
+              "color": {
+                "red": 0.5098039215686274,
+                "green": 0.396078431372549,
+                "blue": 1.0,
+                "alpha": 1
+              },
+              "bounds": {
+                "origin": {
+                  "x": 0,
+                  "y": 0
+                },
+                "size": {
+                  "width": 1920,
+                  "height": 1080
+                }
+              },
+              "aspect_ratio_locked": true,
+              "output_bounds_aspect_ratio_locked": true,
+              "corner_pinning_enabled": true,
+              "rotation": 0,
+              "gamma": 0.25,
+              "black_level": 0.125,
+              "blended_edges": 2,
+              "subscreen_unit_rect": {
+                "origin": {
+                  "x": 0,
+                  "y": 0
+                },
+                "size": {
+                  "width": 1,
+                  "height": 1
+                }
+              },
+              "corner_values": {
+                "top_left": {
+                  "x": 8,
+                  "y": 9
+                },
+                "top_right": {
+                  "x": -7,
+                  "y": 3
+                },
+                "bottom_left": {
+                  "x": 3,
+                  "y": -2
+                },
+                "bottom_right": {
+                  "x": -6,
+                  "y": -3
+                }
+              },
+              "output_display": {
+                "name": "Studio West",
+                "model": "Studio Relay",
+                "serial": "STUDIO-1",
+                "deviceName": "Offline West",
+                "vendor": "Studio Lab",
+                "modeIndex": 1,
+                "bounds": {
+                  "origin": {
+                    "x": 1920,
+                    "y": 0
+                  },
+                  "size": {
+                    "width": 1920,
+                    "height": 1080
+                  }
+                },
+                "type": 2,
+                "mode": {
+                  "name": "1080i60",
+                  "width": 1920,
+                  "height": 1080,
+                  "interlaced": true,
+                  "refresh_rate": 60
+                },
+                "render_id": "org.example.Demo1",
+                "blackmagic": {
+                  "enabled": true,
+                  "key_mode": 1,
+                  "blend_value": 0.75
+                },
+                "video_delay": 2,
+                "render_format": 1,
+                "hdr_max_nits_offset": 850
+              },
+              "color_adjustment": {
+                "red_level": 0.125,
+                "blue_level": 0.25,
+                "green_level": 0.375,
+                "black_level": 0.125,
+                "gamma": 0.25
+              },
+              "blend_compensation": {
+                "black_level": 0.125
+              },
+              "alpha_settings": {
+                "mode": 1
+              }
+            },
+            {
+              "uuid": "3ED36B09-8977-5592-A463-3902DF3E88F8",
+              "name": "East",
+              "color": {
+                "red": 1.0,
+                "green": 0.5333333333333333,
+                "blue": 0.26666666666666666,
+                "alpha": 1
+              },
+              "bounds": {
+                "origin": {
+                  "x": 1728,
+                  "y": 0
+                },
+                "size": {
+                  "width": 1920,
+                  "height": 1080
+                }
+              },
+              "aspect_ratio_locked": true,
+              "output_bounds_aspect_ratio_locked": true,
+              "corner_pinning_enabled": true,
+              "rotation": 180,
+              "gamma": 0.25,
+              "black_level": 0.125,
+              "blended_edges": 1,
+              "subscreen_unit_rect": {
+                "origin": {
+                  "x": 0,
+                  "y": 0
+                },
+                "size": {
+                  "width": 1,
+                  "height": 1
+                }
+              },
+              "corner_values": {
+                "top_left": {
+                  "x": 8,
+                  "y": 9
+                },
+                "top_right": {
+                  "x": -7,
+                  "y": 3
+                },
+                "bottom_left": {
+                  "x": 3,
+                  "y": -2
+                },
+                "bottom_right": {
+                  "x": -6,
+                  "y": -3
+                }
+              },
+              "output_display": {
+                "name": "Studio East",
+                "model": "Studio Relay",
+                "serial": "STUDIO-2",
+                "deviceName": "Offline East",
+                "vendor": "Studio Lab",
+                "modeIndex": 2,
+                "bounds": {
+                  "origin": {
+                    "x": 3840,
+                    "y": 0
+                  },
+                  "size": {
+                    "width": 1920,
+                    "height": 1080
+                  }
+                },
+                "type": 2,
+                "mode": {
+                  "name": "1080i60",
+                  "width": 1920,
+                  "height": 1080,
+                  "interlaced": true,
+                  "refresh_rate": 60
+                },
+                "render_id": "org.example.Demo2",
+                "blackmagic": {
+                  "enabled": true,
+                  "key_mode": 1,
+                  "blend_value": 0.75
+                },
+                "video_delay": 2,
+                "render_format": 1,
+                "hdr_max_nits_offset": 850
+              },
+              "color_adjustment": {
+                "red_level": 0.125,
+                "blue_level": 0.25,
+                "green_level": 0.375,
+                "black_level": 0.125,
+                "gamma": 0.25
+              },
+              "blend_compensation": {
+                "black_level": 0.125
+              },
+              "alpha_settings": {
+                "mode": 3,
+                "alpha_device": {
+                  "display": {
+                    "name": "Studio Key",
+                    "model": "Studio Relay",
+                    "serial": "STUDIO-3",
+                    "deviceName": "Offline Key",
+                    "vendor": "Studio Lab",
+                    "modeIndex": 3,
+                    "bounds": {
+                      "origin": {
+                        "x": 5760,
+                        "y": 0
+                      },
+                      "size": {
+                        "width": 1920,
+                        "height": 1080
+                      }
+                    },
+                    "type": 2,
+                    "mode": {
+                      "name": "1080i60",
+                      "width": 1920,
+                      "height": 1080,
+                      "interlaced": true,
+                      "refresh_rate": 60
+                    },
+                    "render_id": "org.example.Demo3",
+                    "blackmagic": {
+                      "enabled": true,
+                      "key_mode": 1,
+                      "blend_value": 0.75
+                    },
+                    "video_delay": 2,
+                    "render_format": 2,
+                    "hdr_max_nits_offset": 850
+                  },
+                  "subscreen_unit_rect": {
+                    "origin": {
+                      "x": 0.0625,
+                      "y": 0.0625
+                    },
+                    "size": {
+                      "width": 0.875,
+                      "height": 0.875
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "screen_count": 2,
+          "edge_blends": [
+            {
+              "uuid": "3FEACA59-3769-5865-965D-ECEE49A7A3F9",
+              "radius": 0.75,
+              "intensity": 0.875,
+              "mode": 2,
+              "first_screen": {
+                "uuid": "E2984E96-2C33-5CD3-89F8-FBDDDA76C629",
+                "edge": 2,
+                "gamma": 0.25,
+                "black_level": 0.125,
+                "mode": 1,
+                "radius": 0.875,
+                "intensity": 0.75
+              },
+              "second_screen": {
+                "uuid": "3ED36B09-8977-5592-A463-3902DF3E88F8",
+                "edge": 1,
+                "gamma": 0.25,
+                "black_level": 0.125,
+                "mode": 1,
+                "radius": 0.875,
+                "intensity": 0.75
+              },
+              "left_screen": {
+                "uuid": "E2984E96-2C33-5CD3-89F8-FBDDDA76C629",
+                "edge": 2,
+                "gamma": 0.25,
+                "black_level": 0.125,
+                "mode": 1,
+                "radius": 0.875,
+                "intensity": 0.75
+              },
+              "right_screen": {
+                "uuid": "3ED36B09-8977-5592-A463-3902DF3E88F8",
+                "edge": 1,
+                "gamma": 0.25,
+                "black_level": 0.125,
+                "mode": 1,
+                "radius": 0.875,
+                "intensity": 0.75
+              },
+              "top_screen": {
+                "uuid": "4570F2FA-5304-5355-910C-1B8C5D4A78A0",
+                "mode": 0,
+                "gamma": 0,
+                "radius": 0,
+                "intensity": 0
+              },
+              "bottom_screen": {
+                "uuid": "B03B9C11-5799-5C5E-9DE0-6D90F4F27B09",
+                "mode": 0,
+                "gamma": 0,
+                "radius": 0,
+                "intensity": 0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "replace-entry",
+      "stream": "58276A2A-BDE7-54E3-9448-3D16E51AD452",
+      "path": "/root/groups/@E9C7AD3D-91A2-5E69-ADDD-0BC86CE925C5/layer_targets/~915bee52e59efd7361a474853423487f749f9eef92dd2d9cc51c54e7d52c6802.0",
+      "value": {
+        "target_layer": 6,
+        "content_destination": 0
+      }
+    },
+    {
+      "op": "reset-field",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "scope": "client",
+      "path": "/root/state"
+    },
+    {
+      "op": "reset-test-pattern",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "scope": "client",
+      "pattern": "text"
+    },
+    {
+      "op": "set-field",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "path": "/root/cues/@8ADCD6CF-7206-58D3-9B74-5318F4CBD513/actions/@BE2FAD01-B8B7-5DEF-A1F0-CC8C1EBD66CB/ActionTypeData/slide/Slide/presentation/notes/attributes",
+      "value": {
+        "font": {
+          "name": "AvenirNext-Medium",
+          "family": "Avenir Next",
+          "size": 27,
+          "face": "Medium"
+        },
+        "text_solid_fill": {
+          "red": 0.7803921568627451,
+          "green": 0.8745098039215686,
+          "blue": 0.8705882352941177,
+          "alpha": 1
+        }
+      }
+    }
+  ]
+}

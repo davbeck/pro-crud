@@ -1499,3 +1499,48 @@ the interlaced RTMP and HLS streams and the Resi references in the client
 copy. These are offline storage and selection checks. No provider was
 contacted by the editor and no capture was started. All five batches
 replayed from their receipts.
+
+## Panorama and note attributes
+
+Studio Atlas ran `panorama.json`, `panorama-pins.json` and
+`panorama-notes.json` in order. Replayed each batch before launching
+the same 22.2 build. The first configured a disabled audience screen
+with two disconnected card outputs and a separate alpha device. The
+devices have synthetic IDs. The two 1920 × 1080 parts overlap by 192
+pixels. The local screen had a color of 0.25, 0.125, 0.375 and a custom
+output area at 75% of each dimension. The screen inspector showed Edge
+Blend, two devices, Disconnected Studio West, two frames of video delay,
+the expected screen color and an enabled Corner Pin. The Color tab
+displayed 0.13, 0.38, 0.25, 0.25 and 0.13 for RGB, gamma and black.
+
+With that crop the inspector showed 2880 × 810. After closing, the
+shared size was still 3648 × 1080. The selected West device's corner
+offsets had all been multiplied by 0.75. The East device and all other
+workspace settings, including the card and key settings and the Stage
+assignment's parent layout ID and name, matched the CLI result.
+In the second trial, with full output areas and new offsets, the panel
+showed 3648 × 1080. Selected Studio West and inspected Corner Pin again.
+Both screens now kept all eight offsets. The CLI warns about the crop
+interaction. The saved settings are verified independently of physical
+card availability and rendering.
+
+The first batch added another slide clear on the announcements layer to
+Relay Reset. The second replaced the first occurrence by its atomic
+selector. Compared the same group UUID before and after. Only row zero
+changed, from layer 5 and destination 1 to layer 6 and destination 0.
+The other four entries and their order, including the original slide
+clear, matched. The second trial also removed the client pattern state
+and Text override. A third trial recreated both, including a local logo
+path, Avenir Next Medium and the Panorama screen selection.
+
+In Studio Conductor the inspector showed both lines of the Encore
+notes. The 27-point Avenir Next Medium and solid fill in the separate
+notes attributes survived. The CLI copied this action to the three
+playlist trees, Macros, Calendar, Props, Ccli and the Relay Graphics
+Theme and saved a playlist template. Matched the notes attributes on
+each of the nine copies after reopening. Disabled web actions in the
+media and audio playlists and the macro kept the relative path
+`Slides/Prelude.html`. The Stage layout and workspace mask kept the
+inline recording file used in their new shape fills. ProPresenter
+populated empty text on the new graphics in those two documents
+and in the captured template.

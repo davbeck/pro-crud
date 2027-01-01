@@ -131,6 +131,7 @@ extension NativeWorkspaceDraft {
 			let screen = try existing(id)
 			let route = try author.definition(id, type: "ProPresenterScreen", in: "Workspace", scope: .client)
 			let (arrangement, dimensions) = try screen.arrange(mode, parts: parts, size: size, rows: rows, overlap: overlap, route: route)
+			try checkCornerPins(arrangement, screen: id)
 			let client = try stream(clientKey).identity
 			try mutate(clientKey) { doc in
 				let editor = NativeObjectEditor(document: doc, identity: client)
@@ -147,6 +148,7 @@ extension NativeWorkspaceDraft {
 			try require("Workspace", .client)
 			let screen = try existing(id)
 			let arrangement = try Screen.arrangement(value, screen: id, role: screen.role)
+			try checkCornerPins(arrangement, screen: id)
 			try mutate(key) { doc in
 				let editor = NativeObjectEditor(document: doc, identity: identity)
 				try editor.update(["Arrangement": arrangement], at: editor.resolve("/root/pro_screens/@\(id)"))

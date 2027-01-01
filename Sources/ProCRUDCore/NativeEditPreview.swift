@@ -137,7 +137,7 @@ extension NativeWorkspaceValue {
 }
 
 public struct NativeEditWarning: Encodable, Sendable, Equatable {
-	public enum Code: String, Encodable, Sendable { case messageTokenDisplay, gridSpacingRestore, playlistTemplateActions, udpInterface, audioTestTone, unbindMainAudio }
+	public enum Code: String, Encodable, Sendable { case messageTokenDisplay, gridSpacingRestore, croppedCornerPins, playlistTemplateActions, udpInterface, audioTestTone, unbindMainAudio }
 	public let code: Code
 	public let path: String
 	public let message: String

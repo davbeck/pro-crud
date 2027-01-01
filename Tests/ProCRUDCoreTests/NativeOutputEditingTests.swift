@@ -219,6 +219,43 @@ extension NativeOutputEditingTests {
 }
 
 extension NativeOutputEditingTests {
+	@Test func croppedHardwareWarnsAndCopiesKeepTheBlendWithoutTheHardware() throws {
+		let before = try Fixture.snapshot(initial())
+		let commands = try Fixture.manifest("panorama").operations
+		let batch = NativeEditBatch(operations: Array(commands.prefix(6)))
+		let prepared = try NativeBatchPreparation(batch: batch, snapshot: before, collectIssues: true)
+		try #require(prepared.issues.isEmpty, "\(prepared.issues)")
+		#expect(prepared.outcomes.flatMap(\.warnings).map(\.code) == [.croppedCornerPins])
+		let cropped = prepared.patches.reduce(before) { $0.replacing($1) }
+		let original = try #require(try root(cropped, .shared).required("cloud_output_screens", at: "/").array(at: "/").last?.nativeID)
+		let newID = UUID()
+		let op = try Op(documentID: uuid(workspaceID), edit: .output(.duplicate(screen: original, id: newID, name: "Spare")))
+		let after = try NativeLocalWorkspaceWriter.prepare([op], in: cropped).reduce(cropped) { $0.replacing($1) }
+		let screens = try root(after, .client).required("pro_screens", at: "/").array(at: "/")
+		func parts(_ screen: UUID) throws -> [Value] {
+			let row = try #require(screens.first { $0.nativeID == screen })
+			let content = try row.object(at: "/").required("Arrangement", at: "/").tagged(at: "/")
+			#expect(content.tag == "arrangement_edge_blend")
+			return try content.value.object(at: "/").required("screens", at: "/").array(at: "/")
+		}
+		let source = try parts(original), copy = try parts(newID)
+		#expect(copy.count == 2)
+		#expect(Set(copy.compactMap(\.nativeID)).isDisjoint(with: source.compactMap(\.nativeID)))
+		for (left, right) in zip(source, copy) {
+			let old = try left.object(at: "/"), new = try right.object(at: "/")
+			#expect(old["output_display"] != nil && new["output_display"] == nil)
+			#expect(old["corner_values"] == new["corner_values"])
+			#expect(try new.required("alpha_settings", at: "/").object(at: "/")["alpha_device"] == nil)
+		}
+		let edges = try NativeWorkspaceReferences(snapshot: after).links.filter { $0.relation == "EdgeBlend.Screen" }
+		#expect(edges.count == 8)
+		#expect(edges.allSatisfy { $0.resolution == .resolved })
+		let uncropped = try Fixture.manifest("panorama-pins").operations[0]
+		let saved = try NativeBatchPreparation(batch: .init(operations: [uncropped]), snapshot: after, collectIssues: true)
+		#expect(saved.issues.isEmpty)
+		#expect(saved.outcomes.flatMap(\.warnings).isEmpty)
+	}
+
 	@Test func nativeBlendIsIdempotentAndRoutingSurvivesMirrorGroupAndOverlapChanges() throws {
 		let initial = try configured()
 		let control = try JSONDecoder().decode(Value.self, from: Fixture.read("screen-blend.json"))
