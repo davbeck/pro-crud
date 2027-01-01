@@ -1,1 +1,1 @@
-public let proCRUDVersion = "0.5.0"
+public let proCRUDVersion = "0.6.0"
