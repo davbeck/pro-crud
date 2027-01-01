@@ -409,13 +409,14 @@ public enum NativeLocalWorkspaceWriter {
 	}
 }
 
-private final class NativeTransactionDatabase {
-	enum Binding { case blob(Data), integer(Int64), text(String) }
+final class NativeTransactionDatabase {
+	enum Binding { case blob(Data), integer(Int64), text(String), null }
 	private let handle: OpaquePointer
 
-	init(url: URL) throws {
+	init(url: URL, create: Bool = false) throws {
 		var pointer: OpaquePointer?
-		let result = sqlite3_open_v2(url.path, &pointer, SQLITE_OPEN_READWRITE | SQLITE_OPEN_FULLMUTEX, nil)
+		let flags = SQLITE_OPEN_READWRITE | SQLITE_OPEN_FULLMUTEX | (create ? SQLITE_OPEN_CREATE : 0)
+		let result = sqlite3_open_v2(url.path, &pointer, flags, nil)
 		guard result == SQLITE_OK, let pointer else {
 			let message = pointer.map { String(cString: sqlite3_errmsg($0)) } ?? "Database unavailable."
 			if let pointer {
@@ -428,6 +429,15 @@ private final class NativeTransactionDatabase {
 	}
 
 	deinit { sqlite3_close(handle) }
+
+	func initializeWorkspace() throws {
+		guard let url = Bundle.module.url(forResource: "schema-9", withExtension: "sql") else {
+			throw NativeWorkspaceError.database("Cannot find the bundled workspace schema.")
+		}
+		let schema = try String(contentsOf: url, encoding: .utf8)
+		let status = sqlite3_exec(handle, schema, nil, nil, nil)
+		guard status == SQLITE_OK else { throw error(status) }
+	}
 
 	func execute(_ sql: String, _ bindings: [Binding] = []) throws {
 		let statement = try prepare(sql, bindings)
@@ -458,6 +468,7 @@ private final class NativeTransactionDatabase {
 			let index = Int32(offset + 1)
 			let status: Int32
 			switch binding {
+			case .null: status = sqlite3_bind_null(statement, index)
 			case let .blob(data): status = data.withUnsafeBytes { sqlite3_bind_blob(statement, index, $0.baseAddress, Int32(data.count), unsafeBitCast(-1, to: sqlite3_destructor_type.self)) }
 			case let .text(value): status = sqlite3_bind_text(statement, index, value, -1, unsafeBitCast(-1, to: sqlite3_destructor_type.self))
 			case let .integer(value): status = sqlite3_bind_int64(statement, index, value)

@@ -190,6 +190,9 @@ struct NativeBatchPreparation {
 			throw NativeEditFailure(issues: issues)
 		}
 		if batch.operations.contains(where: {
+			if case .structure = $0.edit {
+				return true
+			}
 			if case .catalog = $0.edit {
 				return true
 			}; return false

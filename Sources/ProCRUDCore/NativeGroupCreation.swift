@@ -10,7 +10,7 @@ enum NativeGroupCreation {
 		let path = "/cue_group_placements/\(templateID)/Kind/group"
 		var attributes = try template.attributes.object(at: path)
 		guard Set(attributes.keys) == ["name", "color", "hot_key", "application_group_identifier"] else { throw NativeSemanticError.unsupportedNode(path: path, kind: "unqualified template group metadata") }
-		let color = try attributes.required("color", at: path).object(at: "\(path)/color")
+		let color = try attributes.optional("color")?.object(at: "\(path)/color") ?? [:]
 		let hotKey = try attributes.required("hot_key", at: path).object(at: "\(path)/hot_key")
 		guard Set(color.keys).isSubset(of: ["red", "green", "blue", "alpha"]), Set(hotKey.keys) == ["code"] else { throw NativeSemanticError.unsupportedNode(path: path, kind: "unqualified group color or hotkey metadata") }
 		var typed = attributes

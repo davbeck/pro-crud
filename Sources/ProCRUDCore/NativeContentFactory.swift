@@ -111,9 +111,13 @@ enum NativeContentFactory {
 			"delay_time": .number(0), "duration": .number(0), "label": .map(["text": .null, "color": .null]),
 			"ActionTypeData": union("slide", .map(["Slide": union("presentation", body)])),
 		])
-		return .map(["uuid": id(cueID), "name": .null, "actions": .list([slideAction]), "isEnabled": .boolean(true),
-		             "hot_key": .map(["code": .integer(0)]), "completion_action_type": .integer(1), "completion_action_uuid": .null,
-		             "completion_target_type": .integer(0), "completion_target_uuid": .null, "completion_time": .number(0)])
+		return cue(cueID, actions: [slideAction])
+	}
+
+	static func cue(_ cueID: UUID, actions: [Value]) -> Value {
+		.map(["uuid": id(cueID), "name": .null, "actions": .list(actions), "isEnabled": .boolean(true),
+		      "hot_key": .map(["code": .integer(0)]), "completion_action_type": .integer(1), "completion_action_uuid": .null,
+		      "completion_target_type": .integer(0), "completion_target_uuid": .null, "completion_time": .number(0)])
 	}
 
 	static func group(_ name: String) -> Value {

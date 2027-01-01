@@ -4,7 +4,7 @@ These are standalone, disposable documents from the local editing trial on
 macOS 27.0.1 (26A434), ProPresenter 22.2 (369229837), storage schema 9.
 [Trial notes](../../../../Internal/Research/Format/ProPresenter222Editing.md)
 record the controls and verification steps. No registry, account data,
-workspace database, media or renderer references are included.
+workspace database or external media are included.
 
 | File | Source |
 | --- | --- |
@@ -18,6 +18,11 @@ workspace database, media or renderer references are included.
 | copied.loro, copied-continued.loro | CLI duplicate before and after a native edit to the duplicate alone |
 | theme.loro | CLI-created Theme document |
 | reexported-Theme | Unmodified Theme payload from the app's export of that collection |
+| structure.json | 17-step authoring batch against a new Default library |
+| master.loro | First Light before first open, with a root-level cue |
+| master-continued.loro | First Light after selecting Double, changing the title and saving in 22.2 |
+| First Light.pro | Native Presentation export after that save |
+| First Light-1.png, First Light-2.png, First Light-6.png | Export → Slide Images, PNG without background, 1920×1080, the three distinct Master images from that same save |
 
 The manifests omit the local workspace ID. They identify the original
 test streams and are inputs for fixture tests, not commands for another

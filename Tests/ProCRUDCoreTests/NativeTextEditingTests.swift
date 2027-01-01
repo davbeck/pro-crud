@@ -221,3 +221,18 @@ struct NativeTextEditingTests {
 		return try #require(matches.first).element.text
 	}
 }
+
+extension NativeTextEditingTests {
+	@Test(arguments: [1, 2, 6])
+	func authoredMasterSlideOccupancyMatchesTheNativeExport(slide: Int) throws {
+		let base = NativeEditingFixture.root
+		let document = try PresentationLoader.load(from: base.appendingPathComponent("First Light.pro"))
+		let bitmap = try PresentationRenderer(document: document).render(cue: document.orderedCues[slide - 1])
+		let exported = try #require(NSBitmapImageRep(data: NativeEditingFixture.read("First Light-\(slide).png")))
+		let actual = try #require(bitmap.cgImage)
+		let expected = try #require(exported.cgImage)
+		#expect(actual.width == expected.width)
+		#expect(actual.height == expected.height)
+		#expect(try occupiedPixels(in: actual) == occupiedPixels(in: expected))
+	}
+}

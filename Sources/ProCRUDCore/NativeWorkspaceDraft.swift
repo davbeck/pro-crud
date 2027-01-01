@@ -54,6 +54,16 @@ struct NativeWorkspaceDraft {
 		assigned.removeAll()
 		remapped.removeAll()
 		switch operation.edit {
+		case let .structure(edit):
+			let source = try stream(operation.key)
+			let document = try source.verifiedDocument()
+			var editor = try NativeCueEditing(document: document, identity: source.identity)
+			try editor.apply(edit)
+			remapped = editor.remapped
+			assigned = editor.assigned
+			if let patch = try NativeLocalPatch.finish(document, stream: source, workspaceID: original.workspaceID, referenceReadSet: nil) {
+				put(operation.key, patch.stream(replacing: source))
+			}
 		case let .catalog(edit):
 			guard operation.scope == .shared else { throw NativeSemanticError.invalidValue(path: "/scope", expected: "shared collection or catalog") }
 			try catalog(edit, key: operation.key)

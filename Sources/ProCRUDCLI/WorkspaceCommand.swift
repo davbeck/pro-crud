@@ -11,7 +11,7 @@ struct WorkspaceCommand: ParsableCommand {
 		Keep ProPresenter closed during edits. Your background Workspaces service and its Snapshots child can stay running. The registry identifies Cloud workspaces automatically. Open the edited Cloud workspace in ProPresenter afterward to sync.
 		""",
 		subcommands: [
-			WorkspaceDiscover.self, WorkspaceInspect.self, WorkspaceInventory.self, WorkspaceContents.self,
+			WorkspaceDiscover.self, WorkspaceManage.self, WorkspaceInspect.self, WorkspaceInventory.self, WorkspaceContents.self,
 			WorkspaceDump.self, WorkspaceConfiguration.self, WorkspaceMedia.self, WorkspaceArrangementReferences.self,
 			WorkspaceTargets.self, WorkspaceReferences.self, WorkspaceOperations.self, WorkspacePreflight.self, WorkspaceApply.self, WorkspaceSetText.self, WorkspaceSetSlideNotes.self, WorkspaceSetCopyrightTitle.self,
 			WorkspaceMoveCue.self, WorkspaceTransferCue.self, WorkspaceRenameCueGroup.self, WorkspaceSetArrangementGroups.self,
@@ -297,14 +297,17 @@ private struct NativeStreamContent: Encodable {
 struct WorkspaceDiscover: ParsableCommand {
 	static let configuration = CommandConfiguration(commandName: "discover", abstract: "Read registered workspace identities without selecting an active workspace.")
 	@Option(help: "Exact native registry-v1.sqlite3 path. Only workspace metadata is read.") var registry: String?
+	@Flag(help: "Include the active local UUID and revision of a version-1 registry.") var state = false
 	@Option(help: "Exact macOS ProPresenter preference plist path. Read legacy userWorkspaces hints; active/minimum-version hints do not establish current storage or source version.") var preferences: String?
 
 	func validate() throws {
-		guard (registry != nil) != (preferences != nil) else { throw ValidationError("Provide exactly one of --registry or --preferences.") }
+		guard !state || registry != nil, (registry != nil) != (preferences != nil) else { throw ValidationError("Provide exactly one of --registry or --preferences.") }
 	}
 
 	func run() throws {
-		if let registry {
+		if let registry, state {
+			try print(prettyJSON(NativeRegistryState.read(from: URL(fileURLWithPath: registry))))
+		} else if let registry {
 			try print(prettyJSON(WorkspaceRegistry.read(from: URL(fileURLWithPath: registry))))
 		} else if let preferences {
 			try print(prettyJSON(WorkspacePreferences.read(from: URL(fileURLWithPath: preferences))))

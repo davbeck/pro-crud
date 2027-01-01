@@ -293,6 +293,18 @@ private struct NativeEditArguments {
 		case .reorderDocument: edit = .catalog(.reorder(after: after))
 		case .removeDocument: edit = .catalog(.remove)
 		case .restoreDocument: edit = try .catalog(.restore(receipt: id("receipt"), path: fields["path"]?.string, after: after))
+		case .addCueGroup: edit = try .structure(.addGroup(id: id("group"), name: string("name"), after: after))
+		case .addCue: edit = try .structure(.addCue(id: id("cue"), group: fields["group"]?.uuid, after: after))
+		case .addSlide:
+			let cue = try id("cue")
+			let ids = NativeSlideIdentities(namespace: cue, cue: cue, action: fields["action"]?.uuid, slide: fields["slide"]?.uuid, element: fields["element"]?.uuid)
+			edit = .structure(.addSlide(cue: cue, group: fields["group"]?.uuid, after: after, action: ids.action, slide: ids.slide, element: ids.element, width: fields["width"]?.int ?? 1920, height: fields["height"]?.int ?? 1080, text: fields["text"]?.string))
+		case .duplicateCue: edit = try .structure(.copyCue(source: id("source"), id: id("cue"), group: fields["group"]?.uuid, after: after))
+		case .duplicateCueGroup: edit = try .structure(.copyGroup(source: id("source"), id: id("group"), name: string("name"), after: after, includeInArrangements: flag("includeInArrangements")))
+		case .placeCue: edit = try .structure(.placeCue(id: id("cue"), group: fields["group"]?.uuid, after: after))
+		case .moveCueGroup: edit = try .structure(.moveGroup(id: id("group"), after: after))
+		case .removeCue: edit = try .structure(.removeCue(id: id("cue"), unlinkTimeline: flag("unlinkTimeline")))
+		case .removeCueGroup: edit = try .structure(.removeGroup(id: id("group"), deleteCues: flag("deleteCues"), unlinkArrangements: flag("unlinkArrangements"), unlinkTimeline: flag("unlinkTimeline")))
 		case .setField, .insertEntry:
 			guard let value = fields["value"] else { throw missing("value") }
 			let path = try string("path")

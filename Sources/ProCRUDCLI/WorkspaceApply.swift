@@ -39,6 +39,7 @@ struct WorkspaceOperations: ParsableCommand {
 		let version = NativeEditBatch.version
 		let schema = NativeWorkspaceSnapshot.schemaVersion
 		let operations = NativeEditCommand.allCases.map(\.contract)
+		let management = Dictionary(uniqueKeysWithValues: NativeWorkspaceManagement.Command.allCases.map { ($0.rawValue, ["op", "workspaceID"] + $0.required) })
 	}
 }
 
@@ -103,5 +104,21 @@ enum NativeEditManifest {
 	static func decode(_ data: Data, relativeTo directory: URL) throws -> [NativePresentationOperation] {
 		do { return try NativeEditBatch(data: data, relativeTo: directory).validated() }
 		catch { throw ValidationError("Invalid native edit manifest. \(error)") }
+	}
+}
+
+struct WorkspaceManage: ParsableCommand {
+	static let configuration = CommandConfiguration(commandName: "manage", abstract: "Prepare and register local workspaces, rename, select for next launch, detach or restore. Keep ProPresenter closed.", discussion: """
+	Provide a version-1 registry manifest with batchID, optional revision and operations. Each operation requires op and workspaceID. New roots use the lowercase UUID beside the registry. Detaching retains the complete root.
+
+	\(NativeWorkspaceManagement.Command.allCases.map { ([$0.rawValue] + $0.required).joined(separator: " ") }.joined(separator: "\n"))
+	""")
+	@Option(help: "Exact registry-v1.sqlite3 path.") var registry: String
+	@Option(help: "Registry batch manifest.") var file: String
+	@Flag(help: "Show the resulting registration and selection without writing files.") var dryRun = false
+
+	func run() throws {
+		let batch = try NativeWorkspaceManagement(data: Data(contentsOf: URL(fileURLWithPath: file)))
+		try print(prettyJSON(batch.run(registry: URL(fileURLWithPath: registry), dryRun: dryRun)))
 	}
 }

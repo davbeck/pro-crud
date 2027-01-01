@@ -28,8 +28,7 @@ struct NativeDocumentRecovery: Codable {
 		let destination = url(receipt: patch.operationID, in: root)
 		let directory = destination.deletingLastPathComponent()
 		let manager = FileManager.default
-		try manager.createDirectory(at: directory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
-		guard directory.resolvingSymlinksInPath().path == directory.path else { throw NativeWriteError.notRegisteredLocalWorkspace }
+		try NativeFilePublication.makeDirectory(directory, under: root)
 		if manager.fileExists(atPath: destination.path) {
 			guard try Data(contentsOf: destination) == data else { throw NativeWriteError.operationCollision(patch.operationID) }
 			return nil
@@ -64,6 +63,23 @@ struct NativeDocumentRecovery: Codable {
 }
 
 enum NativeFilePublication {
+	static func makeDirectory(_ directory: URL, under root: URL) throws {
+		let base = root.resolvingSymlinksInPath().path + "/"
+		guard directory.path.hasPrefix(base) else { throw NativeWriteError.notRegisteredLocalWorkspace }
+		var current = root
+		for component in directory.path.dropFirst(base.count).split(separator: "/") {
+			guard component != ".", component != ".." else { throw NativeWriteError.notRegisteredLocalWorkspace }
+			let parent = current
+			current = parent.appendingPathComponent(String(component), isDirectory: true)
+			let manager = FileManager.default
+			if !manager.fileExists(atPath: current.path) {
+				try manager.createDirectory(at: current, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
+				try flush(parent)
+			}
+			guard current.resolvingSymlinksInPath().path == current.path else { throw NativeWriteError.notRegisteredLocalWorkspace }
+		}
+	}
+
 	/// Stage on the destination volume. A hard link publishes without ever
 	/// replacing a concurrently created file, including after a crash.
 	static func publish(_ data: Data, to destination: URL) throws {
@@ -75,6 +91,10 @@ enum NativeFilePublication {
 		try handle.synchronize()
 		try handle.close()
 		try FileManager.default.linkItem(at: temporary, to: destination)
+		try flush(directory)
+	}
+
+	static func flush(_ directory: URL) throws {
 		let dir = open(directory.path, O_RDONLY | O_DIRECTORY)
 		guard dir >= 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
 		defer { close(dir) }

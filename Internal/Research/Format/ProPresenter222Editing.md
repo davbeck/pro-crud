@@ -80,3 +80,51 @@ library and opened as a presentation. Selected only ProCRUD Parity Theme
 in Export Themes. ProPresenter reported a reopened 961-byte Theme with
 no compatibility warnings, media or media references. The fixture keeps
 the unmodified document payload without the machine-specific manifest.
+
+## New and duplicated local workspaces
+
+Tested an empty schema-9 store with the two native markers, published
+catalog and completed placement cutover. A version-1 registry entry used
+the lowercase local UUID, matching directory, local availability, no
+Cloud identity and the observed schema string 22.9.0. Selecting it in
+active_local_uuid and starting the app created a Default library, three
+built-in Themes, 19 shared intrinsic streams and eight client overlays.
+The intrinsic IDs matched the independently initialized source profiles.
+
+Next used workspace manage to create a second root with only LibraryData,
+rename it and select it. Applied structure.json before opening ProPresenter.
+The three streams comprised LibraryData, First Light and Morning/Theme.
+Eleven links resolved. The retry returned all original receipts. ProPresenter
+retained them, supplied missing defaults and showed six Master slides.
+Selecting Double showed Verse, Reprise, Verse and Reprise with two slides
+each. The inspector showed Sunrise on the first slide. Set the CCLI title
+to First Light continued in 22.2 and saved. The app retained all cue IDs
+and the ordered arrangement and grouped the one root cue into a new group
+named Recovered. A blank group with an empty name is the native initial
+form for a document without a named group. Raw root cues and unnamed group
+members are distinct editing choices. A default Stage layout in this new
+profile referred to an absent timer before any user Stage edits.
+
+The app's .pro export stored the six cues in a different array order.
+The group member lists determine Master order. Export → Slide Images with
+PNG without slide background produced the six Master slides even with
+Double selected. Images 1 and 3 were byte-identical, as were 2, 4 and 5.
+Each CLI render of the exported presentation matched all occupied pixels
+at 1920×1080. Direct premultiplied RGBA comparisons found four changed
+alpha values on Sunrise and six each on Daylight and Dusk. These are
+the existing glyph-edge raster differences. The rendering tolerances
+and existing exact snapshot comparisons are unchanged.
+
+Duplicated the initialized local workspace, including its 32 document
+histories. Renamed First Light and changed the title in the copy.
+The document URLs resolved to its own managed files. A trial including
+a copy of MediaStore retained 54 absolute source paths in that index.
+Set the copied store aside before launch. With just the document histories
+and managed assets in the new root, ProPresenter rebuilt all 54 associations
+as matched, all paths under the new root. The independent name and title
+appeared, with eight slides in the selected arrangement. Changed the copy's
+title again in the native editor. After quitting, that change persisted and
+the source presentation remained byte-identical. The production copy
+therefore leaves the materialized media index to ProPresenter. It creates
+a fresh local registration and receipt history. It does not register
+Cloud accounts or copy credentials or active helper sessions.

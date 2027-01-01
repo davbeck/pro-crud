@@ -159,7 +159,7 @@ public struct NativeWorkspaceSnapshot: Sendable {
 	}
 }
 
-public struct WorkspaceRegistryEntry: Codable, Sendable {
+public struct WorkspaceRegistryEntry: Codable, Sendable, Equatable {
 	public var localID: String
 	public var root: String
 	public var displayName: String
@@ -173,8 +173,11 @@ public enum WorkspaceRegistry {
 	/// Reads only the documented workspace metadata table, never accounts or
 	/// credentials. Registry roots are reported verbatim, never auto-selected.
 	public static func read(from url: URL) throws -> [WorkspaceRegistryEntry] {
-		let database = try WorkspaceDatabase(snapshotOf: url)
-		return try database.query("SELECT local_uuid, root_path, display_name, cloud_uuid, schema_version, availability FROM workspaces ORDER BY display_name, local_uuid") { row in
+		try entries(in: WorkspaceDatabase(snapshotOf: url))
+	}
+
+	static func entries(in database: WorkspaceDatabase) throws -> [WorkspaceRegistryEntry] {
+		try database.query("SELECT local_uuid, root_path, display_name, cloud_uuid, schema_version, availability FROM workspaces ORDER BY display_name, local_uuid") { row in
 			guard let id = WorkspaceDatabase.text(row, 0), let root = WorkspaceDatabase.text(row, 1),
 			      let name = WorkspaceDatabase.text(row, 2), let schema = WorkspaceDatabase.text(row, 4),
 			      let availability = WorkspaceDatabase.text(row, 5)

@@ -15,6 +15,15 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 	case reorderDocument = "reorder-document"
 	case removeDocument = "remove-document"
 	case restoreDocument = "restore-document"
+	case addCueGroup = "add-cue-group"
+	case addCue = "add-cue"
+	case addSlide = "add-slide"
+	case duplicateCue = "duplicate-cue"
+	case duplicateCueGroup = "duplicate-cue-group"
+	case placeCue = "place-cue"
+	case moveCueGroup = "move-cue-group"
+	case removeCue = "remove-cue"
+	case removeCueGroup = "remove-cue-group"
 	case setField = "set-field"
 	case resetField = "reset-field"
 	case insertEntry = "insert-entry"
@@ -111,6 +120,15 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 		case .reorderDocument: return operation(presentation, [:], optional: after, "Reorder within the library. Omit after for first.")
 		case .removeDocument: return operation(presentation + theme, [:], "Remove a document after unlinking consumers. Retain its original history for restore-document.")
 		case .restoreDocument: return operation(presentation + theme, ["receipt": "uuid"], optional: ["path": "string", "after": "uuid"], "Restore a removed stream from its own workspace and removal receipt.")
+		case .addCueGroup: return operation(presentation, ["group": "uuid", "name": "string"], optional: after, "Insert a group in Master order. Omit after for first.")
+		case .addCue: return operation(presentation, ["cue": "uuid", "group": "uuid?"], optional: after, "Create a cue without actions. Null group selects a root cue, which 22.2 saves in Recovered.")
+		case .addSlide: return operation(presentation, ["cue": "uuid", "group": "uuid?"], optional: ["after": "uuid?", "text": "string", "width": "positive", "height": "positive", "slide": "uuid", "action": "uuid", "element": "uuid"], "Insert a slide with an optional text element. Null group selects a root cue, which 22.2 saves in Recovered. Child IDs default to stable IDs derived from cue.")
+		case .duplicateCue: return operation(presentation, ["source": "uuid", "cue": "uuid", "group": "uuid?"], optional: after, "Copy a cue and its owned actions and slide content.")
+		case .duplicateCueGroup: return operation(presentation, ["source": "uuid", "group": "uuid", "name": "string", "includeInArrangements": "boolean"], optional: after, "Copy a group with its cues. Optionally follow every source occurrence in arrangements.")
+		case .placeCue: return operation(presentation, ["cue": "uuid", "group": "uuid?"], optional: after, "Move or place a cue. Null group selects a root cue, which 22.2 saves in Recovered. Omit after for first.")
+		case .moveCueGroup: return operation(presentation, ["group": "uuid"], optional: after, "Reorder a group in Master without changing arrangements.")
+		case .removeCue: return operation(presentation, ["cue": "uuid", "unlinkTimeline": "boolean"], "Remove one cue and optionally its timeline events. Other consumers must be unlinked.")
+		case .removeCueGroup: return operation(presentation, ["group": "uuid", "deleteCues": "boolean", "unlinkArrangements": "boolean", "unlinkTimeline": "boolean"], "Retain children in Master order or explicitly delete them. Unlink all repeated arrangement occurrences when requested.")
 		case .setField: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], scopes: both, "Set one editable property using its native type.")
 		case .resetField: return operation(NativeRoot.kinds, ["path": "string"], scopes: both, "Clear an optional property or selected union member.")
 		case .insertEntry: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], optional: anchor, scopes: both, "Insert into a collection. Supply a fresh identity when required. Omit afterPath for first position.")

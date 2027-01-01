@@ -6,6 +6,7 @@ import ProPresenterProto
 
 public enum NativePresentationEdit: Codable, Sendable, Equatable {
 	case catalog(NativeCatalogEdit)
+	case structure(NativeCueEdit)
 	case field(NativeFieldEdit)
 	case presentationName(String)
 	case notes(String)
@@ -31,6 +32,9 @@ public enum NativePresentationEdit: Codable, Sendable, Equatable {
 
 extension NativePresentationEdit {
 	var needsReferenceGraph: Bool {
+		if case .structure = self {
+			return true
+		}
 		if case .catalog = self {
 			return true
 		}
@@ -121,6 +125,11 @@ public struct NativeLocalPatch: Sendable {
 		if case .catalog = edit {
 			throw NativeSemanticError.invalidValue(path: "/operations", expected: "workspace-level preparation for catalog edits")
 		}
+		if case let .structure(change) = edit {
+			var editor = try NativeCueEditing(document: document, identity: identity)
+			try editor.apply(change)
+			return
+		}
 		if case let .field(change) = edit {
 			return try NativeFieldEditing.apply(change, document: document, identity: identity)
 		}
@@ -166,7 +175,7 @@ public struct NativeLocalPatch: Sendable {
 	private static func apply(_ edit: NativePresentationEdit, document: LoroDoc, identity: NativeWorkspaceStream.Identity, value: NativeWorkspaceValue, layout: NativePresentationLayout) throws {
 		let root = document.getMap(id: "root")
 		switch edit {
-		case .catalog, .field, .playlist, .playlistExpanded, .template: preconditionFailure("Document operations are dispatched before Presentation operations")
+		case .catalog, .structure, .field, .playlist, .playlistExpanded, .template: preconditionFailure("Document operations are dispatched before Presentation operations")
 		case let .presentationName(name):
 			guard !name.isEmpty else { throw NativeSemanticError.invalidValue(path: "/root/name", expected: "nonempty presentation name") }
 			try root.insert(key: "name", v: name)
@@ -175,20 +184,12 @@ public struct NativeLocalPatch: Sendable {
 			guard let ccli = root.get(key: "ccli")?.asLoroMap() else { throw NativeSemanticError.invalidValue(path: "/root/ccli", expected: "existing native CCLI map") }
 			try ccli.insert(key: "song_title", v: title)
 		case let .slideNotes(actionID, content):
-			let presentation = try NativeProtobufProjection.read(identity: identity, source: value).presentation()
-			let matches = presentation.cues.flatMap { cue in cue.actions.enumerated().compactMap { index, action in UUID(uuidString: action.uuid.string) == actionID ? (cue.uuid.string, index, action) : nil } }
-			guard matches.count == 1, let (cueID, index, action) = matches.first, action.type == .presentationSlide, case .presentation? = action.slide.slide else {
+			let (stored, action) = try NativeTextEditing.action(actionID, root: root, layout: layout)
+			guard action.type == .presentationSlide, case .presentation? = action.slide.slide else {
 				throw NativeSemanticError.invalidValue(path: "/actions/\(actionID)", expected: "one Presentation slide action")
 			}
 			guard let rtf = try content.encoded(replacing: action.slide.presentation.notes.rtfData) else { return }
-			guard let cues = root.get(key: "cues")?.asLoroMap(), let cue = cues.get(key: cueID)?.asLoroMap(),
-			      let actions = cue.get(key: "actions")?.asLoroMovableList(), let storedAction = actions.get(index: UInt32(index))?.asLoroMap()
-			else { throw NativeSemanticError.invalidValue(path: "/actions/\(actionID)", expected: "native cue map and movable action list") }
-			var slide = storedAction
-			for key in ["ActionTypeData", "slide", "Slide", "presentation"] {
-				guard let child = slide.get(key: key)?.asLoroMap() else { throw NativeSemanticError.invalidValue(path: "/actions/\(actionID)/\(key)", expected: "native map") }
-				slide = child
-			}
+			let slide = try NativeContainerAccess.map(stored, keys: ["ActionTypeData", "slide", "Slide", "presentation"])
 			let notes: LoroMap
 			if let existing = slide.get(key: "notes") {
 				guard let map = existing.asLoroMap() else { throw NativeSemanticError.invalidValue(path: "/actions/\(actionID)/notes", expected: "native notes map") }
@@ -198,7 +199,7 @@ public struct NativeLocalPatch: Sendable {
 			}
 			try notes.insert(key: "rtf_data", v: LoroValue.binary(value: rtf))
 		case let .slideText(actionID, elementID, content):
-			try NativeTextEditing.apply(content, actionID: actionID, elementID: elementID, root: root, identity: identity, value: value)
+			try NativeTextEditing.apply(content, actionID: actionID, elementID: elementID, root: root, layout: layout)
 		case let .cueGroupName(groupID, name):
 			guard !name.isEmpty else { throw NativeSemanticError.invalidValue(path: "/cue_group_placements/\(groupID)/name", expected: "nonempty group name") }
 			guard let group = layout.groups.first(where: { $0.id == groupID }) else { throw NativeSemanticError.missingReference(path: "/cue_group_placements", identity: groupID.uuidString) }
@@ -224,16 +225,12 @@ public struct NativeLocalPatch: Sendable {
 			let identifiers = try arrangement.required("group_identifiers_v2", at: "/arrangement").array(at: "/arrangement/group_identifiers_v2").map { try $0.text(at: "/arrangement/group_identifiers_v2") }
 			try NativeStructuralEditing.createArrangement(id: newID, name: name, groups: layout.arrangements[index].groupIDs, identifiers: identifiers, select: select, layout: layout, root: root)
 		case let .clearDocumentActionArrangement(actionID):
-			let presentation = try NativeProtobufProjection.read(identity: identity, source: value).presentation()
-			let matches = presentation.cues.flatMap { cue in cue.actions.enumerated().compactMap { index, action in UUID(uuidString: action.uuid.string) == actionID ? (cue.uuid.string, index, action) : nil } }
-			guard matches.count == 1, let (cueID, index, action) = matches.first, action.type == .presentationDocument, case .presentationDocument? = action.actionTypeData else {
+			let (stored, action) = try NativeTextEditing.action(actionID, root: root, layout: layout)
+			guard action.type == .presentationDocument, case .presentationDocument? = action.actionTypeData else {
 				throw NativeSemanticError.invalidValue(path: "/actions/\(actionID)", expected: "one Presentation document action")
 			}
 			guard action.presentationDocument.hasSelectedArrangement, !action.presentationDocument.selectedArrangement.string.isEmpty else { return }
-			guard let cues = root.get(key: "cues")?.asLoroMap(), let cue = cues.get(key: cueID)?.asLoroMap(),
-			      let actions = cue.get(key: "actions")?.asLoroMovableList(), let stored = actions.get(index: UInt32(index))?.asLoroMap(),
-			      let properties = stored.get(key: "ActionTypeData")?.asLoroMap()?.get(key: "presentation_document")?.asLoroMap()
-			else { throw NativeSemanticError.invalidValue(path: "/actions/\(actionID)/presentation_document", expected: "native document-action maps") }
+			let properties = try NativeContainerAccess.map(stored, keys: ["ActionTypeData", "presentation_document"])
 			try properties.insert(key: "selected_arrangement", v: LoroValue.null)
 		case let .removeMediaAction(actionID):
 			let presentation = try NativeProtobufProjection.read(identity: identity, source: value).presentation()
