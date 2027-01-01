@@ -16,7 +16,7 @@ struct BundledProtobufSchemaTests {
 	}
 
 	@Test
-	func coreBundleContainsOnlyVersionedDescriptorSets() throws {
+	func coreBundleContainsOnlyVersionedSchemasAndNativeEditingResources() throws {
 		let resourceRoot = try #require(Bundle.module.resourceURL)
 		let fileManager = FileManager.default
 		let enumerator = try #require(fileManager.enumerator(
@@ -32,6 +32,17 @@ struct BundledProtobufSchemaTests {
 			regularFilePaths.append(String(url.path.dropFirst(resourceRoot.path.count + 1)))
 		}
 
-		#expect(regularFilePaths.sorted() == ["Protobuf/schema.pb", "Protobuf21/schema.pb", "Protobuf22/schema.pb"])
+		let native = [
+			"Protobuf22/schema-22.2.pb": "Vendor/ProPresenter22Proto/schema-22.2.pb",
+			"schema-9.sql": "Fixtures/ProPresenter22/Native/schema-9.sql",
+			"effects-22.2.json": "Sources/ProCRUDCore/Resources/effects-22.2.json",
+			"edit-trials-22.2.json": "Sources/ProCRUDCore/Resources/edit-trials-22.2.json",
+		]
+		let schemas = ["Protobuf/schema.pb", "Protobuf21/schema.pb", "Protobuf22/schema.pb"]
+		#expect(regularFilePaths.sorted() == (schemas + native.keys).sorted())
+		for (file, source) in native {
+			let bundled = try Data(contentsOf: resourceRoot.appendingPathComponent(file))
+			#expect(try bundled == Data(contentsOf: NativeEditingFixture.repo.appendingPathComponent(source)))
+		}
 	}
 }

@@ -36,6 +36,11 @@ extension NativeEditingCoverage {
 			result += NativeEditPolicy.operations(for: entry)
 		}
 		if let index = field.oneof {
+			// An inactive discriminator member isn't an empty map slot.
+			// Offer selection through its union or the owning command.
+			if field.isMessage, field.typeName != "rv.data.UUID" {
+				result.removeAll { $0 == NativeEditCommand.setField.rawValue }
+			}
 			let group = NativeNode(path: node.path, route: [], parent: node.parent, owner: node.owner, field: nil, message: nil, oneof: index, collection: false, index: nil, mapKey: nil, value: nil, readOnly: node.readOnly)
 			result += NativeEditPolicy.operations(for: group)
 		}
@@ -116,7 +121,8 @@ extension NativeEditingCoverage {
 		case ("PresentationSlide.Notes", "rtf_data"): [.setSlideNotes, .setActionNotes]
 		case ("Cue", "actions"): [.addAction, .replaceAction, .addMediaAction, .removeMediaAction]
 		case ("Cue", _) where name.hasPrefix("completion_"): [.setCueCompletion]
-		case ("Action", _): [.addAction, .replaceAction, .addTimelineAction]
+		case ("Action.SlideType", _): [.addAction, .replaceAction, .copyActions, .addTimelineAction]
+		case ("Action", _): [.addAction, .replaceAction, .addTimelineAction, .copyActions]
 		case ("Action.MediaType", "markers"), ("Action.MediaType.PlaybackMarker", "time"), ("Action.MediaType.PlaybackMarker", "color"), ("Action.MediaType.PlaybackMarker", "name"): [.setPlaybackMarker, .removePlaybackMarker]
 		case ("Media.DrawingProperties", _), ("Media.VideoProperties", _), ("Media.AudioProperties", _), ("Media.TransportProperties", _), ("Media.Audio.Channel", _), ("Media.Audio.Channel.Output", _): [.setMediaProperties]
 		case ("Media", _), ("FileProperties", _): [.setMedia, .addMediaAction]
@@ -126,6 +132,13 @@ extension NativeEditingCoverage {
 		case ("PlaylistTemplate", "templates"), ("PlaylistTemplate.Template", "playlist_items"): [.savePlaylistTemplate]
 		case ("PlaylistNode", "name"): [.renamePlaylistNode]
 		case ("PlaylistNode.Item", "is_hidden"): [.setPlaylistItemHidden]
+		case ("PlaylistNode.Item", "header"): [.addPlaylistHeader]
+		case ("PlaylistNode.Item", "presentation"): [.addPlaylistPresentation, .setPlaylistPresentation]
+		case ("PlaylistNode.Item", "cue"): [.addPlaylistCue]
+		case ("PlaylistNode.Item", "placeholder"): [.addPlaylistPlaceholder, .linkPlaylistContent]
+		case ("PlaylistItem", "presentation"): [.setPlaylistPresentation, .linkPlaylistContent, .savePlaylistTemplate]
+		case ("PlaylistItem", "header"), ("PlaylistItem", "cue"): [.linkPlaylistContent, .savePlaylistTemplate]
+		case ("PlaylistItem", "placeholder"): [.savePlaylistTemplate]
 		case ("PlaylistNode.Playlist", "smart_directory"), ("Playlist.FolderDirectory", _): [.setPlaylistFolder, .clearPlaylistFolder]
 		case ("PlaylistDocument", "playlists"), ("PlaylistDocument", "live_video_playlist_nodes"), ("PlaylistNode", "item"), ("PlaylistNode", "playlist"), ("PlaylistNode", "group"): [.addPlaylist, .addPlaylistGroup, .addPlaylistHeader, .addPlaylistPresentation, .addPlaylistCue, .duplicatePlaylistNode, .movePlaylistNode, .removePlaylistNode, .removePlaylistSubtree, .addPlaylistPlaceholder, .importPlaylist, .applyPlaylistTemplate, .convertPlaylist, .reconcilePlaylist]
 		case ("PlaylistNodeLocal", "expanded"), ("PlaylistLocalDocument", "node_states"): [.setPlaylistExpanded]

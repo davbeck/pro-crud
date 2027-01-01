@@ -51,6 +51,12 @@ public struct NativeWorkspaceReferences: Encodable, Sendable {
 		try self.init(workspaceID: snapshot.workspaceID, slices: snapshot.streams.map { try NativeReferenceSlice($0) })
 	}
 
+	/// Inspect the same source paths as the dependency index without
+	/// classifying UI coverage differences as unsafe dependency reads.
+	static func coverageGaps(in snapshot: NativeWorkspaceSnapshot, controls: NativeEditorControls) throws -> [Gap] {
+		try snapshot.streams.flatMap { try NativeReferenceSlice($0, controls: controls).gaps }
+	}
+
 	public func inbound(to address: Address) -> [Link] {
 		links.filter { $0.destinations.contains(address) }
 	}
@@ -145,7 +151,7 @@ private struct NativeReferenceSlice {
 	private var playlistTargets: [String: (kind: String, parent: UUID?)] = [:]
 	private var tokenOwners: [String: UUID] = [:]
 
-	init(_ stream: NativeWorkspaceStream) throws {
+	init(_ stream: NativeWorkspaceStream, controls: NativeEditorControls? = nil) throws {
 		try Task.checkCancellation()
 		identity = stream.identity
 		if let path = identity.corePath {
@@ -158,6 +164,9 @@ private struct NativeReferenceSlice {
 			var pairedPaths: [String: String] = [:]
 			var themeIDs: [String: UUID] = [:]
 			try traversal.visit(NativeWorkspaceValue(document.getDeepValue())) { node in
+				if let issue = controls?.observation(node, kind: identity.kind) {
+					gaps.append(.init(source: address(node.path), reason: issue))
+				}
 				guard !node.collection, let value = node.value, value != .null else { return }
 				if let kind = NativeInputKind.reference(node), let key = node.field?.protoName {
 					try edges.append(.init(source: address(node.path), relation: key, type: kind.definition, kind: "Workspace", scope: .shared, index: value.int(at: node.path)))

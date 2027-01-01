@@ -104,7 +104,8 @@ public struct NativeEditingCoverage: Encodable, Sendable {
 		let schema = try ProtobufSchema.nativeWorkspace()
 		let supported = NativeEditSchema.roots.filter { (kind == nil || kind == $0.kind) && (scope == nil || scope == $0.scope) }
 		guard !supported.isEmpty else { throw NativeEditIssue(.invalidTarget, "No native root for the requested kind and scope.") }
-		observedGaps = try snapshot.map { try NativeWorkspaceReferences(snapshot: $0).uninspected }
+		let controls = try NativeEditorControls(schema: schema)
+		observedGaps = try snapshot.map { try NativeWorkspaceReferences.coverageGaps(in: $0, controls: controls) }
 		let contracts = NativeEditCommand.allCases.map(\.contract)
 		let index = try NativeFieldEvidence.index.get()
 		var selectedTrials = Set<String>()
@@ -122,7 +123,7 @@ public struct NativeEditingCoverage: Encodable, Sendable {
 				}
 				let message = try schema.message(named: step.route.type)
 				for field in message.fields {
-					let result = Self.entry(field, step: step, root: root, message: message, schema: schema, choices: choices, index: index)
+					let result = Self.entry(field, step: step, root: root, message: message, schema: schema, choices: choices, index: index, controls: controls)
 					if let command,!result.operations.contains(command) {
 						continue
 					}
@@ -166,8 +167,10 @@ public struct NativeEditingCoverage: Encodable, Sendable {
 		]
 	}
 
-	static func entry(_ field: NativeNode.Field, step: NativeEditSchema.Step, root: NativeEditSchema.Root, message: ProtobufSchema.MessageDescriptor, schema: ProtobufSchema, choices: Set<NativeEditCommand>, index: NativeFieldEvidence) -> Field {
-		let reason = NativeEditSchema.restriction(step, field: field, in: message)
+	static func entry(_ field: NativeNode.Field, step: NativeEditSchema.Step, root: NativeEditSchema.Root, message: ProtobufSchema.MessageDescriptor, schema: ProtobufSchema, choices: Set<NativeEditCommand>, index: NativeFieldEvidence, controls: NativeEditorControls) -> Field {
+		let policy = NativeEditSchema.restriction(step, field: field, in: message)
+		let exception = policy == nil ? controls.exception(kind: root.kind, message: message.name, field: field.protoName) : nil
+		let reason = policy ?? exception?.reason
 		let path = NativeEditSchema.fieldPath(step, field: field, in: message)
 		let node = NativeNode(path: path, route: [], parent: step.path, owner: message.name, field: field, message: field.isMessage ? field.typeName : nil, oneof: nil, collection: field.isRepeated, index: nil, mapKey: nil, value: nil, readOnly: reason)
 		let key = field.protoName
@@ -183,7 +186,7 @@ public struct NativeEditingCoverage: Encodable, Sendable {
 		case "migration metadata": owner = .migration
 		case "identity" where message.name == "rv.data.TemplateIdentification": owner = .shared
 		case "identity", "keyed identity", "playlist kind": owner = .identity
-		default: owner = root.scope == .client ? .client : .shared
+		default: owner = exception?.owner ?? (root.scope == .client ? .client : .shared)
 		}
 		let storage: String
 		if field.isExcludedFromNativeStorage {
@@ -210,10 +213,11 @@ public struct NativeEditingCoverage: Encodable, Sendable {
 		case .shared, .client: evidence = observation.flatMap { $0.edited ? index.trials[$0.trial]?.evidence : nil }
 		case .constant where reason == NativeEditPolicy.builtInPatternName, .inactive where reason == NativeEditPolicy.unusedPatternSelector:
 			evidence = Self.notes + "test-pattern-scopes"
-		case .constant where reason == NativeEditPolicy.fixedLibrary, .inactive: evidence = Self.notes + "catalog-links-after-a-native-rename"
+		case .constant where reason == NativeEditPolicy.fixedLibrary, .inactive:
+			evidence = Self.notes + (exception?.section ?? "catalog-links-after-a-native-rename")
 		case .runtime where reason == NativeEditPolicy.testTone: evidence = Self.notes + "input-sources-and-disabled-main"
 		case .discarded: evidence = Self.notes + (reason == NativeEditPolicy.discardedUDPInterface ? "audio-devices-and-local-interfaces" : "canvas-size-and-presentation-properties")
-		default: evidence = Self.notes + "field-ownership-in-the-coverage-matrix"
+		default: evidence = Self.notes + (exception?.section ?? "field-ownership-in-the-coverage-matrix")
 		}
 		let status = Self.capabilities(root: root, node: node, owner: owner, operations: actions, evidence: evidence, retained: observation != nil)
 		return .init(path: path, message: message.name, field: key, number: field.number, type: field.typeName ?? String(describing: field.type),

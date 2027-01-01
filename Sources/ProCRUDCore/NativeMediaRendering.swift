@@ -20,7 +20,12 @@ enum NativeMediaRendering {
 			throw NativeSemanticError.invalidValue(path: path, expected: "media identity schema 1 with occurrence and asset UUIDs")
 		}
 		guard !reference.hasProvider else { throw NativeSemanticError.unsupportedNode(path: path, kind: "media provider association") }
-		guard let locator = reference.activeLocators.first else { throw NativeSemanticError.invalidValue(path: path, expected: "selected file locator") }
+		guard let locator = reference.activeLocators.first else {
+			// A missing template resource leaves an explicitly empty URL.
+			// Never look up a superseded locator in the receiving document.
+			let error = NativeSemanticError.invalidValue(path: path, expected: "selected file locator")
+			throw RenderError.nativeMediaFile(path: path, source: "media " + reference.referenceID, underlyingError: error)
+		}
 		if contextRoot == nil, locator.relative != nil || locator.localPath != nil {
 			throw NativeSemanticError.invalidValue(path: path, expected: "explicit resource/workspace root for a relative file source")
 		}

@@ -1631,3 +1631,31 @@ field. No renderer in these two sets uses an integer or double parameter.
 The 38 distinct media filters in the [media picker](#effect-and-transition-documents)
 use float, integer and color. Their category is empty. They have no
 direction, grouping, motion, motion style or double parameters.
+
+## Playlist controls by owner
+
+Compared the three independent navigation trees in the 22.2 window.
+Library offered New Playlist, New Playlist from Template, Edit Templates,
+New Playlist Folder, Planning Center Service and APlay Playlist. The
+context menu on an ordinary Library playlist included Save As Playlist
+Template, Export and Print. The Audio add menu offered New Playlist
+and New Playlist Folder. Only Media had a Video Inputs row. In the
+[playlist controls](#playlist-trees-templates-and-client-expansion)
+the Media history contains a separate Video Inputs tree, while the
+other two shared streams have empty live video lists. Both the Media
+and Audio controls have folder-backed playlists. The Media inspector
+offered Choose Folder, foreground/background selection and Open Folder.
+
+A connected service is a Library playlist. Its plan and service data
+belong to the provider. The Library wrapper stores local content in
+`planning_center.linked_data`. The media bins and saved playlist
+templates have no corresponding service selection. In a tree,
+`PlaylistNode.Item` represents the outer row, including an empty
+placeholder. A nested `PlaylistItem` holds the linked presentation,
+header or cue, never an additional empty placeholder. In the separate
+template document `PlaylistItem` also represents the outer row, so
+that placeholder option is available. See the [linked samples and
+template insertion](#playlist-insertion-and-cue-names) and
+[provider override trial](#playlist-adoption-and-local-reconciliation).
+The inventory checks for unexpected populated branches on disk so
+these observed roles can be revisited independently of decoding.

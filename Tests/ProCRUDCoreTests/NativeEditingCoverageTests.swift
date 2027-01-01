@@ -20,7 +20,8 @@ struct NativeEditingCoverageTests {
 		for root in matrix.roots {
 			let fields = try #require(root.fields)
 			#expect(fields.count == root.fieldCount)
-			#expect(fields.allSatisfy { $0.status.edit != .blocked && $0.status.edit != .untested })
+			let gaps = fields.filter { ![.nativeVerified, .inapplicable].contains($0.status.edit) }
+			#expect(gaps.map(\.path).isEmpty, "\(root.kind) \(root.scope)")
 			#expect(Set(fields.map(\.path)).count == fields.count)
 			#expect(root.byEditStatus.values.reduce(0,+) == fields.count)
 			#expect(root.byOwner.values.reduce(0,+) == fields.count)
@@ -104,13 +105,8 @@ struct NativeEditingCoverageTests {
 			#expect(!op.constraints.isEmpty)
 			#expect(op.fixture != nil, "Missing executable example for \(op.command.rawValue)")
 			files.formUnion([op.core, op.test])
-			if let evidence = op.evidence {
-				paths.insert(evidence)
-				#expect(op.status == .nativeVerified)
-				#expect(op.fixture != nil)
-			} else {
-				#expect(op.status == .implemented)
-			}
+			#expect(op.status == .nativeVerified, "\(op.command)")
+			try paths.insert(#require(op.evidence))
 			if let path = op.fixture {
 				if manifestOps[path] == nil {
 					let file = Fixture.repo.appendingPathComponent(path)
@@ -176,7 +172,7 @@ struct NativeEditingCoverageTests {
 					#expect(field.evidence == trial.evidence)
 					#expect(!field.operations.isEmpty)
 				} else {
-					#expect(field.status.edit == .implemented || field.status.edit == .inapplicable)
+					#expect(field.status.edit == .inapplicable)
 				}
 			}
 		}
@@ -222,6 +218,69 @@ struct NativeEditingCoverageTests {
 		#expect(actions.roots.allSatisfy { $0.fieldCount > 0 && $0.fields == nil })
 		#expect(throws: NativeEditIssue.self) { try Matrix(kind: "Presentation", scope: .client) }
 		#expect(throws: NativeEditIssue.self) { try Matrix(owner: "FutureType") }
+	}
+
+	@Test func catalogRolesDependOnTheOwningDocument() throws {
+		let matrix = try Matrix(scope: .shared, fields: true)
+		for kind in ["Library", "Media", "Audio", "Templates"] {
+			let root = try #require(matrix.roots.first { $0.kind == "Playlist" + kind })
+			let fields = try #require(root.fields)
+			func entry(_ message: String, _ name: String) throws -> Matrix.Field {
+				try #require(fields.first { $0.message == "rv.data." + message && $0.field == name })
+			}
+			let provider = try entry("PlaylistItem.PlanningCenter", "linked_data")
+			#expect(provider.operations.contains(.linkPlaylistContent) == (kind == "Library"))
+			let sample = try entry("PlaylistItem", "placeholder")
+			#expect(sample.operations.contains(.savePlaylistTemplate) == (kind == "Templates"))
+			#expect(try entry("PlaylistItem.Placeholder", "linked_data").operations.contains(.linkPlaylistContent))
+			if kind == "Templates" {
+				continue
+			}
+			let stream = try NativePlaylistContentTests().sample("plays", kind)
+			let layout = try NativePlaylistLayout(root: stream.decodedValue().object(at: "/").required("root", at: "/"))
+			let inputs = try entry("PlaylistDocument", "live_video_playlist_nodes")
+			#expect(!layout.liveVideoPlaylists.isEmpty == (kind == "Media"))
+			#expect(inputs.operations.contains(.addPlaylistCue) == (kind == "Media"))
+			let directory = try entry("PlaylistNode.Playlist", "smart_directory")
+			#expect(directory.operations.contains(.setPlaylistFolder) == (kind != "Library"))
+			#expect(try entry("PlaylistNode.Item", "placeholder").operations.contains(.addPlaylistPlaceholder))
+			let slide = try entry("Action.SlideType", "presentation")
+			#expect(slide.operations.contains(.copyActions))
+			#expect(!slide.operations.contains(.setField))
+		}
+	}
+
+	@Test func variableCoverageTracksActualRendererParametersAndSurfacesUnknownData() throws {
+		let matrix = try Matrix(scope: .shared, owner: "Effect.EffectVariable")
+		let catalog = try NativeEffectCatalog()
+		for root in matrix.roots {
+			let available = (root.kind == "Transition" ? [] : catalog.media) + (root.kind == "Effect" ? [] : catalog.transitionRenderers)
+			let types = Set(available.flatMap(\.variables).map(\.kind))
+			let declarations = try #require(root.fields).filter { $0.oneof == "Type" }
+			#expect(!declarations.isEmpty)
+			#expect(Set(declarations.filter { $0.status.edit == .nativeVerified }.map(\.field)) == types)
+			#expect(declarations.filter { !types.contains($0.field) }.allSatisfy { $0.owner == .inactive && $0.operations.isEmpty })
+		}
+
+		let entry = try #require(Fixture.favorites().first)
+		let base = Fixture.snapshot([entry])
+		#expect(try Matrix(snapshot: base, kind: "Transition").observedGaps?.isEmpty == true)
+		func with(_ name: String, value: NativeEditValue) throws -> NativeWorkspaceSnapshot {
+			let op = NativePresentationOperation(documentID: entry.identity.documentID, edit: .field(.set(path: "/root/transition/effect/" + name, value: value)))
+			return try NativeLocalWorkspaceWriter.prepare([op], in: base).reduce(base) { $0.replacing($1) }
+		}
+		let unknown = try with("render_id", value: .string(UUID().uuidString))
+		let issues = try #require(Matrix(snapshot: unknown, kind: "Transition").observedGaps)
+		#expect(issues.map(\.source.path) == ["/root/transition/effect"])
+		#expect(try NativeWorkspaceReferences(snapshot: unknown).uninspected.isEmpty)
+		let cut = try #require(catalog.transitionRenderers.first { $0.name == "Cut" })
+		let mismatched = try with("render_id", value: .string(cut.renderID))
+		let layout = try #require(Matrix(snapshot: mismatched, kind: "Transition").observedGaps)
+		#expect(layout.map(\.reason) == ["Parameter layout differs from the 22.2 Cut control."])
+		let filter = try #require(catalog.media.first)
+		let mixed = try with("render_id", value: .string(filter.renderID))
+		let misplaced = try #require(Matrix(snapshot: mixed, kind: "Transition").observedGaps)
+		#expect(misplaced.map(\.reason) == ["Renderer outside the 22.2 catalog."])
 	}
 
 	@Test func anUnclassifiedStreamRemainsVisibleInALiveInventory() throws {
