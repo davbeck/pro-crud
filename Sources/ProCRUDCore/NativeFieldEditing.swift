@@ -136,6 +136,11 @@ enum NativeEditPolicy {
 			return []
 		}
 		if field.isRepeated {
+			if NativeInputKind.allCases.contains(where: { $0.shared == field.protoName || $0.local == field.protoName }),
+			   ["rv.data.ProPresenterWorkspace", "rv.data.ProPresenterLocalWorkspace"].contains(node.owner),!node.collection
+			{
+				return [NativeEditCommand.replaceEntry.rawValue]
+			}
 			if field.isNativeTree || ["cues", "arrangements", "node_states"].contains(field.protoName) && ["rv.data.Presentation", "rv.data.PlaylistLocalDocument"].contains(node.owner) {
 				return []
 			}

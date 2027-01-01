@@ -253,6 +253,10 @@ private struct NativeEditArguments {
 				continue
 			}
 			switch (type, value) {
+			case let ("inputMode", .string(mode)) where NativeAudioInputMode(rawValue: mode) != nil: break
+			case let ("inputKind", .string(kind)) where NativeInputKind(rawValue: kind) != nil: break
+			case let ("copyrightDisplay", .string(mode)) where NativeCopyrightDisplay.Mode(rawValue: mode) != nil: break
+			case ("copyrightParts", .array): break
 			case let ("messageDismiss", .string(mode)) where NativeMessageDismiss(rawValue: mode) != nil: break
 			case ("messageParts", .array), ("tokenValues", .object): break
 			case let ("screenArrangement", .string(mode)) where NativeScreenArrangement(rawValue: mode) != nil: break
@@ -629,6 +633,22 @@ private struct NativeEditArguments {
 		case .setMessageValues:
 			guard case let .object(values) = fields["values"] else { throw missing("values") }
 			edit = try .message(.values(id("message"), NativeMessagePart.values(values)))
+		case .addInput: edit = try .input(.add(option("kind"), id("input"), name: string("name")))
+		case .renameInput: edit = try .input(.rename(option("kind"), id("input"), name: string("name")))
+		case .duplicateInput: edit = try .input(.duplicate(option("kind"), id("input"), id: id("id"), name: string("name")))
+		case .removeInput: edit = try .input(.remove(option("kind"), id("input"), replacement: fields["replacement"]?.uuid, references: option("references")))
+		case .moveInput: edit = try .input(.move(option("kind"), id("input"), after: fields["after"]?.uuid, references: option("references")))
+		case .setAudioInputMode: edit = try .input(.mode(id("input"), option("mode"), linked: fields["linked"] == nil ? [] : ids("linked")))
+		case .setVideoInput: edit = try .input(.video(id("input"), settings: value("settings")))
+		case .bindInput: edit = try .input(.bind(option("kind"), id("input"), source: value("source")))
+		case .setCopyrightDisplay:
+			let parts: [NativeCopyrightPart]?
+			if case let .array(source) = fields["parts"] {
+				parts = try source.map { try NativeCopyrightPart($0) }
+			} else {
+				parts = nil
+			}
+			edit = try .copyright(.init(enabled: fields["enabled"] == nil ? nil : flag("enabled"), display: fields["display"]?.string.flatMap(NativeCopyrightDisplay.Mode.init(rawValue:)), license: fields["license"]?.string, parts: parts))
 		case .setField, .insertEntry:
 			guard let value = fields["value"] else { throw missing("value") }
 			let path = try string("path")

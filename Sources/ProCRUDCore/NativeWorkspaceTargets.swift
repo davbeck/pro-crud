@@ -105,7 +105,7 @@ struct NativeNode {
 
 	var name: String? {
 		guard case let .map(fields) = value else { return nil }
-		for key in ["name", "title", "text"] {
+		for key in ["name", "title", "text", "user_description"] {
 			if case let .string(name) = fields[key] {
 				return name
 			}

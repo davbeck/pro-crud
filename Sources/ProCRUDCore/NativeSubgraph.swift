@@ -91,7 +91,7 @@ struct NativeSubgraph {
 				match = current.indices.dropFirst(index).first { current[$0].nativeID == id }
 			} else {
 				match = current.indices.dropFirst(index).first { current[$0] == replacement }
-					?? (index < current.count && current[index].nativeID == nil ? index : nil)
+					?? (index < current.count && current[index].nativeID == nil && !new.dropFirst(index + 1).contains(current[index]) ? index : nil)
 			}
 			if let match {
 				if index != match {
@@ -99,8 +99,13 @@ struct NativeSubgraph {
 					current.insert(current.remove(at: match), at: index)
 				}
 				guard current[index] != replacement else { continue }
-				guard let map = list.get(index: position)?.asLoroMap() else { throw NativeSemanticError.invalidValue(path: path, expected: "typed native list item") }
-				try reconcile(current[index].object(at: path), replacement.object(at: path), in: map, type: type, path: "\(path)/\(index)")
+				if try schema.message(named: type).isNativeAtomic {
+					try check(current[index], type: type, path: path)
+					try list.set(pos: position, v: NativeContainerAccess.atomic(replacement))
+				} else {
+					guard let map = list.get(index: position)?.asLoroMap() else { throw NativeSemanticError.invalidValue(path: path, expected: "typed native list item") }
+					try reconcile(current[index].object(at: path), replacement.object(at: path), in: map, type: type, path: "\(path)/\(index)")
+				}
 				current[index] = replacement
 			} else {
 				try NativeFieldEditing.insert(replacement, in: list, at: position, field: field, path: path, schema: schema)

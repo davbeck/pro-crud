@@ -555,3 +555,38 @@ the clock failed with no suffix, a precomposed é worked and so did
 the emoji after the clock. The preflight warning is a risk diagnostic
 based on these cases. It never normalizes or silently pads the message.
 The tests retain all six strings byte for byte.
+
+## Inputs and copyright defaults
+
+Added an unbound second video input called Studio Auxiliary and the
+unbound audio input Studio Mixer. In Auto On, checked Video Input 2
+only and set the input audio transition to 1.8 seconds. The saved
+array contained [1]. The shared definition has the same UUID as the
+local assignment. Native unassigned video uses a platform-1 empty URL,
+display color, no alternate audio, audio type 1 and alpha type 1.
+Input-result contains only the four input collections and transition.
+It omits physical display and audio device identifiers.
+
+In Settings → General, enabled Copyright Display with All Slides.
+Inserted the Studio prefix in Edit Layout. The license was empty
+throughout and reporting was untouched. Input-control recreates the
+selected input fields and the complete Ccli history value from
+copyright-before. The layout stores atomic tokens in a movable list.
+Adding a prefix is a list insertion, with the following tokens intact.
+
+The ten-operation inputs batch touched five streams. It moved Studio
+Rear and Studio Monitor to the front, bound audio behavior, added a
+cue action, renamed and duplicated inputs, adjusted color and changed
+copyright formatting. The reference report resolved all eight input
+positions including three live video consumers. On reopening,
+ProPresenter displayed Studio Rear, Studio Input, Studio Aux Left and
+Studio Aux Right in sequence. Studio Monitor checked the first two
+and Studio Mixer still selected its original source, now third. Checked
+the second source on Studio Mixer as well. The next save contained
+both indices. First and Last and all seven copyright fields appeared
+in the app. The subsequent save preserved the Ccli definition exactly.
+
+Input-remove deleted the copy and explicitly redirected Studio Rear to
+Studio Aux Left and Studio Monitor to Studio Mixer. The same manifests
+exercise rejection without a reference policy, dual-scope reordering
+and independent local source binding in the test suite.

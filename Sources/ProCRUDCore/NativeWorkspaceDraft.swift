@@ -76,6 +76,8 @@ struct NativeWorkspaceDraft {
 			try entry(.transfer(.copy(id: id, bindings: [:]), source: nil, path: path, to: String(path[..<separator]), after: after), key: operation.key, duplicate: true)
 		case let .output(edit): try output(edit, key: operation.key)
 		case let .message(edit): try message(edit, key: operation.key)
+		case let .input(edit): try input(edit, key: operation.key)
+		case let .copyright(edit): try copyright(edit, key: operation.key)
 		case let .slide(edit):
 			let source = try stream(operation.key)
 			let context = current

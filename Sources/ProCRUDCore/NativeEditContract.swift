@@ -112,6 +112,15 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 	case duplicateMessage = "duplicate-message"
 	case removeMessage = "remove-message"
 	case setMessageValues = "set-message-values"
+	case addInput = "add-input"
+	case renameInput = "rename-input"
+	case duplicateInput = "duplicate-input"
+	case removeInput = "remove-input"
+	case moveInput = "move-input"
+	case setAudioInputMode = "set-audio-input-mode"
+	case setVideoInput = "set-video-input"
+	case bindInput = "bind-input"
+	case setCopyrightDisplay = "set-copyright-display"
 	case setField = "set-field"
 	case resetField = "reset-field"
 	case insertEntry = "insert-entry"
@@ -369,6 +378,22 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 		case .duplicateMessage: return operation(["Messages"], ["message": "uuid", "id": "uuid", "title": "string"], "Duplicate a definition with fresh token IDs and matching local prompt values.")
 		case .removeMessage: return operation(["Messages"], ["message": "uuid"], "Remove a definition and its local prompts. Remove or rebind dependent actions in the same batch.")
 		case .setMessageValues: return operation(["Messages"], ["message": "uuid", "values": "tokenValues"], scopes: [.client], "Set local values by token UUID. Use a string for text, a format object for clocks, or configuration and format for timers. Null restores the default.")
+		case .addInput, .renameInput:
+			return operation(["Workspace"], ["input": "uuid", "kind": "inputKind", "name": "string"], "Add an unassigned audio or video input or rename an existing input across both scopes.")
+		case .duplicateInput:
+			return operation(["Workspace"], ["input": "uuid", "kind": "inputKind", "name": "string", "id": "uuid"], "Duplicate an input without taking over hardware. Bind a source separately.")
+		case .removeInput:
+			return operation(["Workspace"], ["input": "uuid", "kind": "inputKind", "references": "references"], optional: ["replacement": "uuid"], "Use restrict to reject dependent position changes. Use remap with an optional replacement of the same kind to preserve consumers.")
+		case .moveInput:
+			return operation(["Workspace"], ["input": "uuid", "kind": "inputKind", "references": "references", "after": "uuid?"], "Move after a sibling, or to the front with null. Use remap to keep actions, media, visibility and automatic audio links on their targets.")
+		case .setAudioInputMode:
+			return operation(["Workspace"], ["input": "uuid", "mode": "inputMode"], optional: ["linked": "uuid[]"], scopes: [.client], "Use off, on, autoOff or autoOn. Only autoOn accepts linked video input UUIDs.")
+		case .setVideoInput:
+			return operation(["Workspace"], ["input": "uuid", "settings": "value"], scopes: [.client], "Set display_color, alpha_type, audio_type and an optional alternate audio_device or video_device on this computer.")
+		case .bindInput:
+			return operation(["Workspace"], ["input": "uuid", "kind": "inputKind", "source": "value"], scopes: [.client], "Specify a video_device or audio_device object, or null to clear the assignment. A video input requires a video device.")
+		case .setCopyrightDisplay:
+			return operation(["Ccli"], [:], optional: ["enabled": "boolean", "display": "copyrightDisplay", "license": "string", "parts": "copyrightParts"], "Set first, last, both or all slides. Mix literal strings and field objects for title, artist, author, publisher, year, license or song. Leaves reporting and accounts untouched.")
 		case .setField: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], scopes: both, "Set one editable property using its native type.")
 		case .resetField: return operation(NativeRoot.kinds, ["path": "string"], scopes: both, "Clear an optional property or selected union member.")
 		case .insertEntry: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], optional: anchor, scopes: both, "Insert into a collection. Supply a fresh identity when required. Omit afterPath for first position.")

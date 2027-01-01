@@ -57,6 +57,9 @@ extension NativeObjectEditor {
 		} else {
 			index = min(position ?? values.count, values.count)
 		}
+		if index < values.count, identity.kind == "Workspace", NativeInputKind.allCases.contains(where: { $0.path(identity.scope) == target.path }) {
+			throw NativeEditIssue(.invalidReference, "Append an input, then use move-input with a reference policy to change its position.", path: target.path)
+		}
 		if field.isAtomicList(in: schema) {
 			var changed = values
 			changed.insert(value, at: index)

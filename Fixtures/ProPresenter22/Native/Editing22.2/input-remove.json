@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "batchID": "EBDA3F3A-4C64-5ECC-BA06-B1D9E11A492B",
+  "operations": [
+    {
+      "op": "remove-input",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "kind": "video",
+      "input": "6B837E16-58D6-581A-BF10-CF91D9981F97",
+      "references": "remap"
+    },
+    {
+      "op": "remove-input",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "kind": "video",
+      "input": "827EF3A7-B160-5B40-A1FA-8619ECE7CC6A",
+      "references": "remap",
+      "replacement": "44F744FA-070E-4754-AE9C-648BE81C8372"
+    },
+    {
+      "op": "remove-input",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "kind": "audio",
+      "input": "72870BB9-F910-5508-ADFC-6A95EC2F1464",
+      "references": "remap",
+      "replacement": "FFF78240-B3D5-4E9F-888B-82E5978F9A21"
+    }
+  ]
+}

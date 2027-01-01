@@ -27,6 +27,7 @@ public struct NativeWorkspaceReferences: Encodable, Sendable {
 		public let source: Address
 		public let relation: String
 		public let targetID: UUID?
+		public let targetIndex: Int?
 		public let targetName: String?
 		public let targetPath: String?
 		public let targetType: String?
@@ -63,12 +64,18 @@ public struct NativeWorkspaceReferences: Encodable, Sendable {
 		definitions = slices.flatMap(\.definitions)
 		uninspected = slices.flatMap(\.gaps)
 		let byID = Dictionary(grouping: definitions, by: \.id)
+		let inputRows = Dictionary(grouping: definitions.filter { $0.kind == "Workspace" && $0.address.stream.scope == .shared }, by: \.type)
 		let byName = Dictionary(grouping: definitions.filter { $0.name?.isEmpty == false }, by: { $0.name ?? "" })
 		let byPath = Dictionary(grouping: definitions.filter { $0.corePath != nil }, by: { $0.corePath ?? "" })
 		links = slices.flatMap { slice in
 			slice.edges.map { edge in
 				var candidates: [Definition] = []
-				if let id = edge.id {
+				if let index = edge.index, let type = edge.type {
+					let rows = inputRows[type] ?? []
+					if rows.indices.contains(index) {
+						candidates = [rows[index]]
+					}
+				} else if let id = edge.id {
 					candidates = byID[id] ?? []
 				} else if let path = edge.path {
 					candidates = byPath[path] ?? []
@@ -95,11 +102,13 @@ public struct NativeWorkspaceReferences: Encodable, Sendable {
 					let owners = Set((byPath[catalogPath] ?? []).map(\.id))
 					candidates.removeAll { !owners.contains($0.address.stream.documentID) }
 				}
-				if edge.source.stream.scope == .shared {
+				if let scope = edge.scope {
+					candidates.removeAll { $0.address.stream.scope != scope }
+				} else if edge.source.stream.scope == .shared {
 					candidates.removeAll { $0.address.stream.scope == .client }
 				}
 				let resolution: Link.Resolution = edge.role ?? (candidates.count == 1 ? .resolved : candidates.isEmpty ? .unresolved : .ambiguous)
-				return Link(source: edge.source, relation: edge.relation, targetID: edge.id, targetName: edge.name, targetPath: edge.path,
+				return Link(source: edge.source, relation: edge.relation, targetID: edge.id ?? (edge.index == nil ? nil : candidates.first?.id), targetIndex: edge.index, targetName: edge.name, targetPath: edge.path,
 				            targetType: edge.type, targetKind: edge.kind, parentID: edge.parent, resolution: resolution, destinations: candidates.map(\.address))
 			}
 		}
@@ -121,6 +130,8 @@ private struct NativeReferenceSlice {
 		var document: UUID?
 		var catalogPath: String?
 		var role: Index.Link.Resolution?
+		var scope: NativeWorkspaceStream.Scope?
+		var index: Int?
 	}
 
 	let identity: NativeWorkspaceStream.Identity
@@ -143,7 +154,11 @@ private struct NativeReferenceSlice {
 			var pairedPaths: [String: String] = [:]
 			var themeIDs: [String: UUID] = [:]
 			try traversal.visit(NativeWorkspaceValue(document.getDeepValue())) { node in
-				guard !node.collection, let message = node.message, let value = node.value, value != .null else { return }
+				guard !node.collection, let value = node.value, value != .null else { return }
+				if let kind = NativeInputKind.reference(node), let key = node.field?.protoName {
+					try edges.append(.init(source: address(node.path), relation: key, type: kind.definition, kind: "Workspace", scope: .shared, index: value.int(at: node.path)))
+				}
+				guard let message = node.message else { return }
 				let type = String(message.dropFirst("rv.data.".count))
 				if type == "UUID" {
 					guard let id = try? value.uuid(at: node.path) else {
@@ -246,8 +261,9 @@ private struct NativeReferenceSlice {
 			return
 		}
 		if let target = Self.mirrors[type] {
+			let scope: NativeWorkspaceStream.Scope? = type.hasPrefix("Recording.") ? (path.hasPrefix("/root/record_settings/active_local_preset") ? .client : .shared) : nil
 			edges.append(.init(source: address(path), relation: type, id: id, type: target,
-			                   role: type == "PlaylistNodeLocal" || type == "PlaylistLocal" ? .clientState : nil))
+			                   role: type == "PlaylistNodeLocal" || type == "PlaylistLocal" ? .clientState : nil, scope: scope))
 		} else if type != "Effect" {
 			var parent = node.parent
 			if ["Cue", "MacrosDocument.Macro", "Message.Token"].contains(type), let list = parent, let slash = list.lastIndex(of: "/") {
@@ -392,6 +408,7 @@ extension NativeWorkspaceReferences {
 		let type: String?
 		let kind: String?
 		let parentID: UUID?
+		let index: Int?
 
 		init(_ link: Link) {
 			stream = link.source.stream
@@ -402,6 +419,7 @@ extension NativeWorkspaceReferences {
 			type = link.targetType
 			kind = link.targetKind
 			parentID = link.parentID
+			index = link.targetIndex
 		}
 	}
 

@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "batchID": "66D51E49-3206-5F21-B949-3A8F80F8C8E1",
+  "operations": [
+    {
+      "op": "add-input",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "input": "44F744FA-070E-4754-AE9C-648BE81C8372",
+      "kind": "video",
+      "name": "Studio Auxiliary"
+    },
+    {
+      "op": "add-input",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "input": "FFF78240-B3D5-4E9F-888B-82E5978F9A21",
+      "kind": "audio",
+      "name": "Studio Mixer"
+    },
+    {
+      "op": "set-audio-input-mode",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "input": "FFF78240-B3D5-4E9F-888B-82E5978F9A21",
+      "mode": "autoOn",
+      "linked": [
+        "44F744FA-070E-4754-AE9C-648BE81C8372"
+      ]
+    },
+    {
+      "op": "set-field",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "shared",
+      "path": "/root/audio_input_transition_time",
+      "value": 1.8
+    },
+    {
+      "op": "set-copyright-display",
+      "stream": "AC633368-C2DD-5B08-97D8-AAB51A62275E",
+      "enabled": true,
+      "display": "all",
+      "parts": [
+        "Studio • ",
+        {
+          "field": "title"
+        },
+        "\n",
+        {
+          "field": "artist"
+        },
+        "\n",
+        {
+          "field": "publisher"
+        },
+        " © ",
+        {
+          "field": "year"
+        },
+        "\n",
+        {
+          "field": "license"
+        }
+      ]
+    }
+  ]
+}
