@@ -128,3 +128,63 @@ the source presentation remained byte-identical. The production copy
 therefore leaves the materialized media index to ProPresenter. It creates
 a fresh local registration and receipt history. It does not register
 Cloud accounts or copy credentials or active helper sessions.
+
+## Import, merge and in-place replacement
+
+In the independently copied workspace, transferred First Light from the
+original root by its local ID and revision. Imported the native Presentation
+export into a second stream. Imported the Theme payload and appended the
+same template with a fresh namespace. Appended the exported Presentation to
+the transfer. This created three new collection members. The only unresolved
+reference after publication was the pre-existing default Stage timer.
+A separate preflight caught a duplicate stream and a stale source revision.
+
+Both imported arrangements displayed Double with their eight slides. The
+transferred document's selector offered Master and two entries named Double.
+Selected Master in the app and counted twelve slides. The two halves retained
+distinct cue identities. Replaced the contents under the original transferred
+document ID using the six-slide export. ProPresenter then showed the selected
+Double arrangement and the CLI-authored title Replaced in place. Saved
+Native edit after replacement in the inspector. The new history includes the
+twelve-slide version. The fixtures preserve both post-save states.
+
+## Resource adoption and relocation
+
+Added a background image action on Sunrise and a horizontally flipped fill
+on Daylight. Used the existing MediaIdentity fixture's SharedRectangle.png,
+8,051 bytes, SHA-256
+`f2ff729c982781c305820664296dbe2f81e847a1108bac5d1d0fbb1c9d83c2ff`.
+The CLI reported two available occurrences and no materialized references
+before launch. ProPresenter showed the blue rectangle on the right in the
+Daylight thumbnail. After editing the CCLI title and quitting, the helper
+had matched both occurrences to the declared asset with two distinct
+transformation IDs. Batch replay after the native edit made no changes.
+
+Tested three distinct cases while moving the file to a new name, each
+followed by launch, native inspection and a read of the closed store.
+
+| Document change | Helper association |
+| --- | --- |
+| Both paths only | Document locators found the new file, but the asset record still named the old path |
+| New shared asset UUID, same occurrences | Both references retained the old asset UUID, resulting in different-asset-association |
+| New shared asset UUID and two new occurrence UUIDs | Both matched the new file path and new asset. New transformation IDs remained distinct |
+
+The last result is the basis for remapping both identities on relocation
+and content replacement. The enclosing slide, element and action keep
+their identities. The older helper rows still existed at inspection time.
+No direct MediaStore mutation or claim of immediate garbage collection is
+involved. Files removed from active use have a recovery link under the
+local operation receipt. The helper also adopted a new foreground action
+using the repository's 854×480, 30 fps, 60 second MP4. A 1.5 second in point
+and the editable On cue slide survived a title edit and restart.
+
+A final single batch exercised the production relocation command and both
+archive types. It mapped one asset and two occurrence IDs automatically,
+published First-Light-Final.png and retired the prior path. It also imported
+a ZIP containing NativeBundle.pro and the shared image from MediaIdentity,
+and the native Theme export. Replay was a no-op. In ProPresenter the new
+Media Import document had both slides. A subsequent CCLI edit persisted.
+The closed store showed the relocated action and fill matched to their one
+new asset and final path, and the imported pair matched to the existing
+bundle asset UUID and SharedRectangle.png. Each pair had distinct occurrence
+UUIDs. The unrelated video association and transformation ID were unchanged.

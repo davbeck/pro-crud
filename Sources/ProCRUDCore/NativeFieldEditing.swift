@@ -34,7 +34,10 @@ enum NativeEditPolicy {
 		{
 			return "provider-owned data"
 		}
-		if owner == "rv.data.Media" && ["asset_id", "identity_schema_version", "TypeProperties"].contains(key) {
+		if owner == "rv.data.Media" && ["asset_id", "identity_schema_version"].contains(key) ||
+			owner.hasPrefix("rv.data.Media.") && ["file", "source", "url"].contains(key) ||
+			owner == "rv.data.FileProperties" || owner.hasPrefix("rv.data.SourceInfo")
+		{
 			return "media identity and adoption"
 		}
 		if owner == "rv.data.CommunicationDeviceLocal" && key == "connected" {

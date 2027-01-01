@@ -1,0 +1,136 @@
+import Foundation
+import Loro
+import Testing
+@testable import ProCRUDCore
+
+@Suite("Native media and resource editing")
+struct NativeResourceEditingTests {
+	typealias Fixture = NativeEditingFixture
+	typealias Operation = NativePresentationOperation
+	let path = "Media/Assets/First-Light-Rectangle.png"
+	let moved = "Media/Assets/Relocated.png"
+
+	func batch() throws -> NativeEditBatch {
+		try .init(data: Fixture.read("media.json"), relativeTo: Fixture.root)
+	}
+
+	func image() throws -> NativeFileInput {
+		try .init(url: Fixture.repo.appendingPathComponent("Fixtures/ProPresenter22/Interchange/MediaIdentity/Media/Assets/SharedRectangle.png"))
+	}
+
+	@Test func mediaActionsAndFillsShareAnAssetAndKeepTheirSettingsAfterNativeSave() throws {
+		let initial = try Fixture.presentation("master-continued"), batch = try batch()
+		let reopened = try Fixture.presentation("media-continued")
+		let expected = try NativeMediaInventory(snapshot: Fixture.snapshot([reopened]))
+		#expect(expected.occurrences.count == 2)
+		#expect(Set(expected.occurrences.compactMap(\.reference.assetID)).count == 1)
+		#expect(Set(expected.occurrences.map(\.reference.referenceID)).count == 2)
+		#expect(try reopened.protobufProjection().presentation().ccli.songTitle == "Shared media continued in 22.2")
+		try Fixture.withStore([initial]) { store in
+			let plan = try NativeBatchPreparation(batch: batch, snapshot: store.read(), collectIssues: true)
+			#expect(plan.issues.isEmpty)
+			#expect(plan.files.count == 1)
+			#expect(plan.files.first?.change.disposition == .copy)
+			#expect(plan.outcomes[1].reused.first == plan.outcomes[0].assigned["asset"])
+			#expect(!FileManager.default.fileExists(atPath: store.root.appendingPathComponent(path).path))
+			_ = try store.apply(batch)
+			#expect(try store.apply(batch).allSatisfy(\.alreadyApplied))
+			let created = try store.read()
+			let media = try NativeMediaInventory(snapshot: created, hashFiles: true)
+			#expect(media.occurrences.map(\.reference) == expected.occurrences.map(\.reference))
+			let bothFilesAvailable = media.occurrences.allSatisfy(\.localFilesAvailable)
+			#expect(bothFilesAvailable)
+			let expectedHash = try image().sha256
+			#expect(media.occurrences.flatMap(\.files).compactMap(\.sha256) == [expectedHash, expectedHash])
+			let edit = try #require(batch.operations.last)
+			guard case let .field(.set(selector, _)) = edit.edit else { Issue.record("Missing drawing edit"); return }
+			let drawing = try NativeDocumentTraversal.resolve(selector, in: reopened.verifiedDocument(), identity: reopened.identity)
+			#expect(drawing.value == .boolean(true))
+			let id = initial.identity.documentID
+			let blocked = NativeEditBatch(operations: [.init(documentID: id, edit: .resource(.remove(path: path)))])
+			#expect(throws: NativeEditIssue.self) { try store.apply(blocked) }
+			let relocate = NativeEditBatch(operations: [.init(documentID: id, edit: .resource(.relocate(path: path, to: moved, deduplicate: false)))], batchID: UUID())
+			let preview = try NativeBatchPreparation(batch: relocate, snapshot: created, collectIssues: true)
+			#expect(preview.issues.isEmpty)
+			#expect(preview.outcomes.first?.remapped.count == 3)
+			#expect(preview.files.map(\.change.disposition) == [.copy, .retire])
+			let receipts = try store.apply(relocate)
+			let result = try NativeMediaInventory(snapshot: store.read(), hashFiles: true)
+			#expect(Set(result.occurrences.compactMap(\.reference.assetID)).count == 1)
+			#expect(Set(result.occurrences.map(\.reference.referenceID)).isDisjoint(with: expected.occurrences.map(\.reference.referenceID)))
+			#expect(result.occurrences.allSatisfy { $0.localFilesAvailable && $0.files.first?.path.hasSuffix(moved) == true })
+			#expect(try store.apply(relocate).allSatisfy(\.alreadyApplied))
+			#expect(throws: (any Error).self) { try store.apply(batch) }
+			let receipt = try #require(receipts.first?.operationID)
+			let restore = NativeEditBatch(operations: [.init(documentID: id, edit: .resource(.restore(path: path, receipt: receipt)))], batchID: UUID())
+			let beforeRestore = try store.read()
+			_ = try store.apply(restore)
+			#expect(try NativeFileInput(url: store.root.appendingPathComponent(path)).sha256 == expectedHash)
+			#expect(try store.read().revision == beforeRestore.revision)
+			#expect(try store.apply(restore).allSatisfy(\.alreadyApplied))
+			let duplicate = NativeEditBatch(operations: [.init(documentID: id, edit: .resource(.relocate(path: path, to: moved, deduplicate: true)))], batchID: UUID())
+			_ = try store.apply(duplicate)
+			#expect(!FileManager.default.fileExists(atPath: store.root.appendingPathComponent(path).path))
+			#expect(try store.apply(duplicate).allSatisfy(\.alreadyApplied))
+		}
+	}
+
+	@Test func sameAssetAndOccurrenceCannotBeReassignedToAnotherFileByAccident() throws {
+		let original = try Fixture.presentation("media-continued")
+		let input = try image()
+		let fixture = try batch()
+		guard case let .resource(.setMedia(path, _, id, _, _)) = fixture.operations[1].edit else { Issue.record("Missing fill edit"); return }
+		func edit(_ occurrence: UUID?, asset: UUID?) -> NativeEditBatch {
+			.init(operations: [.init(documentID: original.identity.documentID, edit: .resource(.setMedia(path: path, source: .file(input, destination: moved), occurrence: occurrence, asset: asset, keepSettings: true)))])
+		}
+		try Fixture.withStore([original]) { store in
+			let snapshot = try store.read()
+			let originalAsset = try #require(UUID(uuidString: "ED60965B-F5BC-5AF3-A59C-BC82A38C3808"))
+			#expect(throws: NativeEditIssue.self) { try store.apply(edit(id, asset: UUID())) }
+			#expect(throws: NativeEditIssue.self) { try store.apply(edit(nil, asset: originalAsset)) }
+			let prepared = try NativeBatchPreparation(batch: edit(nil, asset: nil), snapshot: snapshot, collectIssues: true)
+			#expect(prepared.issues.isEmpty)
+			#expect(prepared.outcomes.first?.assigned["occurrence"] != id)
+			#expect(prepared.outcomes.first?.assigned["asset"] != originalAsset)
+			let edited = try #require(prepared.patches.first?.stream(replacing: original))
+			let selector = path + "/FillType/media/TypeProperties/image/drawing/flipped_horizontally"
+			#expect(try NativeDocumentTraversal.resolve(selector, in: edited.verifiedDocument(), identity: edited.identity).value == .boolean(true))
+		}
+	}
+
+	@Test func fileVideoMatchesNativeSaveAndRemoteAndLiveSourcesNeedNoDownload() throws {
+		let original = try Fixture.presentation("video-continued")
+		let action = try #require(original.protobufProjection().presentation().cues.first?.actions.last)
+		#expect(action.media.element.video.transport.inPoint == 1.5)
+		#expect(action.media.element.video.transport.endPoint == 60)
+		#expect(action.media.element.video.drawing.naturalSize.width == 854)
+		let file = try NativeFileInput(url: Fixture.repo.appendingPathComponent("Fixtures/ProPresenter/Media/frame-test-30fps-480p.mp4"))
+		let info = try NativeMediaAuthoring(source: .file(file), url: NativeContentFactory.url("Media/Assets/frame.mp4"), asset: UUID())
+		#expect(info.kind == "video")
+		let props = try #require(info.properties["transport"]).object(at: "transport")
+		#expect(props["end_point"] == .number(60))
+		let cue = try #require(original.presentationLayout().orderedCueIDs().first)
+		let path = "/root/cues/@\(cue)/actions"
+		let sources: [NativeMediaSource] = [.hls("https://example.invalid/test.m3u8"), .liveVideo(2), .web("https://example.invalid/page")]
+		var draft = NativeWorkspaceDraft(Fixture.snapshot([original]))
+		for source in sources {
+			let edit = NativeResourceEdit.addMediaAction(path: path, action: UUID(), occurrence: UUID(), role: .media, name: "Source", source: source, asset: nil, after: nil)
+			try draft.apply(.init(documentID: original.identity.documentID, edit: .resource(edit)))
+		}
+		#expect(draft.files.isEmpty)
+		let inventory = try NativeMediaInventory(snapshot: draft.current)
+		#expect(inventory.occurrences.map(\.state).suffix(3) == [.remoteSource, .liveDevice, .webContent])
+		#expect(throws: NativeEditIssue.self) { try NativeMediaAuthoring(source: .hls("file:/not-a-stream"), url: nil, asset: UUID()) }
+	}
+
+	@Test func transferredAndReplacedPresentationsRetainHistoryAcrossNativeEdits() throws {
+		let merged = try Fixture.presentation("merged-continued"), replaced = try Fixture.presentation("replaced-continued")
+		#expect(merged.identity.documentID == replaced.identity.documentID)
+		#expect(try merged.presentationLayout().orderedCueIDs().count == 12)
+		#expect(try merged.presentationLayout().arrangements.map(\.name) == ["Double", "Double"])
+		#expect(try merged.presentationLayout().selectedArrangementID == nil)
+		#expect(try replaced.presentationLayout().orderedCueIDs().count == 6)
+		#expect(try replaced.verifiedDocument().oplogVv().includesVv(other: merged.verifiedDocument().oplogVv()))
+		#expect(try replaced.protobufProjection().presentation().ccli.songTitle == "Native edit after replacement")
+	}
+}

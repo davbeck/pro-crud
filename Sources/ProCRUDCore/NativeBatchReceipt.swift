@@ -19,7 +19,9 @@ public struct NativeEditResult: Encodable, Sendable {
 		operations = outcomes.sorted { $0.index < $1.index }
 		operationCount = batch.operations.count
 		self.receipts = receipts
-		changed = receipts.contains { !$0.alreadyApplied && !$0.unchanged }
+		changed = receipts.contains { !$0.alreadyApplied && !$0.unchanged } || outcomes.contains {
+			$0.status == .changed && $0.resources.contains { $0.disposition != .reuse }
+		}
 	}
 }
 
@@ -88,11 +90,14 @@ struct NativeBatchRequest: Encodable {
 		first ? batchID : NativeIdentityCopy.derived(batchID, "\(key.documentID)/\(key.scope.rawValue)")
 	}
 
-	func context(_ members: [Member]) throws -> Data {
+	func context(_ members: [Member], resources: [NativeFileChange] = []) throws -> Data {
 		let encoder = JSONEncoder()
 		encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
 		var hash = SHA256()
 		try hash.update(data: encoder.encode(self))
+		if !resources.isEmpty {
+			try hash.update(data: encoder.encode(resources))
+		}
 		try hash.update(data: encoder.encode(members.sorted { $0.operationID.uuidString < $1.operationID.uuidString }))
 		return prefix + hash.finalize().suffix(16)
 	}
@@ -114,8 +119,20 @@ struct NativeBatchRequest: Encodable {
 			return nil
 		}
 		let members = rows.map(\.0)
-		let expected = try context(members)
+		let journal = try NativeFileTransaction.completed(root: snapshot.root, workspaceID: workspaceID, operationID: batchID)
+		let expected = try context(members, resources: journal?.changes ?? [])
 		guard members.first?.operationID == batchID, rows.allSatisfy({ $0.1 == expected }) else { throw NativeWriteError.operationCollision(batchID) }
+		if let journal {
+			guard journal.fingerprint == members.first?.fingerprint else { throw NativeWriteError.operationCollision(batchID) }
+			for change in journal.changes {
+				let url = try NativeFilePlan.resolve(change.path, in: snapshot.root)
+				if change.disposition == .retire {
+					guard !FileManager.default.fileExists(atPath: url.path) else { throw NativeWriteError.conflict(batchID) }
+				} else {
+					guard try NativeFileInput(url: url).sha256 == change.sha256 else { throw NativeWriteError.conflict(batchID) }
+				}
+			}
+		}
 		let streams = Dictionary(uniqueKeysWithValues: snapshot.streams.map { ($0.identity.key, $0) })
 		let receipts = try members.map { member in
 			if member.kind == NativeLocalPatch.Mutation.remove.operationKind {

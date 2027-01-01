@@ -1,0 +1,249 @@
+import AVFoundation
+import Foundation
+import Loro
+import ProPresenterProto
+import Synchronization
+
+public enum NativeMediaSource: Equatable, Codable, Sendable {
+	case file(NativeFileInput, destination: String? = nil, managed: Bool = true)
+	case reuse(stream: NativeStreamKey, path: String)
+	case liveVideo(Int)
+	case hls(String)
+	case web(String)
+}
+
+public enum NativeMediaRole: String, Codable, Sendable {
+	case background, foreground, media
+
+	var actionType: Int64 {
+		switch self {
+		case .background: 13
+		case .foreground: 12
+		case .media: 2
+		}
+	}
+}
+
+public enum NativeResourceEdit: Equatable, Codable, Sendable {
+	case addMediaAction(path: String, action: UUID, occurrence: UUID, role: NativeMediaRole, name: String, source: NativeMediaSource, asset: UUID?, after: String?)
+	case setMedia(path: String, source: NativeMediaSource, occurrence: UUID?, asset: UUID?, keepSettings: Bool)
+	case register(file: NativeFileInput, path: String)
+	case link(path: String, file: NativeFileInput, destination: String?)
+	case relocate(path: String, to: String, deduplicate: Bool)
+	case remove(path: String)
+	case restore(path: String, receipt: UUID)
+
+	var input: NativeFileInput? {
+		switch self {
+		case let .register(file, _), let .link(_, file, _), let .addMediaAction(_, _, _, _, _, .file(file, _, _), _, _), let .setMedia(_, .file(file, _, _), _, _, _): file
+		default: nil
+		}
+	}
+}
+
+struct NativeMediaAuthoring {
+	typealias Value = NativeWorkspaceValue
+	typealias Factory = NativeContentFactory
+
+	let kind: String
+	let properties: [String: Value]
+	let metadata: Value
+	let asset: UUID
+
+	init(media: Value) throws {
+		let object = try media.object(at: "/media")
+		guard object.optional("provider") == nil else { throw NativeSemanticError.unsupportedNode(path: "/media/provider", kind: "provider-owned media") }
+		let selected = try object.required("TypeProperties", at: "/media").tagged(at: "/media/TypeProperties")
+		kind = selected.tag
+		properties = try selected.value.object(at: "/media/TypeProperties")
+		metadata = try object.required("metadata", at: "/media")
+		asset = try object.required("asset_id", at: "/media").uuid(at: "/media/asset_id")
+	}
+
+	init(source: NativeMediaSource, url: Value?, asset: UUID) throws {
+		var type: String
+		var width = 0.0, height = 0.0, duration = 0.0, rate = 0.0
+		var format = ""
+		var properties: [String: Value] = [:]
+		switch source {
+		case let .file(input, _, _):
+			guard let url else { throw NativeWriteError.invalidBatch }
+			let media = try DocumentEditor.media(from: input.url)
+			format = media.metadata.format
+			if case .image = media.typeProperties {
+				type = "image"
+				width = media.image.drawing.naturalSize.width
+				height = media.image.drawing.naturalSize.height
+			} else {
+				let video: Bool
+				if case .video = media.typeProperties {
+					video = true
+				} else {
+					video = false
+				}
+				type = video ? "video" : "audio"
+				let track = try NativeTrackInfo.load(input.url, video: video)
+				duration = track.duration
+				width = track.width
+				height = track.height
+				rate = track.frameRate
+			}
+			properties["source"] = .map(["SourceType": .map(["__tag": .null])])
+			properties["file"] = Self.file(url)
+		case let .hls(address):
+			type = "video"
+			let url = try Self.remote(address)
+			properties["source"] = .map(["SourceType": Factory.union("hls", .map(["url": .string(url)]))])
+			properties["file"] = Self.file(Factory.url())
+		case let .web(address):
+			type = "web_content"
+			properties["url"] = try Self.absolute(Self.remote(address))
+		case let .liveVideo(index):
+			guard index >= 0, Int32(exactly: index) != nil else { throw NativeEditIssue(.invalidTarget, "Expected a nonnegative live video input index.") }
+			type = "live_video"
+			properties["live_video"] = .map(["live_video_index": .integer(Int64(index))])
+		case .reuse: throw NativeWriteError.invalidBatch
+		}
+		if type != "audio" {
+			properties["drawing"] = Self.drawing(width: width, height: height, crop: type != "image")
+		}
+		if type == "video" || type == "audio" || type == "live_video" {
+			let channels: [Value] = (0 ..< (type == "live_video" ? 16 : 0)).map {
+				.map(["index": .integer(Int64($0)), "muted": .boolean(false), "compress_limit": .boolean(false), "volume": .number(0), "outputs": .list([])])
+			}
+			properties["audio"] = .map(["audio_channels": .list(channels), "volume": .number(1), "is_custom_mapping": .boolean(false)])
+		}
+		if type == "video" || type == "audio" {
+			properties["transport"] = .map([
+				"play_rate": .number(1), "in_point": .number(0), "out_point": .number(duration), "end_point": .number(duration),
+				"fade_in_duration": .number(0), "fade_out_duration": .number(0), "playback_behavior": .integer(1),
+				"loop_time": .number(0), "times_to_loop": .integer(1), "retrigger": .integer(3),
+			])
+		}
+		if type == "video" {
+			properties["video"] = .map([
+				"frame_rate": .number(rate), "field_type": .integer(0), "thumbnail_position": .number(-1),
+				"end_behavior": .integer(0), "soft_loop": .boolean(false), "soft_loop_duration": .number(0.5), "hardware_decoding": .integer(0),
+			])
+		}
+		self.asset = asset
+		kind = type
+		self.properties = properties
+		metadata = .map(["format": .string(format), "color_format": .integer(type == "video" || type == "live_video" ? 1 : 0),
+		                 "manufacture_name": .null, "manufacture_url": .null, "information": .null, "artist": .null])
+	}
+
+	private static func remote(_ string: String) throws -> String {
+		guard let url = URL(string: string, encodingInvalidCharacters: false), ["http", "https"].contains(url.scheme?.lowercased()), url.host != nil else {
+			throw NativeEditIssue(.invalidTarget, "Expected an absolute HTTP or HTTPS source.")
+		}
+		return string
+	}
+
+	static func absolute(_ address: String) -> Value {
+		.map(["platform": .integer(1), "Storage": Factory.union("absolute_string", .string(address)), "RelativeFilePath": .null])
+	}
+
+	private static func file(_ url: Value) -> Value {
+		.map(["local_url": url, "remote_properties": .map(["procontent": .map(["download_identifier": .null])])])
+	}
+
+	private static func drawing(width: Double, height: Double, crop: Bool) -> Value {
+		var fields: [String: Value] = [
+			"scale_behavior": .integer(0), "scale_alignment": .integer(0), "is_blurred": .boolean(false), "crop_enable": .boolean(false),
+			"flipped_horizontally": .boolean(false), "flipped_vertically": .boolean(false), "native_rotation": .integer(0),
+			"natural_size": .map(["width": .number(width), "height": .number(height)]), "custom_image_rotation": .number(0),
+			"custom_image_bounds": .map(["origin": .map(["x": .number(0), "y": .number(0)]), "size": .map(["width": .number(0), "height": .number(0)])]),
+			"custom_image_aspect_locked": .boolean(false), "alpha_inverted": .boolean(false), "alpha_type": .integer(1),
+			"selected_effect_preset_uuid": .null, "effects": .list([]),
+		]
+		if crop {
+			fields["crop_insets"] = .map(["left": .number(0), "right": .number(0), "top": .number(0), "bottom": .number(0)])
+		}
+		return .map(fields)
+	}
+
+	func value(occurrence: UUID, keeping original: Value? = nil) throws -> Value {
+		guard occurrence != asset else { throw NativeSemanticError.duplicateIdentity(path: "/media/asset_id", identity: asset.uuidString) }
+		var merged = properties
+		if let original {
+			let previous = try Self(media: original)
+			for (key, keepNew) in [
+				("drawing", ["natural_size", "native_rotation"]), ("audio", []), ("video", ["frame_rate"]),
+				("transport", ["end_point", "out_point", "in_point"]),
+			] {
+				guard case let .map(old) = previous.properties[key], case var .map(new) = merged[key] else { continue }
+				for (name, setting) in old where !keepNew.contains(name) {
+					new[name] = setting
+				}
+				merged[key] = .map(new)
+			}
+		}
+		return .map([
+			"uuid": .string(occurrence.uuidString.lowercased()), "asset_id": .string(asset.uuidString.lowercased()),
+			"identity_schema_version": .string("1"), "metadata": metadata, "TypeProperties": Factory.union(kind, .map(merged)),
+		])
+	}
+
+	func action(_ id: UUID, occurrence: UUID, role: NativeMediaRole, name: String) throws -> Value {
+		let subtype: Value
+		if kind == "audio" || properties["source"]?.hasHLSSource == true {
+			subtype = Factory.union("audio", .map(["audio_type": .integer(0), "playback_behavior": .integer(0), "loop_time": .number(0), "times_to_loop": .integer(1)]))
+		} else {
+			subtype = .map(["__tag": .null])
+		}
+		let body: Value = try .map([
+			"element": value(occurrence: occurrence), "markers": .list([]), "MediaType": subtype,
+			"layer_type": .integer(role == .foreground ? 1 : 0),
+		])
+		return .map(["uuid": Factory.id(id), "type": .integer(role.actionType), "isEnabled": .boolean(true), "name": .string(name),
+		             "label": .map(["text": .string(name), "color": .null]), "delay_time": .number(0), "duration": .number(0),
+		             "ActionTypeData": Factory.union("media", body)])
+	}
+}
+
+private extension NativeWorkspaceValue {
+	var hasHLSSource: Bool {
+		guard case let .map(fields) = self, case let .map(selection) = fields["SourceType"] else { return false }
+		return selection["__tag"] == .string("hls")
+	}
+}
+
+/// The batch API is synchronous. Run asynchronous AVFoundation loading on
+/// its own executor so it can finish even from a single-threaded caller.
+private struct NativeTrackInfo: Sendable {
+	let duration: Double
+	var width = 0.0, height = 0.0, frameRate = 0.0
+
+	static func load(_ url: URL, video: Bool) throws -> Self {
+		let completion = DispatchSemaphore(value: 0)
+		let result = Mutex<Result<Self, Error>?>(nil)
+		let queue = DispatchQueue(label: "pro-crud.native.track")
+		Task.detached(executorPreference: queue) {
+			defer { completion.signal() }
+			do {
+				let asset = AVURLAsset(url: url)
+				let duration = try await asset.load(.duration).seconds
+				guard let track = try await asset.loadTracks(withMediaType: video ? .video : .audio).first,
+				      duration.isFinite, duration > 0
+				else {
+					throw NativeEditIssue(.unavailableDependency, "Cannot decode the media track or its duration.", path: url.path)
+				}
+				var info = Self(duration: duration)
+				if video {
+					let (natural, transform, rate) = try await track.load(.naturalSize, .preferredTransform, .nominalFrameRate)
+					let size = natural.applying(transform)
+					info.width = abs(size.width)
+					info.height = abs(size.height)
+					info.frameRate = Double(rate)
+				}
+				result.withLock { $0 = .success(info) }
+			} catch {
+				result.withLock { $0 = .failure(error) }
+			}
+		}
+		completion.wait()
+		guard let loaded = result.withLock({ $0 }) else { throw NativeWriteError.invalidBatch }
+		return try loaded.get()
+	}
+}

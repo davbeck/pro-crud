@@ -21,6 +21,9 @@ workspace database or external media are included.
 | structure.json | 17-step authoring batch against a new Default library |
 | master.loro | First Light before first open, with a root-level cue |
 | master-continued.loro | First Light after selecting Double, changing the title and saving in 22.2 |
+| merged-continued.loro, replaced-continued.loro | Imported and merged 12-slide presentation after choosing Master in the app, then the same document with a six-slide replacement and subsequent CCLI edit |
+| media.json, media-continued.loro | CLI background action and flipped fill using the same test PNG, followed by a native CCLI edit. The path is relative to this fixture directory |
+| video-continued.loro | New presentation with a foreground video action, 1.5 second in point and a title edited in ProPresenter |
 | First Light.pro | Native Presentation export after that save |
 | First Light-1.png, First Light-2.png, First Light-6.png | Export → Slide Images, PNG without background, 1920×1080, the three distinct Master images from that same save |
 

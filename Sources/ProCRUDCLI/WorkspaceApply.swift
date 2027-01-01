@@ -122,3 +122,14 @@ struct WorkspaceManage: ParsableCommand {
 		try print(prettyJSON(batch.run(registry: URL(fileURLWithPath: registry), dryRun: dryRun)))
 	}
 }
+
+struct WorkspaceRecover: ParsableCommand {
+	static let configuration = CommandConfiguration(commandName: "recover", abstract: "Finish or roll back interrupted resource publication using the registered workspace's receipts. Keep ProPresenter closed.")
+	@Argument(help: "Exact native workspace root.") var input: String
+	@Option(help: "Exact local registry-v1.sqlite3 path.") var registry: String
+
+	func run() throws {
+		let recovered = try NativeLocalWorkspaceWriter.recover(in: URL(fileURLWithPath: input), registry: URL(fileURLWithPath: registry))
+		try print(prettyJSON(["recovered": recovered]))
+	}
+}

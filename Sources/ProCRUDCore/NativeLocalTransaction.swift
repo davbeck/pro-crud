@@ -95,10 +95,15 @@ public enum NativeLocalWorkspaceWriter {
 	/// Local-only offline setup for the contributor harness. SQLite may initialize
 	/// WAL sidecars. Ordinary read-only inspection never takes this path.
 	public static func withOfflineWriteAccess<T>(to root: URL, registry: URL, body: (NativeWorkspaceSnapshot) throws -> T) throws -> T {
-		try withOfflineWorkspace(to: root, registry: registry, localOnly: true) { snapshot, _ in try body(snapshot) }
+		try withOfflineWorkspace(to: root, registry: registry, localOnly: true) { snapshot, _, _ in try body(snapshot) }
 	}
 
-	private static func withOfflineWorkspace<T>(to root: URL, registry: URL, localOnly: Bool, body: (NativeWorkspaceSnapshot, NativeWriteRegistration) throws -> T) throws -> T {
+	/// Resolve any interrupted publication without applying a new batch.
+	public static func recover(in root: URL, registry: URL) throws -> [UUID] {
+		try withOfflineWorkspace(to: root, registry: registry, localOnly: false) { _, _, recovered in recovered }
+	}
+
+	private static func withOfflineWorkspace<T>(to root: URL, registry: URL, localOnly: Bool, body: (NativeWorkspaceSnapshot, NativeWriteRegistration, [UUID]) throws -> T) throws -> T {
 		try requireStoppedWriters()
 		let root = root.resolvingSymlinksInPath()
 		let inspection = try WorkspaceInspector.detectStorage(root)
@@ -112,9 +117,18 @@ public enum NativeLocalWorkspaceWriter {
 		let workspaceContext = try NativeTransactionDatabase(url: root.appendingPathComponent("DocumentStore/workspace-v1.sqlite3"))
 		_ = try workspaceContext.query("PRAGMA user_version") { sqlite3_column_int64($0, 0) }
 		return try withExtendedLifetime((registryContext, workspaceContext)) {
+			var recovered: [UUID] = []
+			if FileManager.default.fileExists(atPath: root.appendingPathComponent(".pro-crud/files-v1").path) {
+				guard try NativeWorkspaceSnapshot.openStore(at: root).0 == registration.workspaceID else { throw NativeWriteError.notRegisteredLocalWorkspace }
+				try workspaceContext.execute("BEGIN IMMEDIATE")
+				defer { try? workspaceContext.execute("ROLLBACK") }
+				try registration.revalidate(root: root, registry: registry)
+				try requireStoppedWriters()
+				recovered = try NativeFileTransaction.recover(root: root, workspaceID: registration.workspaceID, database: workspaceContext)
+			}
 			let snapshot = try NativeWorkspaceSnapshot.read(from: root)
 			guard snapshot.workspaceID == registration.workspaceID else { throw NativeWriteError.notRegisteredLocalWorkspace }
-			return try body(snapshot, registration)
+			return try body(snapshot, registration, recovered)
 		}
 	}
 
@@ -136,9 +150,7 @@ public enum NativeLocalWorkspaceWriter {
 	/// Prepare every operation against one consistent snapshot, then publish all
 	/// changed documents and their receipts in one transaction.
 	public static func apply(_ operations: [NativePresentationOperation], in root: URL, registry: URL) throws -> [NativeLocalCommitReceipt] {
-		try write(to: root, registry: registry) { snapshot in
-			try prepareTransaction(operations, in: snapshot)
-		}
+		try apply(NativeEditBatch(operations: operations), in: root, registry: registry)
 	}
 
 	public static func apply(_ batch: NativeEditBatch, in root: URL, registry: URL) throws -> [NativeLocalCommitReceipt] {
@@ -147,8 +159,8 @@ public enum NativeLocalWorkspaceWriter {
 
 	public static func applyReporting(_ batch: NativeEditBatch, in root: URL, registry: URL) throws -> NativeEditResult {
 		_ = try batch.validated()
-		return try withOfflineWorkspace(to: root, registry: registry, localOnly: false) { snapshot, registration in
-			try batch.recheckInputs()
+		return try withOfflineWorkspace(to: root, registry: registry, localOnly: false) { snapshot, registration, _ in
+			try batch.recheckInputs(registry: registry, checkRevision: false)
 			let request = try NativeBatchRequest(batch, snapshot: snapshot, cloudID: registration.cloud?.id)
 			if let replay = try request?.replay(in: snapshot) {
 				return replay
@@ -164,9 +176,9 @@ public enum NativeLocalWorkspaceWriter {
 				}
 			}
 			let database = snapshot.root.appendingPathComponent("DocumentStore/workspace-v1.sqlite3")
-			let receipts = try commitPrepared(patches, expectedReferenceStreams: snapshot.streams, database: database, cloud: registration.cloud, request: request, expectedMetadata: snapshot.metadata) {
+			let receipts = try commitPrepared(patches, expectedReferenceStreams: snapshot.streams, database: database, cloud: registration.cloud, request: request, expectedMetadata: snapshot.metadata, files: plan.files, assetReadSet: plan.assetReadSet) {
 				try Task.checkCancellation()
-				try batch.recheckInputs()
+				try batch.recheckInputs(registry: registry)
 				try registration.revalidate(root: snapshot.root, registry: registry)
 				try requireStoppedWriters()
 			}
@@ -191,7 +203,7 @@ public enum NativeLocalWorkspaceWriter {
 	}
 
 	private static func write(to root: URL, registry: URL, localOnly: Bool = false, verifyInputs: () throws -> Void = {}, prepare: (NativeWorkspaceSnapshot) throws -> PreparedWrite) throws -> [NativeLocalCommitReceipt] {
-		try withOfflineWorkspace(to: root, registry: registry, localOnly: localOnly) { snapshot, registration in
+		try withOfflineWorkspace(to: root, registry: registry, localOnly: localOnly) { snapshot, registration, _ in
 			let batch = try prepare(snapshot)
 			let database = snapshot.root.appendingPathComponent("DocumentStore/workspace-v1.sqlite3")
 			return try commitPrepared(batch.patches, expectedReferenceStreams: batch.referenceReadSet, arrangementReferenceSnapshot: batch.deletionContext, database: database, cloud: registration.cloud, expectedMetadata: snapshot.metadata) {
@@ -273,7 +285,7 @@ public enum NativeLocalWorkspaceWriter {
 
 	/// Internal transaction primitive also used with isolated schema-9 fixtures.
 	/// The public entry point always checks live writers and the selected registration.
-	static func commitPrepared(_ patches: [NativeLocalPatch], expectedReferenceStreams: [NativeWorkspaceStream]? = nil, arrangementReferenceSnapshot: NativeWorkspaceSnapshot? = nil, database url: URL, cloud: NativeCloudWorkspace? = nil, request: NativeBatchRequest? = nil, expectedMetadata: [String: String]? = nil, beforeCommit: () throws -> Void = {}) throws -> [NativeLocalCommitReceipt] {
+	static func commitPrepared(_ patches: [NativeLocalPatch], expectedReferenceStreams: [NativeWorkspaceStream]? = nil, arrangementReferenceSnapshot: NativeWorkspaceSnapshot? = nil, database url: URL, cloud: NativeCloudWorkspace? = nil, request: NativeBatchRequest? = nil, expectedMetadata: [String: String]? = nil, files: [NativeFilePlan] = [], assetReadSet: NativeAssetReadSet? = nil, beforeCommit: () throws -> Void = {}) throws -> [NativeLocalCommitReceipt] {
 		guard !patches.isEmpty else { try beforeCommit(); return [] }
 		guard Set(patches.map(\.operationID)).count == patches.count, Set(patches.map(\.identity.key)).count == patches.count else { throw NativeWriteError.invalidBatch }
 		let database = try NativeTransactionDatabase(url: url)
@@ -317,7 +329,7 @@ public enum NativeLocalWorkspaceWriter {
 			}
 		}
 
-		let context = try request?.context(patches.map(NativeBatchRequest.Member.init)) ?? Data(repeating: 0, count: 32)
+		let context = try request?.context(patches.map(NativeBatchRequest.Member.init), resources: files.map(\.change)) ?? Data(repeating: 0, count: 32)
 		var receipts: [NativeLocalCommitReceipt] = []
 		let root = url.deletingLastPathComponent().deletingLastPathComponent().resolvingSymlinksInPath()
 		var staged: [URL] = []
@@ -397,9 +409,27 @@ public enum NativeLocalWorkspaceWriter {
 			""", [.blob(operation), .text(patch.mutation.operationKind), .blob(id), .integer(scope), .blob(patch.payloadFingerprint), .integer(patch.mutation == .unchanged ? 1 : 0), .blob(patch.versionVector), .integer(patch.timestampMilliseconds), .blob(context)])
 			receipts.append(.init(patch: patch, alreadyApplied: false, cloudID: cloud?.id))
 		}
+		var publication: NativeFileTransaction?
+		defer {
+			if !committed {
+				try? publication?.finish(committed: false)
+			}
+		}
+		if !files.isEmpty, let patch = patches.first, !receipts.allSatisfy(\.alreadyApplied) {
+			let transaction = try NativeFileTransaction(root: root, patch: patch, files: files)
+			try transaction.prepare()
+			publication = transaction
+			try transaction.publish(files)
+		}
 		try beforeCommit()
+		for plan in files {
+			try plan.source.check()
+		}
+		try publication?.verify()
+		try assetReadSet?.verify(in: root)
 		try database.execute("COMMIT")
 		committed = true
+		try publication?.finish(committed: true)
 		return receipts
 	}
 

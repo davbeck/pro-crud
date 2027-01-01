@@ -1534,7 +1534,7 @@ public enum DocumentEditor {
 		)
 	}
 
-	private static func media(from sourceURL: URL) throws -> Rv_Data_Media {
+	static func media(from sourceURL: URL) throws -> Rv_Data_Media {
 		guard FileManager.default.fileExists(atPath: sourceURL.path) else {
 			throw CocoaError(.fileNoSuchFile)
 		}

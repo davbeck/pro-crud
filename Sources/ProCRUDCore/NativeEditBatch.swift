@@ -175,7 +175,7 @@ public struct NativeEditBatch: Sendable {
 					inputs[url] = hash
 					files[key] = bytes
 				}
-				let operation = try arguments.resolve(command, files: files)
+				let operation = try arguments.resolve(command, files: files, directory: directory)
 				operations.append(operation)
 				indices.append(index)
 			} catch let issue as NativeEditIssue {
@@ -195,7 +195,24 @@ public struct NativeEditBatch: Sendable {
 		return operations
 	}
 
-	func recheckInputs() throws {
+	func recheckInputs(registry: URL? = nil, checkRevision: Bool = true) throws {
+		for operation in operations {
+			if case let .resource(edit) = operation.edit {
+				try edit.input?.check()
+			}
+			if case let .transfer(edit) = operation.edit, case let .file(_, input, _, _) = edit.source {
+				try input.check()
+			}
+			if case let .transfer(edit) = operation.edit, case let .workspace(root, workspaceID, _, _) = edit.source {
+				if let registry {
+					let registration = try NativeWriteRegistration(root: root, registry: registry)
+					guard registration.workspaceID == workspaceID else { throw NativeWriteError.notRegisteredLocalWorkspace }
+				}
+				if checkRevision {
+					_ = try edit.sourceSnapshot()
+				}
+			}
+		}
 		for (url, hash) in inputs {
 			guard let current = try? Data(contentsOf: url), Data(SHA256.hash(data: current)) == hash else {
 				throw NativeEditIssue(.conflict, "Input changed after preparation.", path: url.path)
@@ -225,7 +242,15 @@ private struct NativeEditArguments {
 				continue
 			}
 			switch (type, value) {
+			case ("nonnegative", _) where (value.int ?? -1) >= 0: break
+			case let ("role", .string(role)) where NativeMediaRole(rawValue: role) != nil: break
+			case let ("resource", .string(path)) where !path.isEmpty: break
 			case ("positive", _) where (value.int ?? 0) > 0: break
+			case let ("bindings", .object(map)) where map.allSatisfy { UUID(uuidString: $0.key) != nil && $0.value.uuid != nil }: break
+			case let ("kind", .string(kind)) where NativeDocumentTransfer.Kind(rawValue: kind) != nil: break
+			case let ("mode", .string(mode)) where NativeDocumentTransfer.Mode(rawValue: mode) != nil: break
+			case let ("root", .string(path)) where path.hasPrefix("/"): break
+			case let ("revision", .string(value)) where value.count == 64 && value.allSatisfy(\.isHexDigit): break
 			case let ("references", .string(policy)) where NativeCatalogEdit.References(rawValue: policy) != nil: break
 			case ("scope", _) where value.scope.map(contract.scopes.contains) == true: break
 			case ("uuid?", .null), ("string", .string), ("boolean", .boolean), ("value", _): break
@@ -241,7 +266,7 @@ private struct NativeEditArguments {
 		return issues
 	}
 
-	func resolve(_ command: NativeEditCommand, files: [String: Data]) throws -> NativePresentationOperation {
+	func resolve(_ command: NativeEditCommand, files: [String: Data], directory: URL) throws -> NativePresentationOperation {
 		func missing(_ key: String) -> NativeEditIssue {
 			.init(.manifest, "Invalid \(key).", operation: index, path: "/\(key)")
 		}
@@ -260,6 +285,30 @@ private struct NativeEditArguments {
 		func ids(_ key: String) throws -> [UUID] {
 			guard case let .array(list)? = fields[key] else { throw missing(key) }
 			return try list.map { guard let id = $0.uuid else { throw missing(key) }; return id }
+		}
+		func input() throws -> NativeFileInput {
+			try NativeFileInput(url: URL(fileURLWithPath: string("file"), relativeTo: URL(fileURLWithPath: directory.path, isDirectory: true)).absoluteURL)
+		}
+		func mediaSource() throws -> NativeMediaSource {
+			if fields["file"] != nil {
+				let managed = try fields["managed"] == nil || flag("managed")
+				guard managed || fields["destination"] == nil else { throw missing("destination") }
+				return try .file(input(), destination: fields["destination"]?.string, managed: managed)
+			}
+			guard fields["managed"] == nil, fields["destination"] == nil else { throw missing("file") }
+			if let address = fields["hls"]?.string {
+				return .hls(address)
+			}
+			if let address = fields["web"]?.string {
+				return .web(address)
+			}
+			if let index = fields["liveVideo"]?.int {
+				return .liveVideo(index)
+			}
+			guard case let .object(from) = fields["from"], let source = from["stream"]?.uuid, let path = from["path"]?.string,
+			      Set(from.keys).isSubset(of: ["stream", "scope", "path"]), from["scope"] == nil || from["scope"]?.scope != nil,
+			      fields["asset"] == nil else { throw missing("from") }
+			return .reuse(stream: .init(documentID: source, scope: from["scope"]?.scope ?? .shared), path: path)
 		}
 		func policy() throws -> NativeCatalogEdit.References {
 			guard let policy = try NativeCatalogEdit.References(rawValue: string("references")) else { throw missing("references") }
@@ -305,6 +354,31 @@ private struct NativeEditArguments {
 		case .moveCueGroup: edit = try .structure(.moveGroup(id: id("group"), after: after))
 		case .removeCue: edit = try .structure(.removeCue(id: id("cue"), unlinkTimeline: flag("unlinkTimeline")))
 		case .removeCueGroup: edit = try .structure(.removeGroup(id: id("group"), deleteCues: flag("deleteCues"), unlinkArrangements: flag("unlinkArrangements"), unlinkTimeline: flag("unlinkTimeline")))
+		case .importDocument, .copyDocument:
+			let source: NativeDocumentTransfer.Source
+			if command == .importDocument {
+				guard let kind = try NativeDocumentTransfer.Kind(rawValue: string("kind")) else { throw missing("kind") }
+				source = try .file(kind: kind, input: input(), entry: fields["entry"]?.string, resources: fields["resources"]?.string.map { URL(fileURLWithPath: $0, isDirectory: true) })
+			} else {
+				source = try .workspace(root: URL(fileURLWithPath: string("sourceRoot"), isDirectory: true).resolvingSymlinksInPath(), workspaceID: id("sourceWorkspaceID"), revision: string("sourceRevision"), document: id("source"))
+			}
+			var bindings: [String: UUID] = [:]
+			if case let .object(entries) = fields["bindings"] {
+				bindings = entries.compactMapValues(\.uuid)
+			}
+			guard let mode = try NativeDocumentTransfer.Mode(rawValue: string("mode")) else { throw missing("mode") }
+			edit = .transfer(.init(source: source, mode: mode, path: fields["path"]?.string, after: after, namespace: fields["namespace"]?.uuid, bindings: bindings))
+		case .addMediaAction:
+			guard let role = try NativeMediaRole(rawValue: string("role")) else { throw missing("role") }
+			edit = try .resource(.addMediaAction(path: string("path"), action: id("action"), occurrence: id("occurrence"), role: role, name: string("name"), source: mediaSource(), asset: fields["asset"]?.uuid, after: anchor))
+		case .setMedia:
+			let keep = try fields["keepSettings"] == nil || flag("keepSettings")
+			edit = try .resource(.setMedia(path: string("path"), source: mediaSource(), occurrence: fields["occurrence"]?.uuid, asset: fields["asset"]?.uuid, keepSettings: keep))
+		case .registerResource: edit = try .resource(.register(file: input(), path: string("path")))
+		case .linkResource: edit = try .resource(.link(path: string("path"), file: input(), destination: fields["destination"]?.string))
+		case .relocateResource, .deduplicateResource: edit = try .resource(.relocate(path: string("path"), to: string("to"), deduplicate: command == .deduplicateResource))
+		case .removeResource: edit = try .resource(.remove(path: string("path")))
+		case .restoreResource: edit = try .resource(.restore(path: string("path"), receipt: id("receipt")))
 		case .setField, .insertEntry:
 			guard let value = fields["value"] else { throw missing("value") }
 			let path = try string("path")

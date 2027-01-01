@@ -7,6 +7,8 @@ import ProPresenterProto
 public enum NativePresentationEdit: Codable, Sendable, Equatable {
 	case catalog(NativeCatalogEdit)
 	case structure(NativeCueEdit)
+	case transfer(NativeDocumentTransfer)
+	case resource(NativeResourceEdit)
 	case field(NativeFieldEdit)
 	case presentationName(String)
 	case notes(String)
@@ -32,6 +34,12 @@ public enum NativePresentationEdit: Codable, Sendable, Equatable {
 
 extension NativePresentationEdit {
 	var needsReferenceGraph: Bool {
+		if case .resource = self {
+			return true
+		}
+		if case .transfer = self {
+			return true
+		}
 		if case .structure = self {
 			return true
 		}
@@ -122,6 +130,12 @@ public struct NativeLocalPatch: Sendable {
 	}
 
 	static func apply(_ edit: NativePresentationEdit, to document: LoroDoc, identity: NativeWorkspaceStream.Identity, context: NativeWorkspaceSnapshot?) throws {
+		if case .resource = edit {
+			throw NativeEditIssue(.invalidTarget, "Resource edits need workspace-level preparation.")
+		}
+		if case .transfer = edit {
+			throw NativeEditIssue(.invalidTarget, "Document transfers need workspace-level preparation.")
+		}
 		if case .catalog = edit {
 			throw NativeSemanticError.invalidValue(path: "/operations", expected: "workspace-level preparation for catalog edits")
 		}
@@ -175,7 +189,7 @@ public struct NativeLocalPatch: Sendable {
 	private static func apply(_ edit: NativePresentationEdit, document: LoroDoc, identity: NativeWorkspaceStream.Identity, value: NativeWorkspaceValue, layout: NativePresentationLayout) throws {
 		let root = document.getMap(id: "root")
 		switch edit {
-		case .catalog, .structure, .field, .playlist, .playlistExpanded, .template: preconditionFailure("Document operations are dispatched before Presentation operations")
+		case .catalog, .resource, .transfer, .structure, .field, .playlist, .playlistExpanded, .template: preconditionFailure("Document operations are dispatched before Presentation operations")
 		case let .presentationName(name):
 			guard !name.isEmpty else { throw NativeSemanticError.invalidValue(path: "/root/name", expected: "nonempty presentation name") }
 			try root.insert(key: "name", v: name)

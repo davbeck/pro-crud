@@ -24,6 +24,16 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 	case moveCueGroup = "move-cue-group"
 	case removeCue = "remove-cue"
 	case removeCueGroup = "remove-cue-group"
+	case importDocument = "import-document"
+	case copyDocument = "copy-document"
+	case addMediaAction = "add-media-action"
+	case setMedia = "set-media"
+	case registerResource = "register-resource"
+	case linkResource = "link-resource"
+	case relocateResource = "relocate-resource"
+	case deduplicateResource = "deduplicate-resource"
+	case removeResource = "remove-resource"
+	case restoreResource = "restore-resource"
 	case setField = "set-field"
 	case resetField = "reset-field"
 	case insertEntry = "insert-entry"
@@ -90,7 +100,7 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 	public var contract: Contract {
 		let presentation = ["Presentation"], theme = ["Theme"]
 		let playlists = ["PlaylistLibrary", "PlaylistMedia", "PlaylistAudio"]
-		func operation(_ kinds: [String], _ fields: [String: String], optional: [String: String] = [:], content: Bool = false,
+		func operation(_ kinds: [String], _ fields: [String: String], optional: [String: String] = [:], content: Bool = false, oneOf: [String: String] = [:],
 		               scopes: [NativeWorkspaceStream.Scope] = [.shared], _ constraints: String) -> Contract
 		{
 			let requireScope = !scopes.contains(.shared)
@@ -103,7 +113,7 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 				extra["scope"] = "scope"
 			}
 			return .init(op: self, kinds: kinds, scopes: scopes, required: required, optional: extra,
-			             exactlyOne: content ? ["text": "string", "rtfFile": "file"] : [:], constraints: constraints)
+			             exactlyOne: content ? ["text": "string", "rtfFile": "file"] : oneOf, constraints: constraints)
 		}
 		let after = ["after": "uuid?"]
 		let anchor = ["afterPath": "string"]
@@ -129,6 +139,21 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 		case .moveCueGroup: return operation(presentation, ["group": "uuid"], optional: after, "Reorder a group in Master without changing arrangements.")
 		case .removeCue: return operation(presentation, ["cue": "uuid", "unlinkTimeline": "boolean"], "Remove one cue and optionally its timeline events. Other consumers must be unlinked.")
 		case .removeCueGroup: return operation(presentation, ["group": "uuid", "deleteCues": "boolean", "unlinkArrangements": "boolean", "unlinkTimeline": "boolean"], "Retain children in Master order or explicitly delete them. Unlink all repeated arrangement occurrences when requested.")
+		case .importDocument: return operation(presentation + theme, ["file": "resource", "kind": "kind", "mode": "mode"], optional: ["path": "string", "after": "uuid", "namespace": "uuid", "bindings": "bindings", "entry": "string", "resources": "root"], "Raw Presentation, Theme, .probundle or .proTheme. Select one archive entry when ambiguous. A raw document may specify an absolute resources directory. Use create with a new stream and path, replace to retain the destination ID and history, or merge with a fresh namespace to append content.")
+		case .copyDocument: return operation(presentation + theme, ["sourceRoot": "root", "sourceWorkspaceID": "uuid", "sourceRevision": "revision", "source": "uuid", "mode": "mode"], optional: ["path": "string", "after": "uuid", "namespace": "uuid", "bindings": "bindings"], "Copy a native document from another registered workspace by revision. Supply external dependency UUID bindings when the destination uses different definitions.")
+		case .addMediaAction, .setMedia:
+			let sources = ["file": "resource", "hls": "string", "web": "string", "liveVideo": "nonnegative", "from": "value"]
+			let options = ["asset": "uuid", "destination": "string", "managed": "boolean"]
+			if self == .addMediaAction {
+				return operation(NativeRoot.kinds, ["path": "string", "action": "uuid", "occurrence": "uuid", "role": "role", "name": "string"], optional: options.merging(anchor) { a, _ in a }, oneOf: sources, scopes: both, "Append to an actions list or insert afterPath. Use role media, foreground or background. Provide one source. Files are managed unless managed is false. Use from with stream, optional scope and path to share a media asset.")
+			}
+			return operation(NativeRoot.kinds, ["path": "string"], optional: options.merging(["occurrence": "uuid", "keepSettings": "boolean"]) { a, _ in a }, oneOf: sources, scopes: both, "Set a Media or Fill from one source. Supply occurrence for new media. Existing settings are retained by default, except source size and trim points.")
+		case .registerResource: return operation(NativeRoot.kinds, ["file": "resource", "path": "string"], scopes: both, "Publish or reuse a file under Media/. No occurrence is created.")
+		case .linkResource: return operation(NativeRoot.kinds, ["file": "resource", "path": "string"], optional: ["destination": "string"], scopes: both, "Link a non-media URL to a file. Supply destination to manage a copy under Media/.")
+		case .relocateResource: return operation(NativeRoot.kinds, ["path": "string", "to": "string"], scopes: both, "Relocate a managed file and update all workspace consumers. Retain a recoverable backup.")
+		case .deduplicateResource: return operation(NativeRoot.kinds, ["path": "string", "to": "string"], scopes: both, "Consolidate byte-identical managed files and their consumers at the retained path.")
+		case .removeResource: return operation(NativeRoot.kinds, ["path": "string"], scopes: both, "Retire one unreferenced file under Media/ after inspecting all consumers.")
+		case .restoreResource: return operation(NativeRoot.kinds, ["path": "string", "receipt": "uuid"], scopes: both, "Restore a retired file by its original managed path and first transaction receipt.")
 		case .setField: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], scopes: both, "Set one editable property using its native type.")
 		case .resetField: return operation(NativeRoot.kinds, ["path": "string"], scopes: both, "Clear an optional property or selected union member.")
 		case .insertEntry: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], optional: anchor, scopes: both, "Insert into a collection. Supply a fresh identity when required. Omit afterPath for first position.")

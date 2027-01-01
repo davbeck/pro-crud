@@ -8,6 +8,7 @@ struct NativeIdentityCopy {
 	let schema: ProtobufSchema
 	let namespace: UUID
 	private(set) var identities: [UUID: UUID] = [:]
+	private(set) var occurrences = Set<UUID>()
 
 	init(namespace: UUID) throws {
 		self.namespace = namespace
@@ -29,6 +30,21 @@ struct NativeIdentityCopy {
 		try copy.collect(value, type: type)
 		try copy.assign(original, to: id)
 		return try copy.remap(value, type: type)
+	}
+
+	mutating func keep(_ ids: Set<UUID>) {
+		for id in ids where identities[id] != nil {
+			identities[id] = id
+		}
+	}
+
+	mutating func bind(_ references: [String: UUID]) throws {
+		for (key, target) in references {
+			guard let source = UUID(uuidString: key), identities[source] == nil || identities[source] == target else {
+				throw NativeSemanticError.invalidValue(path: "/bindings/" + key, expected: "external dependency UUID")
+			}
+			identities[source] = target
+		}
 	}
 
 	mutating func assign(_ source: UUID, to destination: UUID) throws {
@@ -85,6 +101,9 @@ struct NativeIdentityCopy {
 			{
 				let old = try child.uuid(at: key)
 				identities[old] = Self.derived(namespace, old.uuidString)
+				if type == "rv.data.Media" {
+					occurrences.insert(old)
+				}
 			}
 			if field.isNativeTree {
 				object[key] = try tree(child, type: nested, collecting: collecting)

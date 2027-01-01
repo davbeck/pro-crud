@@ -199,11 +199,12 @@ enum ProtobufJSONPatcher {
 			return WireField(number: number, payload: payload, raw: raw)
 		}
 
-		private static func readVarint(_ data: Data, offset: inout Int) throws -> UInt64 {
+		static func readVarint(_ data: Data, offset: inout Int) throws -> UInt64 {
 			var value: UInt64 = 0
 			for shift in stride(from: 0, through: 63, by: 7) {
 				guard offset < data.count else { throw DocumentEditError.unsupportedPatchValue("Truncated protobuf varint.") }
 				let byte = data[offset]
+				guard shift < 63 || byte <= 1 else { throw DocumentEditError.unsupportedPatchValue("Protobuf varint exceeds 64 bits.") }
 				offset += 1
 				value |= UInt64(byte & 0x7F) << UInt64(shift)
 				if byte & 0x80 == 0 {

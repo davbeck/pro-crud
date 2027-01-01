@@ -140,13 +140,17 @@ public struct NativeOperationOutcome: Encodable, Sendable {
 	public let changes: [NativeEditChange]
 	public let assigned: [String: UUID]
 	public let remapped: [String: UUID]
+	public let resources: [NativeFileChange]
+	public let reused: [UUID]
 
-	init(index: Int, target: NativeStreamKey, status: Status, changes: [NativeEditChange], assigned: [String: UUID] = [:], remapped: [UUID: UUID] = [:]) {
+	init(index: Int, target: NativeStreamKey, status: Status, changes: [NativeEditChange], assigned: [String: UUID] = [:], remapped: [UUID: UUID] = [:], resources: [NativeFileChange] = [], reused: [UUID] = []) {
 		self.index = index
 		self.target = target
 		self.status = status
 		self.changes = changes
 		self.assigned = assigned
+		self.resources = resources
+		self.reused = reused
 		self.remapped = Dictionary(uniqueKeysWithValues: remapped.map { ($0.key.uuidString, $0.value) })
 	}
 }
@@ -175,6 +179,8 @@ public struct NativeEditPreview: Encodable, Sendable {
 
 struct NativeBatchPreparation {
 	var patches: [NativeLocalPatch] = []
+	var files: [NativeFilePlan] = []
+	var assetReadSet: NativeAssetReadSet?
 	var outcomes: [NativeOperationOutcome] = []
 	var issues: [NativeEditIssue] = []
 
@@ -190,6 +196,12 @@ struct NativeBatchPreparation {
 			throw NativeEditFailure(issues: issues)
 		}
 		if batch.operations.contains(where: {
+			if case .resource = $0.edit {
+				return true
+			}
+			if case .transfer = $0.edit {
+				return true
+			}
 			if case .structure = $0.edit {
 				return true
 			}
@@ -310,7 +322,7 @@ public extension NativeLocalWorkspaceWriter {
 		do { try requireStoppedWriters() } catch { blockers.append(.init(error)) }
 		do { registration = try .init(root: root, registry: registry) }
 		catch { blockers.append(.init(.registration, String(describing: error))) }
-		do { try batch.recheckInputs() } catch { blockers.append(.init(.conflict, String(describing: error))) }
+		do { try batch.recheckInputs(registry: registry, checkRevision: false) } catch { blockers.append(.init(error)) }
 		do {
 			let snapshot = try NativeWorkspaceSnapshot.read(from: root)
 			if let registration, registration.workspaceID != snapshot.workspaceID {

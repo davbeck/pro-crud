@@ -11,6 +11,10 @@ struct NativeWorkspaceDraft {
 	private(set) var touched: [NativeStreamKey] = []
 	var assigned: [String: UUID] = [:]
 	var remapped: [UUID: UUID] = [:]
+	var resourcesReused = Set<UUID>()
+	var files: [NativeFilePlan] = []
+	var mediaOccurrences = Set<UUID>()
+	var resourceChanges: [NativeFileChange] = []
 
 	init(_ snapshot: NativeWorkspaceSnapshot) {
 		original = snapshot
@@ -53,7 +57,11 @@ struct NativeWorkspaceDraft {
 	mutating func apply(_ operation: NativePresentationOperation) throws {
 		assigned.removeAll()
 		remapped.removeAll()
+		resourcesReused.removeAll()
+		resourceChanges.removeAll()
 		switch operation.edit {
+		case let .resource(edit): try resource(edit, key: operation.key)
+		case let .transfer(edit): try transfer(edit, key: operation.key)
 		case let .structure(edit):
 			let source = try stream(operation.key)
 			let document = try source.verifiedDocument()
@@ -88,7 +96,7 @@ struct NativeWorkspaceDraft {
 				changes += try NativeEditChange.compare(old?.decodedValue(), new?.decodedValue(), path: prefix)
 			}
 		}
-		return .init(index: index, target: target, status: changes.isEmpty ? .unchanged : .changed, changes: changes, assigned: assigned, remapped: remapped)
+		return .init(index: index, target: target, status: changes.isEmpty && resourceChanges.allSatisfy { $0.disposition == .reuse } ? .unchanged : .changed, changes: changes, assigned: assigned, remapped: remapped, resources: resourceChanges, reused: resourcesReused.sorted { $0.uuidString < $1.uuidString })
 	}
 
 	func patches() throws -> [NativeLocalPatch] {
@@ -191,6 +199,10 @@ extension NativeBatchPreparation {
 			}
 		}
 		patches = try draft.patches()
+		files = draft.files
+		if patches.isEmpty, files.contains(where: { $0.change.disposition != .reuse }), let key = batch.operations.first?.key {
+			try patches.append(.unchanged(stream: draft.stream(key), workspaceID: snapshot.workspaceID, operationID: batch.batchID ?? UUID()))
+		}
 		for patch in patches {
 			do {
 				if let source = snapshot.streams.first(where: { $0.identity.key == patch.identity.key }) {
@@ -203,13 +215,23 @@ extension NativeBatchPreparation {
 				issues.append(.init(error))
 			}
 		}
+		for validate in [NativeArrangementDeletion.validate, NativePlaylistDeletion.validate] {
+			do { _ = try validate(patches, snapshot) }
+			catch {
+				guard collectIssues, !(error is CancellationError) else { throw error }
+				issues.append(.init(.invalidReference, String(describing: error)))
+			}
+		}
 		do {
-			_ = try NativeArrangementDeletion.validate(patches, in: snapshot)
-			_ = try NativePlaylistDeletion.validate(patches, in: snapshot)
 			try NativeWorkspaceReferences.validate(before: snapshot, after: draft.current, changed: Set(patches.map(\.identity.key)))
 		} catch {
 			guard collectIssues, !(error is CancellationError) else { throw error }
 			issues.append(.init(.invalidReference, String(describing: error)))
+		}
+		do { assetReadSet = try draft.validateResources() }
+		catch {
+			guard collectIssues, !(error is CancellationError) else { throw error }
+			issues.append(.init(error))
 		}
 	}
 }
