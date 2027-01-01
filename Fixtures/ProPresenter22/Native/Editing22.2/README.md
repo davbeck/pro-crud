@@ -44,3 +44,14 @@ three PNGs are untouched exports at 1920×1080 with Avenir Next installed.
 | front.json, front.loro | CLI reordering and underlined text on the continuation slide |
 | Studio.pro, Studio/1.png through Studio/3.png | File → Export → Presentation and Slide Images from front.loro, PNG without slide background, Include Media Actions on |
 | underline.loro | The same document after setting Underline in ProPresenter on slides two and three, with Build From set to the first and third items respectively |
+
+## Studio Forms and Studio Verse
+
+| File | Source |
+| --- | --- |
+| art.json, studio-theme.loro | Four templates authored by CLI from the Studio control in underline.loro. ProPresenter left the Theme history byte-identical after export |
+| verse.loro | CLI application of Poem to two canvas sizes and reflow of the first text slot |
+| verse-continued.loro | Native title save after reopening the four slides |
+| Studio Forms.proTheme, Studio Verse.pro | File → Export → Themes (Studio Forms alone) and Presentation after the native save |
+| join.json, verse-joined.loro | Joining three slots on the same history with the CLI |
+| link.json, show.json | CLI manifests for a Message and a copy of the disposable Look. Tests reconstruct the source screen, Look and empty Message list using their recorded IDs |

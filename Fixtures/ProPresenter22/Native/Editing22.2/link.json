@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "operations": [
+    {
+      "op": "insert-entry",
+      "stream": "E03F32FA-2768-57A0-B38D-F92F98CBE392",
+      "path": "/root/messages",
+      "value": {
+        "uuid": "9631CD07-1473-51A9-AC7A-13BE7EB8EF4E",
+        "title": "Studio Prompt",
+        "time_to_remove": 6,
+        "visible_on_network": false,
+        "clear_type": 0,
+        "message_text": "Starlight",
+        "tokens": []
+      }
+    },
+    {
+      "op": "set-template-link",
+      "stream": "E03F32FA-2768-57A0-B38D-F92F98CBE392",
+      "path": "/root/messages/@9631CD07-1473-51A9-AC7A-13BE7EB8EF4E",
+      "theme": "A0CBAB0C-03E9-5181-A86C-7EED97D728C1",
+      "template": "77FBDD03-BB04-5F82-8B91-2C65E8071EF7"
+    },
+    {
+      "op": "duplicate-entry",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "path": "/root/audience_looks/@9B1A7501-2511-5B76-B326-FCA4EC76FC54",
+      "id": "51BE9B25-AD9E-59DB-AAF3-57EC13FBD538",
+      "afterPath": "/root/audience_looks/@9B1A7501-2511-5B76-B326-FCA4EC76FC54"
+    },
+    {
+      "op": "set-field",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "path": "/root/audience_looks/@51BE9B25-AD9E-59DB-AAF3-57EC13FBD538/name",
+      "value": "Studio Preview"
+    }
+  ]
+}

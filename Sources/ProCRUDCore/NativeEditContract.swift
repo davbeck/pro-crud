@@ -52,6 +52,13 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 	case formatText = "format-text"
 	case replaceTextRange = "replace-text-range"
 	case setTextAttribute = "set-text-attribute"
+	case reflowSlide = "reflow-slide"
+	case joinSlides = "join-slides"
+	case addTemplate = "add-template"
+	case templateFromSlide = "template-from-slide"
+	case applyTemplate = "apply-template"
+	case setTemplateLink = "set-template-link"
+	case clearTemplateLink = "clear-template-link"
 	case setField = "set-field"
 	case resetField = "reset-field"
 	case insertEntry = "insert-entry"
@@ -193,6 +200,13 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 		case .formatText: return operation(NativeRoot.kinds, ["path": "string", "element": "uuid", "style": "value"], optional: ["start": "nonnegative", "end": "nonnegative"], scopes: both, "Use native font, paragraph_style, text_solid_fill and decoration fields. Omit both offsets for the whole text or supply a half-open UTF-16 range.")
 		case .replaceTextRange: return operation(NativeRoot.kinds, ["path": "string", "element": "uuid", "start": "nonnegative", "end": "nonnegative"], content: true, scopes: both, "Replace or insert text at a half-open UTF-16 range. Retain unaffected runs and adjust custom attributes.")
 		case .setTextAttribute: return operation(NativeRoot.kinds, ["path": "string", "element": "uuid", "start": "nonnegative", "end": "nonnegative", "attribute": "string", "value": "value"], scopes: both, "Set a native custom attribute such as chord, capitalization or should_preserve_foreground_color over a half-open UTF-16 range. Use null to remove that attribute.")
+		case .reflowSlide: return operation(presentation, ["cue": "uuid", "action": "uuid", "element": "uuid", "breaks": "offsets", "nextCues": "uuid[]", "trimBreaks": "boolean", "copyActions": "boolean", "copyNotes": "boolean"], "Split a rich text box at sorted UTF-16 offsets, with one new cue ID per break. Each continuation follows its source in Master. Optionally drop line breaks immediately before splits.")
+		case .joinSlides: return operation(presentation, ["cue": "uuid", "action": "uuid", "element": "uuid", "additional": "value", "separator": "string", "removeCues": "boolean", "unlinkTimeline": "boolean"], "Append text slots in the supplied order with custom attributes. Each additional slot has cue, action and element UUIDs. removeCues deletes the entire contributing cues including their other actions.")
+		case .addTemplate: return operation(theme, ["template": "uuid", "name": "string"], optional: ["width": "positive", "height": "positive", "text": "string", "element": "uuid", "after": "uuid"], "Append a template, optionally with an editable slot, or insert after another template.")
+		case .templateFromSlide: return operation(theme, ["template": "uuid", "name": "string", "source": "uuid", "sourcePath": "string", "includeActions": "boolean", "replace": "boolean"], optional: ["after": "uuid", "sourceScope": "scope"], "Copy a base Slide as a template with fresh children. Use replace to keep an existing template ID and its consumers. Actions come from the owning cue or template.")
+		case .applyTemplate: return operation(NativeRoot.kinds, ["theme": "uuid", "template": "uuid", "paths": "paths", "actions": "actions", "discardOverflow": "boolean"], scopes: both, "Apply or reapply a template to one or more base Slide paths. Preserve, append or replace non-slide actions using preserve, append or replace. Reject text overflow unless explicitly discarded.")
+		case .setTemplateLink: return operation(["Workspace", "Messages"], ["theme": "uuid", "template": "uuid", "path": "string"], "Set a screen Look or message template, including the document reference and fallback metadata.")
+		case .clearTemplateLink: return operation(["Workspace", "Messages"], ["path": "string"], "Remove a screen Look or message template link.")
 		case .setField: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], scopes: both, "Set one editable property using its native type.")
 		case .resetField: return operation(NativeRoot.kinds, ["path": "string"], scopes: both, "Clear an optional property or selected union member.")
 		case .insertEntry: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], optional: anchor, scopes: both, "Insert into a collection. Supply a fresh identity when required. Omit afterPath for first position.")

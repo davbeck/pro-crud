@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "operations": [
+    {
+      "op": "join-slides",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "cue": "5835565E-8F02-5F53-9DAD-D7F684C64EE9",
+      "element": "B00428CA-A537-5A0A-8B4B-24C470370408",
+      "action": "720592B8-74F2-5C04-B7E5-A807BFFB12D2",
+      "additional": [
+        {
+          "cue": "324F9D93-695D-5306-8B0F-E965BD040A96",
+          "action": "C17D602B-50C6-8640-BE4A-3720CD9B81EA",
+          "element": "60CB0D70-DB56-8FD6-81DE-E1E16F849D49"
+        },
+        {
+          "cue": "F1A76F90-479A-5F4B-A04B-B542125FF914",
+          "action": "95CF8834-2323-811F-ACEA-E64FE1A76961",
+          "element": "8D1233A3-15B1-8075-8884-A3E755E5FA5C"
+        }
+      ],
+      "separator": "\n",
+      "removeCues": true,
+      "unlinkTimeline": false
+    }
+  ]
+}

@@ -142,8 +142,9 @@ public struct NativeOperationOutcome: Encodable, Sendable {
 	public let remapped: [String: UUID]
 	public let resources: [NativeFileChange]
 	public let reused: [UUID]
+	public let templates: [NativeTemplateApplication]
 
-	init(index: Int, target: NativeStreamKey, status: Status, changes: [NativeEditChange], assigned: [String: UUID] = [:], remapped: [UUID: UUID] = [:], resources: [NativeFileChange] = [], reused: [UUID] = []) {
+	init(index: Int, target: NativeStreamKey, status: Status, changes: [NativeEditChange], assigned: [String: UUID] = [:], remapped: [UUID: UUID] = [:], resources: [NativeFileChange] = [], reused: [UUID] = [], templates: [NativeTemplateApplication] = []) {
 		self.index = index
 		self.target = target
 		self.status = status
@@ -151,6 +152,7 @@ public struct NativeOperationOutcome: Encodable, Sendable {
 		self.assigned = assigned
 		self.resources = resources
 		self.reused = reused
+		self.templates = templates
 		self.remapped = Dictionary(uniqueKeysWithValues: remapped.map { ($0.key.uuidString, $0.value) })
 	}
 }
@@ -195,7 +197,8 @@ struct NativeBatchPreparation {
 		if !collectIssues, !issues.isEmpty {
 			throw NativeEditFailure(issues: issues)
 		}
-		if batch.operations.contains(where: \.edit.needsOrderedDraft) {
+		let themes = Set(snapshot.streams.filter { $0.identity.kind == "Theme" }.map(\.identity.key))
+		if batch.operations.contains(where: { $0.edit.needsOrderedDraft || themes.contains($0.key) }) {
 			try prepareOrdered(batch: batch, snapshot: snapshot, collectIssues: collectIssues, cloud: cloud, reportChanges: reportChanges)
 			return
 		}

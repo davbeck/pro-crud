@@ -12,6 +12,7 @@ struct NativeWorkspaceDraft {
 	var assigned: [String: UUID] = [:]
 	var remapped: [UUID: UUID] = [:]
 	var resourcesReused = Set<UUID>()
+	var templates: [NativeTemplateApplication] = []
 	var files: [NativeFilePlan] = []
 	var mediaOccurrences = Set<UUID>()
 	var resourceChanges: [NativeFileChange] = []
@@ -56,10 +57,14 @@ struct NativeWorkspaceDraft {
 
 	mutating func apply(_ operation: NativePresentationOperation) throws {
 		assigned.removeAll()
+		templates.removeAll()
 		remapped.removeAll()
 		resourcesReused.removeAll()
 		resourceChanges.removeAll()
+		let before = current.streams.first { $0.identity.key == operation.key && $0.identity.kind == "Theme" }
 		switch operation.edit {
+		case let .reflow(edit): try reflow(edit, key: operation.key)
+		case let .design(edit): try design(edit, key: operation.key)
 		case let .slide(edit):
 			let source = try stream(operation.key)
 			let context = current
@@ -91,6 +96,9 @@ struct NativeWorkspaceDraft {
 			let source = try stream(operation.key)
 			try mutate(operation.key) { doc in try NativeLocalPatch.apply(operation.edit, to: doc, identity: source.identity, context: context) }
 		}
+		if let before, let after = current.streams.first(where: { $0.identity.key == operation.key }) {
+			try refreshTemplateLinks(from: before, to: after)
+		}
 	}
 
 	func outcome(index: Int, target: NativeStreamKey, since previous: NativeWorkspaceSnapshot) throws -> NativeOperationOutcome {
@@ -107,7 +115,7 @@ struct NativeWorkspaceDraft {
 				changes += try NativeEditChange.compare(old?.decodedValue(), new?.decodedValue(), path: prefix)
 			}
 		}
-		return .init(index: index, target: target, status: changes.isEmpty && resourceChanges.allSatisfy { $0.disposition == .reuse } ? .unchanged : .changed, changes: changes, assigned: assigned, remapped: remapped, resources: resourceChanges, reused: resourcesReused.sorted { $0.uuidString < $1.uuidString })
+		return .init(index: index, target: target, status: changes.isEmpty && resourceChanges.allSatisfy { $0.disposition == .reuse } ? .unchanged : .changed, changes: changes, assigned: assigned, remapped: remapped, resources: resourceChanges, reused: resourcesReused.sorted { $0.uuidString < $1.uuidString }, templates: templates)
 	}
 
 	func patches() throws -> [NativeLocalPatch] {

@@ -156,7 +156,7 @@ struct NativeCueEditing {
 		try NativeContainerAccess.write(value, to: cues.insertContainer(key: id.uuidString, child: LoroMap()), message: "rv.data.Cue")
 	}
 
-	private mutating func add(_ value: Value, id: UUID, group: UUID?, anchor: UUID?) throws {
+	mutating func add(_ value: Value, id: UUID, group: UUID?, anchor: UUID?) throws {
 		try insert(value, id: id)
 		_ = try place(Content.placement(id), in: group, after: anchor)
 		assigned["cue"] = id

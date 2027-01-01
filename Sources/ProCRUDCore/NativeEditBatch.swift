@@ -251,10 +251,13 @@ private struct NativeEditArguments {
 			}
 			switch (type, value) {
 			case let ("delivery", .string(s)) where NativeDeliveryMode(rawValue: s) != nil: break
+			case let ("actions", .string(s)) where TemplateActionPolicy(rawValue: s) != nil: break
+			case let ("paths", .array(list)) where !list.isEmpty && list.allSatisfy { $0.string != nil }: break
 			case let ("shape", .string(s)) where NativeShape(rawValue: s) != nil: break
 			case let ("alignment", .string(s)) where NativeSlideEdit.Alignment(rawValue: s) != nil: break
 			case let ("side", .string(s)) where NativeBuildSide(rawValue: s) != nil: break
 			case let ("start", .string(s)) where NativeBuildStart(rawValue: s) != nil: break
+			case let ("offsets", .array(list)) where list.allSatisfy { ($0.int ?? -1) >= 0 }: break
 			case ("number", _) where value.double != nil: break
 			case ("nonnegative?", .null): break
 			case ("nonnegative", _), ("nonnegative?", _):
@@ -351,6 +354,9 @@ private struct NativeEditArguments {
 			}
 			return try .text(string("text"))
 		}
+		func slot() throws -> NativeTextSlot {
+			try .init(cue: id("cue"), action: id("action"), element: id("element"))
+		}
 		func textRange() throws -> Range<Int> {
 			guard let start = fields["start"]?.int, let end = fields["end"]?.int, start <= end else { throw missing("start/end") }
 			return start ..< end
@@ -446,6 +452,25 @@ private struct NativeEditArguments {
 			edit = try slide(.format(element: id("element"), range: range, style: value("style")))
 		case .replaceTextRange: edit = try slide(.replaceText(element: id("element"), range: textRange(), content: text()))
 		case .setTextAttribute: edit = try slide(.attribute(element: id("element"), range: textRange(), key: string("attribute"), value: value("value")))
+		case .reflowSlide:
+			guard case let .array(breaks) = fields["breaks"] else { throw missing("breaks") }
+			edit = try .reflow(.split(slot(), breaks: breaks.compactMap(\.int), nextCues: ids("nextCues"), trimBreaks: flag("trimBreaks"), copyActions: flag("copyActions"), copyNotes: flag("copyNotes")))
+		case .joinSlides:
+			guard case let .array(items) = fields["additional"] else { throw missing("additional") }
+			let additional: [NativeTextSlot] = try items.map { item in
+				guard case let .object(fields) = item, fields.count == 3, let cue = fields["cue"]?.uuid, let action = fields["action"]?.uuid, let element = fields["element"]?.uuid else { throw missing("additional") }
+				return .init(cue: cue, action: action, element: element)
+			}
+			edit = try .reflow(.join(slot(), additional: additional, separator: string("separator"), removeCues: flag("removeCues"), unlinkTimeline: flag("unlinkTimeline")))
+		case .addTemplate:
+			let template = try id("template")
+			edit = try .design(.add(id: template, name: string("name"), size: .init(width: fields["width"]?.int ?? 1920, height: fields["height"]?.int ?? 1080), text: fields["text"]?.string, element: fields["element"]?.uuid ?? NativeIdentityCopy.derived(template, "element"), after: after))
+		case .templateFromSlide: edit = try .design(.capture(id: id("template"), name: string("name"), source: .init(documentID: id("source"), scope: fields["sourceScope"]?.scope ?? .shared), path: string("sourcePath"), actions: flag("includeActions"), replace: flag("replace"), after: after))
+		case .applyTemplate:
+			guard case let .array(paths) = fields["paths"] else { throw missing("paths") }
+			edit = try .design(.apply(theme: id("theme"), template: id("template"), paths: paths.compactMap(\.string), actions: option("actions"), discardOverflow: flag("discardOverflow")))
+		case .setTemplateLink: edit = try .design(.link(path: string("path"), theme: id("theme"), template: id("template")))
+		case .clearTemplateLink: edit = try .design(.unlink(path: string("path")))
 		case .setField, .insertEntry:
 			guard let value = fields["value"] else { throw missing("value") }
 			let path = try string("path")

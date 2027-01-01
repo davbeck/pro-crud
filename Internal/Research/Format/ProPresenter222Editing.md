@@ -227,3 +227,28 @@ children, indexed 0 through 2. With reveal_from_index 2 only the last two
 children were scheduled, between the panel entrance and the poem exit.
 The fixture tests compare the entire native slide after mapping the two
 newly assigned child UUIDs.
+
+## Template application, linked uses and reflow
+
+In the same copy, created Studio Forms/Theme with Opening, two templates
+captured from Studio, and Closing. Applied Poem to two new Studio Verse
+slides with 1920×1080 and 1280×720 canvases. The first slot matched by
+name, the other by reverse-order text fallback. A second application was
+semantically unchanged. Formatted the middle line with underlining and
+the last line with a custom capitalization range, then split at offsets
+5 and 10, trimming the line separators.
+
+22.2 reopened four slides in order with Dawn, underlined Noon, SUNSET
+and Starlight. The presentation size warning specified that the test
+canvases did not match any configured screen. Changed the CCLI title to
+Verse Continuation and saved. All four cues and their group remained
+identical. The two file exports retain the template IDs and build order,
+and each presentation slot's attributed text. The Theme bytes did not
+change. Joined the first three cues into the original slot using line
+feeds. The capitalization range now spans offsets 10 through 16 again.
+
+Linked Studio Prompt and a new Studio Preview audience Look to Poem.
+Renamed it Verses, moved it to index zero, then moved the Theme to
+Studio Designs/Theme. Readback found the updated Message fallback fields
+and the Look's root-12 document path in the same transaction. The active
+Look was left alone.

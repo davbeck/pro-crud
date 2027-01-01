@@ -95,12 +95,22 @@ enum NativeBuildEditing {
 	static func delivery(slide: Slide, index: Int, initiallyVisible: Int?, native: LoroMap, mode: NativeDeliveryMode?) throws {
 		let element = slide.elements[index]
 		let path = "/elements/\(element.element.uuid.string)"
-		guard element.element.hasText, let id = UUID(uuidString: element.element.uuid.string),
-		      let map = native.get(key: "elements")?.asLoroMovableList()?.get(index: UInt32(index))?.asLoroMap()
-		else {
+		guard let map = native.get(key: "elements")?.asLoroMovableList()?.get(index: UInt32(index))?.asLoroMap() else {
 			throw NativeSemanticError.invalidValue(path: path, expected: "native text element")
 		}
 		var updated = slide
+		let fields = try Value(map.getDeepValue()).object(at: path)
+		let changes = try deliveryChanges(in: &updated, index: index, fields: fields, initiallyVisible: initiallyVisible, mode: mode)
+		try NativeSubgraph().update(changes, in: map, type: "rv.data.Slide.Element")
+		try order(updated.elementBuildOrder.map(\.string), native: native)
+	}
+
+	static func deliveryChanges(in updated: inout Slide, index: Int, fields: [String: Value], initiallyVisible: Int?, mode: NativeDeliveryMode?) throws -> [String: Value] {
+		let element = updated.elements[index]
+		let path = "/elements/\(element.element.uuid.string)"
+		guard element.element.hasText, let id = UUID(uuidString: element.element.uuid.string) else {
+			throw NativeSemanticError.invalidValue(path: path, expected: "native text element")
+		}
 		if let mode {
 			guard mode != .allAtOnce || initiallyVisible == 0 else { throw NativeSemanticError.invalidValue(path: path, expected: "zero initially visible for allAtOnce") }
 			let count = try mode.count(element.element.text.rtfData)
@@ -109,7 +119,6 @@ enum NativeBuildEditing {
 			TextDelivery.clear(in: &updated, elementIndex: index)
 		}
 		let replacement = updated.elements[index]
-		let graph = try NativeSubgraph()
 		var changes: [String: Value] = [
 			"reveal_type": .integer(Int64(replacement.revealType.rawValue)),
 			"reveal_from_index": .integer(Int64(replacement.revealFromIndex)),
@@ -125,7 +134,7 @@ enum NativeBuildEditing {
 			}
 		}
 		if element.childBuilds != replacement.childBuilds {
-			let original = try Value(map.getDeepValue()).object(at: path).optional("childBuilds")?.array(at: path) ?? []
+			let original = try fields.optional("childBuilds")?.array(at: path) ?? []
 			changes["childBuilds"] = try .list(replacement.childBuilds.map { child in
 				if let id = UUID(uuidString: child.uuid.string), let value = original.first(where: { $0.nativeID == id }) {
 					return value
@@ -133,8 +142,7 @@ enum NativeBuildEditing {
 				return try decoder.decode(child.serializedData(), message: "rv.data.Slide.Element.ChildBuild")
 			})
 		}
-		try graph.update(changes, in: map, type: "rv.data.Slide.Element")
-		try order(updated.elementBuildOrder.map(\.string), native: native)
+		return changes
 	}
 
 	static func order(_ order: [String], native: LoroMap) throws {

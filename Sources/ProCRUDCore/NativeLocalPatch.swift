@@ -8,6 +8,8 @@ public enum NativePresentationEdit: Codable, Sendable, Equatable {
 	case catalog(NativeCatalogEdit)
 	case structure(NativeCueEdit)
 	case slide(NativeSlideEdit)
+	case design(NativeDesignEdit)
+	case reflow(NativeReflowEdit)
 	case transfer(NativeDocumentTransfer)
 	case resource(NativeResourceEdit)
 	case field(NativeFieldEdit)
@@ -36,7 +38,7 @@ public enum NativePresentationEdit: Codable, Sendable, Equatable {
 extension NativePresentationEdit {
 	var needsOrderedDraft: Bool {
 		switch self {
-		case .resource, .transfer, .structure, .catalog, .slide: true
+		case .resource, .transfer, .structure, .catalog, .slide, .design, .reflow: true
 		default: false
 		}
 	}
@@ -126,22 +128,13 @@ public struct NativeLocalPatch: Sendable {
 	}
 
 	static func apply(_ edit: NativePresentationEdit, to document: LoroDoc, identity: NativeWorkspaceStream.Identity, context: NativeWorkspaceSnapshot?) throws {
-		if case .slide = edit {
-			throw NativeEditIssue(.invalidTarget, "Slide authoring needs workspace-level preparation.")
-		}
-		if case .resource = edit {
-			throw NativeEditIssue(.invalidTarget, "Resource edits need workspace-level preparation.")
-		}
-		if case .transfer = edit {
-			throw NativeEditIssue(.invalidTarget, "Document transfers need workspace-level preparation.")
-		}
-		if case .catalog = edit {
-			throw NativeSemanticError.invalidValue(path: "/operations", expected: "workspace-level preparation for catalog edits")
-		}
 		if case let .structure(change) = edit {
 			var editor = try NativeCueEditing(document: document, identity: identity)
 			try editor.apply(change)
 			return
+		}
+		if edit.needsOrderedDraft {
+			throw NativeEditIssue(.invalidTarget, "This edit needs workspace-level preparation.")
 		}
 		if case let .field(change) = edit {
 			return try NativeFieldEditing.apply(change, document: document, identity: identity)
@@ -188,7 +181,7 @@ public struct NativeLocalPatch: Sendable {
 	private static func apply(_ edit: NativePresentationEdit, document: LoroDoc, identity: NativeWorkspaceStream.Identity, value: NativeWorkspaceValue, layout: NativePresentationLayout) throws {
 		let root = document.getMap(id: "root")
 		switch edit {
-		case .catalog, .resource, .transfer, .structure, .slide, .field, .playlist, .playlistExpanded, .template: preconditionFailure("Document operations are dispatched before Presentation operations")
+		case .catalog, .resource, .transfer, .structure, .reflow, .design, .slide, .field, .playlist, .playlistExpanded, .template: preconditionFailure("Document operations are dispatched before Presentation operations")
 		case let .presentationName(name):
 			guard !name.isEmpty else { throw NativeSemanticError.invalidValue(path: "/root/name", expected: "nonempty presentation name") }
 			try root.insert(key: "name", v: name)

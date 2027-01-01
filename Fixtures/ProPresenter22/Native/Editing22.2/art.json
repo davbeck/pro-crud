@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "operations": [
+    {
+      "op": "create-theme",
+      "stream": "A0CBAB0C-03E9-5181-A86C-7EED97D728C1",
+      "path": "Studio Forms/Theme",
+      "name": "Opening",
+      "text": "Opening line",
+      "slide": "E9A87110-0869-50FC-865B-E8644BE240AF",
+      "element": "1C41C88A-79CA-5AAE-B150-198846CEC130"
+    },
+    {
+      "op": "template-from-slide",
+      "stream": "A0CBAB0C-03E9-5181-A86C-7EED97D728C1",
+      "name": "Shapes",
+      "template": "F88850BA-0CB7-5645-8FAE-9FD209AE08D3",
+      "source": "295F400D-4D2D-573A-AE78-606FDF72F5E4",
+      "sourcePath": "/root/cues/@7BBDF00F-AA03-5AE3-A352-26B895F657C3/actions/@3F530F3D-2CFA-5412-8B4A-DB11B86D8B8A/ActionTypeData/slide/Slide/presentation/base_slide",
+      "includeActions": true,
+      "replace": false
+    },
+    {
+      "op": "template-from-slide",
+      "stream": "A0CBAB0C-03E9-5181-A86C-7EED97D728C1",
+      "name": "Poem",
+      "template": "77FBDD03-BB04-5F82-8B91-2C65E8071EF7",
+      "source": "295F400D-4D2D-573A-AE78-606FDF72F5E4",
+      "sourcePath": "/root/cues/@29414465-81E5-57F0-B9B5-355EADD94F2C/actions/@5D1F8991-D465-5A63-8F93-AFAD0DF69A16/ActionTypeData/slide/Slide/presentation/base_slide",
+      "includeActions": true,
+      "replace": false
+    },
+    {
+      "op": "add-template",
+      "stream": "A0CBAB0C-03E9-5181-A86C-7EED97D728C1",
+      "name": "Closing",
+      "template": "78CFC780-EE9A-5D38-BB5E-5546EADEF62E",
+      "text": "Thanks",
+      "element": "8DA7070E-5E0D-5510-A903-A0E69F0F0340"
+    },
+    {
+      "op": "create-presentation",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "path": "Default/Studio Verse",
+      "group": "71F4FF02-68F3-5E9D-B71E-E00B71F87632",
+      "slide": "56A22CE7-2E44-53B8-89B8-73DDAB7B059B",
+      "text": "Dawn\nNoon\nSunset",
+      "cue": "5835565E-8F02-5F53-9DAD-D7F684C64EE9",
+      "element": "B00428CA-A537-5A0A-8B4B-24C470370408",
+      "action": "720592B8-74F2-5C04-B7E5-A807BFFB12D2"
+    },
+    {
+      "op": "set-field",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "path": "/root/cues/@5835565E-8F02-5F53-9DAD-D7F684C64EE9/actions/@720592B8-74F2-5C04-B7E5-A807BFFB12D2/ActionTypeData/slide/Slide/presentation/base_slide/elements/@B00428CA-A537-5A0A-8B4B-24C470370408/element/name",
+      "value": "Poem"
+    },
+    {
+      "op": "add-slide",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "group": "71F4FF02-68F3-5E9D-B71E-E00B71F87632",
+      "after": "5835565E-8F02-5F53-9DAD-D7F684C64EE9",
+      "cue": "3F098782-12FC-585D-A8EA-9BB18AAA04B9",
+      "action": "0A69934B-CC04-56BD-9486-3D5B53C34114",
+      "element": "C80B101F-C5D8-5D65-95A2-BBF1DB04B5EE",
+      "slide": "309222D9-83D8-5951-AF1D-EFECF1D5BDA6",
+      "text": "Starlight",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "op": "apply-template",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "theme": "A0CBAB0C-03E9-5181-A86C-7EED97D728C1",
+      "template": "77FBDD03-BB04-5F82-8B91-2C65E8071EF7",
+      "paths": [
+        "/root/cues/@5835565E-8F02-5F53-9DAD-D7F684C64EE9/actions/@720592B8-74F2-5C04-B7E5-A807BFFB12D2/ActionTypeData/slide/Slide/presentation/base_slide",
+        "/root/cues/@3F098782-12FC-585D-A8EA-9BB18AAA04B9/actions/@0A69934B-CC04-56BD-9486-3D5B53C34114/ActionTypeData/slide/Slide/presentation/base_slide"
+      ],
+      "actions": "preserve",
+      "discardOverflow": false
+    },
+    {
+      "op": "apply-template",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "theme": "A0CBAB0C-03E9-5181-A86C-7EED97D728C1",
+      "template": "77FBDD03-BB04-5F82-8B91-2C65E8071EF7",
+      "paths": [
+        "/root/cues/@5835565E-8F02-5F53-9DAD-D7F684C64EE9/actions/@720592B8-74F2-5C04-B7E5-A807BFFB12D2/ActionTypeData/slide/Slide/presentation/base_slide",
+        "/root/cues/@3F098782-12FC-585D-A8EA-9BB18AAA04B9/actions/@0A69934B-CC04-56BD-9486-3D5B53C34114/ActionTypeData/slide/Slide/presentation/base_slide"
+      ],
+      "actions": "preserve",
+      "discardOverflow": false
+    },
+    {
+      "op": "format-text",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "path": "/root/cues/@5835565E-8F02-5F53-9DAD-D7F684C64EE9/actions/@720592B8-74F2-5C04-B7E5-A807BFFB12D2/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "B00428CA-A537-5A0A-8B4B-24C470370408",
+      "start": 5,
+      "end": 9,
+      "style": {
+        "underline_style": {
+          "style": "STYLE_SINGLE"
+        }
+      }
+    },
+    {
+      "op": "set-text-attribute",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "path": "/root/cues/@5835565E-8F02-5F53-9DAD-D7F684C64EE9/actions/@720592B8-74F2-5C04-B7E5-A807BFFB12D2/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "B00428CA-A537-5A0A-8B4B-24C470370408",
+      "start": 10,
+      "end": 16,
+      "attribute": "capitalization",
+      "value": 1
+    },
+    {
+      "op": "reflow-slide",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "cue": "5835565E-8F02-5F53-9DAD-D7F684C64EE9",
+      "element": "B00428CA-A537-5A0A-8B4B-24C470370408",
+      "action": "720592B8-74F2-5C04-B7E5-A807BFFB12D2",
+      "breaks": [
+        5,
+        10
+      ],
+      "nextCues": [
+        "324F9D93-695D-5306-8B0F-E965BD040A96",
+        "F1A76F90-479A-5F4B-A04B-B542125FF914"
+      ],
+      "trimBreaks": true,
+      "copyActions": false,
+      "copyNotes": false
+    }
+  ]
+}

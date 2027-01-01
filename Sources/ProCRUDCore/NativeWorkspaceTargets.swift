@@ -266,12 +266,21 @@ struct NativeDocumentTraversal {
 			}
 		} else {
 			let array = try value.array(at: node.path)
-			let counts = Dictionary(grouping: array.compactMap(\.nativeID), by: { $0 }).mapValues(\.count)
+			// A Look has one assignment per screen. Allow older occurrence
+			// selectors as well as addressing a newly authored row by screen.
+			let useScreen = node.message == "rv.data.ProAudienceLook.ProScreenLook" && only?.hasPrefix(node.path + "/!") != true
+			func identifier(_ value: NativeWorkspaceValue) -> UUID? {
+				if useScreen, case let .map(fields) = value {
+					return try? fields["pro_screen_uuid"]?.uuid(at: node.path)
+				}
+				return value.nativeID
+			}
+			let counts = Dictionary(grouping: array.compactMap(identifier), by: { $0 }).mapValues(\.count)
 			let list = try document.flatMap { try node.slot(in: $0).stored?.asLoroMovableList() }
 			var occurrences: [String: Int] = [:]
 			for (index, value) in array.enumerated() {
 				let selector: String
-				if let id = value.nativeID, counts[id] == 1 {
+				if let id = identifier(value), counts[id] == 1 {
 					selector = "@\(id)"
 				} else if list == nil, field.isAtomicList(in: schema) {
 					// Atomic arrays have no per-element Loro operation IDs. Identify

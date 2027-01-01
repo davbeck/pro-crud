@@ -115,12 +115,13 @@ private struct NativeReferenceSlice {
 		identity = stream.identity
 		if let path = identity.corePath {
 			definitions.append(.init(address: address("/root"), type: identity.kind, id: identity.documentID,
-			                         name: path.split(separator: "/").last.map(String.init), corePath: path))
+			                         name: identity.kind == "Theme" ? String(path.dropLast("/Theme".count)) : path.split(separator: "/").last.map(String.init), corePath: path))
 		}
 		do {
 			let document = try stream.verifiedDocument()
 			var traversal = try NativeDocumentTraversal(identity: identity, document: document)
 			var pairedPaths: [String: String] = [:]
+			var themeIDs: [String: UUID] = [:]
 			try traversal.visit(NativeWorkspaceValue(document.getDeepValue())) { node in
 				guard !node.collection, let message = node.message, let value = node.value, value != .null else { return }
 				let type = String(message.dropFirst("rv.data.".count))
@@ -129,8 +130,15 @@ private struct NativeReferenceSlice {
 						gaps.append(.init(source: address(node.path), reason: "Invalid native UUID."))
 						return
 					}
-					try record(id: id, node: node, pairedPaths: pairedPaths)
+					try record(id: id, node: node, pairedPaths: pairedPaths, themeID: themeIDs[node.parent ?? ""])
 				} else if case let .map(object) = value {
+					if type == "TemplateIdentification" {
+						if let owner = try object.optional("uuid")?.uuid(at: node.path) {
+							themeIDs[node.path] = owner
+						} else if case let .string(name) = object["name"], !name.isEmpty {
+							pairedPaths[node.path] = name + "/Theme"
+						}
+					}
 					try record(object, node: node, type: type, pairedPaths: &pairedPaths)
 				}
 			}
@@ -193,7 +201,7 @@ private struct NativeReferenceSlice {
 		}
 	}
 
-	private mutating func record(id: UUID, node: NativeNode, pairedPaths: [String: String]) throws {
+	private mutating func record(id: UUID, node: NativeNode, pairedPaths: [String: String], themeID: UUID?) throws {
 		guard let key = node.field?.protoName, !["id", "uuid", "parameter_uuid"].contains(key) else { return }
 		let parent = node.parent ?? ""
 		var edge = Edge(source: address(node.path), relation: key, id: id, type: Self.referenceTypes[key])
@@ -203,7 +211,10 @@ private struct NativeReferenceSlice {
 		if key == "asset_id" {
 			edge.role = .resource
 		}
-		if key == "arrangement" || key == "template_slide_uuid" {
+		if key == "slide_uuid" {
+			edge.document = themeID
+		}
+		if key == "arrangement" || key == "template_slide_uuid" || key == "slide_uuid" {
 			edge.catalogPath = pairedPaths[parent]
 		}
 		if key == "application_group_identifier" {

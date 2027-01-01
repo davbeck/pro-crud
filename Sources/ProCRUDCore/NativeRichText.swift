@@ -116,7 +116,7 @@ struct NativeRichText {
 		try save(original, metadata: metadata)
 	}
 
-	private func rangeValue(_ start: Int, _ end: Int) throws -> Value {
+	func rangeValue(_ start: Int, _ end: Int) throws -> Value {
 		guard start >= 0, end >= start, Int32(exactly: end) != nil else {
 			throw NativeSemanticError.invalidValue(path: path, expected: "valid native IntRange")
 		}
