@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "batchID": "F4EC49C6-1A0A-4226-B0E5-654E2A70B6B2",
+  "revision": "d23a3032a95cce5e54ef598ae49dfc211f5696a661cfcccc9fe3024bed1c5814",
+  "operations": [
+    {
+      "op": "fill-midi-map",
+      "note": 0
+    },
+    {
+      "op": "set-midi-note",
+      "command": "selectByIndex._resetTimer",
+      "note": 71
+    },
+    {
+      "op": "set-dmx-base",
+      "address": 39
+    }
+  ]
+}

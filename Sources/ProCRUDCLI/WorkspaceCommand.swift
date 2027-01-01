@@ -11,7 +11,7 @@ struct WorkspaceCommand: ParsableCommand {
 		Keep ProPresenter closed during edits. Your background Workspaces service and its Snapshots child can stay running. The registry identifies Cloud workspaces automatically. Open the edited Cloud workspace in ProPresenter afterward to sync.
 		""",
 		subcommands: [
-			WorkspaceDiscover.self, WorkspaceManage.self, WorkspaceRecover.self, WorkspaceInspect.self, WorkspaceInventory.self, WorkspaceContents.self,
+			WorkspaceDiscover.self, WorkspaceManage.self, WorkspaceDeviceMappings.self, WorkspaceRecover.self, WorkspaceInspect.self, WorkspaceInventory.self, WorkspaceContents.self,
 			WorkspaceDump.self, WorkspaceConfiguration.self, WorkspaceMedia.self, WorkspaceArrangementReferences.self,
 			WorkspaceTargets.self, WorkspaceReferences.self, WorkspaceOperations.self, WorkspaceActions.self, WorkspaceTestPatterns.self, WorkspacePreflight.self, WorkspaceApply.self, WorkspaceSetText.self, WorkspaceSetSlideNotes.self, WorkspaceSetCopyrightTitle.self,
 			WorkspaceMoveCue.self, WorkspaceTransferCue.self, WorkspaceRenameCueGroup.self, WorkspaceSetArrangementGroups.self,

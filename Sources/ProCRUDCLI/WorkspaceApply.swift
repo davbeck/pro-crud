@@ -39,6 +39,7 @@ struct WorkspaceOperations: ParsableCommand {
 		let version = NativeEditBatch.version
 		let schema = NativeWorkspaceSnapshot.schemaVersion
 		let operations = NativeEditCommand.allCases.map(\.contract)
+		let deviceMappings = Dictionary(uniqueKeysWithValues: NativeDeviceMappings.Command.allCases.map { ($0.rawValue, ["op"] + $0.required) })
 		let management = Dictionary(uniqueKeysWithValues: NativeWorkspaceManagement.Command.allCases.map { ($0.rawValue, ["op", "workspaceID"] + $0.required) })
 	}
 }

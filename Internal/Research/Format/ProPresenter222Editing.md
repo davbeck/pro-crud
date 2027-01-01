@@ -641,3 +641,26 @@ renamed the device to Studio Port Native. On quit only its shared
 name and local port and transport name changed. Device-remove deleted
 the duplicate and rebuilt the original assignment with defaults. At
 no point was Connect pressed or a communication action triggered.
+
+## Mac MIDI and DMX maps
+
+The Devices popovers write current-user preferences in
+com.renewedvision.propresenter. MIDI Map uses JSON Data under
+midiMapping-v2. DMX Map uses an integer under dmxBaseAddress. With
+all devices disconnected, entered 21 instead of 1. On reopening the
+control channel was 37. Return clamped 512 to 495 and 0 to 1.
+
+Starting at 1, Auto Fill assigned numbers using the original command
+order, including the logo position. Auto Fill using the first value
+in each form instead used the displayed section order. Midi-sections
+captures the resulting 33 entries. Audio and Go to Beginning both
+had note 7, and the hidden logo entry had note 8. The two forms can
+overlap. Rejecting duplicate notes would exclude this native state.
+
+Mapping-check filled from zero, assigned Reset Timer to 71 and set DMX
+base 39. Dry run preserved the revision. Applying changed both keys,
+replay returned the same receipt, and the app showed 71 and 39 with
+control channel 55. The next quit retained the same revision. Restored
+the original map (Reset Timer 27) and the original absence of the DMX
+override (base 1). No workspace changed in order to publish either
+preference.
