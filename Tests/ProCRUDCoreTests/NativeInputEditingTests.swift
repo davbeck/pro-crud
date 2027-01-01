@@ -132,6 +132,7 @@ struct NativeInputEditingTests {
 		let saved = bound.reduce(snapshot) { $0.replacing($1) }
 		let path = "/root/video_inputs/@" + aux
 		#expect(try value(saved, scope: .client, path + "/video_input_device/name") == .string("Auxiliary Source"))
+		#expect(try value(saved, scope: .client, path + "/video_input_device/audio_routing") == Value.map(["channels": .list([]), "map": .list([]), "is_custom_map": .boolean(false)]))
 		let mode = "/root/audio_inputs/@" + mixer + "/behavior_mode"
 		let unbound = try NativeLocalWorkspaceWriter.prepare([local(.bind(.video, video, source: .null)), local(.bind(.audio, audio, source: .null))], in: saved)
 		let final = unbound.reduce(saved) { $0.replacing($1) }

@@ -112,10 +112,10 @@ extension NativePlaylistTree {
 			if target.linked != entry.linked {
 				if target.linked != nil {
 					guard replace else { throw NativeEditIssue(.conflict, "A different local link already exists.", path: "/playlists/\(target.node)") }
-					try setLink(target.node, to: nil)
+					try playlistLink(target.node).setLink(to: nil)
 				}
 				if let link = entry.linked {
-					try setLink(target.node, to: link)
+					try playlistLink(target.node).setLink(to: link)
 				}
 			}
 			if target.hidden != entry.hidden {

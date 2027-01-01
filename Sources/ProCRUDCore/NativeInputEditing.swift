@@ -152,7 +152,12 @@ extension NativeInputKind {
 			return self == .audio ? ["Source": .map(["__tag": .null])] : ["video_input_device": .null]
 		}
 		guard case let .object(object) = input, object.count == 1, let (kind, source) = object.first, kind == "video_device" || kind == "audio_device" && self == .audio else { throw NativeSemanticError.invalidValue(path: "/source", expected: "one video_device or audio_device") }
-		let value = try NativeValueBuilder(schema: .nativeWorkspace()).message(source, type: kind == "video_device" ? "rv.data.Media.VideoDevice" : "rv.data.DigitalAudio.Device", path: "/source")
+		var device = source
+		if kind == "video_device", case var .object(parameters) = device, parameters["audio_routing"] == nil {
+			parameters["audio_routing"] = .object(["is_custom_map": .boolean(false)])
+			device = .object(parameters)
+		}
+		let value = try NativeValueBuilder(schema: .nativeWorkspace()).message(device, type: kind == "video_device" ? "rv.data.Media.VideoDevice" : "rv.data.DigitalAudio.Device", path: "/source")
 		return self == .audio ? ["Source": NativeContentFactory.union(kind, value)] : ["video_input_device": value]
 	}
 

@@ -28,7 +28,7 @@ extension NativeEditingCoverage {
 		"edit unlink-planning-center-item": [.unlinkPlanningCenterItem],
 	]
 
-	static func operations(node: NativeNode, step: NativeEditSchema.Step, choices: Set<NativeEditCommand>, owner: Owner) -> [NativeEditCommand] {
+	static func operations(node: NativeNode, step: NativeEditSchema.Step, choices: Set<NativeEditCommand>, owner: Owner, schema: ProtobufSchema) -> [NativeEditCommand] {
 		guard let field = node.field, [Owner.shared, .client, .identity].contains(owner) else { return [] }
 		var result = NativeEditPolicy.operations(for: node)
 		if field.isRepeated {
@@ -41,9 +41,23 @@ extension NativeEditingCoverage {
 		}
 		var all = Set(result.compactMap(NativeEditCommand.init(rawValue:)))
 		all.formUnion(specialized(node.owner, field: field))
+		if all.contains(.copyEntry), let type = field.typeName, let descriptor = schema.messages[type],
+		   descriptor.fields.contains(where: { $0.typeName == "rv.data.UUID" && ["uuid", "id"].contains($0.protoName) })
+		{
+			all.insert(.duplicateEntry)
+		}
+		if field.typeName == "rv.data.URL" || node.owner.hasPrefix("rv.data.URL") {
+			if step.route.restriction != nil || node.readOnly != nil && node.owner != "rv.data.URL" {
+				all.subtract([.linkResource, .setResourceUrl])
+			}
+			if node.field?.protoName == "template_document_file_path" {
+				all.subtract([.linkResource, .setResourceUrl]); all.formUnion([.setTemplateLink, .clearTemplateLink])
+			}
+		}
 		if let inherited = step.route.restriction {
 			switch inherited {
 			case "media identity and adoption": all.insert(.setMedia)
+			case "use the owning resource field": all.formUnion([.linkResource, .setResourceUrl])
 			case "use a library or document operation": all.formUnion([.moveLibrary, .moveDocument, .reorderDocument])
 			case "use a playlist linking operation": all.formUnion([.setPlaylistPresentation, .setPlaylistItemArrangement])
 			case "use a build or delivery operation": all.formUnion([.setBuild, .setTextDelivery])
@@ -57,9 +71,12 @@ extension NativeEditingCoverage {
 	static func specialized(_ type: String, field: NativeNode.Field) -> [NativeEditCommand] {
 		let name = field.protoName
 		return switch (String(type.dropFirst("rv.data.".count)), name) {
-		case ("Presentation", "cues"): [.addCue, .duplicateCue, .addSlide, .removeCue]
-		case ("Presentation", "cue_group_placements"): [.addCueGroup, .duplicateCueGroup, .moveCueGroup, .placeCue, .removeCueGroup, .splitCueGroup]
+		case ("Presentation", "cues"): [.addCue, .duplicateCue, .addSlide, .removeCue, .reflowSlide, .joinSlides]
+		case ("Presentation", "cue_group_placements"): [.addCueGroup, .duplicateCueGroup, .moveCueGroup, .placeCue, .removeCueGroup, .splitCueGroup, .moveCue, .transferCue]
 		case ("Presentation", "name"): [.setPresentationName]
+		case ("Presentation.CCLI", "song_title"): [.setCopyrightTitle]
+		case ("Action.DocumentType", "selected_arrangement"): [.clearDocumentActionArrangement]
+		case ("Slide", "draws_background_color"), ("Slide", "background_color"): [.setBackground]
 		case ("Presentation", "notes"): [.setNotes]
 		case ("Presentation", "selected_arrangement"): [.selectArrangement]
 		case ("Presentation", "arrangements"): [.addArrangement, .removeArrangement, .duplicateArrangement]
@@ -78,24 +95,39 @@ extension NativeEditingCoverage {
 		case ("Graphics.Element", "bounds"): [.transformElements, .alignElements]
 		case ("Graphics.Element", "path"): [.setShape]
 		case ("Graphics.Text", "rtf_data"): [.setElementText, .setText, .setTemplateText, .replaceTextRange, .formatText, .setTextAttribute]
-		case ("PresentationSlide.Notes", "rtf_data"): [.setSlideNotes]
+		case ("PresentationSlide.Notes", "rtf_data"): [.setSlideNotes, .setActionNotes]
 		case ("Cue", "actions"): [.addAction, .replaceAction, .addMediaAction, .removeMediaAction]
 		case ("Cue", _) where name.hasPrefix("completion_"): [.setCueCompletion]
 		case ("Action", _): [.addAction, .replaceAction, .addTimelineAction]
 		case ("Media", _), ("FileProperties", _): [.setMedia, .addMediaAction]
-		case ("URL", _): [.linkResource, .setMedia]
+		case ("URL", _): [.linkResource, .setResourceUrl]
 		case ("Library", _), ("LibraryTreeDocument", _), ("LibraryItem", _): [.addLibrary, .addLibraryFolder, .removeLibrary, .moveLibrary, .moveDocument, .reorderLibrary, .reorderDocument]
 		case ("PlaylistDocument", "type"), ("PlaylistLocalDocument", "type"): []
-		case ("PlaylistDocument", _), ("PlaylistNode", _): [.addPlaylist, .addPlaylistGroup, .addPlaylistHeader, .addPlaylistPresentation, .addPlaylistCue, .duplicatePlaylistNode, .movePlaylistNode, .removePlaylistNode, .removePlaylistSubtree]
+		case ("PlaylistTemplate", "templates"), ("PlaylistTemplate.Template", "playlist_items"): [.savePlaylistTemplate]
+		case ("PlaylistNode", "name"): [.renamePlaylistNode]
+		case ("PlaylistNode.Item", "is_hidden"): [.setPlaylistItemHidden]
+		case ("PlaylistNode.Playlist", "smart_directory"), ("Playlist.FolderDirectory", _): [.setPlaylistFolder, .clearPlaylistFolder]
+		case ("PlaylistDocument", "playlists"), ("PlaylistDocument", "live_video_playlist_nodes"), ("PlaylistNode", "item"), ("PlaylistNode", "playlist"), ("PlaylistNode", "group"): [.addPlaylist, .addPlaylistGroup, .addPlaylistHeader, .addPlaylistPresentation, .addPlaylistCue, .duplicatePlaylistNode, .movePlaylistNode, .removePlaylistNode, .removePlaylistSubtree, .addPlaylistPlaceholder, .importPlaylist, .applyPlaylistTemplate, .convertPlaylist, .reconcilePlaylist]
 		case ("PlaylistNodeLocal", "expanded"), ("PlaylistLocalDocument", "node_states"): [.setPlaylistExpanded]
 		case ("PlaylistItem.Presentation", _): [.setPlaylistPresentation, .setPlaylistItemArrangement]
-		case ("PlaylistItem.PlanningCenter", "linked_data"), ("PlaylistItem.Placeholder", "linked_data"): [.linkPlaylistContent, .unlinkPlaylistContent]
+		case ("PlaylistItem.PlanningCenter", "linked_data"): [.linkPlaylistContent, .unlinkPlaylistContent, .linkPlanningCenterItem, .unlinkPlanningCenterItem, .applyPlanningCenterSequence, .reconcilePlaylist]
+		case ("PlaylistItem.Placeholder", "linked_data"): [.linkPlaylistContent, .unlinkPlaylistContent]
 		case ("KeyMappingDocument", _), ("KeyMapping", _): [.setKeyMapping, .removeKeyMapping]
 		case ("HotKey", _): [.setHotKey]
 		case ("Calendar", "events"), ("Calendar.Event", _): [.excludeOccurrence, .restoreOccurrence, .endRecurrence, .detachOccurrence]
 		case ("CCLIDocument", _), ("CopyrightLayout", _): [.setCopyrightDisplay]
+		case ("ProPresenterWorkspace", "masks"): [.addMask]
+		case ("ProPresenterWorkspace", "audience_looks"): [.addLook]
+		case ("ProAudienceLook", "screen_looks"), ("ProAudienceLook.ProScreenLook", _): [.setLookLayers]
+		case ("ProPresenterLocalWorkspace", "stage_layout_mappings"): [.setStageLayout]
+		case ("ProPresenterScreen", "rendering_enabled"): [.setScreenRendering]
+		case ("ProPresenterScreen", "arrangement_single"), ("ProPresenterScreen", "arrangement_combined"), ("ProPresenterScreen", "arrangement_edge_blend"): [.arrangeScreen, .setScreenArrangement, .setOutputDisplay]
+		case ("Stage.Document", "layouts"): [.addStageLayout]
+		case ("PropDocument.PropCollection", "cues"): [.addProp]
+		case ("Recording.SettingsDocument", "presets"), ("Recording.SettingsLocalDocument", "presets"): [.addRecordingPreset, .removeRecordingPreset, .duplicateRecordingPreset]
 		case ("ProPresenterWorkspace", "audio_channel_count"): [.setAudioChannelCount]
 		case ("ProPresenterWorkspace", "cloud_output_screens"): [.addScreen, .duplicateScreen, .renameScreen, .resizeScreen, .removeScreen]
+		case ("CloudProPresenterScreen", "size"): [.resizeScreen, .arrangeScreen]
 		case ("ProPresenterLocalWorkspace", "pro_screens"): [.bindScreen, .setScreenArrangement, .setOutputDisplay, .arrangeScreen]
 		case ("ProPresenterWorkspace", "cloud_audio_inputs"), ("ProPresenterWorkspace", "cloud_video_inputs"): [.addInput, .moveInput, .duplicateInput, .removeInput, .renameInput]
 		case ("ProPresenterLocalWorkspace", "audio_inputs"), ("ProPresenterLocalWorkspace", "video_inputs"): [.bindInput, .setVideoInput, .setAudioInputMode]
@@ -124,7 +156,7 @@ extension NativeEditingCoverage {
 			return [.setTestPattern, .resetTestPattern]
 		}
 		if field.typeName == "rv.data.URL" {
-			return [.linkResource]
+			return [.linkResource, .setResourceUrl]
 		}
 		if field.typeName == "rv.data.Action" {
 			return [.addAction, .replaceAction, .addTimelineAction]
@@ -138,7 +170,7 @@ extension NativeEditCommand {
 		// These workflows have local controls or continued native editing
 		// trials. Keep entries without an observed control at implemented.
 		switch self {
-		case .addLibraryFolder, .moveLibrary, .reorderLibrary, .removeLibrary, .reorderDocument,
+		case .setActionNotes, .setResourceUrl, .addLibraryFolder, .moveLibrary, .reorderLibrary, .removeLibrary, .reorderDocument,
 		     .registerResource, .linkResource, .deduplicateResource, .removeResource, .restoreResource,
 		     .removeBuild, .clearTemplateLink, .removePlaylistSubtree, .clearPlaylistFolder, .setPlaylistPresentation,
 		     .convertPlaylist, .endRecurrence, .replaceEntry, .bindScreen, .setScreenArrangement,
@@ -146,7 +178,7 @@ extension NativeEditCommand {
 		     .renamePlaylistNode, .movePlaylistNode, .removePlaylistNode, .linkPlanningCenterItem, .unlinkPlanningCenterItem,
 		     .setPlaylistItemArrangement, .setTemplateText, .setPresentationName, .setNotes, .setSlideNotes,
 		     .moveCue, .transferCue, .splitCueGroup, .setArrangementGroups, .renameArrangement,
-		     .selectArrangement, .duplicateArrangement, .removeArrangement, .clearDocumentActionArrangement, .removeMediaAction: return nil
+		     .selectArrangement, .duplicateArrangement, .removeArrangement, .clearDocumentActionArrangement, .removeMediaAction: return "studio-orbit-mixed-editing-trial"
 		case .addLibrary, .createPresentation, .createTheme, .duplicateDocument, .moveDocument,
 		     .removeDocument, .restoreDocument, .addCueGroup, .addCue, .addSlide,
 		     .duplicateCue, .duplicateCueGroup, .placeCue, .moveCueGroup, .removeCue,
@@ -183,6 +215,8 @@ extension NativeEditingCoverage {
 		let type = String(node.owner.dropFirst("rv.data.".count))
 		let section: String?
 		switch (root.kind, type, key) {
+		case ("Presentation", "Presentation", "notes"), ("Presentation", "Presentation", "name"), ("Presentation", "Presentation", "chord_chart"), ("Presentation", "PresentationSlide", "chord_chart"), ("Presentation", "PresentationSlide.Notes", "rtf_data"), ("Presentation", "Presentation", "selected_arrangement"), ("Presentation", "Presentation.Arrangement", "name"), ("Presentation", "Presentation.CCLI", "author"), ("Presentation", "Presentation.CCLI", "publisher"), ("Presentation", "Action.DocumentType", "selected_arrangement"), ("Workspace", "DigitalAudio.Setup", "disable_main_output_device"), ("Workspace", "VideoInput", "video_input_device"), ("Workspace", "ProPresenterScreen", "arrangement_single"), ("Workspace", "CloudProPresenterScreen", "size"), ("PlaylistLibrary", "PlaylistItem.Presentation", "arrangement"), ("PlaylistLibrary", "PlaylistItem.Presentation", "arrangement_name"), ("PlaylistLibrary", "PlaylistItem.Presentation", "document_path"), ("PlaylistLibrary", "PlaylistItem.PlanningCenter", "linked_data"), ("PlaylistTemplates", "PlaylistItem.Presentation", "arrangement"), ("PlaylistTemplates", "PlaylistItem.Presentation", "arrangement_name"), ("PlaylistTemplates", "PlaylistItem.Presentation", "document_path"), ("PlaylistTemplates", "PlaylistItem.Placeholder", "linked_data"), ("Groups", "Group", "name"), ("Groups", "Group", "color"), ("Groups", "GroupsDocument", "groups"):
+			section = "studio-orbit-mixed-editing-trial"
 		case ("Workspace", "ProPresenterWorkspace", "audio_channel_count"), ("Workspace", "DigitalAudio.Bus", "name"), ("Workspace", "DigitalAudio.Bus", "muted"), ("Workspace", "DigitalAudio.Device.Channel", "mute_enable"), ("Workspace", "DigitalAudio.Device.Channel", "audio_delay"), ("Workspace", "DigitalAudio.Device.Channel", "level"), ("Workspace", "DigitalAudio.Device.Map", "mapped_indices"), ("Workspace", "DigitalAudio.Device.Routing", "is_custom_map"):
 			section = "audio-setup-and-route-ownership"
 		case ("Workspace", "Recording.Preset", "name"), ("Workspace", "Recording.Stream.Encoder", "frameRate"), ("Workspace", "Recording.Stream.Encoder", "video_bitrate"), ("Workspace", "Recording.Stream.Encoder", "video_width"), ("Workspace", "Recording.Stream.Encoder", "video_height"), ("Workspace", "Recording.LocalStream", "audio_map"):

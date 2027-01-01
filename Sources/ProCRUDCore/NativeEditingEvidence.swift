@@ -18,6 +18,8 @@ struct NativeEditingEvidence: Sendable {
 extension NativeEditCommand {
 	var evidence: NativeEditingEvidence {
 		switch self {
+		case .setResourceUrl: .init("ResourceLocation", "ResourceEditing", "resource-adoption-and-relocation")
+		case .setActionNotes: .init("ActionEditing", "ActionEditing", "action-controls")
 		case .addLibrary, .addLibraryFolder, .moveLibrary, .reorderLibrary, .removeLibrary, .createPresentation, .createTheme, .duplicateDocument, .moveDocument, .reorderDocument, .removeDocument, .restoreDocument:
 			.init("CatalogEditing", "CatalogEditing", "catalog-and-placement-transaction")
 		case .addCueGroup, .addCue, .addSlide, .duplicateCue, .duplicateCueGroup, .placeCue, .moveCueGroup, .removeCue, .removeCueGroup:
@@ -115,7 +117,7 @@ extension NativeEditCommand {
 	var example: String? {
 		switch self {
 		case .setField, .insertEntry, .duplicateEntry, .setText: "mixed.json"
-		case .addLibrary, .createPresentation, .createTheme, .duplicateDocument, .moveDocument, .reorderDocument, .addPlaylist, .addPlaylistPresentation, .setCopyrightTitle, .renameCueGroup, .addArrangement, .setPlaylistExpanded: "catalog.json"
+		case .addLibrary, .createPresentation, .createTheme, .duplicateDocument, .moveDocument, .addPlaylist, .addPlaylistPresentation, .setCopyrightTitle, .renameCueGroup, .addArrangement, .setPlaylistExpanded: "catalog.json"
 		case .addCueGroup, .addCue, .addSlide, .duplicateCue, .duplicateCueGroup, .placeCue, .moveCueGroup, .removeCue, .removeCueGroup: "structure.json"
 		case .addMediaAction, .setMedia: "media.json"
 		case .relocateResource: "relocate.json"
@@ -139,23 +141,29 @@ extension NativeEditCommand {
 		case .addInput, .renameInput, .duplicateInput, .moveInput, .setAudioInputMode, .setVideoInput, .setCopyrightDisplay: "inputs.json"
 		case .addRecordingPreset, .setRecordingPreset, .duplicateRecordingPreset, .selectRecordingPreset, .setRecordingOutput: "record.json"
 		case .addDevice, .setDevice, .duplicateDevice, .bindDevice: "devices.json"
-		case .setAudioChannelCount, .setAudioBus, .setAudioOutput, .setAudioRouting, .setAudioChannel: "routing.json"
+		case .setAudioChannelCount, .setAudioBus, .setAudioRouting, .setAudioChannel: "routing.json"
+		case .registerResource, .linkResource, .setResourceUrl: "charts.json"
+		case .deduplicateResource, .removeResource: "clean-charts.json"
 		case .removeDevice, .unbindDevice: "device-remove.json"
 		case .duplicateScreen, .resizeScreen: "duplicate-screen.json"
 		case .setPlaylistFolder: "folder.json"
 		case .removeInput: "input-remove.json"
 		case .removeMessage: "message-remove.json"
 		case .importPlaylist: "offline-return.json"
+		case .clearTemplateLink, .clearPlaylistFolder, .setPlaylistPresentation, .renamePlaylistNode, .movePlaylistNode, .linkPlanningCenterItem, .unlinkPlanningCenterItem, .setTemplateText: "orbit-links.json"
+		case .removeLibrary, .removeBuild, .removePlaylistSubtree, .convertPlaylist, .setScreenArrangement, .setAudioOutput, .removePlaylistNode, .removeArrangement, .clearDocumentActionArrangement, .removeMediaAction: "orbit-remove.json"
+		case .endRecurrence, .replaceEntry, .bindScreen, .resetTestPattern, .bindInput, .moveEntry: "orbit-settings.json"
+		case .addLibraryFolder, .moveLibrary, .reorderLibrary, .reorderDocument, .setActionNotes, .resetField, .setPlaylistItemArrangement, .setPresentationName, .setNotes, .setSlideNotes, .moveCue, .transferCue, .splitCueGroup, .setArrangementGroups, .renameArrangement, .selectArrangement, .duplicateArrangement: "orbit.json"
 		case .reconcilePlaylist: "recall.json"
 		case .removeRecordingPreset: "record-remove.json"
 		case .unlinkPlaylistContent: "refresh.json"
 		case .removeDocument: "remove.json"
 		case .importDocument: "replace.json"
 		case .restoreDocument: "restore.json"
+		case .restoreResource: "return-chart.json"
 		case .renameTemplate, .moveTemplate: "show.json"
 		case .applyPlanningCenterSequence: "stored.json"
 		case .copyDocument: "transfer.json"
-		default: nil
 		}
 	}
 }

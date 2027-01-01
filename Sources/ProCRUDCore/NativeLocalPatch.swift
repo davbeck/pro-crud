@@ -66,6 +66,21 @@ public enum NativeSlideNotesContent: Codable, Sendable, Equatable {
 	case text(String)
 	case rtf(Data)
 
+	func apply(to slide: LoroMap, path: String) throws {
+		let existing = slide.get(key: "notes")
+		let notes = existing?.asLoroMap()
+		guard existing == nil || notes != nil else { throw NativeSemanticError.invalidValue(path: path + "/notes", expected: "native notes map") }
+		let original: Data
+		switch notes?.get(key: "rtf_data")?.asValue() {
+		case let .binary(data): original = data
+		case .null, nil: original = Data()
+		default: throw NativeSemanticError.invalidValue(path: path + "/notes/rtf_data", expected: "RTF bytes")
+		}
+		guard let rtf = try encoded(replacing: original) else { return }
+		let map = try notes ?? slide.insertContainer(key: "notes", child: LoroMap())
+		try map.insert(key: "rtf_data", v: LoroValue.binary(value: rtf))
+	}
+
 	func encoded(replacing original: Data) throws -> Data? {
 		switch self {
 		case let .rtf(data):
@@ -205,16 +220,8 @@ public struct NativeLocalPatch: Sendable {
 			guard action.type == .presentationSlide, case .presentation? = action.slide.slide else {
 				throw NativeSemanticError.invalidValue(path: "/actions/\(actionID)", expected: "one Presentation slide action")
 			}
-			guard let rtf = try content.encoded(replacing: action.slide.presentation.notes.rtfData) else { return }
 			let slide = try NativeContainerAccess.map(stored, keys: ["ActionTypeData", "slide", "Slide", "presentation"])
-			let notes: LoroMap
-			if let existing = slide.get(key: "notes") {
-				guard let map = existing.asLoroMap() else { throw NativeSemanticError.invalidValue(path: "/actions/\(actionID)/notes", expected: "native notes map") }
-				notes = map
-			} else {
-				notes = try slide.insertContainer(key: "notes", child: LoroMap())
-			}
-			try notes.insert(key: "rtf_data", v: LoroValue.binary(value: rtf))
+			try content.apply(to: slide, path: "/actions/\(actionID)")
 		case let .slideText(actionID, elementID, content):
 			try NativeTextEditing.apply(content, actionID: actionID, elementID: elementID, root: root, layout: layout)
 		case let .cueGroupName(groupID, name):

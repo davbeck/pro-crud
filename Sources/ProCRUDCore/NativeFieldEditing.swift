@@ -230,7 +230,14 @@ enum NativeFieldEditing {
 		case let .insert(_, input, after):
 			guard let field = target.field else { throw NativeSemanticError.invalidValue(path: target.path, expected: "collection field") }
 			let value = try builder.value(input, field: field, path: target.path, repeatedItem: true)
-			try NativeObjectEditor(document: document, identity: identity).insertEntry(value, in: target, after: after, position: 0)
+			let editor = NativeObjectEditor(document: document, identity: identity)
+			try editor.insertEntry(value, in: target, after: after, position: 0)
+			if target.message == "rv.data.CloudProPresenterScreen", let id = value.nativeID {
+				let screen = try NativeScreenConfiguration(editor.resolve(target.path + "/@" + id.uuidString))
+				if screen.role == .audience {
+					try editor.addScreenToLooks(id)
+				}
+			}
 		case .duplicate:
 			throw NativeEditIssue(.invalidTarget, "Duplication needs workspace-level preparation.")
 		case let .move(_, after):

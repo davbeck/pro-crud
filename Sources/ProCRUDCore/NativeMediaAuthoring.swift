@@ -29,6 +29,7 @@ public enum NativeResourceEdit: Equatable, Codable, Sendable {
 	case setMedia(path: String, source: NativeMediaSource, occurrence: UUID?, asset: UUID?, keepSettings: Bool)
 	case register(file: NativeFileInput, path: String)
 	case link(path: String, file: NativeFileInput, destination: String?)
+	case url(path: String, location: NativeEditValue)
 	case relocate(path: String, to: String, deduplicate: Bool)
 	case remove(path: String)
 	case restore(path: String, receipt: UUID)

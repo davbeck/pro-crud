@@ -10,12 +10,12 @@ extension NativeWorkspaceDraft {
 		case let .link(path, file, destination):
 			let location = try destination.map { try NativeContentFactory.url(stageFile(file, path: $0), platform: 0) } ?? NativeMediaAuthoring.absolute(file.url.absoluteString)
 			try mutate(key) { document in
+				try NativeObjectEditor(document: document, identity: identity).linkResource(location, at: path)
+			}
+		case let .url(path, location):
+			try mutate(key) { document in
 				let editor = NativeObjectEditor(document: document, identity: identity)
-				let node = try editor.resolve(path, as: "rv.data.URL")
-				guard node.value?.catalogResource(kind: identity.kind) == nil, !node.owner.hasPrefix("rv.data.Media."), node.owner != "rv.data.FileProperties" else {
-					throw NativeSemanticError.invalidValue(path: path, expected: "non-media file reference")
-				}
-				try editor.assign(location, to: node)
+				try editor.linkResource(NativeResourceLocation.parse(location, path: path), at: path)
 			}
 		case let .remove(path):
 			let input = try NativeFileInput(url: NativeFilePlan.resolve(path, in: current.root))

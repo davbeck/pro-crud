@@ -267,3 +267,28 @@ extension NativeOutputEditingTests {
 		}
 	}
 }
+
+extension NativeOutputEditingTests {
+	@Test func aNewSharedScreenGetsLookRowsAndItsFirstBindingUsesSharedOrder() throws {
+		let batch = try Fixture.manifest("orbit-settings")
+		let commands = batch.operations.filter { $0.documentID.uuidString == workspaceID }
+		let shared = try #require(commands.first)
+		let binding = try #require(commands.first { $0.scope == .client })
+		let initial = try Fixture.snapshot(initial())
+		var draft = NativeWorkspaceDraft(initial)
+		try draft.apply(shared)
+		let monitor = try uuid("56D12091-9E6A-5E67-B8E2-8420C2BFCF21")
+		let sharedRoot = try root(draft.current, .shared)
+		let definitions = try sharedRoot.required("cloud_output_screens", at: "/root").array(at: "/screens")
+		#expect(definitions.first?.nativeID == monitor)
+		let look = try #require(sharedRoot.required("audience_looks", at: "/root").array(at: "/looks").first)
+		let layers = try look.object(at: "/look").required("screen_looks", at: "/look").array(at: "/layers")
+		#expect(layers.last == .map(NativeScreenConfiguration.layers(monitor)))
+		#expect(try root(initial, .client) == root(draft.current, .client))
+		try draft.apply(binding)
+		#expect(try root(draft.current, .shared) == sharedRoot)
+		let routes = try root(draft.current, .client).required("pro_screens", at: "/").array(at: "/screens")
+		#expect(routes.map(\.nativeID) == definitions.map(\.nativeID))
+		#expect(throws: NativeSemanticError.self) { try draft.apply(binding) }
+	}
+}

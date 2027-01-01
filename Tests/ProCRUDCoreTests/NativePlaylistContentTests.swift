@@ -240,7 +240,7 @@ extension NativePlaylistContentTests {
 		#expect(throws: (any Error).self) { try NativePlaylistCheckpoint(snapshot: snapshot(), stream: stream, playlist: list.id) }
 		try branch.tree.delete(target: refreshed)
 		let changed = try NativePlaylistTree(doc, identity: before.identity, selecting: list.id)
-		try changed.setLink(other, to: original)
+		try changed.playlistLink(other).setLink(to: original)
 		#expect(throws: (any Error).self) { try NativeLocalWorkspaceWriter.prepare(batch.operations, in: snapshot()) }
 	}
 
@@ -335,5 +335,40 @@ extension NativePlaylistContentTests {
 			let reused = try store.read()
 			#expect(reused.streams.filter { $0.identity.kind == "Presentation" }.count == count)
 		}
+	}
+}
+
+extension NativePlaylistContentTests {
+	@Test func templateRowsCanBeRelinkedWithoutChangingTheSourcePlaylistOrOuterIdentity() throws {
+		let templates = try sample("plays", "Templates"), tree = try sample("plays", "Library")
+		let destination = try Fixture.presentation("blank")
+		var draft = try NativeWorkspaceDraft(Fixture.snapshot([templates, tree, presentation(), destination]))
+		func items() throws -> [Value] {
+			try NativeObjectEditor(document: #require(draft.current.streams.first { $0.identity.kind == "PlaylistTemplates" }).verifiedDocument(), identity: templates.identity).playlistTemplate(.name("Studio Running Order"))
+		}
+		func edit(_ value: NativePlaylistContentEdit) throws {
+			try draft.apply(.init(documentID: templates.identity.documentID, edit: .playlistContent(value)))
+		}
+		let before = try items()
+		let wrapper = try #require(before[2].nativeID)
+		let item = try #require(before[1].nativeID)
+		let source = try #require(UUID(uuidString: "D3D28F9F-25C9-5F42-9729-56AA9578B417"))
+		let linked = UUID()
+		let link = NativePlaylistContentEdit.link(item: wrapper, source: tree.identity.documentID, node: source, linked: linked)
+		#expect(throws: NativeSemanticError.self) { try edit(link) }
+		try edit(.unlink(item: wrapper))
+		try edit(link)
+		try edit(.presentation(item: item, presentation: destination.identity.documentID, arrangement: nil))
+		try edit(.presentation(item: wrapper, presentation: destination.identity.documentID, arrangement: nil))
+		let after = try items()
+		#expect(after.map(\.nativeID) == before.map(\.nativeID))
+		#expect(after[0] == before[0])
+		#expect(after[3] == before[3])
+		#expect(try after[1].object(at: "/item")["name"] == before[1].object(at: "/item")["name"])
+		let sample = try after[2].object(at: "/").required("ItemType", at: "/").tagged(at: "/").value.object(at: "/").required("linked_data", at: "/")
+		#expect(sample.nativeID == linked)
+		let links = try NativeWorkspaceReferences(snapshot: draft.current).links.filter { $0.source.stream == templates.identity.key && $0.targetPath == destination.identity.corePath }
+		#expect(links.count == 2)
+		#expect(draft.current.streams.first { $0.identity.key == tree.identity.key }?.versionVector == tree.versionVector)
 	}
 }

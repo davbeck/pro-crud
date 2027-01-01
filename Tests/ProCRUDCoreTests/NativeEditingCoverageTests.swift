@@ -20,6 +20,7 @@ struct NativeEditingCoverageTests {
 		for root in matrix.roots {
 			let fields = try #require(root.fields)
 			#expect(fields.count == root.fieldCount)
+			#expect(fields.allSatisfy { $0.status.edit != .blocked && $0.status.edit != .untested })
 			#expect(Set(fields.map(\.path)).count == fields.count)
 			#expect(root.byEditStatus.values.reduce(0,+) == fields.count)
 			#expect(root.byOwner.values.reduce(0,+) == fields.count)
@@ -55,6 +56,7 @@ struct NativeEditingCoverageTests {
 		var manifestOps = [String: Set<String>]()
 		for op in matrix.operations {
 			#expect(!op.constraints.isEmpty)
+			#expect(op.fixture != nil, "Missing executable example for \(op.command.rawValue)")
 			files.formUnion([op.core, op.test])
 			if let evidence = op.evidence {
 				paths.insert(evidence)
@@ -103,6 +105,8 @@ struct NativeEditingCoverageTests {
 		#expect(shell.first { $0.field == "linked_data" }?.owner == .projection)
 		#expect(shell.flatMap(\.operations).isEmpty)
 		#expect(!NativeEditCommand.addAction.contract.scopes.contains(.client))
+		#expect(NativeEditCommand.setResourceUrl.contract.scopesByKind["PlaylistLibrary"] == [.shared])
+		#expect(NativeEditCommand.setResourceUrl.contract.scopesByKind["Workspace"] == [.shared, .client])
 		#expect(!NativeEditCommand.setElementText.contract.scopes.contains(.client))
 		#expect(NativeEditCommand.addAction.contract.kinds.contains("Ccli"))
 		let actions = try Matrix(command: .addAction)

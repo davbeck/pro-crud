@@ -101,7 +101,7 @@ public struct NativeEditingCoverage: Encodable, Sendable {
 		let contracts = NativeEditCommand.allCases.map(\.contract)
 		var groups = [Root]()
 		for root in supported {
-			let names = contracts.filter { $0.kinds.contains(root.kind) && $0.scopes.contains(root.scope) }.map(\.op)
+			let names = contracts.filter { $0.scopesByKind[root.kind]?.contains(root.scope) == true }.map(\.op)
 			if let command,!names.contains(command) {
 				continue
 			}
@@ -186,7 +186,7 @@ public struct NativeEditingCoverage: Encodable, Sendable {
 			storage = "map"
 		}
 		let union = field.oneof.map { message.oneofNames[$0] }
-		let actions = Self.operations(node: node, step: step, choices: choices, owner: owner)
+		let actions = Self.operations(node: node, step: step, choices: choices, owner: owner, schema: schema)
 		let relation = NativeWorkspaceReferences.relation(node)
 		let evidence = [Owner.shared, .client].contains(owner) ? Self.acceptance(root: root, node: node) : Self.notes + "field-ownership-in-the-coverage-matrix"
 		let status = Self.capabilities(root: root, node: node, owner: owner, operations: actions, evidence: evidence)

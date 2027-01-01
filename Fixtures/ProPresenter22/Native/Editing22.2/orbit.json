@@ -1,0 +1,226 @@
+{
+  "version": 1,
+  "batchID": "6AE5476F-5EEB-59E2-BC7B-42B76D379A4F",
+  "operations": [
+    {
+      "op": "add-library-folder",
+      "stream": "304CA2D5-41C6-505D-930D-74D5F4CC4E04",
+      "path": "Studio Collection"
+    },
+    {
+      "op": "add-library",
+      "stream": "304CA2D5-41C6-505D-930D-74D5F4CC4E04",
+      "path": "Studio Collection/Studio Sky"
+    },
+    {
+      "op": "add-library",
+      "stream": "304CA2D5-41C6-505D-930D-74D5F4CC4E04",
+      "path": "Studio Collection/Studio Temporary",
+      "afterPath": "Studio Collection/Studio Sky"
+    },
+    {
+      "op": "reorder-library",
+      "stream": "304CA2D5-41C6-505D-930D-74D5F4CC4E04",
+      "path": "Studio Collection/Studio Temporary"
+    },
+    {
+      "op": "create-presentation",
+      "stream": "B99C026B-C03F-5167-B5EB-02C60D0061C7",
+      "path": "Studio Collection/Studio Sky/Studio Orbit",
+      "text": "Over the horizon",
+      "group": "BAA9676C-BA43-5A16-A81E-D5B1ACE46537",
+      "cue": "580FC351-D0ED-5A4A-81B7-C79458A0CA57",
+      "action": "53ECA265-935C-5AE1-AD45-1355725C8AEA",
+      "slide": "B0DA6AFE-5F6E-578E-B8D7-A0D11D8EE218",
+      "element": "6C4457EB-1E9D-5359-962F-F2CE77E671B6"
+    },
+    {
+      "op": "rename-cue-group",
+      "stream": "B99C026B-C03F-5167-B5EB-02C60D0061C7",
+      "group": "BAA9676C-BA43-5A16-A81E-D5B1ACE46537",
+      "name": "Intro"
+    },
+    {
+      "op": "add-slide",
+      "stream": "B99C026B-C03F-5167-B5EB-02C60D0061C7",
+      "group": "BAA9676C-BA43-5A16-A81E-D5B1ACE46537",
+      "after": "580FC351-D0ED-5A4A-81B7-C79458A0CA57",
+      "text": "Quiet start",
+      "cue": "6DB1A253-B794-5ECB-8607-5C13D41E748E",
+      "action": "93D1D7CC-783C-5664-8614-EE8CB3A68CAC",
+      "slide": "E8E3E0CE-04C6-5CE7-885C-4307ED35DCEA",
+      "element": "32CDEF84-4064-52B4-85AC-61928895D4F7"
+    },
+    {
+      "op": "add-slide",
+      "stream": "B99C026B-C03F-5167-B5EB-02C60D0061C7",
+      "group": "BAA9676C-BA43-5A16-A81E-D5B1ACE46537",
+      "after": "6DB1A253-B794-5ECB-8607-5C13D41E748E",
+      "text": "Passing clouds",
+      "cue": "414D946C-E8E5-59B7-9E88-EA7CC32BFBE1",
+      "action": "71015025-5EB3-5C86-820C-586CAB1A5B94",
+      "slide": "ECA53B47-B039-5588-B0EA-1E5112086873",
+      "element": "45525FD8-8DB6-5A1D-8BEA-F547ABB17195"
+    },
+    {
+      "op": "add-slide",
+      "stream": "B99C026B-C03F-5167-B5EB-02C60D0061C7",
+      "group": "BAA9676C-BA43-5A16-A81E-D5B1ACE46537",
+      "after": "414D946C-E8E5-59B7-9E88-EA7CC32BFBE1",
+      "text": "After dark",
+      "cue": "672B913F-C283-5225-8A06-BA5DBB12324C",
+      "action": "B3FE7DAA-5D38-512B-9747-3DE6BD026368",
+      "slide": "CAC86EBC-A167-5D7B-9935-C50B892BD952",
+      "element": "DE917F86-96D5-565F-8BF3-D5E0F4AAFDAE"
+    },
+    {
+      "op": "move-cue",
+      "stream": "B99C026B-C03F-5167-B5EB-02C60D0061C7",
+      "cue": "672B913F-C283-5225-8A06-BA5DBB12324C",
+      "after": "580FC351-D0ED-5A4A-81B7-C79458A0CA57"
+    },
+    {
+      "op": "split-cue-group",
+      "stream": "B99C026B-C03F-5167-B5EB-02C60D0061C7",
+      "cue": "6DB1A253-B794-5ECB-8607-5C13D41E748E",
+      "group": "FE050A2A-D930-5FE9-9259-D710BE4C3532",
+      "name": "Middle",
+      "templateGroup": "BAA9676C-BA43-5A16-A81E-D5B1ACE46537"
+    },
+    {
+      "op": "transfer-cue",
+      "stream": "B99C026B-C03F-5167-B5EB-02C60D0061C7",
+      "cue": "672B913F-C283-5225-8A06-BA5DBB12324C",
+      "group": "FE050A2A-D930-5FE9-9259-D710BE4C3532",
+      "after": "6DB1A253-B794-5ECB-8607-5C13D41E748E"
+    },
+    {
+      "op": "add-arrangement",
+      "stream": "B99C026B-C03F-5167-B5EB-02C60D0061C7",
+      "name": "Short",
+      "arrangement": "B5AF86B7-BCEC-5AEE-AB38-245D4C8089AF",
+      "groups": [
+        "BAA9676C-BA43-5A16-A81E-D5B1ACE46537"
+      ],
+      "select": true
+    },
+    {
+      "op": "duplicate-arrangement",
+      "stream": "B99C026B-C03F-5167-B5EB-02C60D0061C7",
+      "arrangement": "B5AF86B7-BCEC-5AEE-AB38-245D4C8089AF",
+      "newArrangement": "64EA76D1-613E-5FA7-B516-36843FA84F43",
+      "name": "Repeating",
+      "select": false
+    },
+    {
+      "op": "set-arrangement-groups",
+      "stream": "B99C026B-C03F-5167-B5EB-02C60D0061C7",
+      "arrangement": "64EA76D1-613E-5FA7-B516-36843FA84F43",
+      "groups": [
+        "BAA9676C-BA43-5A16-A81E-D5B1ACE46537",
+        "FE050A2A-D930-5FE9-9259-D710BE4C3532",
+        "BAA9676C-BA43-5A16-A81E-D5B1ACE46537"
+      ]
+    },
+    {
+      "op": "rename-arrangement",
+      "stream": "B99C026B-C03F-5167-B5EB-02C60D0061C7",
+      "arrangement": "64EA76D1-613E-5FA7-B516-36843FA84F43",
+      "name": "Full Set"
+    },
+    {
+      "op": "select-arrangement",
+      "stream": "B99C026B-C03F-5167-B5EB-02C60D0061C7",
+      "arrangement": "64EA76D1-613E-5FA7-B516-36843FA84F43"
+    },
+    {
+      "op": "duplicate-arrangement",
+      "stream": "B99C026B-C03F-5167-B5EB-02C60D0061C7",
+      "arrangement": "64EA76D1-613E-5FA7-B516-36843FA84F43",
+      "newArrangement": "3BC44AE1-79B0-565B-BDF1-211F1353309F",
+      "name": "Spare",
+      "select": false
+    },
+    {
+      "op": "set-presentation-name",
+      "stream": "B99C026B-C03F-5167-B5EB-02C60D0061C7",
+      "name": "Studio Orbit"
+    },
+    {
+      "op": "set-notes",
+      "stream": "B99C026B-C03F-5167-B5EB-02C60D0061C7",
+      "text": "Operator copy · first and last section match"
+    },
+    {
+      "op": "set-slide-notes",
+      "stream": "B99C026B-C03F-5167-B5EB-02C60D0061C7",
+      "action": "53ECA265-935C-5AE1-AD45-1355725C8AEA",
+      "text": "Opening cue"
+    },
+    {
+      "op": "set-action-notes",
+      "stream": "B99C026B-C03F-5167-B5EB-02C60D0061C7",
+      "path": "/root/cues/@672B913F-C283-5225-8A06-BA5DBB12324C/actions/@B3FE7DAA-5D38-512B-9747-3DE6BD026368",
+      "text": "Darkness before clouds"
+    },
+    {
+      "op": "set-field",
+      "stream": "B99C026B-C03F-5167-B5EB-02C60D0061C7",
+      "path": "/root/ccli/author",
+      "value": "Studio"
+    },
+    {
+      "op": "set-field",
+      "stream": "B99C026B-C03F-5167-B5EB-02C60D0061C7",
+      "path": "/root/ccli/publisher",
+      "value": "Remove at close"
+    },
+    {
+      "op": "reset-field",
+      "stream": "B99C026B-C03F-5167-B5EB-02C60D0061C7",
+      "path": "/root/ccli/publisher"
+    },
+    {
+      "op": "duplicate-document",
+      "stream": "0E0FEC4C-362B-58FA-88A5-FF1425E9691E",
+      "source": "B99C026B-C03F-5167-B5EB-02C60D0061C7",
+      "path": "Studio Collection/Studio Sky/Studio Orbit 2",
+      "after": "B99C026B-C03F-5167-B5EB-02C60D0061C7"
+    },
+    {
+      "op": "reorder-document",
+      "stream": "B99C026B-C03F-5167-B5EB-02C60D0061C7",
+      "after": "0E0FEC4C-362B-58FA-88A5-FF1425E9691E"
+    },
+    {
+      "op": "add-playlist",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "node": "9954FBDC-B327-504A-97EA-BAFA43765944",
+      "parent": "425E99FC-E4F7-5E58-AEA5-4B2A171876D2",
+      "name": "Orbit Sessions"
+    },
+    {
+      "op": "add-playlist-presentation",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "node": "4D3549FF-5FA9-5588-8CE7-0C472900AA4B",
+      "name": "Studio Orbit Sample",
+      "parent": "9954FBDC-B327-504A-97EA-BAFA43765944",
+      "presentation": "B99C026B-C03F-5167-B5EB-02C60D0061C7",
+      "arrangement": "B5AF86B7-BCEC-5AEE-AB38-245D4C8089AF"
+    },
+    {
+      "op": "set-playlist-item-arrangement",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "item": "4D3549FF-5FA9-5588-8CE7-0C472900AA4B",
+      "arrangement": "64EA76D1-613E-5FA7-B516-36843FA84F43"
+    },
+    {
+      "op": "move-library",
+      "stream": "304CA2D5-41C6-505D-930D-74D5F4CC4E04",
+      "path": "Studio Collection/Studio Sky",
+      "to": "Studio Collection/Studio Trials",
+      "references": "remap",
+      "afterPath": "Studio Collection/Studio Temporary"
+    }
+  ]
+}

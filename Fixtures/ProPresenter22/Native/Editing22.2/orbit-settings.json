@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "batchID": "0EC48E05-4E02-5B35-AFFC-A0F8B8A174B4",
+  "operations": [
+    {
+      "op": "insert-entry",
+      "stream": "4146CAF7-A192-5492-A9A0-7AA116105D19",
+      "scope": "shared",
+      "path": "/root/groups",
+      "value": {
+        "uuid": "C4261DFB-E382-5417-9C1F-132711CCA8E0",
+        "name": "Studio Trial",
+        "color": {
+          "red": 0.1,
+          "green": 0.5,
+          "blue": 0.1,
+          "alpha": 1
+        },
+        "hotKey": {
+          "code": 0
+        }
+      }
+    },
+    {
+      "op": "insert-entry",
+      "stream": "4146CAF7-A192-5492-A9A0-7AA116105D19",
+      "scope": "shared",
+      "path": "/root/groups",
+      "value": {
+        "uuid": "40ABDDF8-BB5D-5F19-9FD6-16DB021A9ED0",
+        "name": "Studio Hold",
+        "color": {
+          "red": 0.5,
+          "green": 0.2,
+          "blue": 0.5,
+          "alpha": 1
+        },
+        "hotKey": {
+          "code": 0
+        }
+      }
+    },
+    {
+      "op": "replace-entry",
+      "stream": "4146CAF7-A192-5492-A9A0-7AA116105D19",
+      "scope": "shared",
+      "path": "/root/groups/@C4261DFB-E382-5417-9C1F-132711CCA8E0",
+      "value": {
+        "uuid": "C4261DFB-E382-5417-9C1F-132711CCA8E0",
+        "name": "Studio Landing",
+        "color": {
+          "red": 0.125,
+          "green": 0.25,
+          "blue": 0.875,
+          "alpha": 1
+        },
+        "hotKey": {
+          "code": 0
+        }
+      }
+    },
+    {
+      "op": "move-entry",
+      "stream": "4146CAF7-A192-5492-A9A0-7AA116105D19",
+      "path": "/root/groups/@40ABDDF8-BB5D-5F19-9FD6-16DB021A9ED0",
+      "afterPath": "/root/groups/@25253BD6-9707-5E59-8C76-A0EC27A64057"
+    },
+    {
+      "op": "end-recurrence",
+      "stream": "1B094386-B67D-5762-ABB0-BCADB5FB9E95",
+      "event": "8660494F-B679-5040-9385-D61094AA2347",
+      "seconds": 2220026400,
+      "timeZone": "America/Los_Angeles"
+    },
+    {
+      "op": "reset-test-pattern",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "pattern": "radar",
+      "scope": "client"
+    },
+    {
+      "op": "insert-entry",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "shared",
+      "path": "/root/cloud_output_screens",
+      "value": {
+        "name": "Studio Monitor",
+        "screen_type": 1,
+        "uuid": "56D12091-9E6A-5E67-B8E2-8420C2BFCF21",
+        "size": {
+          "width": 1280,
+          "height": 720
+        }
+      }
+    },
+    {
+      "op": "bind-screen",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "screen": "56D12091-9E6A-5E67-B8E2-8420C2BFCF21",
+      "part": "BF29B4F9-B202-5E66-B14C-7001B84C2576",
+      "output": "placeholder",
+      "outputName": "Studio Output A",
+      "enabled": false
+    },
+    {
+      "op": "bind-input",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "kind": "video",
+      "input": "44F744FA-070E-4754-AE9C-648BE81C8372",
+      "source": {
+        "video_device": {
+          "name": "Studio Offline",
+          "type": 5,
+          "unique_id": "A5215245-1C19-5182-8DF1-2E3115E165F4",
+          "model_id": "Studio",
+          "format_index": 0
+        }
+      }
+    }
+  ]
+}

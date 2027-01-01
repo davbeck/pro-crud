@@ -144,3 +144,37 @@ extension NativeActionEditingTests {
 		#expect(throws: (any Error).self) { try NativeLocalWorkspaceWriter.prepare([invalid], in: updated) }
 	}
 }
+
+extension NativeActionEditingTests {
+	@Test func nestedActionNotesTargetOnlyOneSlideAndPreserveUnrelatedAttributes() throws {
+		let first = UUID(), second = UUID(), slide = try NativeContentFactory.slide(UUID(), size: CGSize(width: 1920, height: 1080), text: "Intro", elementID: UUID())
+		let collection = UUID(), macro = UUID()
+		let actions = try [first, second].map { id in
+			try NativeContentFactory.cue(UUID(), action: id, slide: slide).object(at: "/cue").required("actions", at: "/cue").array(at: "/cue/actions")[0]
+		}
+		let stream = try Fixture.intrinsic("Macros", ["macro_collections": .list([.map(["uuid": .string(collection.uuidString), "macros": .list([.map(["uuid": .string(macro.uuidString), "name": .string("Nested"), "actions": .list(actions)])])])])])
+		let list = "/root/macro_collections/@\(collection)/macros/@\(macro)/actions"
+		let slidePath = list + "/@\(second)/ActionTypeData/slide/Slide/presentation"
+		var draft = NativeWorkspaceDraft(Fixture.snapshot([stream]))
+		func edit(_ content: NativeSlideNotesContent) throws {
+			try draft.apply(.init(documentID: stream.identity.documentID, edit: .action(.notes(path: list + "/@\(second)", content: content))))
+		}
+		func value(_ path: String) throws -> Value? {
+			try NativeDocumentTraversal.resolve(path, in: draft.current.streams[0].verifiedDocument(), identity: stream.identity).value
+		}
+		try edit(.text("Sound check\n🎙"))
+		#expect(try value(list + "/@\(first)") == actions[0])
+		guard case let .binary(data) = try value(slidePath + "/notes/rtf_data") else { Issue.record("Missing notes"); return }
+		let before = draft.current.streams[0].versionVector
+		try edit(.rtf(data))
+		try edit(.text("Sound check\n🎙"))
+		#expect(before == draft.current.streams[0].versionVector)
+		let style = slidePath + "/notes/attributes"
+		try draft.apply(.init(documentID: stream.identity.documentID, edit: .field(.set(path: style, value: .object([:])))))
+		let saved = try value(style)
+		try edit(.text("On the hour"))
+		#expect(try value(style) == saved)
+		#expect(try value(slidePath + "/notes/rtf_data") != .binary(data))
+		#expect(throws: (any Error).self) { try edit(.rtf(Data([0]))) }
+	}
+}

@@ -138,6 +138,8 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 	case setAudioOutput = "set-audio-output"
 	case setAudioRouting = "set-audio-routing"
 	case setAudioChannel = "set-audio-channel"
+	case setActionNotes = "set-action-notes"
+	case setResourceUrl = "set-resource-url"
 	case setField = "set-field"
 	case resetField = "reset-field"
 	case insertEntry = "insert-entry"
@@ -181,6 +183,7 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 		public let op: NativeEditCommand
 		public let kinds: [String]
 		public let scopes: [NativeWorkspaceStream.Scope]
+		public let scopesByKind: [String: [NativeWorkspaceStream.Scope]]
 		public let required: [String: String]
 		public let optional: [String: String]
 		public let exactlyOne: [String: String]
@@ -208,9 +211,10 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 		               scopes: [NativeWorkspaceStream.Scope] = [.shared], _ constraints: String) -> Contract
 		{
 			let targets = targetMessages
-			let roots = targets.isEmpty ? [] : NativeEditSchema.owners(targets, in: kinds, scopes: scopes)
-			let kinds = targets.isEmpty ? kinds : kinds.filter { kind in roots.contains { $0.kind == kind }}
-			let scopes = targets.isEmpty ? scopes : scopes.filter { scope in roots.contains { $0.scope == scope }}
+			let roots = targets.isEmpty ? NativeEditSchema.roots.filter { kinds.contains($0.kind) && scopes.contains($0.scope) } : NativeEditSchema.owners(targets, in: kinds, scopes: scopes)
+			let byKind = Dictionary(grouping: roots, by: \.kind).mapValues { $0.map(\.scope) }
+			let kinds = kinds.filter { byKind[$0] != nil }
+			let scopes = scopes.filter { scope in roots.contains { $0.scope == scope }}
 			let requireScope = !scopes.contains(.shared)
 			var required = fields, extra = optional
 			required["stream"] = "uuid"
@@ -220,7 +224,7 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 			} else {
 				extra["scope"] = "scope"
 			}
-			return .init(op: self, kinds: kinds, scopes: scopes, required: required, optional: extra,
+			return .init(op: self, kinds: kinds, scopes: scopes, scopesByKind: byKind, required: required, optional: extra,
 			             exactlyOne: content ? ["text": "string", "rtfFile": "file"] : oneOf, constraints: constraints)
 		}
 		let after = ["after": "uuid?"]
@@ -297,9 +301,9 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 		case .removePlaylistSubtree: return operation(playlists, ["node": "uuid", "removeExpansion": "boolean"], "Remove a whole local branch, optionally including its client expansion preferences. Unlink consumers in the batch.")
 		case .setPlaylistFolder: return operation(["PlaylistMedia", "PlaylistAudio"], ["node": "uuid", "directory": "root", "foreground": "boolean"], "Set a smart directory on an empty playlist or update an existing rule. ProPresenter owns generated items.")
 		case .clearPlaylistFolder: return operation(["PlaylistMedia", "PlaylistAudio"], ["node": "uuid"], "Disconnect the smart directory, keeping existing items.")
-		case .setPlaylistPresentation: return operation(playlists, ["item": "uuid", "presentation": "uuid", "arrangement": "uuid?"], "Replace a local Presentation reference in place. Preserve user key and playback destination.")
-		case .linkPlaylistContent: return operation(playlists, ["item": "uuid", "source": "uuid", "linkedItem": "uuid"], optional: ["sourceStream": "uuid"], "Copy a local header, Presentation or cue into an unlinked placeholder or connected item.")
-		case .unlinkPlaylistContent: return operation(playlists, ["item": "uuid"], "Remove a local link from a placeholder or connected item, keeping the outer item.")
+		case .setPlaylistPresentation: return operation(playlists + ["PlaylistTemplates"], ["item": "uuid", "presentation": "uuid", "arrangement": "uuid?"], "Replace a local Presentation reference in a playlist or playlist template. Preserve user key and playback destination.")
+		case .linkPlaylistContent: return operation(playlists + ["PlaylistTemplates"], ["item": "uuid", "source": "uuid", "linkedItem": "uuid"], optional: ["sourceStream": "uuid"], "Copy a local header, Presentation or cue into an unlinked placeholder or connected item. For templates, select a playlist in sourceStream.")
+		case .unlinkPlaylistContent: return operation(playlists + ["PlaylistTemplates"], ["item": "uuid"], "Remove a local link from a placeholder or connected item, keeping the outer item.")
 		case .savePlaylistTemplate: return operation(["PlaylistTemplates"], ["source": "uuid", "playlist": "uuid", "name": "string", "namespace": "uuid"], optional: ["path": "string"], "Capture a standard playlist as a named reusable template. Supply an existing template path to replace it.")
 		case .applyPlaylistTemplate: return operation(playlists, ["source": "uuid", "playlist": "uuid", "namespace": "uuid", "replace": "boolean"], optional: after, oneOf: ["path": "string", "name": "string"], "Insert the selected playlist template with fresh identities or explicitly replace all items.")
 		case .convertPlaylist: return operation(["PlaylistLibrary"], ["playlist": "uuid"], "Convert a local Planning Center mirror to a standard playlist. Retain visible and hidden rows in order, using placeholders for unlinked items.")
@@ -436,6 +440,8 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 		case .setAudioOutput: return operation(["Workspace"], ["output": "audioOutput"], optional: ["device": "value", "enabled": "boolean"], scopes: [.client], "Assign a DigitalAudio.Device including routing to main, monitor or sdiNDI, or null to unbind. Disabling the monitor listens on Main.")
 		case .setAudioRouting: return operation(["Workspace"], ["output": "audioOutput", "channels": "channelMap?"], scopes: [.client], "Each row of channels lists zero-based Pro buses routed to one physical output. Null restores automatic routing.")
 		case .setAudioChannel: return operation(["Workspace"], ["output": "audioOutput", "channel": "nonnegative?", "settings": "value"], scopes: [.client], "Set audio_delay, level, mute_enable, solo_enable or tone_enable for a physical channel. Use null for the master channel.")
+		case .setActionNotes: return operation(NativeRoot.kinds, ["path": "string"], content: true, "Select a Presentation slide action by path in any shared owner, including a nested cue, playlist or timeline. Preserve notes attributes.")
+		case .setResourceUrl: return operation(NativeRoot.kinds, ["path": "string", "location": "value"], scopes: both, "Set a non-media URL without copying a file. Supply a native location with absolute_string, relative_path, local or external, or null to clear. Use link-resource to adopt a file.")
 		case .setField: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], scopes: both, "Set one editable property using its native type.")
 		case .resetField: return operation(NativeRoot.kinds, ["path": "string"], scopes: both, "Clear an optional property or selected union member.")
 		case .insertEntry: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], optional: anchor, scopes: both, "Insert into a collection. Supply a fresh identity when required. Omit afterPath for first position.")

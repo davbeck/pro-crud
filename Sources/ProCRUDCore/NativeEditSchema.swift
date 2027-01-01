@@ -96,6 +96,8 @@ extension NativeEditCommand {
 			["rv.data.Slide"]
 		case .addMediaAction, .addAction, .replaceAction: ["rv.data.Action"]
 		case .setMedia: ["rv.data.Media"]
+		case .setResourceUrl, .linkResource: ["rv.data.URL"]
+		case .setActionNotes: ["rv.data.PresentationSlide"]
 		case .setCueCompletion: ["rv.data.Cue"]
 		case .setHotKey: ["rv.data.Group", "rv.data.Cue", "rv.data.Presentation.CueGroupPlacementNode.GroupNode"]
 		default: []

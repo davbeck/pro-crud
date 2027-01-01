@@ -32,6 +32,7 @@ public struct NativeActionSpec: Codable, Equatable, Sendable {
 public enum NativeActionEdit: Codable, Equatable, Sendable {
 	case add(path: String, action: UUID, spec: NativeActionSpec, after: String?)
 	case replace(path: String, spec: NativeActionSpec)
+	case notes(path: String, content: NativeSlideNotesContent)
 	case timeline(action: UUID, at: Double, name: String, spec: NativeActionSpec, after: String?)
 }
 
@@ -63,6 +64,16 @@ extension NativeWorkspaceDraft {
 			if let patch = try NativeLocalPatch.finish(document, stream: source, workspaceID: original.workspaceID, referenceReadSet: nil) {
 				put(key, patch.stream(replacing: source))
 			}
+		case let .notes(path, content):
+			try mutate(key) { document in
+				let editor = NativeObjectEditor(document: document, identity: identity)
+				let action = try editor.resolve(path, as: "rv.data.Action")
+				guard case let .map(fields) = action.value, fields["type"] == .integer(11) else { throw NativeSemanticError.invalidValue(path: path, expected: "a Presentation slide action") }
+				let node = try editor.resolve(path + "/ActionTypeData/slide/Slide/presentation", as: "rv.data.PresentationSlide")
+				guard let slide = try node.slot(in: document).map else { throw NativeSemanticError.invalidValue(path: path, expected: "stored slide") }
+				try content.apply(to: slide, path: path)
+			}
+			return
 		case let .timeline(action, time, name, spec, after):
 			id = action
 			guard identity.kind == "Presentation", time.isFinite, time >= 0 else { throw NativeSemanticError.invalidValue(path: "/time", expected: "nonnegative Presentation timeline time") }

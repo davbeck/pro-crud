@@ -733,3 +733,64 @@ Operation evidence identifies a specific observed invocation. Property
 evidence applies only to the named owner and property. An implemented
 operation without a native trial stays separate from a verified edit.
 The status of rendering or interchange never promotes editing status.
+
+## Studio Orbit mixed editing trial
+
+On the duplicated local test workspace, `orbit.json` made 31 changes
+across four streams. Created a folder and two libraries, reordered them,
+created a Presentation and a second copy, moved the first document behind
+the second, and moved the library into Studio Trials. A playlist item
+created before the move resolved to the new path and retained Full Set.
+Move, split and transfer placed slides 1, 2, 4 and 3 in Master order.
+Short selected the first group. Full Set selected Intro, Middle, Intro.
+Spare was a duplicate of Full Set. Three linked operations set the
+document name, operator notes and slide notes. The other slide annotation
+used a nested action path. The CCLI author survived the publisher reset.
+
+The chart manifests registered an original one-page PDF, linked the
+Presentation and one slide to a duplicate of it, and consolidated both
+references to the registered file. The duplicate disappeared. An
+independent unreferenced copy was retired and restored using the original
+receipt. The retained and restored bytes matched the source. Both
+references remained under Media/Charts through the native saves.
+
+The links and settings batches changed seven and five streams respectively.
+They relinked a template row and its sample, updated a local connected
+item without a service call, removed a smart folder and a message
+template, changed the Closing template text, moved and renamed a playlist,
+added a disposable subtree and an inactive document action, replaced
+and moved group rows, ended a recurrence, and reset a test pattern.
+They also bound a disconnected fictional video source and a disabled
+1280 × 720 audience screen to a placeholder. All seven manifests in
+this trial were preflighted and applied twice. Each replay returned
+the same receipts with no writes.
+
+ProPresenter showed Studio Orbit in Studio Trials and the Full Set
+playlist selection. Its menu listed Master, Short, Full Set and Spare.
+The slide grid showed five positions with Intro repeated. In the editor
+the first notes read “Opening cue”. The third slide in Master was
+“After dark” with “Darkness before clouds” in Slide Notes. The fourth was
+“Passing clouds”. Screen Configuration showed Studio Monitor at 1280 × 720
+on Studio Output A.
+
+Changed the operator notes and labeled the third slide “Sky cue”.
+After quit, the Presentation differences were the two intended edits
+and the disabled black default background. Library, playlists, other
+definitions and Theme data were unchanged. ProPresenter inserted a default
+screen row into each saved Look, ordered local screens by the shared
+definitions, and added empty automatic audio routing to the disconnected
+input. These three adjustments are now reproduced during preparation.
+The two pre-existing timer links stayed unresolved. No new dangling
+references appeared.
+
+The final eleven-operation batch unlinked the inactive action, removed
+Spare, a media action, a build, the empty library, a playlist header
+and the expanded subtree, converted the test plan to a local playlist,
+unbound the test input, disabled the main audio output and changed the
+placeholder to a two-part mirror. The replay returned all five receipts.
+After restart, Full Set remained selected with only Short and Master
+as alternatives. The edited operator notes and Sky cue label survived.
+Studio Monitor showed Mirror. Changed the last slide label in the native
+editor and quit again. Compared with the CLI result, that label was the
+only Presentation difference. The two placeholder outputs and disabled
+main audio state were retained. The trial used no hardware for playback.

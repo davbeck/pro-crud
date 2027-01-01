@@ -30,6 +30,12 @@ extension NativeWorkspaceDraft {
 			try NativePlaylistTree(document, identity: destination.identity, selecting: node)
 		}
 		let editor = NativeObjectEditor(document: document, identity: destination.identity)
+		func link(_ id: UUID) throws -> NativePlaylistLink {
+			if destination.identity.kind == "PlaylistTemplates" {
+				return try editor.templateLink(id)
+			}
+			return try tree(id).playlistLink(id)
+		}
 		switch edit {
 		case let .importFile(input, parent, after, namespace, library, reuse, bindings):
 			try importPlaylist(input, editor: editor, parent: parent, after: after, namespace: namespace, library: library, reuse: reuse, bindings: bindings)
@@ -58,7 +64,7 @@ extension NativeWorkspaceDraft {
 			try tree(id).setFolder(id, directory: directory, foreground: foreground)
 		case let .presentation(item, id, arrangement):
 			let reference = try NativePlaylistEditing.presentation(id, arrangement: arrangement, context: current)
-			try tree(item).setPresentation(item, to: reference.value)
+			try link(item).setPresentation(to: reference.value)
 		case let .link(item, source, node, linked):
 			let source = try stream(.init(documentID: source))
 			let branch = try NativePlaylistTree(source.verifiedDocument(), identity: source.identity, selecting: node)
@@ -68,10 +74,10 @@ extension NativeWorkspaceDraft {
 			var copy = try NativeIdentityCopy(namespace: linked)
 			try copy.collect(value, type: "rv.data.PlaylistItem")
 			try copy.assign(node, to: linked)
-			try tree(item).setLink(item, to: copy.remap(value, type: "rv.data.PlaylistItem"))
+			try link(item).setLink(to: copy.remap(value, type: "rv.data.PlaylistItem"))
 			recordPlaylistCopy(copy)
 			assigned["linkedItem"] = linked
-		case let .unlink(item): try tree(item).setLink(item, to: nil)
+		case let .unlink(item): try link(item).setLink(to: nil)
 		case let .capture(source, playlist, name, namespace, path):
 			let source = try stream(.init(documentID: source))
 			let branch = try NativePlaylistTree(source.verifiedDocument(), identity: source.identity, selecting: playlist)
@@ -191,18 +197,45 @@ extension NativePlaylistTree {
 		try NativeSubgraph().update(["LinkData": link], in: attributes(selected), type: "rv.data.PlaylistNode.Playlist")
 	}
 
-	func itemBody(_ id: UUID) throws -> (tag: String, body: LoroMap) {
+	func playlistLink(_ id: UUID) throws -> NativePlaylistLink {
 		let selected = try node(id)
 		guard selected.kind == .item else { throw NativeSemanticError.invalidValue(path: branch, expected: "playlist item") }
 		let tag = try selected.attributes.object(at: branch).required("ItemType", at: branch).tagged(at: branch).tag
-		return try (tag, NativeContainerAccess.map(attributes(selected), keys: ["ItemType", tag]))
+		if tag == "presentation" {
+			try requireLocal(selected)
+		}
+		return try NativePlaylistLink(tag: tag, body: NativeContainerAccess.map(attributes(selected), keys: ["ItemType", tag]), branch: branch)
 	}
+}
 
-	func setPresentation(_ id: UUID, to value: Value) throws {
-		let (tag, body) = try itemBody(id)
+private extension NativeObjectEditor {
+	func templateLink(_ id: UUID) throws -> NativePlaylistLink {
+		var traversal = try NativeDocumentTraversal(identity: identity, document: document)
+		var selected: NativeNode?
+		try traversal.visit(Value(document.getDeepValue())) { node in
+			guard node.message == "rv.data.PlaylistItem", node.id == id, node.readOnly == nil else { return }
+			guard selected == nil else { throw NativeSemanticError.duplicateIdentity(path: node.path, identity: id.uuidString) }
+			selected = node
+		}
+		guard let node = selected, let value = node.value, let map = try node.slot(in: document).map else {
+			throw NativeSemanticError.missingReference(path: "/root/templates", identity: id.uuidString)
+		}
+		let tag = try value.object(at: node.path).required("ItemType", at: node.path).tagged(at: node.path).tag
+		return try NativePlaylistLink(tag: tag, body: NativeContainerAccess.map(map, keys: ["ItemType", tag]), branch: node.path)
+	}
+}
+
+/// Both the tree's Item node and a playlist template's list item carry
+/// the same payload. Change only the local payload inside the wrapper.
+struct NativePlaylistLink {
+	typealias Value = NativeWorkspaceValue
+	let tag: String
+	let body: LoroMap
+	let branch: String
+
+	func setPresentation(to value: Value) throws {
 		let map: LoroMap
 		if tag == "presentation" {
-			try requireLocal(node(id))
 			map = body
 		} else if ["planning_center", "placeholder"].contains(tag) {
 			map = try NativeContainerAccess.map(body, keys: ["linked_data", "ItemType", "presentation"])
@@ -214,8 +247,7 @@ extension NativePlaylistTree {
 		try NativeSubgraph().update(changes, in: map, type: "rv.data.PlaylistItem.Presentation")
 	}
 
-	func setLink(_ id: UUID, to value: Value?) throws {
-		let (tag, body) = try itemBody(id)
+	func setLink(to value: Value?) throws {
 		guard ["placeholder", "planning_center"].contains(tag) else { throw NativeSemanticError.invalidValue(path: branch, expected: "placeholder or connected wrapper") }
 		let previous = try Value(body.getDeepValue()).object(at: branch).optional("linked_data")
 		if let value {
@@ -227,7 +259,7 @@ extension NativePlaylistTree {
 			guard previous == nil else { throw NativeSemanticError.invalidValue(path: branch, expected: "unlink the existing content first") }
 			try NativeContainerAccess.write(value, to: body.insertContainer(key: "linked_data", child: LoroMap()), message: "rv.data.PlaylistItem")
 		} else if previous != nil {
-			try body.delete(key: "linked_data")
+			try NativeSubgraph().update(["linked_data": .null], in: body, type: tag == "placeholder" ? "rv.data.PlaylistItem.Placeholder" : "rv.data.PlaylistItem.PlanningCenter")
 		}
 	}
 }

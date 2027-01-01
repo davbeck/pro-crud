@@ -394,6 +394,12 @@ private struct NativeEditArguments {
 			}
 			return try .text(string("text"))
 		}
+		func notes() throws -> NativeSlideNotesContent {
+			switch try text() {
+			case let .rtf(data):.rtf(data)
+			case let .text(content):.text(content)
+			}
+		}
 		func slot() throws -> NativeTextSlot {
 			try .init(cue: id("cue"), action: id("action"), element: id("element"))
 		}
@@ -686,6 +692,8 @@ private struct NativeEditArguments {
 		case .setAudioOutput: edit = try .digitalAudio(.output(option("output"), device: fields["device"], enabled: fields["enabled"] == nil ? nil : flag("enabled")))
 		case .setAudioRouting: edit = try .digitalAudio(.route(option("output"), channels: fields["channels"] == .null ? nil : NativeChannelMap(value("channels"))))
 		case .setAudioChannel: edit = try .digitalAudio(.channel(option("output"), index: fields["channel"]?.int, settings: value("settings")))
+		case .setResourceUrl: edit = try .resource(.url(path: string("path"), location: value("location")))
+		case .setActionNotes: edit = try .action(.notes(path: string("path"), content: notes()))
 		case .setField, .insertEntry:
 			guard let value = fields["value"] else { throw missing("value") }
 			let path = try string("path")
@@ -717,11 +725,7 @@ private struct NativeEditArguments {
 		case .setPresentationName: edit = try .presentationName(string("name"))
 		case .setCopyrightTitle: edit = try .copyrightTitle(string("title"))
 		case .setNotes: edit = try .notes(string("text"))
-		case .setSlideNotes:
-			switch try text() {
-			case let .rtf(bytes): edit = try .slideNotes(actionID: id("action"), content: .rtf(bytes))
-			case let .text(value): edit = try .slideNotes(actionID: id("action"), content: .text(value))
-			}
+		case .setSlideNotes: edit = try .slideNotes(actionID: id("action"), content: notes())
 		case .setText: edit = try .slideText(actionID: id("action"), elementID: id("element"), content: text())
 		case .moveCue: edit = try .moveCue(id("cue"), after: id("after"))
 		case .transferCue: edit = try .transferCue(id("cue"), to: id("group"), after: after)

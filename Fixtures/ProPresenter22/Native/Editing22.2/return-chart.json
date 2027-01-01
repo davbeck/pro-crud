@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "batchID": "12CC5ACE-A378-50E6-B816-4AEEDBCDD1B4",
+  "operations": [
+    {
+      "op": "restore-resource",
+      "stream": "B99C026B-C03F-5167-B5EB-02C60D0061C7",
+      "path": "Media/Charts/Archived.pdf",
+      "receipt": "04A1C7D4-B225-5138-93FD-79E7ECCD5C92"
+    }
+  ]
+}

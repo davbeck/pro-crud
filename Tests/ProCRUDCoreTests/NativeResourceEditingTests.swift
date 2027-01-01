@@ -134,3 +134,40 @@ struct NativeResourceEditingTests {
 		#expect(try replaced.protobufProjection().presentation().ccli.songTitle == "Native edit after replacement")
 	}
 }
+
+extension NativeResourceEditingTests {
+	@Test func remoteAndDisconnectedFileReferencesRoundTripWithoutFileAccess() throws {
+		let original = try Fixture.presentation()
+		let path = "/root/chord_chart"
+		var draft = NativeWorkspaceDraft(Fixture.snapshot([original]))
+		func set(_ input: NativeEditValue) throws -> NativeWorkspaceValue? {
+			try draft.apply(.init(documentID: original.identity.documentID, edit: .resource(.url(path: path, location: input))))
+			let stream = draft.current.streams[0]
+			_ = try stream.protobufProjection().presentation()
+			return try NativeDocumentTraversal.resolve(path, in: stream.verifiedDocument(), identity: stream.identity).value
+		}
+		let url = "https://example.invalid/chart.pdf"
+		#expect(try set(.object(["absolute_string": .string(url)])) == NativeMediaAuthoring.absolute(url))
+		let archive = "Charts/Opening.pdf"
+		#expect(try set(.object(["local": .object(["root": .string("ROOT_USER_DOCUMENTS"), "path": .string(archive)])])) == NativeContentFactory.url(archive, root: 3))
+		let mac = try set(.object(["external": .object(["path": .string(archive), "macos": .object(["volume_name": .string("Music")])])]))
+		#expect(try mac?.object(at: path)["platform"] == .integer(1))
+		let win = try set(.object(["external": .object(["path": .string(archive), "win32": .object(["drive_letter": .string("H"), "network_share": .boolean(true)])])]))
+		#expect(try win?.object(at: path)["platform"] == .integer(2))
+		let index = try NativeWorkspaceReferences(snapshot: draft.current)
+		#expect(index.links.contains { $0.relation == "external" && $0.targetPath == archive })
+		let relative = try set(.object(["relative_path": .string(archive)]))
+		#expect(try relative?.object(at: path)["platform"] == .integer(1))
+		#expect(try set(.null) == .null)
+		#expect(draft.files.isEmpty)
+		let errors: [NativeEditValue] = [
+			.object(["absolute_string": .string("Invalid location")]), .object(["relative_path": .string("../escape.pdf")]),
+			.object(["local": .object(["path": .string("x")])]), .object(["external": .object(["path": .string("x")])]),
+			.object(["absolute_string": .string(url), "relative_path": .string(archive)]),
+			.object(["local": .object(["root": .integer(10), "path": .string("Libraries/My/Other.pro")])]),
+		]
+		for input in errors {
+			#expect(throws: (any Error).self) { try set(input) }
+		}
+	}
+}

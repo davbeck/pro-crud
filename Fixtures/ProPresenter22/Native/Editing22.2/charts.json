@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "batchID": "DC0F95C1-2684-56A0-B56C-657534E36ED9",
+  "operations": [
+    {
+      "op": "register-resource",
+      "stream": "B99C026B-C03F-5167-B5EB-02C60D0061C7",
+      "file": "Studio Orbit.pdf",
+      "path": "Media/Charts/Studio Orbit.pdf"
+    },
+    {
+      "op": "link-resource",
+      "stream": "B99C026B-C03F-5167-B5EB-02C60D0061C7",
+      "file": "Studio Orbit.pdf",
+      "path": "/root/chord_chart",
+      "destination": "Media/Charts/Sample.pdf"
+    },
+    {
+      "op": "register-resource",
+      "stream": "B99C026B-C03F-5167-B5EB-02C60D0061C7",
+      "file": "Studio Orbit.pdf",
+      "path": "Media/Charts/Archived.pdf"
+    },
+    {
+      "op": "set-resource-url",
+      "stream": "B99C026B-C03F-5167-B5EB-02C60D0061C7",
+      "path": "/root/cues/@672B913F-C283-5225-8A06-BA5DBB12324C/actions/@B3FE7DAA-5D38-512B-9747-3DE6BD026368/ActionTypeData/slide/Slide/presentation/chord_chart",
+      "location": {
+        "platform": 0,
+        "local": {
+          "root": 10,
+          "path": "Media/Charts/Sample.pdf"
+        }
+      }
+    },
+    {
+      "op": "set-build",
+      "stream": "B99C026B-C03F-5167-B5EB-02C60D0061C7",
+      "path": "/root/cues/@672B913F-C283-5225-8A06-BA5DBB12324C/actions/@B3FE7DAA-5D38-512B-9747-3DE6BD026368/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "DE917F86-96D5-565F-8BF3-D5E0F4AAFDAE",
+      "side": "in",
+      "build": "3AD7FF22-CC95-57FE-BFFD-9759FD8ED720",
+      "start": "onClick",
+      "delay": 0
+    },
+    {
+      "op": "add-media-action",
+      "stream": "B99C026B-C03F-5167-B5EB-02C60D0061C7",
+      "action": "93A22481-5162-5F17-930D-91049A158C86",
+      "occurrence": "1C5B7387-41FF-554C-9117-D64944F7C20E",
+      "asset": "69AEB3B1-E79B-552C-8AAD-79CF79BA5736",
+      "role": "background",
+      "name": "Orbit Card",
+      "path": "/root/cues/@414D946C-E8E5-59B7-9E88-EA7CC32BFBE1/actions",
+      "file": "../../Interchange/MediaIdentity/Media/Assets/SharedRectangle.png",
+      "destination": "Media/Assets/Orbit Card.png"
+    }
+  ]
+}

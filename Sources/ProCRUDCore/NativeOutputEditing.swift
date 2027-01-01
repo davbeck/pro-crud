@@ -61,9 +61,17 @@ extension NativeWorkspaceDraft {
 			try require("Workspace", .client)
 			let screen = try existing(id)
 			let local = try screen.local(part: part, output: output, enabled: enabled)
+			// A newly discovered shared screen may precede existing bindings.
+			// ProPresenter restores the client array to shared order on launch.
+			let shared = try stream(.init(documentID: key.documentID)).decodedValue().object(at: "/").required("root", at: "/").object(at: "/root")
+			let screens = try shared.required("cloud_output_screens", at: "/root").array(at: "/root/cloud_output_screens")
+			let previous = Set(screens.prefix(while: { $0.nativeID != id }).compactMap(\.nativeID))
 			try mutate(key) { doc in
 				let editor = NativeObjectEditor(document: doc, identity: identity)
-				try editor.insert(local, in: editor.resolve("/root/pro_screens"), after: nil)
+				let list = try editor.resolve("/root/pro_screens")
+				let bound = try list.value?.array(at: list.path).compactMap(\.nativeID) ?? []
+				guard !bound.contains(id) else { throw NativeSemanticError.duplicateIdentity(path: list.path, identity: id.uuidString) }
+				try editor.insertEntry(local, in: list, after: nil, position: bound.filter(previous.contains).count)
 				if screen.role == .audience {
 					try editor.addScreenToLooks(id)
 				}
