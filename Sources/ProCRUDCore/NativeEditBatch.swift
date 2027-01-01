@@ -205,6 +205,9 @@ public struct NativeEditBatch: Sendable {
 
 	func recheckInputs(registry: URL? = nil, checkRevision: Bool = true) throws {
 		for operation in operations {
+			if case let .playlistContent(.importFile(input, _, _, _, _, _, _)) = operation.edit {
+				try input.check()
+			}
 			if case let .resource(edit) = operation.edit {
 				try edit.input?.check()
 			}
@@ -320,6 +323,10 @@ private struct NativeEditArguments {
 			guard case let .array(list)? = fields[key] else { throw missing(key) }
 			return try list.map { guard let id = $0.uuid else { throw missing(key) }; return id }
 		}
+		func bindings() -> [String: UUID] {
+			guard case let .object(entries) = fields["bindings"] else { return [:] }
+			return entries.compactMapValues(\.uuid)
+		}
 		func input() throws -> NativeFileInput {
 			try NativeFileInput(url: URL(fileURLWithPath: string("file"), relativeTo: URL(fileURLWithPath: directory.path, isDirectory: true)).absoluteURL)
 		}
@@ -409,12 +416,8 @@ private struct NativeEditArguments {
 			} else {
 				source = try .workspace(root: URL(fileURLWithPath: string("sourceRoot"), isDirectory: true).resolvingSymlinksInPath(), workspaceID: id("sourceWorkspaceID"), revision: string("sourceRevision"), document: id("source"))
 			}
-			var bindings: [String: UUID] = [:]
-			if case let .object(entries) = fields["bindings"] {
-				bindings = entries.compactMapValues(\.uuid)
-			}
 			guard let mode = try NativeDocumentTransfer.Mode(rawValue: string("mode")) else { throw missing("mode") }
-			edit = .transfer(.init(source: source, mode: mode, path: fields["path"]?.string, after: after, namespace: fields["namespace"]?.uuid, bindings: bindings))
+			edit = .transfer(.init(source: source, mode: mode, path: fields["path"]?.string, after: after, namespace: fields["namespace"]?.uuid, bindings: bindings()))
 		case .addMediaAction:
 			guard let role = try NativeMediaRole(rawValue: string("role")) else { throw missing("role") }
 			edit = try .resource(.addMediaAction(path: string("path"), action: id("action"), occurrence: id("occurrence"), role: role, name: string("name"), source: mediaSource(), asset: fields["asset"]?.uuid, after: anchor))
@@ -471,6 +474,26 @@ private struct NativeEditArguments {
 			edit = try .design(.apply(theme: id("theme"), template: id("template"), paths: paths.compactMap(\.string), actions: option("actions"), discardOverflow: flag("discardOverflow")))
 		case .setTemplateLink: edit = try .design(.link(path: string("path"), theme: id("theme"), template: id("template")))
 		case .clearTemplateLink: edit = try .design(.unlink(path: string("path")))
+		case .addPlaylistCue, .addPlaylistPlaceholder:
+			let kind: NativePlaylistEdit.NewNode = try command == .addPlaylistCue ? .cue(id("cue")) : .placeholder
+			edit = try .playlist(.create(id: id("node"), parent: id("parent"), name: string("name"), kind: kind, after: after))
+		case .duplicatePlaylistNode: edit = try .playlistContent(.duplicate(source: id("source"), id: id("node"), parent: id("parent"), name: string("name"), after: after, copyExpansion: flag("copyExpansion")))
+		case .removePlaylistSubtree: edit = try .playlistContent(.remove(id("node"), removeExpansion: flag("removeExpansion")))
+		case .setPlaylistFolder: edit = try .playlistContent(.folder(id("node"), directory: string("directory"), foreground: flag("foreground")))
+		case .clearPlaylistFolder: edit = try .playlistContent(.folder(id("node"), directory: nil, foreground: false))
+		case .setPlaylistPresentation: edit = try .playlistContent(.presentation(item: id("item"), presentation: id("presentation"), arrangement: arrangement))
+		case .linkPlaylistContent: edit = try .playlistContent(.link(item: id("item"), source: fields["sourceStream"]?.uuid ?? id("stream"), node: id("source"), linked: id("linkedItem")))
+		case .unlinkPlaylistContent: edit = try .playlistContent(.unlink(item: id("item")))
+		case .savePlaylistTemplate: edit = try .playlistContent(.capture(source: id("source"), playlist: id("playlist"), name: string("name"), namespace: id("namespace"), path: fields["path"]?.string))
+		case .applyPlaylistTemplate:
+			let template: NativePlaylistContentEdit.Template = try fields["path"]?.string.map(NativePlaylistContentEdit.Template.path) ?? .name(string("name"))
+			edit = try .playlistContent(.apply(source: id("source"), template: template, playlist: id("playlist"), namespace: id("namespace"), after: after, replace: flag("replace")))
+		case .convertPlaylist: edit = try .playlistContent(.convert(playlist: id("playlist")))
+		case .applyPlanningCenterSequence: edit = try .playlistContent(.sequence(item: id("item"), presentation: id("presentation"), arrangement: id("arrangement"), name: string("name"), linked: id("linkedItem")))
+		case .reconcilePlaylist:
+			guard let bookmark = try Data(base64Encoded: string("checkpoint")), !bookmark.isEmpty else { throw missing("checkpoint") }
+			edit = try .playlistContent(.reconcile(playlist: id("playlist"), sourcePlaylist: id("sourcePlaylist"), checkpoint: bookmark, skipMissing: flag("skipMissing"), replaceExisting: flag("replaceExisting")))
+		case .importPlaylist: edit = try .playlistContent(.importFile(input(), parent: id("parent"), after: after, namespace: id("namespace"), library: fields["library"]?.string, reusePresentations: flag("reusePresentations"), bindings: bindings()))
 		case .setField, .insertEntry:
 			guard let value = fields["value"] else { throw missing("value") }
 			let path = try string("path")

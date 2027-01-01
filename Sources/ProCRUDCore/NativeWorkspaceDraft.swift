@@ -65,6 +65,7 @@ struct NativeWorkspaceDraft {
 		switch operation.edit {
 		case let .reflow(edit): try reflow(edit, key: operation.key)
 		case let .design(edit): try design(edit, key: operation.key)
+		case let .playlistContent(edit): try playlistContent(edit, key: operation.key)
 		case let .slide(edit):
 			let source = try stream(operation.key)
 			let context = current

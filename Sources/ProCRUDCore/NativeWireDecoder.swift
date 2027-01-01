@@ -188,14 +188,17 @@ private extension NativeWireDecoder {
 	/// may cross the boundary. Unknown fields are never silently discarded.
 	func migration(owner: String, name: String, path: String) throws -> Bool {
 		switch (owner, name) {
-		case ("rv.data.Media", "url"),
+		case ("rv.data.PlaylistDocument", "root_node"), ("rv.data.PlaylistDocument", "live_video_playlist"),
+		     ("rv.data.Media", "url"),
 		     ("rv.data.Presentation", "cue_groups"),
 		     ("rv.data.Presentation.CueGroup", "cue_identifiers"),
 		     ("rv.data.Presentation.CueGroup", "cue_identifiers_v2"),
 		     ("rv.data.Presentation.Arrangement", "group_identifiers"),
 		     ("rv.data.Presentation.Timeline", "cues"),
 		     ("rv.data.Slide", "element_build_order"): true
-		case ("rv.data.Presentation", "application_info"),
+		case ("rv.data.PlaylistDocument", "application_info"), ("rv.data.Playlist", "expanded"), ("rv.data.Playlist", "type"),
+		     ("rv.data.PlanningCenterPlan", "last_update_check_date"), ("rv.data.PlanningCenterPlan", "created_date"),
+		     ("rv.data.Presentation", "application_info"),
 		     ("rv.data.Template.Document", "application_info"),
 		     ("rv.data.Presentation", "last_date_used"),
 		     ("rv.data.Presentation", "last_modified_date"),

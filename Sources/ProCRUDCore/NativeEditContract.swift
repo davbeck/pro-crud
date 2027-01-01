@@ -59,6 +59,21 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 	case applyTemplate = "apply-template"
 	case setTemplateLink = "set-template-link"
 	case clearTemplateLink = "clear-template-link"
+	case addPlaylistCue = "add-playlist-cue"
+	case addPlaylistPlaceholder = "add-playlist-placeholder"
+	case duplicatePlaylistNode = "duplicate-playlist-node"
+	case removePlaylistSubtree = "remove-playlist-subtree"
+	case setPlaylistFolder = "set-playlist-folder"
+	case clearPlaylistFolder = "clear-playlist-folder"
+	case setPlaylistPresentation = "set-playlist-presentation"
+	case linkPlaylistContent = "link-playlist-content"
+	case unlinkPlaylistContent = "unlink-playlist-content"
+	case savePlaylistTemplate = "save-playlist-template"
+	case applyPlaylistTemplate = "apply-playlist-template"
+	case convertPlaylist = "convert-playlist"
+	case applyPlanningCenterSequence = "apply-planning-center-sequence"
+	case reconcilePlaylist = "reconcile-playlist"
+	case importPlaylist = "import-playlist"
 	case setField = "set-field"
 	case resetField = "reset-field"
 	case insertEntry = "insert-entry"
@@ -207,6 +222,22 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 		case .applyTemplate: return operation(NativeRoot.kinds, ["theme": "uuid", "template": "uuid", "paths": "paths", "actions": "actions", "discardOverflow": "boolean"], scopes: both, "Apply or reapply a template to one or more base Slide paths. Preserve, append or replace non-slide actions using preserve, append or replace. Reject text overflow unless explicitly discarded.")
 		case .setTemplateLink: return operation(["Workspace", "Messages"], ["theme": "uuid", "template": "uuid", "path": "string"], "Set a screen Look or message template, including the document reference and fallback metadata.")
 		case .clearTemplateLink: return operation(["Workspace", "Messages"], ["path": "string"], "Remove a screen Look or message template link.")
+		case .addPlaylistCue:
+			return operation(playlists, ["node": "uuid", "parent": "uuid", "name": "string", "cue": "uuid"], optional: after, "Create a cue item with an empty action list. Select its actions at Kind/item/ItemType/cue/actions.")
+		case .addPlaylistPlaceholder: return operation(playlists, ["node": "uuid", "parent": "uuid", "name": "string"], optional: after, "Create an unlinked placeholder item.")
+		case .duplicatePlaylistNode: return operation(playlists, ["source": "uuid", "node": "uuid", "parent": "uuid", "name": "string", "copyExpansion": "boolean"], optional: after, "Copy a local item, playlist or group and all descendants. Return all new identities, retaining shared assets and external references.")
+		case .removePlaylistSubtree: return operation(playlists, ["node": "uuid", "removeExpansion": "boolean"], "Remove a whole local branch, optionally including its client expansion preferences. Unlink consumers in the batch.")
+		case .setPlaylistFolder: return operation(["PlaylistMedia", "PlaylistAudio"], ["node": "uuid", "directory": "root", "foreground": "boolean"], "Set a smart directory on an empty playlist or update an existing rule. ProPresenter owns generated items.")
+		case .clearPlaylistFolder: return operation(["PlaylistMedia", "PlaylistAudio"], ["node": "uuid"], "Disconnect the smart directory, keeping existing items.")
+		case .setPlaylistPresentation: return operation(playlists, ["item": "uuid", "presentation": "uuid", "arrangement": "uuid?"], "Replace a local Presentation reference in place. Preserve user key and playback destination.")
+		case .linkPlaylistContent: return operation(playlists, ["item": "uuid", "source": "uuid", "linkedItem": "uuid"], optional: ["sourceStream": "uuid"], "Copy a local header, Presentation or cue into an unlinked placeholder or connected item.")
+		case .unlinkPlaylistContent: return operation(playlists, ["item": "uuid"], "Remove a local link from a placeholder or connected item, keeping the outer item.")
+		case .savePlaylistTemplate: return operation(["PlaylistTemplates"], ["source": "uuid", "playlist": "uuid", "name": "string", "namespace": "uuid"], optional: ["path": "string"], "Capture a standard playlist as a named reusable template. Supply an existing template path to replace it.")
+		case .applyPlaylistTemplate: return operation(playlists, ["source": "uuid", "playlist": "uuid", "namespace": "uuid", "replace": "boolean"], optional: after, oneOf: ["path": "string", "name": "string"], "Insert the selected playlist template with fresh identities or explicitly replace all items.")
+		case .convertPlaylist: return operation(["PlaylistLibrary"], ["playlist": "uuid"], "Convert a local Planning Center mirror to a standard playlist. Retain visible and hidden rows in order, using placeholders for unlinked items.")
+		case .applyPlanningCenterSequence: return operation(["PlaylistLibrary"], ["item": "uuid", "presentation": "uuid", "arrangement": "uuid", "name": "string", "linkedItem": "uuid"], "Create or update an arrangement from the stored song sequence and select it on this local link.")
+		case .reconcilePlaylist: return operation(["PlaylistLibrary"], ["playlist": "uuid", "sourcePlaylist": "uuid", "checkpoint": "string", "skipMissing": "boolean", "replaceExisting": "boolean"], "Restore local links and visibility by stored plan and item IDs. Use workspace playlist-overrides before refreshing the plan.")
+		case .importPlaylist: return operation(playlists, ["file": "file", "parent": "uuid", "namespace": "uuid", "reusePresentations": "boolean"], optional: ["after": "uuid?", "library": "string", "bindings": "bindings"], "Insert a .proPlaylist or raw playlist under a group. Import bundled presentations once into the selected library or explicitly reuse matching catalog paths. Keep connected data local.")
 		case .setField: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], scopes: both, "Set one editable property using its native type.")
 		case .resetField: return operation(NativeRoot.kinds, ["path": "string"], scopes: both, "Clear an optional property or selected union member.")
 		case .insertEntry: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], optional: anchor, scopes: both, "Insert into a collection. Supply a fresh identity when required. Omit afterPath for first position.")

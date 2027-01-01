@@ -8,6 +8,7 @@ public enum NativePresentationEdit: Codable, Sendable, Equatable {
 	case catalog(NativeCatalogEdit)
 	case structure(NativeCueEdit)
 	case slide(NativeSlideEdit)
+	case playlistContent(NativePlaylistContentEdit)
 	case design(NativeDesignEdit)
 	case reflow(NativeReflowEdit)
 	case transfer(NativeDocumentTransfer)
@@ -38,7 +39,7 @@ public enum NativePresentationEdit: Codable, Sendable, Equatable {
 extension NativePresentationEdit {
 	var needsOrderedDraft: Bool {
 		switch self {
-		case .resource, .transfer, .structure, .catalog, .slide, .design, .reflow: true
+		case .resource, .transfer, .structure, .catalog, .slide, .playlistContent, .design, .reflow: true
 		default: false
 		}
 	}
@@ -181,7 +182,7 @@ public struct NativeLocalPatch: Sendable {
 	private static func apply(_ edit: NativePresentationEdit, document: LoroDoc, identity: NativeWorkspaceStream.Identity, value: NativeWorkspaceValue, layout: NativePresentationLayout) throws {
 		let root = document.getMap(id: "root")
 		switch edit {
-		case .catalog, .resource, .transfer, .structure, .reflow, .design, .slide, .field, .playlist, .playlistExpanded, .template: preconditionFailure("Document operations are dispatched before Presentation operations")
+		case .catalog, .resource, .transfer, .structure, .reflow, .design, .playlistContent, .slide, .field, .playlist, .playlistExpanded, .template: preconditionFailure("Document operations are dispatched before Presentation operations")
 		case let .presentationName(name):
 			guard !name.isEmpty else { throw NativeSemanticError.invalidValue(path: "/root/name", expected: "nonempty presentation name") }
 			try root.insert(key: "name", v: name)

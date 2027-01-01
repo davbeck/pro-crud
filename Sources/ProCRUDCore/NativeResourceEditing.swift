@@ -25,7 +25,7 @@ extension NativeWorkspaceDraft {
 		case let .relocate(path, to, deduplicate):
 			try relocateResource(path, to: to, deduplicate: deduplicate)
 		case let .addMediaAction(path, action, occurrence, role, name, source, asset, after):
-			let media = try materialize(source, asset: asset)
+			let media = try materialize(source, asset: asset, playlist: identity.kind.hasPrefix("Playlist"))
 			let value = try media.action(action, occurrence: occurrence, role: role, name: name)
 			try mutate(key) { document in
 				let editor = NativeObjectEditor(document: document, identity: identity)
@@ -34,7 +34,7 @@ extension NativeWorkspaceDraft {
 			assigned = ["asset": media.asset, "occurrence": occurrence, "action": action]
 			mediaOccurrences.insert(occurrence)
 		case let .setMedia(path, source, occurrence, asset, keep):
-			let media = try materialize(source, asset: asset)
+			let media = try materialize(source, asset: asset, playlist: identity.kind.hasPrefix("Playlist"))
 			var selected: UUID?, oldOccurrence: UUID?, oldAsset: UUID?
 			try mutate(key) { document in
 				let editor = NativeObjectEditor(document: document, identity: identity)
@@ -72,7 +72,7 @@ extension NativeWorkspaceDraft {
 		}
 	}
 
-	private mutating func materialize(_ source: NativeMediaSource, asset: UUID?) throws -> NativeMediaAuthoring {
+	private mutating func materialize(_ source: NativeMediaSource, asset: UUID?, playlist: Bool) throws -> NativeMediaAuthoring {
 		let path: NativeWorkspaceValue?
 		let label: String
 		switch source {
@@ -101,7 +101,7 @@ extension NativeWorkspaceDraft {
 		case let .web(url): path = nil; label = "web_content/" + url
 		}
 		let id = asset ?? NativeIdentityCopy.derived(current.workspaceID, "asset/" + label)
-		return try NativeMediaAuthoring(source: source, url: path, asset: id)
+		return try NativeMediaAuthoring(source: source, url: path, asset: id, playlist: playlist)
 	}
 
 	private mutating func restoreResource(_ path: String, receipt: UUID) throws {
@@ -208,7 +208,7 @@ private extension NativeWorkspaceValue {
 	}
 }
 
-private struct NativeResourceConsumers {
+struct NativeResourceConsumers {
 	struct Consumer {
 		let key: NativeStreamKey
 		let node: NativeNode

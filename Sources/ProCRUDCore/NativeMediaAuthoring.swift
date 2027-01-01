@@ -60,10 +60,12 @@ struct NativeMediaAuthoring {
 		asset = try object.required("asset_id", at: "/media").uuid(at: "/media/asset_id")
 	}
 
-	init(source: NativeMediaSource, url: Value?, asset: UUID) throws {
+	init(source: NativeMediaSource, url: Value?, asset: UUID, playlist: Bool = false) throws {
 		var type: String
 		var width = 0.0, height = 0.0, duration = 0.0, rate = 0.0
 		var format = ""
+		var channelCount = 0, playlistFile = false
+		var artist: Value = .null
 		var properties: [String: Value] = [:]
 		switch source {
 		case let .file(input, _, _):
@@ -87,9 +89,16 @@ struct NativeMediaAuthoring {
 				width = track.width
 				height = track.height
 				rate = track.frameRate
+				channelCount = track.channels
+				if !video {
+					format = track.audioFormat ?? format
+					artist = .string(track.artist ?? "unknown")
+				}
 			}
-			properties["source"] = .map(["SourceType": .map(["__tag": .null])])
-			properties["file"] = Self.file(url)
+			playlistFile = playlist
+			let source: Value = playlist ? Factory.union("file", .map(["url": url])) : .map(["__tag": .null])
+			properties["source"] = .map(["SourceType": source])
+			properties["file"] = Self.file(playlist ? Factory.url(platform: 0) : url)
 		case let .hls(address):
 			type = "video"
 			let url = try Self.remote(address)
@@ -105,10 +114,10 @@ struct NativeMediaAuthoring {
 		case .reuse: throw NativeWriteError.invalidBatch
 		}
 		if type != "audio" {
-			properties["drawing"] = Self.drawing(width: width, height: height, crop: type != "image")
+			properties["drawing"] = Self.drawing(width: width, height: height, crop: playlistFile || type != "image")
 		}
 		if type == "video" || type == "audio" || type == "live_video" {
-			let channels: [Value] = (0 ..< (type == "live_video" ? 16 : 0)).map {
+			let channels: [Value] = (0 ..< (type == "live_video" ? 16 : channelCount)).map {
 				.map(["index": .integer(Int64($0)), "muted": .boolean(false), "compress_limit": .boolean(false), "volume": .number(0), "outputs": .list([])])
 			}
 			properties["audio"] = .map(["audio_channels": .list(channels), "volume": .number(1), "is_custom_mapping": .boolean(false)])
@@ -129,8 +138,8 @@ struct NativeMediaAuthoring {
 		self.asset = asset
 		kind = type
 		self.properties = properties
-		metadata = .map(["format": .string(format), "color_format": .integer(type == "video" || type == "live_video" ? 1 : 0),
-		                 "manufacture_name": .null, "manufacture_url": .null, "information": .null, "artist": .null])
+		metadata = .map(["format": .string(format), "color_format": .integer(playlistFile || type == "video" || type == "live_video" ? 1 : 0),
+		                 "manufacture_name": .null, "manufacture_url": playlistFile ? Factory.url() : .null, "information": .null, "artist": artist])
 	}
 
 	private static func remote(_ string: String) throws -> String {
@@ -187,25 +196,28 @@ struct NativeMediaAuthoring {
 
 	func action(_ id: UUID, occurrence: UUID, role: NativeMediaRole, name: String) throws -> Value {
 		let subtype: Value
-		if kind == "audio" || properties["source"]?.hasHLSSource == true {
+		if role == .media, properties["source"]?.sourceType == .string("file") {
+			subtype = Factory.union("audio", .map(["audio_type": .integer(0)]))
+		} else if kind == "audio" || properties["source"]?.sourceType == .string("hls") {
 			subtype = Factory.union("audio", .map(["audio_type": .integer(0), "playback_behavior": .integer(0), "loop_time": .number(0), "times_to_loop": .integer(1)]))
 		} else {
 			subtype = .map(["__tag": .null])
 		}
+		let duration = try properties["transport"]?.object(at: "/transport")["end_point"] ?? .number(0)
 		let body: Value = try .map([
 			"element": value(occurrence: occurrence), "markers": .list([]), "MediaType": subtype,
 			"layer_type": .integer(role == .foreground ? 1 : 0),
 		])
 		return .map(["uuid": Factory.id(id), "type": .integer(role.actionType), "isEnabled": .boolean(true), "name": .string(name),
-		             "label": .map(["text": .string(name), "color": .null]), "delay_time": .number(0), "duration": .number(0),
+		             "label": .map(["text": .string(name), "color": .null]), "delay_time": .number(0), "duration": role == .media ? duration : .number(0),
 		             "ActionTypeData": Factory.union("media", body)])
 	}
 }
 
 private extension NativeWorkspaceValue {
-	var hasHLSSource: Bool {
-		guard case let .map(fields) = self, case let .map(selection) = fields["SourceType"] else { return false }
-		return selection["__tag"] == .string("hls")
+	var sourceType: NativeWorkspaceValue? {
+		guard case let .map(fields) = self, case let .map(selection) = fields["SourceType"] else { return nil }
+		return selection["__tag"]
 	}
 }
 
@@ -214,6 +226,8 @@ private extension NativeWorkspaceValue {
 private struct NativeTrackInfo: Sendable {
 	let duration: Double
 	var width = 0.0, height = 0.0, frameRate = 0.0
+	var channels = 0
+	var audioFormat: String?, artist: String?
 
 	static func load(_ url: URL, video: Bool) throws -> Self {
 		let completion = DispatchSemaphore(value: 0)
@@ -223,13 +237,31 @@ private struct NativeTrackInfo: Sendable {
 			defer { completion.signal() }
 			do {
 				let asset = AVURLAsset(url: url)
-				let duration = try await asset.load(.duration).seconds
+				// AVURLAsset reports a shorter duration on some AAC edit
+				// lists. Core Audio gives the actual count of playable frames.
+				let duration: Double
+				if !video, let audio = try? AVAudioFile(forReading: url) {
+					duration = Double(audio.length) / audio.fileFormat.sampleRate
+				} else {
+					duration = try await asset.load(.duration).seconds
+				}
 				guard let track = try await asset.loadTracks(withMediaType: video ? .video : .audio).first,
 				      duration.isFinite, duration > 0
 				else {
 					throw NativeEditIssue(.unavailableDependency, "Cannot decode the media track or its duration.", path: url.path)
 				}
 				var info = Self(duration: duration)
+				if let audio = try await asset.loadTracks(withMediaType: .audio).first, let format = try await audio.load(.formatDescriptions).first, let stream = CMAudioFormatDescriptionGetStreamBasicDescription(format)?.pointee {
+					info.channels = Int(stream.mChannelsPerFrame)
+					if stream.mFormatID == kAudioFormatMPEG4AAC {
+						info.audioFormat = "aac"
+					}
+				}
+				if !video {
+					let metadata = try await asset.load(.commonMetadata)
+					let artist = AVMetadataItem.metadataItems(from: metadata, filteredByIdentifier: .commonIdentifierArtist).first
+					info.artist = try await artist?.load(.stringValue)
+				}
 				if video {
 					let (natural, transform, rate) = try await track.load(.naturalSize, .preferredTransform, .nominalFrameRate)
 					let size = natural.applying(transform)

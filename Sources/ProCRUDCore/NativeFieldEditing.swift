@@ -126,6 +126,9 @@ enum NativeEditPolicy {
 			return operations.map(\.rawValue)
 		}
 		guard let field = node.field else { return [] }
+		if ["rv.data.PlaylistItem.PlanningCenter", "rv.data.PlaylistItem.Placeholder"].contains(node.owner), field.protoName == "linked_data" {
+			return []
+		}
 		if node.owner == "rv.data.Slide.Element", ["build_in", "build_out", "childBuilds"].contains(field.protoName) {
 			return []
 		}

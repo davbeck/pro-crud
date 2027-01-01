@@ -15,7 +15,7 @@ struct WorkspaceCommand: ParsableCommand {
 			WorkspaceDump.self, WorkspaceConfiguration.self, WorkspaceMedia.self, WorkspaceArrangementReferences.self,
 			WorkspaceTargets.self, WorkspaceReferences.self, WorkspaceOperations.self, WorkspacePreflight.self, WorkspaceApply.self, WorkspaceSetText.self, WorkspaceSetSlideNotes.self, WorkspaceSetCopyrightTitle.self,
 			WorkspaceMoveCue.self, WorkspaceTransferCue.self, WorkspaceRenameCueGroup.self, WorkspaceSetArrangementGroups.self,
-			WorkspacePlanningCenterSequence.self, WorkspaceSyncStatus.self,
+			WorkspacePlanningCenterSequence.self, WorkspacePlaylistOverrides.self, WorkspaceSyncStatus.self,
 			WorkspaceExport.self, WorkspaceExportPlaylist.self, WorkspaceExportDependencies.self,
 		],
 	)

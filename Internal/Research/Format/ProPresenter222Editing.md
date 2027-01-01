@@ -252,3 +252,65 @@ Renamed it Verses, moved it to index zero, then moved the Theme to
 Studio Designs/Theme. Readback found the updated Message fallback fields
 and the Look's root-12 document path in the same transaction. The active
 Look was left alone.
+
+## Playlist trees, templates and client expansion
+
+Added a Library group, Matinee and Encore, a colored Session header,
+two links to Studio Verse, a placeholder with its own nested link, and
+a hidden row. Copied the group, preserving the references and assigning
+seven new identities. Saved a Studio Running Order template, applied it
+to Encore and expanded both groups in the local stream. In the Media
+and Audio playlists added a still, one second of mono AAC and an empty
+smart directory. Created a Video Inputs row for an unbound Studio Input
+with shared and client definitions. The audio fixture is a generated
+440 Hz sine wave. No external input device was used.
+
+In 22.2 both groups were expanded. Matinee and Encore each showed two
+Studio Verse rows and one additional hidden item. The Media and Audio
+browsers displayed Studio Card and Quiet Tone, Video Inputs showed one
+cell, and the smart directory offered Open Folder. Renamed Encore and
+the two media lists, duplicated both media lists, exported Encore, saved
+it as Studio Native Order and created a playlist from Studio Running Order.
+The shared histories named natives-PlaylistLibrary, natives-PlaylistAudio
+and natives-PlaylistTemplates include both the original CLI edits and
+these native continuations. The earlier plays histories are the controls
+before the native session.
+
+The saved template replaced presentation row names with the document
+basename and reset visibility, including the linked placeholder name.
+The native insertion cleared placeholder content, leaving the resolved
+row name and an empty slot. The current template editor follows those
+rules. Ordinary subtree duplication retains visibility and linked content.
+Native audio duplication retained the asset, changed occurrence, cue,
+action and row IDs, populated the mono channel, and wrote duration 1.
+AVURLAsset returned 0.975328798 seconds on this export. AVAudioFile
+returned 44,100 playable frames at 44.1 kHz.
+
+In the same session, Studio Prompt displayed Starlight with network
+access disabled. Changed dismissal to After 10 seconds. The only saved
+Message differences were clear_type 0 to 1 and time_to_remove 6 to 10.
+The inactive Studio Preview Look showed its alternate template indicator.
+Entered 0.75 seconds for transition duration. The saved value was 0.8,
+the only changed shared Workspace field. The default Look remained active.
+
+
+## Playlist adoption and local reconciliation
+
+Imported the new Encore export, the existing PlaylistEditing/CLIInput
+portable archive and PlanningCenterEditing/CLIInput into the copy.
+The imports added four Presentations. Encore's three references resolved
+to a single Studio Verse (2). Two new reusable groups in the import batch
+replaced unavailable source definitions by explicit UUID binding. The
+portable archive reused the 8,051-byte SharedRectangle.png at its existing
+path after checking the content. The reference scan had no gaps and the
+same pre-existing stage timer reference as before.
+
+Applied the stored Slides / Chorus 4 / Slides sequence as Stored Order,
+set its linked Presentation to A minor and the announcements destination,
+then saved a playlist-overrides checkpoint. Simulated loss of the local
+override by unlinking and unhiding that row. Applying the checkpoint made
+all intrinsic deep values identical to those before unlinking. The retry
+returned the original receipt with no change. Separate tests replace and
+reorder rows under fresh IDs, change titles, remove an item, repeat a
+remote ID and introduce a conflicting local link. This is a local mirror
+experiment using the existing synthetic plan. No service requests were made.

@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "batchID": "5FB05DEC-9F1C-51B4-8E77-91C18DFBB2A8",
+  "operations": [
+    {
+      "op": "add-playlist",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "node": "8322B585-CE6F-5A9F-8393-9B2CBB3388CF",
+      "name": "Stage Media",
+      "parent": "2539CE3F-3888-5FF0-9951-E15E34091759"
+    },
+    {
+      "op": "set-playlist-expanded",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "scope": "client",
+      "node": "8322B585-CE6F-5A9F-8393-9B2CBB3388CF",
+      "expanded": true
+    },
+    {
+      "op": "add-playlist-cue",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "cue": "E7902CCB-8E51-5348-A2FC-D827E3E88983",
+      "node": "222CF471-BE8B-5FDB-98BF-2664E16B65C6",
+      "name": "Studio Card",
+      "parent": "8322B585-CE6F-5A9F-8393-9B2CBB3388CF"
+    },
+    {
+      "op": "add-media-action",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "path": "/root/playlists/@222CF471-BE8B-5FDB-98BF-2664E16B65C6/Kind/item/ItemType/cue/actions",
+      "name": "Studio Card",
+      "action": "8D24804C-5D75-502F-BD2A-8D58F0FE8B9A",
+      "occurrence": "279A86BD-B2EE-5C01-AFB0-8D6452CAFAEF",
+      "role": "media",
+      "file": "../../Interchange/MediaIdentity/Media/Assets/SharedRectangle.png",
+      "destination": "Media/Assets/Stage-Graphic.png",
+      "asset": "0A2C60A9-5C8C-597B-A276-C55B147C41A2"
+    },
+    {
+      "op": "add-playlist",
+      "stream": "BD42ED50-41B7-5028-8922-2BD782F79BCE",
+      "node": "55047B8C-843F-529B-96B2-B8061E1194B9",
+      "name": "Session Audio",
+      "parent": "D13ABFDA-8F24-50EB-A457-55974BAB2AF6"
+    },
+    {
+      "op": "set-playlist-expanded",
+      "stream": "BD42ED50-41B7-5028-8922-2BD782F79BCE",
+      "scope": "client",
+      "node": "55047B8C-843F-529B-96B2-B8061E1194B9",
+      "expanded": true
+    },
+    {
+      "op": "add-playlist-cue",
+      "stream": "BD42ED50-41B7-5028-8922-2BD782F79BCE",
+      "cue": "025A3296-1771-5094-85BB-23145C6BB014",
+      "node": "3A24BED6-8E7C-5002-8C9F-D151D329EC1B",
+      "name": "Quiet Tone",
+      "parent": "55047B8C-843F-529B-96B2-B8061E1194B9"
+    },
+    {
+      "op": "add-media-action",
+      "stream": "BD42ED50-41B7-5028-8922-2BD782F79BCE",
+      "path": "/root/playlists/@3A24BED6-8E7C-5002-8C9F-D151D329EC1B/Kind/item/ItemType/cue/actions",
+      "name": "Quiet Tone",
+      "action": "08AF276F-36EB-5687-95C7-B3119D6EE12E",
+      "occurrence": "C6C84746-BD92-50DF-A4BB-957D9DD9CB8A",
+      "role": "media",
+      "file": "Quiet Tone.m4a",
+      "destination": "Media/Assets/Quiet-Tone.m4a",
+      "asset": "325448CB-3E86-595D-99E7-32D54AB4578B"
+    }
+  ]
+}

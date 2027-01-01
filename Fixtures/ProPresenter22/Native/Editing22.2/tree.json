@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "operations": [
+    {
+      "op": "add-playlist-group",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "node": "425E99FC-E4F7-5E58-AEA5-4B2A171876D2",
+      "name": "Studio Run",
+      "parent": "93DB59CF-FECE-5A79-A81C-1E408059AC7A"
+    },
+    {
+      "op": "add-playlist",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "node": "397E98E7-2C51-5202-A541-20AB65B46397",
+      "name": "Matinee",
+      "parent": "425E99FC-E4F7-5E58-AEA5-4B2A171876D2"
+    },
+    {
+      "op": "set-playlist-expanded",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "scope": "client",
+      "node": "425E99FC-E4F7-5E58-AEA5-4B2A171876D2",
+      "expanded": true
+    },
+    {
+      "op": "add-playlist-header",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "name": "Session",
+      "parent": "397E98E7-2C51-5202-A541-20AB65B46397",
+      "node": "5702067F-44C3-5917-8DFA-3A5ED4749D6E"
+    },
+    {
+      "op": "set-field",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "path": "/root/playlists/@5702067F-44C3-5917-8DFA-3A5ED4749D6E/Kind/item/ItemType/header/color/blue",
+      "value": 0.7
+    },
+    {
+      "op": "add-playlist-presentation",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "node": "D3D28F9F-25C9-5F42-9729-56AA9578B417",
+      "name": "Morning",
+      "parent": "397E98E7-2C51-5202-A541-20AB65B46397",
+      "after": "5702067F-44C3-5917-8DFA-3A5ED4749D6E",
+      "presentation": "15208101-EDF4-5ED8-863C-CB8F4E685E8D"
+    },
+    {
+      "op": "add-playlist-presentation",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "node": "597C9FFB-82F0-5251-AECF-75B6D54CCB45",
+      "name": "Evening",
+      "parent": "397E98E7-2C51-5202-A541-20AB65B46397",
+      "after": "D3D28F9F-25C9-5F42-9729-56AA9578B417",
+      "presentation": "15208101-EDF4-5ED8-863C-CB8F4E685E8D"
+    },
+    {
+      "op": "set-playlist-item-hidden",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "item": "597C9FFB-82F0-5251-AECF-75B6D54CCB45",
+      "hidden": true
+    },
+    {
+      "op": "add-playlist-placeholder",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "node": "88A8C1F3-6C51-542D-8EC7-0A44B76985AE",
+      "name": "Interlude",
+      "parent": "397E98E7-2C51-5202-A541-20AB65B46397",
+      "after": "D3D28F9F-25C9-5F42-9729-56AA9578B417"
+    },
+    {
+      "op": "link-playlist-content",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "item": "88A8C1F3-6C51-542D-8EC7-0A44B76985AE",
+      "source": "D3D28F9F-25C9-5F42-9729-56AA9578B417",
+      "linkedItem": "7F31E26D-2275-55B4-9CD8-2C12101827EB"
+    },
+    {
+      "op": "duplicate-playlist-node",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "source": "425E99FC-E4F7-5E58-AEA5-4B2A171876D2",
+      "node": "97B47C06-6AF9-5189-9D1E-6505250C80F8",
+      "name": "Night Run",
+      "parent": "93DB59CF-FECE-5A79-A81C-1E408059AC7A",
+      "after": "425E99FC-E4F7-5E58-AEA5-4B2A171876D2",
+      "copyExpansion": true
+    },
+    {
+      "op": "save-playlist-template",
+      "stream": "33F263CE-95E2-51E9-9115-C5C2DD77EC92",
+      "source": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "playlist": "397E98E7-2C51-5202-A541-20AB65B46397",
+      "name": "Studio Running Order",
+      "namespace": "8553C45F-501A-5953-BDB7-A4E4B1745179"
+    },
+    {
+      "op": "add-playlist",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "node": "D705C5A6-3838-5D18-AD9B-5C0624DDD5D9",
+      "name": "Encore",
+      "parent": "425E99FC-E4F7-5E58-AEA5-4B2A171876D2",
+      "after": "397E98E7-2C51-5202-A541-20AB65B46397"
+    },
+    {
+      "op": "apply-playlist-template",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "source": "33F263CE-95E2-51E9-9115-C5C2DD77EC92",
+      "playlist": "D705C5A6-3838-5D18-AD9B-5C0624DDD5D9",
+      "name": "Studio Running Order",
+      "namespace": "3100FC4C-C0B9-5ED0-AF05-B7510E5D39FD",
+      "replace": false
+    }
+  ]
+}

@@ -33,3 +33,16 @@ struct WorkspacePlanningCenterSequence: ParsableCommand {
 		let operationCount: Int
 	}
 }
+
+struct WorkspacePlaylistOverrides: ParsableCommand {
+	static let configuration = CommandConfiguration(commandName: "playlist-overrides", abstract: "Print a reconciliation manifest before refreshing a connected playlist. Apply it after refresh to restore local links and visibility by remote IDs.")
+	@Argument(help: "Native workspace root.") var input: String
+	@Option(help: "Shared PlaylistLibrary stream UUID.") var stream: String
+	@Option(help: "Connected playlist UUID.") var playlist: String
+
+	func run() throws {
+		guard let stream = UUID(uuidString: stream), let playlist = UUID(uuidString: playlist) else { throw ValidationError("Stream and playlist must be UUIDs.") }
+		let manifest = try NativePlaylistCheckpoint(snapshot: .read(from: URL(fileURLWithPath: input)), stream: stream, playlist: playlist)
+		try print(prettyJSON(manifest))
+	}
+}

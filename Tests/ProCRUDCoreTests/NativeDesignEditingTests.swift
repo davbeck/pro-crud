@@ -177,6 +177,16 @@ extension NativeDesignEditingTests {
 		#expect(metadata["name"] == .string("Studio Designs"))
 		#expect(metadata["slide_name"] == .string("Verses"))
 		#expect(metadata["slide_index"] == .integer(0))
+		let real = try Fixture.history("natives-Messages", kind: "Messages", id: saved.identity.documentID)
+		let local = try Fixture.history("natives-Messages-client", kind: "Messages", id: saved.identity.documentID, scope: .client)
+		let changes: [NativePresentationOperation] = [
+			.init(documentID: saved.identity.documentID, edit: .field(.set(path: name + "/clear_type", value: .integer(1)))),
+			.init(documentID: saved.identity.documentID, edit: .field(.set(path: name + "/time_to_remove", value: .integer(10)))),
+		]
+		let edits = try NativeLocalWorkspaceWriter.prepare(changes, in: Fixture.snapshot(final.streams + [local]))
+		#expect(edits.count == 1)
+		let continued = try #require(edits.first?.stream(replacing: saved))
+		#expect(try continued.protobufProjection().protobuf == real.protobufProjection().protobuf)
 		let template = try #require(metadata["slide_uuid"]).uuid(at: name)
 		let id = theme.identity.documentID
 		let address = "/root/slides/@\(template)"

@@ -111,8 +111,8 @@ enum NativeContentFactory {
 		return cue(cueID, actions: [slideAction])
 	}
 
-	static func cue(_ cueID: UUID, actions: [Value]) -> Value {
-		.map(["uuid": id(cueID), "name": .null, "actions": .list(actions), "isEnabled": .boolean(true),
+	static func cue(_ cueID: UUID, actions: [Value], name: String? = nil) -> Value {
+		.map(["uuid": id(cueID), "name": name.map(Value.string) ?? .null, "actions": .list(actions), "isEnabled": .boolean(true),
 		      "hot_key": .map(["code": .integer(0)]), "completion_action_type": .integer(1), "completion_action_uuid": .null,
 		      "completion_target_type": .integer(0), "completion_target_uuid": .null, "completion_time": .number(0)])
 	}

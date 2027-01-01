@@ -7,10 +7,12 @@ import Foundation
 struct NativeIdentityCopy {
 	let schema: ProtobufSchema
 	let namespace: UUID
+	let importingProviderSnapshot: Bool
 	private(set) var identities: [UUID: UUID] = [:]
 	private(set) var occurrences = Set<UUID>()
 
-	init(namespace: UUID) throws {
+	init(namespace: UUID, importingProviderSnapshot: Bool = false) throws {
+		self.importingProviderSnapshot = importingProviderSnapshot
 		self.namespace = namespace
 		schema = try .nativeWorkspace()
 	}
@@ -74,6 +76,9 @@ struct NativeIdentityCopy {
 		var object = try value.object(at: type)
 		let fields = descriptor.fieldsByName
 		if type == "rv.data.ProviderInfo" || type.hasPrefix("rv.data.PlanningCenter") {
+			if importingProviderSnapshot {
+				return value
+			}
 			throw NativeSemanticError.unsupportedNode(path: "/copy/\(type)", kind: "provider-owned identity")
 		}
 		for (key, child) in object {
