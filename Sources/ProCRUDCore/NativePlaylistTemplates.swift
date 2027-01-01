@@ -2,6 +2,15 @@ import Foundation
 import Loro
 
 extension NativePlaylistTree {
+	static func hasTemplateActions(_ item: Value) -> Bool {
+		guard case let .map(row) = item, case let .map(choice) = row["ItemType"],
+		      case let .string(tag) = choice["__tag"], case let .map(fields) = choice[tag] else { return false }
+		if case let .list(actions) = fields["actions"] {
+			return !actions.isEmpty
+		}
+		return fields.optional("linked_data").map(hasTemplateActions) ?? false
+	}
+
 	static func copyItems(_ items: [Value], namespace: UUID) throws -> (items: [Value], copy: NativeIdentityCopy) {
 		var copy = try NativeIdentityCopy(namespace: namespace)
 		var seen = Set<UUID>()

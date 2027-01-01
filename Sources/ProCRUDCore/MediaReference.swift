@@ -149,7 +149,9 @@ public struct MediaReference: Codable, Sendable, Equatable {
 		}
 		self.locators = locators
 		let rootFallback = ["live_video", "hls_stream", "web_content"].contains(kind ?? "") ? [] : locators.filter { $0.field == "url" }
-		activeLocators = selected ?? rootFallback
+		activeLocators = (selected ?? rootFallback).filter { locator in
+			locator.absolute != nil || locator.relative != nil || locator.localPath != nil || locator.external != nil || locator.remote != nil
+		}
 		if kind == "live_video" {
 			dependencyKind = .liveDevice
 		} else if kind == "hls_stream" || sourceIsHLS {

@@ -83,6 +83,9 @@ extension NativeWorkspaceDraft {
 			let branch = try NativePlaylistTree(source.verifiedDocument(), identity: source.identity, selecting: playlist)
 			let captured = try branch.capture(playlist, namespace: namespace)
 			try editor.savePlaylistTemplate(name: name, items: captured.items, path: path)
+			if captured.items.contains(where: NativePlaylistTree.hasTemplateActions) {
+				warnings.append(.init(code: .playlistTemplateActions, path: path ?? "/root/templates", message: "ProPresenter 22.2 can discard header and cue actions, lose playlist item targets, or re-enable disabled actions when creating a playlist from a template. Use apply-playlist-template to retain the stored actions."))
+			}
 			recordPlaylistCopy(captured.copy)
 		case let .apply(source, template, playlist, namespace, after, replace):
 			let source = try stream(.init(documentID: source))

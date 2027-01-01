@@ -29,7 +29,7 @@ struct NativeMediaBinding {
 			source = .hls(address)
 			field = nil
 		case "web_content":
-			guard let url = properties.optional("url") else { return nil }
+			guard let url = properties.optional("url"), url.hasLocation else { return nil }
 			source = .web(url)
 			field = base + "/url"
 		default:
@@ -51,6 +51,7 @@ struct NativeMediaBinding {
 			} else {
 				return nil
 			}
+			guard url.hasLocation else { return nil }
 			if let path = url.workspacePath(relativeTo: root) {
 				source = .workspace(NativeCatalogPath.key(path))
 			} else {
@@ -68,6 +69,13 @@ extension NativeNode {
 }
 
 extension NativeWorkspaceValue {
+	/// Native playlist insertion can keep an asset and its target platform
+	/// but clear both URL alternatives. That occurrence names no source.
+	fileprivate var hasLocation: Bool {
+		guard case let .map(url) = self else { return false }
+		return url.optional("Storage") != nil || url.optional("RelativeFilePath") != nil
+	}
+
 	var relativeResource: String? {
 		guard case let .map(url) = self, case let .map(storage) = url["Storage"], storage["__tag"] == .string("relative_path"),
 		      case let .string(path) = storage["relative_path"] else { return nil }

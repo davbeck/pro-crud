@@ -38,6 +38,36 @@ struct NativeLocatedMediaTests {
 		}
 	}
 
+	@Test(arguments: [NativeLocatedMediaKind.web, .image])
+	func platformAloneIsNotAnActiveLocator(_ kind: NativeLocatedMediaKind) throws {
+		let source = try Fixture.presentation("master-continued")
+		let id = source.identity.documentID
+		guard case let .resource(.addMediaAction(path, action, _, _, _, _, _, _)) = try Fixture.manifest("media").operations.first?.edit else { throw NativeWriteError.invalidBatch }
+		let asset = UUID()
+		func insert(_ action: UUID, _ address: String) -> Op {
+			let url = NativeEditValue.object(["absolute_string": .string(address)])
+			return .init(documentID: id, edit: .resource(.addMediaAction(path: path, action: action, occurrence: UUID(), role: .media, name: "Shared", source: .locator(kind: kind, location: url), asset: asset, after: nil)))
+		}
+		var draft = NativeWorkspaceDraft(Fixture.snapshot([source]))
+		let url = "https://example.invalid/relay"
+		try draft.apply(insert(action, url))
+		let suffix = kind == .web ? "web_content/url" : "image/source/SourceType/file/url"
+		let location = path + "/@" + action.uuidString + "/ActionTypeData/media/element/TypeProperties/" + suffix
+		// Reproduce the platform-only URL left by native template insertion.
+		try draft.mutate(source.identity.key) { document in
+			let node = try NativeDocumentTraversal.resolve(location, in: document, identity: source.identity)
+			let field = try #require(node.field)
+			try NativeFieldEditing.assign(NativeContentFactory.url(), field: field, slot: node.slot(in: document), path: location, schema: .nativeWorkspace())
+		}
+		let missing = try #require(try NativeMediaInventory(snapshot: draft.current).occurrences.first)
+		#expect(missing.reference.activeLocators.isEmpty)
+		#expect(!missing.diagnostics.isEmpty)
+		try draft.apply(insert(UUID(), url))
+		_ = try draft.validateResources()
+		try draft.apply(insert(UUID(), url + "-other"))
+		#expect(throws: NativeEditIssue.self) { try draft.validateResources() }
+	}
+
 	@Test func oneAssetCannotServeConflictingLocatorsOrChangeSourceInPlace() throws {
 		let stream = try Fixture.presentation("master-continued")
 		let id = stream.identity.documentID

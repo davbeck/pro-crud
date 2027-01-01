@@ -1295,3 +1295,42 @@ empty payloads. Audio and media playlist actions had no item UUID or
 name. The original CLI template remained unchanged. Capture in the
 CLI preserves the stored actions and their destinations. Native editing
 through this menu can lose those settings.
+
+## Playlist insertion and cue names
+
+In Studio Atlas used **New Playlist from Template** twice with the
+two templates above. Both results had the same losses seen in the
+native save, including three missing header actions, six empty cue
+payloads and two playlist actions without their item target. Both
+insertions also turned the individual disabled actions back on.
+The cue itself stayed disabled. The two source templates retained
+their respective contents. A few occurrences now had URLs with
+only a platform value. The same asset occurred with a valid URL
+elsewhere in the workspace. The empty occurrences do not identify
+a second file. Two different nonempty sources for one asset remain
+a conflict.
+
+Used Rename on four more disabled cues (booth-labels) with no
+actions, three layer actions, live video followed by ordinary
+media, and a stream followed by live and ordinary media. In every
+case the row and cue name changed. Only the first ordinary media
+action takes the row name, and a live video in that position
+suppresses the change. Layer actions keep their names. Repeated
+the four edits via the CLI with Field in place of House. After
+restart the names in the Library view and in storage agreed on
+all four, including the HLS source and the two unchanged names
+after it. The earlier Control Booth row became Control Desk.
+
+booth-times, booth-roles and booth-restore added target, time and
+action completions, shortcuts, expanded groups, hidden items,
+an Instrumental arrangement, destination and music key settings,
+sample content for placeholders, and two offline foreground folder
+rules. Library, Media, Audio, Templates and Props retained their
+changes. Floor Program showed Studio Conductor with Instrumental,
+the header and cue samples, and the saved template rows in order.
+The CLI applied Relay Control Sheet to this populated list.
+Its eight items matched the entire pre-launch value after quit,
+including all three disabled header actions, all 37 cue actions
+with 33 disabled, and the original playlist links. No action was
+triggered. These are separate observations from the losses seen
+with the native template creation and insertion menus.

@@ -1514,11 +1514,6 @@
       }
     },
     "fixtures": ["controls.json"],
-    "retained": {
-      "Props": {
-        "/root/prop_collections/*/cues/*": ["completion_action_type"]
-      }
-    },
     "section": "linked-controls-shortcuts-and-recurring-events"
   },
   "list-markers-and-linked-groups": {
@@ -1677,6 +1672,68 @@
     },
     "fixtures": ["offline-return.json", "stored.json", "refresh.json", "recall.json"],
     "section": "playlist-adoption-and-local-reconciliation"
+  },
+  "playlist-insertion-and-cue-names": {
+    "edited": {
+      "PlaylistAudio": {
+        "/root/playlists/*/Kind": ["group"],
+        "/root/playlists/*/Kind/item": ["is_hidden"],
+        "/root/playlists/*/Kind/item/ItemType": ["placeholder", "presentation"],
+        "/root/playlists/*/Kind/item/ItemType/cue": ["completion_action_uuid", "completion_target_type", "completion_target_uuid", "completion_time", "hot_key"],
+        "/root/playlists/*/Kind/item/ItemType/cue/hot_key": ["code"],
+        "/root/playlists/*/Kind/item/ItemType/placeholder": ["linked_data"],
+        "/root/playlists/*/Kind/item/ItemType/planning_center/linked_data": ["is_hidden", "name"],
+        "/root/playlists/*/Kind/item/ItemType/planning_center/linked_data/ItemType": ["cue", "header", "presentation"],
+        "/root/playlists/*/Kind/item/ItemType/presentation": ["arrangement", "arrangement_name", "content_destination", "document_path", "user_music_key"],
+        "/root/playlists/*/Kind/item/ItemType/presentation/document_path": ["platform"],
+        "/root/playlists/*/Kind/item/ItemType/presentation/document_path/RelativeFilePath": ["local"],
+        "/root/playlists/*/Kind/item/ItemType/presentation/document_path/RelativeFilePath/local": ["path", "root"],
+        "/root/playlists/*/Kind/item/ItemType/presentation/user_music_key": ["music_key", "music_scale"],
+        "/root/playlists/*/Kind/playlist/LinkData": ["smart_directory"],
+        "/root/playlists/*/Kind/playlist/LinkData/smart_directory": ["import_behavior", "smart_directory"]
+      },
+      "PlaylistAudio.client": {
+        "/root": ["node_states"]
+      },
+      "PlaylistLibrary": {
+        "/root/playlists/*/Kind/item/ItemType/cue": ["completion_action_uuid", "completion_target_type", "completion_target_uuid", "completion_time", "hot_key"],
+        "/root/playlists/*/Kind/item/ItemType/cue/hot_key": ["code"],
+        "/root/playlists/*/Kind/item/ItemType/header/actions/*/ActionTypeData/media/element/TypeProperties/web_content/url/Storage": ["relative_path"],
+        "/root/playlists/*/Kind/item/ItemType/planning_center/linked_data": ["is_hidden"],
+        "/root/playlists/*/Kind/item/ItemType/planning_center/linked_data/ItemType": ["cue", "header"]
+      },
+      "PlaylistMedia": {
+        "/root/playlists/*/Kind": ["group"],
+        "/root/playlists/*/Kind/item": ["is_hidden"],
+        "/root/playlists/*/Kind/item/ItemType": ["placeholder", "presentation"],
+        "/root/playlists/*/Kind/item/ItemType/cue": ["completion_action_uuid", "completion_target_type", "completion_target_uuid", "completion_time", "hot_key"],
+        "/root/playlists/*/Kind/item/ItemType/cue/hot_key": ["code"],
+        "/root/playlists/*/Kind/item/ItemType/placeholder": ["linked_data"],
+        "/root/playlists/*/Kind/item/ItemType/planning_center/linked_data": ["is_hidden", "name"],
+        "/root/playlists/*/Kind/item/ItemType/planning_center/linked_data/ItemType": ["cue", "header", "presentation"],
+        "/root/playlists/*/Kind/item/ItemType/presentation": ["arrangement", "arrangement_name", "content_destination", "document_path", "user_music_key"],
+        "/root/playlists/*/Kind/item/ItemType/presentation/document_path": ["platform"],
+        "/root/playlists/*/Kind/item/ItemType/presentation/document_path/RelativeFilePath": ["local"],
+        "/root/playlists/*/Kind/item/ItemType/presentation/document_path/RelativeFilePath/local": ["path", "root"],
+        "/root/playlists/*/Kind/item/ItemType/presentation/user_music_key": ["music_key", "music_scale"],
+        "/root/playlists/*/Kind/playlist/LinkData/smart_directory": ["import_behavior"]
+      },
+      "PlaylistMedia.client": {
+        "/root": ["node_states"]
+      },
+      "PlaylistTemplates": {
+        "/root/templates/*/playlist_items/*/ItemType/cue": ["completion_action_uuid", "completion_target_type", "completion_target_uuid", "completion_time", "hot_key"],
+        "/root/templates/*/playlist_items/*/ItemType/cue/hot_key": ["code"],
+        "/root/templates/*/playlist_items/*/ItemType/presentation": ["content_destination", "user_music_key"],
+        "/root/templates/*/playlist_items/*/ItemType/presentation/user_music_key": ["music_key", "music_scale"]
+      },
+      "Props": {
+        "/root/prop_collections/*/cues/*": ["completion_action_type", "completion_action_uuid", "completion_target_type", "completion_target_uuid", "completion_time", "hot_key"],
+        "/root/prop_collections/*/cues/*/hot_key": ["code"]
+      }
+    },
+    "fixtures": ["booth-labels.json", "booth-times.json", "booth-roles.json", "booth-restore.json"],
+    "section": "playlist-insertion-and-cue-names"
   },
   "playlist-trees-templates-and-client-expansion": {
     "edited": {

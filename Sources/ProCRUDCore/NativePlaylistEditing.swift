@@ -25,7 +25,6 @@ enum NativePlaylistEditing {
 		let root = document.getMap(id: "root")
 		let nodes = selectedTree.nodes
 		let node = selectedTree.node
-		let metadata = selectedTree.metadata
 		let attributes = selectedTree.attributes
 		let parent = selectedTree.parent
 		func identities(_ value: NativeWorkspaceValue) -> Set<UUID> {
@@ -63,9 +62,7 @@ enum NativePlaylistEditing {
 			let selected = try node(id)
 			try requireLocal(selected)
 			guard !name.isEmpty, parent(id) != nil else { throw NativeSemanticError.invalidValue(path: "/playlists/\(id)", expected: "non-root node and nonempty name") }
-			if selected.name != name {
-				try metadata(selected).insert(key: "name", v: name)
-			}
+			try selectedTree.rename(selected, to: name)
 		case let .hidden(id, hidden):
 			let stored = try item(id)
 			let current = stored.get(key: "is_hidden")?.asValue() ?? .bool(value: false)

@@ -110,3 +110,34 @@ extension NativePlaylistEdit {
 		}
 	}
 }
+
+extension NativePlaylistTree {
+	/// Native Rename updates the nested cue as well as the row. Of its
+	/// media actions, only the first ordinary one can take the cue name.
+	/// Live inputs keep their input label.
+	func rename(_ row: Node, to name: String) throws {
+		guard row.name != name else { return }
+		try metadata(row).insert(key: "name", v: name)
+		guard row.kind == .item, case let .map(fields) = row.attributes,
+		      case let .map(item) = fields["ItemType"], item["__tag"] == .string("cue"),
+		      case let .map(cue) = item["cue"] else { return }
+		let stored = try NativeContainerAccess.map(attributes(row), keys: ["ItemType", "cue"])
+		try stored.insert(key: "name", v: name)
+		let path = "/root/\(branch)/@\(row.id)/Kind/item/ItemType/cue/actions"
+		let actions = try cue.optional("actions")?.array(at: path) ?? []
+		for (index, action) in actions.enumerated() {
+			let fields = try action.object(at: path)
+			guard fields["type"] == .integer(Int64(NativeActionKind.media.code)) else { continue }
+			let content = try fields.required("ActionTypeData", at: path).tagged(at: path)
+			let media = try content.value.object(at: path).required("element", at: path).object(at: path)
+			if try media.required("TypeProperties", at: path).tagged(at: path).tag == "live_video" {
+				return
+			}
+			guard let child = stored.get(key: "actions")?.asLoroMovableList()?.get(index: UInt32(index))?.asLoroMap() else {
+				throw NativeSemanticError.invalidValue(path: path, expected: "stored media action")
+			}
+			try child.insert(key: "name", v: name)
+			return
+		}
+	}
+}

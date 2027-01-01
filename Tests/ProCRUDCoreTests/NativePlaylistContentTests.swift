@@ -39,6 +39,43 @@ struct NativePlaylistContentTests {
 		return try Fixture.stream(verse.verifiedDocument(), kind: "Presentation", id: verse.identity.documentID, path: "Default/Studio Verse")
 	}
 
+	@Test func nativeCueRenameChangesOnlyTheFirstOrdinaryMediaNameUnlessItIsLive() throws {
+		let list = try sample("before-plays", "Library")
+		var draft = try NativeWorkspaceDraft(Fixture.snapshot([list, Fixture.presentation("booth-relay")]))
+		let initial = try Fixture.manifest("booth-lists").operations.prefix(3)
+		let program = try Fixture.manifest("booth-programs").operations.prefix(1)
+		let changes = try Fixture.manifest("booth-labels").operations.dropFirst(2)
+		for operation in initial + program + changes {
+			try draft.apply(operation)
+		}
+		// The names are from four independent native Rename operations.
+		let expected = [
+			"House Blank": [],
+			"House Layers": ["Relay Station", "Relay Website", "Relay HLS"],
+			"House Camera": ["Relay Camera", "Relay Recording"],
+			"House Source": ["House Source", "Relay Camera", "Relay Recording"],
+		]
+		var checked = Set<String>()
+		for item in changes {
+			guard case let .playlist(.create(node, _, title, _, _)) = item.edit else { continue }
+			let name = title.replacingOccurrences(of: "Check ", with: "House ")
+			let rename = Op(documentID: list.identity.documentID, edit: .playlist(.rename(node, name)))
+			try draft.apply(rename)
+			let saved = try draft.stream(list.identity.key)
+			let tree = try NativePlaylistTree(saved.verifiedDocument(), identity: list.identity, selecting: node)
+			let row = try tree.node(node)
+			let cue = try row.attributes.object(at: "/").required("ItemType", at: "/").tagged(at: "/").value.object(at: "/")
+			#expect(row.name == name)
+			#expect(cue["name"] == .string(name))
+			let names = try cue.required("actions", at: "/").array(at: "/").map { try $0.object(at: "/").required("name", at: "/").text(at: "/") }
+			#expect(names == expected[name])
+			checked.insert(name)
+			try draft.apply(rename)
+			#expect(try draft.stream(list.identity.key).versionVector == saved.versionVector)
+		}
+		#expect(checked == Set(expected.keys))
+	}
+
 	@Test func templateActionTargetsStayOnThePlaylistButADuplicatedTreeTargetsItsOwnRows() throws {
 		let list = try sample("before-plays", "Library")
 		let templates = try sample("before-plays", "Templates")
@@ -60,15 +97,24 @@ struct NativePlaylistContentTests {
 		let action = Op(documentID: listID, edit: .action(.add(path: path, action: UUID(), spec: .init(kind: .libraryPlaylist, target: playlist, item: row, enabled: false), after: nil)))
 		let capture = Op(documentID: templates.identity.documentID, edit: .playlistContent(.capture(source: listID, playlist: playlist, name: "Linked", namespace: UUID(), path: nil)))
 		let copy = Op(documentID: listID, edit: .playlistContent(.duplicate(source: playlist, id: duplicate, parent: parent, name: "Other", after: nil, copyExpansion: false)))
-		let plan = try NativeBatchPreparation(batch: .init(operations: first + [action, capture, copy]), snapshot: initial, collectIssues: true)
+		let insert = Op(documentID: listID, edit: .playlistContent(.apply(source: templates.identity.documentID, template: .name("Linked"), playlist: duplicate, namespace: UUID(), after: nil, replace: false)))
+		let plan = try NativeBatchPreparation(batch: .init(operations: first + [action, capture, copy, insert]), snapshot: initial, collectIssues: true)
 		try #require(plan.issues.isEmpty, "\(plan.issues)")
 		let snapshot = plan.patches.reduce(initial) { $0.replacing($1) }
+		#expect(plan.outcomes[4].warnings.map(\.code) == [.playlistTemplateActions])
 		let captured = try #require(plan.outcomes[4].remapped[row.uuidString])
 		let copied = try #require(plan.outcomes[5].remapped[row.uuidString])
 		#expect(captured != row && copied != row && captured != copied)
 		let graph = try NativeWorkspaceReferences(snapshot: snapshot)
 		let links = graph.links.filter { $0.relation == "item_uuid" }
-		#expect(links.count == 3)
+		let shared = try #require(snapshot.streams.first { $0.identity.key == list.identity.key })
+		let projection = try NativePlaylistProjection(shared: shared)
+		let other = try #require(projection.document.rootNode.playlists.playlists.first { $0.uuid.string == duplicate.uuidString })
+		let actions = other.items.items.flatMap(\.header.actions)
+		#expect(actions.count == 2)
+		#expect(actions.allSatisfy { !$0.isEnabled })
+		#expect(links.count == 4)
+		#expect(links.filter { $0.source.stream == list.identity.key && $0.targetID == row && $0.parentID == playlist }.count == 2)
 		#expect(links.allSatisfy { $0.resolution == .resolved })
 		#expect(links.contains { $0.source.stream == templates.identity.key && $0.targetID == row && $0.parentID == playlist })
 		#expect(links.contains { $0.source.stream == list.identity.key && $0.targetID == copied && $0.parentID == duplicate })
