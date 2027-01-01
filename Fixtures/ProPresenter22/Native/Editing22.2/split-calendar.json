@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "batchID": "8E6F6B36-156A-545E-8A7B-5D073029CEFB",
+  "operations": [
+    {
+      "op": "detach-occurrence",
+      "stream": "1B094386-B67D-5762-ABB0-BCADB5FB9E95",
+      "event": "8660494F-B679-5040-9385-D61094AA2347",
+      "seconds": 2219421600,
+      "timeZone": "America/Los_Angeles",
+      "newEvent": "77FDD523-395F-4B18-97D1-5596619CCC5E",
+      "includeFuture": false
+    },
+    {
+      "op": "set-field",
+      "stream": "1B094386-B67D-5762-ABB0-BCADB5FB9E95",
+      "scope": "shared",
+      "path": "/root/events/@77FDD523-395F-4B18-97D1-5596619CCC5E/description",
+      "value": "Countdown rehearsal native"
+    },
+    {
+      "op": "detach-occurrence",
+      "stream": "1B094386-B67D-5762-ABB0-BCADB5FB9E95",
+      "event": "8660494F-B679-5040-9385-D61094AA2347",
+      "seconds": 2220631200,
+      "timeZone": "America/Los_Angeles",
+      "newEvent": "5CFB9F7A-0118-4BAB-ADF1-19125AEEB98E",
+      "includeFuture": true
+    },
+    {
+      "op": "set-field",
+      "stream": "1B094386-B67D-5762-ABB0-BCADB5FB9E95",
+      "scope": "shared",
+      "path": "/root/events/@5CFB9F7A-0118-4BAB-ADF1-19125AEEB98E/description",
+      "value": "Countdown after split"
+    }
+  ]
+}

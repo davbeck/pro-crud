@@ -1,0 +1,392 @@
+{
+  "version": 1,
+  "batchID": "820CBB7E-FE1C-5DB8-A1E7-D406F184044C",
+  "operations": [
+    {
+      "op": "insert-entry",
+      "stream": "A2C63259-C4FB-5887-81D0-01C1147479F1",
+      "scope": "shared",
+      "path": "/root/timers",
+      "value": {
+        "uuid": "134A0479-0A4B-5A42-86DE-126A1D578EA8",
+        "name": "Studio Countdown"
+      }
+    },
+    {
+      "op": "insert-entry",
+      "stream": "A2C63259-C4FB-5887-81D0-01C1147479F1",
+      "scope": "client",
+      "path": "/root/timers",
+      "value": {
+        "uuid": "134A0479-0A4B-5A42-86DE-126A1D578EA8",
+        "configuration": {
+          "allows_overrun": true,
+          "countdown": {
+            "duration": 135
+          }
+        }
+      }
+    },
+    {
+      "op": "insert-entry",
+      "stream": "EB77154D-C707-5ECD-8886-856634339D58",
+      "scope": "shared",
+      "path": "/root/labels",
+      "value": {
+        "text": "Studio Break",
+        "color": {
+          "red": 0.15,
+          "green": 0.47,
+          "blue": 0.87,
+          "alpha": 1
+        }
+      }
+    },
+    {
+      "op": "insert-entry",
+      "stream": "58276A2A-BDE7-54E3-9448-3D16E51AD452",
+      "scope": "shared",
+      "path": "/root/groups",
+      "value": {
+        "name": "Studio Clear",
+        "uuid": "D4C1CB09-FE34-5075-BB58-2A10EC776BEF",
+        "image_type": 11,
+        "is_icon_tinted": true,
+        "icon_tint_color": {
+          "red": 0.23,
+          "green": 0.63,
+          "blue": 0.44,
+          "alpha": 1
+        },
+        "is_hidden_in_preview": false,
+        "layer_targets": [
+          {
+            "target_layer": 4,
+            "content_destination": 0
+          },
+          {
+            "target_layer": 7,
+            "content_destination": 0
+          }
+        ],
+        "timeline_targets": [],
+        "clear_presentation_next_slide": false
+      }
+    },
+    {
+      "op": "insert-entry",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "scope": "shared",
+      "path": "/root/devices",
+      "value": {
+        "id": "34CF57A7-0042-55E7-9007-218BBE7E3098",
+        "name": "Studio MIDI",
+        "device_type": 1,
+        "behavior": 0
+      }
+    },
+    {
+      "op": "insert-entry",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "scope": "client",
+      "path": "/root/devices",
+      "value": {
+        "id": "34CF57A7-0042-55E7-9007-218BBE7E3098",
+        "auto_reconnect": false,
+        "midi": {
+          "sources": [],
+          "destinations": []
+        }
+      }
+    },
+    {
+      "op": "insert-entry",
+      "stream": "5FF6B679-445B-5BA8-A6E2-E4CDE809A7A2",
+      "scope": "shared",
+      "path": "/root/prop_collections/@4370B0B2-5639-5444-B008-CF1E88BE63DE/cues",
+      "value": {
+        "uuid": "FCC9936E-DE62-54C9-95A4-13C0C6A332D4",
+        "name": "Studio Standby",
+        "actions": [
+          {
+            "type": 15,
+            "uuid": "37495072-B523-5A83-9F1E-C1773453F146",
+            "label": {
+              "text": "Standby Prop"
+            },
+            "name": "Standby Prop",
+            "delay_time": 0,
+            "duration": 0,
+            "isEnabled": true,
+            "slide": {
+              "prop": {
+                "base_slide": {
+                  "uuid": "FB317362-5B7F-5210-98A4-185EBC460490",
+                  "draws_background_color": false,
+                  "size": {
+                    "width": 1920,
+                    "height": 1080
+                  }
+                },
+                "auto_clear_enabled": true,
+                "auto_clear_duration": 10
+              }
+            }
+          }
+        ],
+        "completion_time": 0,
+        "completion_target_type": 0,
+        "completion_action_type": 1,
+        "hot_key": {
+          "code": 0
+        },
+        "isEnabled": true
+      }
+    },
+    {
+      "op": "add-shape",
+      "stream": "5FF6B679-445B-5BA8-A6E2-E4CDE809A7A2",
+      "path": "/root/prop_collections/@4370B0B2-5639-5444-B008-CF1E88BE63DE/cues/@FCC9936E-DE62-54C9-95A4-13C0C6A332D4/actions/@37495072-B523-5A83-9F1E-C1773453F146/ActionTypeData/slide/Slide/prop/base_slide",
+      "element": "33889BA1-7130-55A2-A1E5-D2AC3B2BD3A0",
+      "name": "Banner",
+      "x": 88,
+      "y": 858,
+      "width": 600,
+      "height": 136,
+      "shape": "rectangle",
+      "color": {
+        "red": 0.12,
+        "green": 0.2,
+        "blue": 0.32,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "add-text-element",
+      "stream": "5FF6B679-445B-5BA8-A6E2-E4CDE809A7A2",
+      "path": "/root/prop_collections/@4370B0B2-5639-5444-B008-CF1E88BE63DE/cues/@FCC9936E-DE62-54C9-95A4-13C0C6A332D4/actions/@37495072-B523-5A83-9F1E-C1773453F146/ActionTypeData/slide/Slide/prop/base_slide",
+      "element": "184D4CD7-5B8D-537F-ACBE-BF3BC5260D99",
+      "name": "Title",
+      "x": 108,
+      "y": 873,
+      "width": 560,
+      "height": 106,
+      "text": "Stand by"
+    },
+    {
+      "op": "insert-entry",
+      "stream": "DEEDC043-67CD-5656-88C2-0060B6789D2A",
+      "scope": "shared",
+      "path": "/root/macro_collections/@32A493ED-E455-58BF-BB4C-80EFB872C528/macros",
+      "value": {
+        "uuid": "166E4565-8335-524C-93FB-53FE7A8747C9",
+        "name": "Studio Clock",
+        "color": {
+          "red": 0.52,
+          "green": 0.25,
+          "blue": 0.8,
+          "alpha": 1
+        },
+        "actions": [
+          {
+            "type": 3,
+            "uuid": "EBEAEE54-90C0-5932-8592-46503364EEB2",
+            "label": {
+              "text": "Start Countdown"
+            },
+            "name": "Start Countdown",
+            "delay_time": 0,
+            "duration": 0,
+            "isEnabled": true,
+            "timer": {
+              "action_type": 0,
+              "timer_identification": {
+                "parameter_uuid": "134A0479-0A4B-5A42-86DE-126A1D578EA8",
+                "parameter_name": "Studio Countdown"
+              },
+              "increment_amount": 0
+            }
+          },
+          {
+            "type": 6,
+            "uuid": "E77D6D32-B503-5BBA-A836-152B7E3076E0",
+            "label": {
+              "text": "Show Standby"
+            },
+            "name": "Show Standby",
+            "delay_time": 2,
+            "duration": 0,
+            "isEnabled": true,
+            "prop": {
+              "identification": {
+                "parameter_uuid": "FCC9936E-DE62-54C9-95A4-13C0C6A332D4",
+                "parameter_name": "Studio Standby"
+              },
+              "trigger": {}
+            }
+          }
+        ],
+        "trigger_on_startup": false,
+        "image_type": 33
+      }
+    },
+    {
+      "op": "insert-entry",
+      "stream": "DEEDC043-67CD-5656-88C2-0060B6789D2A",
+      "scope": "shared",
+      "path": "/root/macro_collections/@32A493ED-E455-58BF-BB4C-80EFB872C528/macros",
+      "value": {
+        "uuid": "B892A391-2025-510B-A96D-0EB93D350016",
+        "name": "Studio Reset",
+        "color": {
+          "red": 0.52,
+          "green": 0.25,
+          "blue": 0.8,
+          "alpha": 1
+        },
+        "actions": [
+          {
+            "type": 3,
+            "uuid": "80239F5D-ABF8-5908-904D-1907463A4AD7",
+            "label": {
+              "text": "Reset Timer"
+            },
+            "name": "Reset Timer",
+            "delay_time": 0,
+            "duration": 0,
+            "isEnabled": true,
+            "timer": {
+              "action_type": 2,
+              "timer_identification": {
+                "parameter_uuid": "134A0479-0A4B-5A42-86DE-126A1D578EA8",
+                "parameter_name": "Studio Countdown"
+              },
+              "increment_amount": 0
+            }
+          },
+          {
+            "type": 24,
+            "uuid": "0DAC13B3-CB4C-5038-96EF-EBC699D0C249",
+            "label": {
+              "text": "Remove Prop and Messages"
+            },
+            "name": "Remove Prop and Messages",
+            "delay_time": 0.5,
+            "duration": 0,
+            "isEnabled": true,
+            "clear_group": {
+              "identification": {
+                "parameter_uuid": "D4C1CB09-FE34-5075-BB58-2A10EC776BEF",
+                "parameter_name": "Studio Clear"
+              }
+            }
+          },
+          {
+            "type": 4,
+            "uuid": "F6F2057C-F7B4-555B-946B-A8F7D5F7A2FE",
+            "label": {
+              "text": "Studio Note"
+            },
+            "name": "Studio Note",
+            "delay_time": 0,
+            "duration": 0,
+            "isEnabled": false,
+            "communication": {
+              "device_identification": {
+                "parameter_uuid": "34CF57A7-0042-55E7-9007-218BBE7E3098",
+                "parameter_name": "Studio MIDI"
+              },
+              "format": "",
+              "description": "Studio Note",
+              "midi_command": {
+                "state": 0,
+                "channel": 2,
+                "note": 62,
+                "intensity": 80
+              }
+            }
+          }
+        ],
+        "trigger_on_startup": false,
+        "image_type": 35
+      }
+    },
+    {
+      "op": "set-field",
+      "stream": "1B094386-B67D-5762-ABB0-BCADB5FB9E95",
+      "scope": "shared",
+      "path": "/root/active",
+      "value": false
+    },
+    {
+      "op": "insert-entry",
+      "stream": "1B094386-B67D-5762-ABB0-BCADB5FB9E95",
+      "scope": "shared",
+      "path": "/root/events",
+      "value": {
+        "uuid": "8660494F-B679-5040-9385-D61094AA2347",
+        "name": "Studio Meeting",
+        "description": "Countdown rehearsal",
+        "date": {
+          "seconds": 2219421600,
+          "nanos": 0
+        },
+        "recurrence_days": [
+          2,
+          4
+        ],
+        "recurrence_limit_date": {
+          "seconds": 2221236000,
+          "nanos": 0
+        },
+        "recurrence_excluded_dates_v2": {
+          "2220026400": {
+            "seconds": 2220026400,
+            "nanos": 0
+          }
+        },
+        "actions": [
+          {
+            "type": 23,
+            "uuid": "4A45D2E5-6E73-55AF-83E2-EB2BF4D39827",
+            "label": {
+              "text": "Rehearse"
+            },
+            "name": "Rehearse",
+            "delay_time": 0,
+            "duration": 0,
+            "isEnabled": true,
+            "macro": {
+              "identification": {
+                "parameter_uuid": "166E4565-8335-524C-93FB-53FE7A8747C9",
+                "parameter_name": "Studio Clock"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "op": "insert-entry",
+      "stream": "E17451E8-5D76-5DFC-92ED-166F636DAC6D",
+      "scope": "shared",
+      "path": "/root/keymappings",
+      "value": {
+        "menu_item": "MAIN_MENU_APPLICATION_ABOUT_PROPRESENTER_title",
+        "keyboard": {
+          "key_equivalent": "k",
+          "key_equivalent_modifier_flags": [
+            3,
+            1,
+            0
+          ]
+        },
+        "midi": {
+          "channel": 0,
+          "pitch": 0,
+          "velocity": 0
+        }
+      }
+    }
+  ]
+}

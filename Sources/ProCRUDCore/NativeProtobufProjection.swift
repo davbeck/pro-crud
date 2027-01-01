@@ -175,7 +175,7 @@ struct NativeProtobufEncoder {
 					continue
 				} else if case let .map(entries) = value, let mapKey = descriptor.nativeMapKey {
 					if message == "rv.data.KeyMappingDocument", descriptor.protoName == "keymappings", mapKey == "TargetIdentifier" {
-						values = try NativeKeyMappingProjection.menuEntries(entries, path: fieldPath)
+						values = try NativeKeyMappingProjection.entries(entries, path: fieldPath)
 					} else {
 						values = try entries.keys.sorted().map { key in
 							guard let nested = descriptor.typeName, let keyDescriptor = try schema.message(named: nested).fieldsByName[mapKey] else { throw NativeSemanticError.unsupportedNode(path: fieldPath, kind: "native map key \(mapKey) requires a qualified identity adapter") }

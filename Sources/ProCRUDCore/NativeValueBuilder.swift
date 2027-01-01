@@ -146,11 +146,7 @@ struct NativeValueBuilder {
 	static func key(_ value: Value, key: String, path: String) throws -> String {
 		let fields = try value.object(at: path)
 		if key == "TargetIdentifier" {
-			let target = try fields.required(key, at: path).tagged(at: path)
-			guard target.tag == "menu_item", case let .string(name) = target.value, !name.isEmpty else { throw NativeSemanticError.unsupportedNode(path: path, kind: "unmapped key category") }
-			let encoder = JSONEncoder()
-			encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
-			return try String(decoding: encoder.encode(["category": "KEYMAPPING_PREFERENCES_SECTION_HEADER_MENU_SUFFIX_title", "name": name]), as: UTF8.self)
+			return try NativeKeyMappingProjection(value, path: path).key()
 		}
 		switch try fields.required(key, at: path) {
 		case let .string(name): return name

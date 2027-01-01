@@ -262,6 +262,7 @@ private struct NativeEditArguments {
 			case let ("start", .string(s)) where NativeBuildStart(rawValue: s) != nil: break
 			case let ("offsets", .array(list)) where list.allSatisfy { ($0.int ?? -1) >= 0 }: break
 			case ("number", _) where value.double != nil: break
+			case ("timestamp", .integer): break
 			case ("nonnegative?", .null): break
 			case ("nonnegative", _), ("nonnegative?", _):
 				if (value.int ?? -1) < 0 {
@@ -278,7 +279,7 @@ private struct NativeEditArguments {
 			case let ("revision", .string(value)) where value.count == 64 && value.allSatisfy(\.isHexDigit): break
 			case let ("references", .string(policy)) where NativeCatalogEdit.References(rawValue: policy) != nil: break
 			case ("scope", _) where value.scope.map(contract.scopes.contains) == true: break
-			case ("uuid?", .null), ("string", .string), ("boolean", .boolean), ("value", _): break
+			case ("letter?", .null), ("letter?", .string), ("uuid?", .null), ("string", .string), ("boolean", .boolean), ("value", _): break
 			case let ("file", .string(path)) where !path.isEmpty: break
 			case ("uuid", _), ("uuid?", _):
 				if value.uuid == nil {
@@ -494,6 +495,28 @@ private struct NativeEditArguments {
 			guard let bookmark = try Data(base64Encoded: string("checkpoint")), !bookmark.isEmpty else { throw missing("checkpoint") }
 			edit = try .playlistContent(.reconcile(playlist: id("playlist"), sourcePlaylist: id("sourcePlaylist"), checkpoint: bookmark, skipMissing: flag("skipMissing"), replaceExisting: flag("replaceExisting")))
 		case .importPlaylist: edit = try .playlistContent(.importFile(input(), parent: id("parent"), after: after, namespace: id("namespace"), library: fields["library"]?.string, reusePresentations: flag("reusePresentations"), bindings: bindings()))
+		case .setKeyMapping, .removeKeyMapping:
+			let target: NativeShortcutTarget
+			if let name = fields["menu"]?.string {
+				target = .menu(name)
+			} else if let id = fields["macro"]?.uuid {
+				target = .macro(id)
+			} else if let id = fields["prop"]?.uuid {
+				target = .prop(id)
+			} else {
+				target = try .clearGroup(id("clearGroup"))
+			}
+			edit = .automation(command == .setKeyMapping ? .shortcut(target: target, keyboard: fields["keyboard"], midi: fields["midi"]) : .removeShortcut(target))
+		case .setHotKey: edit = try .automation(.hotKey(path: string("path"), letter: fields["letter"]?.string))
+		case .excludeOccurrence, .restoreOccurrence, .endRecurrence, .detachOccurrence:
+			guard case let .integer(seconds) = fields["seconds"] else { throw missing("seconds") }
+			let change: NativeOccurrenceEdit = switch command {
+			case .excludeOccurrence:.exclude
+			case .restoreOccurrence:.restore
+			case .endRecurrence:.endBefore
+			default: try .detach(event: id("newEvent"), includeFuture: flag("includeFuture"))
+			}
+			edit = try .automation(.occurrence(event: id("event"), seconds: seconds, timeZone: string("timeZone"), edit: change))
 		case .setField, .insertEntry:
 			guard let value = fields["value"] else { throw missing("value") }
 			let path = try string("path")

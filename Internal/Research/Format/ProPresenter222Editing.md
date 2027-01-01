@@ -314,3 +314,57 @@ returned the original receipt with no change. Separate tests replace and
 reorder rows under fresh IDs, change titles, remove an item, repeat a
 remote ID and introduce a conflicting local link. This is a local mirror
 experiment using the existing synthetic plan. No service requests were made.
+
+## Linked controls, shortcuts and recurring events
+
+Applied controls.json on the copy. Fourteen operations created a prop
+with a shape, text and a ten-second clear delay, two macros, a disabled
+communication action, a disconnected MIDI device with empty ports and
+automatic reconnection off, an inactive calendar, a timer, a clear group,
+a label and a menu binding. The ten changed streams matched the ten
+receipts on replay. The controls-before and controls histories cover all
+ten streams. The controls-native histories capture subsequent app edits
+and normalization on the five streams that changed.
+
+After reopening the app, the previously imported playlist showed its
+hidden item and Stored Order override. Props showed 10.0s Studio Standby.
+Timers showed 00:02:15 Studio Countdown. Studio Clock showed the timer
+and the prop with a two-second delay. Studio Reset showed the timer,
+Studio Clear and disabled Studio Note. No macro had startup enabled.
+Settings → Devices offered Connect for Studio MIDI with Auto Reconnect
+off. Renaming it to Studio MIDI Local changed just the shared name.
+ProPresenter added a blank text definition to the prop's banner shape
+and a default configuration with no selected timer type to the two
+timer invocations. It left the timer definition alone.
+
+Key Mappings showed the injected Control-Shift-Command-K on About.
+The other sections were Clear Group, Group, Macro and Prop. Assigned
+Control-Option-Shift plus J, P and C to the macro, prop and clear group.
+The map serialized each target by category, name and UUID, with matching
+identification in the value. The stored keyboard equivalents were
+lowercase, the modifiers [3, 2, 1] and the MIDI fields zero. Renaming
+Studio Clock to Studio Clock Native kept both the shortcut and original
+identification. In contrast, the Group editor stored K as code 11 in
+Groups. Control-Option-Shift-G stored just G, showed a conflict with
+Verse 5 and rejected Backspace with an A through Z hint.
+
+The Devices MIDI Map belongs to this Mac. With the test device
+disconnected, changed Reset Timer from note 27 to 71, checked the
+midiMapping-v2 preference, restored 27 in the app and verified the
+stored value after quit. These mappings are separate from MIDI
+shortcuts in KeyMappings. No device was connected.
+
+Calendar Enabled was off. Calendar showed six instances of Studio
+Meeting with a macro action at 11 AM Pacific, Mondays and Wednesdays
+from April 30 through May 21, 2040, excluding May 7. Changed the April
+30 description with Only this Event and the May 14 description with All
+Future Events. The first operation added a keyed exclusion and a new
+standalone event. The second ended the original series an hour before
+the selected start and appended a series with the original end date.
+Both created fresh event and action UUIDs, used the macro identification
+for the action name and cleared the action label. The split-calendar
+manifest reproduces the three native records up to new action UUIDs.
+The next CLI batch restored May 7, skipped May 2, detached May 9 as
+Studio Single, replaced the renamed macro's shortcut, set both a MIDI
+and a keyboard assignment on Studio Reset, removed the menu override
+and cleared G. The disabled schedule retained six active occurrences.

@@ -238,7 +238,8 @@ struct NativeDocumentTraversal {
 		// A connected item owns a local child. Its payload can be edited
 		// independently, while the service record and wrapper remain protected.
 		let linked = owner == "rv.data.PlaylistItem.PlanningCenter" && name == "linked_data"
-		let restriction = (linked ? nil : node.readOnly) ?? (field.isExcludedFromNativeStorage ? "obsolete storage" : NativeEditPolicy.restriction(owner: owner, key: name, value: node.value))
+		let keyed = node.mapKey != nil && node.field?.nativeMapKey == name
+		let restriction = (linked ? nil : node.readOnly) ?? (keyed ? "keyed identity" : nil) ?? (field.isExcludedFromNativeStorage ? "obsolete storage" : NativeEditPolicy.restriction(owner: owner, key: name, value: node.value))
 		try walk(.init(path: path, route: node.route + [.key(name)], parent: node.path, owner: owner, field: field,
 		               message: field.isMessage ? field.typeName : nil, oneof: nil, collection: field.isRepeated, index: nil, mapKey: nil, value: value, readOnly: restriction), body)
 	}

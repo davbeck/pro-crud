@@ -74,6 +74,13 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 	case applyPlanningCenterSequence = "apply-planning-center-sequence"
 	case reconcilePlaylist = "reconcile-playlist"
 	case importPlaylist = "import-playlist"
+	case setKeyMapping = "set-key-mapping"
+	case removeKeyMapping = "remove-key-mapping"
+	case setHotKey = "set-hot-key"
+	case excludeOccurrence = "exclude-occurrence"
+	case restoreOccurrence = "restore-occurrence"
+	case endRecurrence = "end-recurrence"
+	case detachOccurrence = "detach-occurrence"
 	case setField = "set-field"
 	case resetField = "reset-field"
 	case insertEntry = "insert-entry"
@@ -238,6 +245,16 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 		case .applyPlanningCenterSequence: return operation(["PlaylistLibrary"], ["item": "uuid", "presentation": "uuid", "arrangement": "uuid", "name": "string", "linkedItem": "uuid"], "Create or update an arrangement from the stored song sequence and select it on this local link.")
 		case .reconcilePlaylist: return operation(["PlaylistLibrary"], ["playlist": "uuid", "sourcePlaylist": "uuid", "checkpoint": "string", "skipMissing": "boolean", "replaceExisting": "boolean"], "Restore local links and visibility by stored plan and item IDs. Use workspace playlist-overrides before refreshing the plan.")
 		case .importPlaylist: return operation(playlists, ["file": "file", "parent": "uuid", "namespace": "uuid", "reusePresentations": "boolean"], optional: ["after": "uuid?", "library": "string", "bindings": "bindings"], "Insert a .proPlaylist or raw playlist under a group. Import bundled presentations once into the selected library or explicitly reuse matching catalog paths. Keep connected data local.")
+		case .setKeyMapping, .removeKeyMapping:
+			let options = self == .setKeyMapping ? ["keyboard": "value", "midi": "value"] : [:]
+			return operation(["KeyMappings"], [:], optional: options, oneOf: ["menu": "string", "macro": "uuid", "clearGroup": "uuid", "prop": "uuid"], "Address a menu by command key or a macro, clear group or prop by UUID. On set supply keyboard and/or midi. Null clears a binding. Removal restores the default.")
+		case .setHotKey: return operation(NativeRoot.kinds, ["path": "string", "letter": "letter?"], "Assign a letter A through Z directly to a cue, local group or reusable group. Null clears the hotkey.")
+		case .excludeOccurrence, .restoreOccurrence, .endRecurrence, .detachOccurrence:
+			var fields = ["event": "uuid", "seconds": "timestamp", "timeZone": "string"]
+			if self == .detachOccurrence {
+				fields["newEvent"] = "uuid"; fields["includeFuture"] = "boolean"
+			}
+			return operation(["Calendar"], fields, "Select a recurring event occurrence by Unix seconds and time zone from workspace schedule. Detach to edit just this occurrence or this and future ones using newEvent. End stops the series before this occurrence.")
 		case .setField: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], scopes: both, "Set one editable property using its native type.")
 		case .resetField: return operation(NativeRoot.kinds, ["path": "string"], scopes: both, "Clear an optional property or selected union member.")
 		case .insertEntry: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], optional: anchor, scopes: both, "Insert into a collection. Supply a fresh identity when required. Omit afterPath for first position.")

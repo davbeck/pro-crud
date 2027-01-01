@@ -65,7 +65,7 @@ enum NativeEditPolicy {
 		if ["uuid", "id", "identity_schema_version"].contains(key) {
 			return "identity"
 		}
-		if owner == "rv.data.KeyMapping" && key == "TargetIdentifier" || owner == "rv.data.Timestamp" && key == "seconds" && value == nil {
+		if owner == "rv.data.KeyMapping" && key == "TargetIdentifier" {
 			return "keyed identity"
 		}
 		if owner == "rv.data.Slide" && key == "element_build_order_v2" ||
