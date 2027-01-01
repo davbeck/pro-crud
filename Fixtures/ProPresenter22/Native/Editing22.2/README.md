@@ -45,6 +45,18 @@ three PNGs are untouched exports at 1920×1080 with Avenir Next installed.
 | Studio.pro, Studio/1.png through Studio/3.png | File → Export → Presentation and Slide Images from front.loro, PNG without slide background, Include Media Actions on |
 | underline.loro | The same document after setting Underline in ProPresenter on slides two and three, with Build From set to the first and third items respectively |
 
+## Text geometry
+
+`typography.loro` and `line-heights.loro` are the two saved CLI presentations
+opened in ProPresenter 22.2 (369229837) on macOS 27.0.1. The four 1920×1080
+PNG files are untouched **File → Export → Slide Images** results without the
+slide background and with Include Media Actions enabled. The file suffix
+identifies the one-based slide. `typography-1` and `typography-3` cover Avenir
+Next Italic sizes and fractional bounds. `line-heights-1` and `line-heights-2`
+compare Helvetica Neue Bold Italic with explicit and fallback Apple Color
+Emoji. See the [complete eight-slide comparison](../../../../Internal/Research/Format/RenderingIssues/README.md#native-22-glyph-coverage)
+for the other four diagnostic slides and observed edge differences.
+
 ## Studio Forms and Studio Verse
 
 | File | Source |

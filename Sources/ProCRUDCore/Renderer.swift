@@ -44,6 +44,11 @@ public final class PresentationRenderer {
 	private let document: PresentationDocument
 	private let fileManager: FileManager
 
+	private var usesNativeGraphics: Bool {
+		let version = document.presentation.applicationInfo.applicationVersion
+		return document.isNativeWorkspace || (version.majorVersion == 22 && version.minorVersion >= 2)
+	}
+
 	public init(document: PresentationDocument, fileManager: FileManager = .default) {
 		self.document = document
 		self.fileManager = fileManager
@@ -323,7 +328,7 @@ public final class PresentationRenderer {
 				} else {
 					nil
 				}
-				let drawsAppearance = !(element.mask != nil && element.hasText && element.text.rtfData.isEmpty)
+				let drawsAppearance = drawsAppearance(of: element)
 				let elementPath = ComponentPathBuilder.repeatedPath(
 					parent: slidePath,
 					field: "elements",
@@ -791,6 +796,16 @@ public final class PresentationRenderer {
 		}
 	}
 
+	private func drawsAppearance(of element: Rv_Data_Graphics.Element) -> Bool {
+		guard element.mask != nil, element.hasText, element.text.rtfData.isEmpty else { return true }
+		// A native save adds empty text and a disabled line mask to
+		// ordinary shapes. Exports populate the same record with empty RTF.
+		if document.isNativeWorkspace, case let .textLineMask(mask)? = element.mask {
+			return !mask.enabled && !element.text.hasAttributes
+		}
+		return false
+	}
+
 	private func draw(
 		element: Rv_Data_Graphics.Element,
 		canvasSize: CGSize,
@@ -819,18 +834,16 @@ public final class PresentationRenderer {
 
 		let appearanceRect = adjustedTextContainerRect(for: element.text, in: rect) ?? rect
 
-		let hasTextLineMask = element.mask != nil
 		let lineFillMask: Rv_Data_Graphics.Text.LineFillMask? = if case let .textLineMask(mask)? = element.mask, mask.enabled {
 			mask
 		} else {
 			nil
 		}
-		let isEmptyTextLineMaskElement = hasTextLineMask && element.hasText && element.text.rtfData.isEmpty
 		if element.hasText, hasElementOpacity {
 			NSGraphicsContext.saveGraphicsState()
 			NSGraphicsContext.current?.cgContext.setAlpha(element.opacity)
 		}
-		let drawsElementAppearance = !isEmptyTextLineMaskElement
+		let drawsElementAppearance = drawsAppearance(of: element)
 		if !hasVisibleText(element.text), element.shadow.enable, drawsElementAppearance {
 			drawElementAppearance(
 				element,
@@ -1061,17 +1074,23 @@ public final class PresentationRenderer {
 		fill: Rv_Data_Graphics.Fill,
 		in rect: CGRect,
 		canvasSize: CGSize,
-		path: NSBezierPath? = nil,
+		path: NSBezierPath,
 	) {
 		switch fill.fillType {
 		case let .color(color):
 			guard color.alpha > 0 else { return }
 			color.nsColor.setFill()
-			let fillPath = path ?? NSBezierPath(rect: rect)
-			fillPath.fill()
+			if usesNativeGraphics, let context = NSGraphicsContext.current?.cgContext {
+				// Preserve the context's curve flatness. NSBezierPath.fill()
+				// overrides it and changes the coverage of curved segments.
+				context.addPath(path.cgPath)
+				context.fillPath()
+			} else {
+				path.fill()
+			}
 		case let .media(media):
 			NSGraphicsContext.saveGraphicsState()
-			path?.addClip()
+			path.addClip()
 			draw(media: media, in: rect)
 			NSGraphicsContext.restoreGraphicsState()
 		case .gradient, .backgroundEffect, .none:
@@ -1113,6 +1132,14 @@ public final class PresentationRenderer {
 	}
 
 	private func drawingPath(for path: Rv_Data_Graphics.Path, in rect: CGRect) -> NSBezierPath {
+		// Native rounded rectangles are rebuilt with a circular corner even
+		// when the saved normalized points predate a non-square resize.
+		if usesNativeGraphics, path.shape.type != .roundedRectangle, path.points.count >= 2,
+		   path.points.allSatisfy({ $0.hasPoint && $0.hasQ0 && $0.hasQ1 }),
+		   let stored = bezierPath(from: path, in: rect, useHandles: true)
+		{
+			return stored
+		}
 		switch path.shape.type {
 		case .rectangle, .unknown, .UNRECOGNIZED:
 			return NSBezierPath(rect: rect)
@@ -1140,6 +1167,9 @@ public final class PresentationRenderer {
 			)
 		case .roundedRectangle:
 			let radius = min(rect.width, rect.height) * CGFloat(path.shape.roundedRectangle.roundness)
+			if usesNativeGraphics {
+				return NSBezierPath(cgPath: CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil))
+			}
 			return NSBezierPath(roundedRect: rect, xRadius: radius, yRadius: radius)
 		case .polygon:
 			return regularPolygonPath(sides: Int(path.shape.polygon.numberSides), in: rect)
@@ -1190,7 +1220,7 @@ public final class PresentationRenderer {
 		return polygonPath(points: vertices, in: rect)
 	}
 
-	private func bezierPath(from path: Rv_Data_Graphics.Path, in rect: CGRect) -> NSBezierPath? {
+	private func bezierPath(from path: Rv_Data_Graphics.Path, in rect: CGRect, useHandles: Bool = false) -> NSBezierPath? {
 		guard let first = path.points.first else { return nil }
 
 		func mapped(_ point: Rv_Data_Graphics.Point) -> CGPoint {
@@ -1202,10 +1232,13 @@ public final class PresentationRenderer {
 
 		let result = NSBezierPath()
 		result.move(to: mapped(first.point))
-		for index in path.points.indices.dropFirst() {
+		// Native 22 stores every segment as a cubic, including the
+		// closing edge and straight lines with coincident handles.
+		let end = path.points.count + (path.closed && useHandles ? 1 : 0)
+		for index in 1 ..< end {
 			let previous = path.points[index - 1]
-			let current = path.points[index]
-			if previous.curved || current.curved {
+			let current = index == path.points.count ? first : path.points[index]
+			if useHandles || previous.curved || current.curved {
 				result.curve(
 					to: mapped(current.point),
 					controlPoint1: mapped(previous.q1),
@@ -1525,10 +1558,10 @@ public final class PresentationRenderer {
 		)
 		rect.origin.x += CGFloat(margins.left - margins.right) / 2
 		rect.origin.y += CGFloat(margins.top - margins.bottom) / 2
-		if document.presentation.applicationInfo.applicationVersion.majorVersion == 22,
-		   text.scaleBehavior == .none
+		if text.scaleBehavior == .none,
+		   document.isNativeWorkspace || document.presentation.applicationInfo.applicationVersion.majorVersion == 22
 		{
-			let nativeLayout = NativeTextLayout(preparedText, width: rect.width)
+			let nativeLayout = NativeTextLayout(preparedText, width: rect.width, usesFragmentHeight: usesNativeGraphics)
 			let offset = nativeLayout.offset(in: rect.height, alignment: text.verticalAlignment)
 			return EffectiveTextLayout(
 				preparedText: preparedText,

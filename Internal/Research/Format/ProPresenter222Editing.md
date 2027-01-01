@@ -109,11 +109,10 @@ The app's .pro export stored the six cues in a different array order.
 The group member lists determine Master order. Export → Slide Images with
 PNG without slide background produced the six Master slides even with
 Double selected. Images 1 and 3 were byte-identical, as were 2, 4 and 5.
-Each CLI render of the exported presentation matched all occupied pixels
-at 1920×1080. Direct premultiplied RGBA comparisons found four changed
-alpha values on Sunrise and six each on Daylight and Dusk. These are
-the existing glyph-edge raster differences. The rendering tolerances
-and existing exact snapshot comparisons are unchanged.
+The initial render matched all occupied pixels at 1920×1080, with four
+changed alpha values on Sunrise and six each on Daylight and Dusk.
+After the [glyph coverage investigation](RenderingIssues/README.md#native-22-glyph-coverage),
+the three Master comparisons match all premultiplied RGBA bytes.
 
 Duplicated the initialized local workspace, including its 32 document
 histories. Renamed First Light and changed the title in the copy.
@@ -220,11 +219,14 @@ on their graphic elements with null RTF and absent attributes.
 Moved each poem to the front, filled the third slide with three underlined
 runs, set the title and reopened. Exported Studio.pro and three PNGs from
 File → Export → Slide Images with PNG, slide background omitted and Include
-Media Actions enabled. The two text slides have identical occupied pixel
-sets when rendered from the export. The first has 24 differing edge pixels
-around the rounded rectangle, ellipse, polygon, custom curve and label.
-There are also color and alpha differences. These are rendering differences,
-independent of native acceptance of the editable elements.
+Media Actions enabled. The first comparison from the exported presentation
+had 24 occupied-pixel differences on slide one. The native stream also lost
+fills on the graphic shapes with a disabled line mask, empty text and absent
+attributes. Replaying the stored cubic segments, regenerating the circular
+corners of rounded rectangles and retaining those graphic fills resolved
+the shape differences. The [text controls](RenderingIssues/README.md#native-22-glyph-coverage)
+resolved the remaining differences. All three slides now match every
+premultiplied RGBA byte, from both `front.loro` and `Studio.pro`.
 
 Switched both text objects to Underline inside ProPresenter. The editor
 listed the base text as step one, then Daybreak on slide two or One, two,

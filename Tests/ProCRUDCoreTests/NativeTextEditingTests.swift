@@ -82,26 +82,7 @@ struct NativeTextEditingTests {
 		let referenceURL = alignment == .top
 			? root.appendingPathComponent("Internal/Research/Format/RenderingIssues/Native22TopAlignment.png")
 			: fixtures.appendingPathComponent("RichNativeSlide.png")
-		let reference = try #require(NSBitmapImageRep(data: Data(contentsOf: referenceURL)))
-		#expect(bitmap.size == reference.size)
-		// Verify placement independently of the still-failing full-color comparison
-		// below. No occupied pixel may move, appear, or disappear.
-		let actualImage = try #require(bitmap.cgImage)
-		let referenceImage = try #require(reference.cgImage)
-		#expect(try occupiedPixels(in: actualImage) == occupiedPixels(in: referenceImage))
-	}
-
-	@Test func richTextRenderingRetainsTheNative22GlyphRasterDifference() throws {
-		let document = try PresentationLoader.load(from: fixtures.appendingPathComponent("RichNativeReexport.pro"))
-		let bitmap = try PresentationRenderer(document: document).render(cue: document.orderedCues[3])
-		let image = NSImage(size: bitmap.size)
-		image.addRepresentation(bitmap)
-		let reference = try #require(NSImage(contentsOf: fixtures.appendingPathComponent("RichNativeSlide.png")))
-		withKnownIssue("Native 22 alignment matches, but glyph antialiasing still differs at 32 letter-edge pixels; retain the exact independent native PNG comparison.") {
-			if let failure = Snapshotting<NSImage, NSImage>.proCRUDImage().diffing.diffV2(reference, image) {
-				Issue.record(Comment(rawValue: failure.0))
-			}
-		}
+		try expectExport(bitmap, referenceURL)
 	}
 
 	@Test func plainTextMatchesTheExistingEditorAndPreservesTheRestOfTheDocument() throws {
@@ -190,20 +171,13 @@ struct NativeTextEditingTests {
 		return try .init(identity: .init(documentID: #require(UUID(uuidString: "bfa7b647-93ab-5ee6-b397-ec61b08bcfee")), scope: .shared, kind: "Presentation", corePath: "Default/ProCRUDTarget22Acceptance", availability: .available, byteCount: Int64(bytes.count), sha256: nil, updatedAtMilliseconds: 0), snapshot: bytes, versionVector: vector, lastSharedVersionVector: nil)
 	}
 
-	private func occupiedPixels(in image: CGImage) throws -> IndexSet {
-		var bytes = [UInt8](repeating: 0, count: image.width * image.height * 4)
-		let colorSpace = try #require(CGColorSpace(name: CGColorSpace.sRGB))
-		let context = try #require(CGContext(
-			data: &bytes,
-			width: image.width,
-			height: image.height,
-			bitsPerComponent: 8,
-			bytesPerRow: image.width * 4,
-			space: colorSpace,
-			bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue,
-		))
-		context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
-		return IndexSet(stride(from: 3, to: bytes.count, by: 4).compactMap { bytes[$0] == 0 ? nil : $0 / 4 })
+	private func expectExport(_ bitmap: NSBitmapImageRep, _ url: URL, sourceLocation: SourceLocation = #_sourceLocation) throws {
+		let image = NSImage(size: bitmap.size)
+		image.addRepresentation(bitmap)
+		let reference = try #require(NSImage(contentsOf: url))
+		if let failure = Snapshotting<NSImage, NSImage>.proCRUDImage().diffing.diffV2(reference, image) {
+			Issue.record(Comment(rawValue: "\(url.lastPathComponent) — \(failure.0)"), sourceLocation: sourceLocation)
+		}
 	}
 
 	private var fixtures: URL {
@@ -223,40 +197,46 @@ struct NativeTextEditingTests {
 }
 
 extension NativeTextEditingTests {
-	@Test(arguments: [1, 2, 6])
-	func authoredMasterSlideOccupancyMatchesTheNativeExport(slide: Int) throws {
-		let base = NativeEditingFixture.root
-		let document = try PresentationLoader.load(from: base.appendingPathComponent("First Light.pro"))
-		let bitmap = try PresentationRenderer(document: document).render(cue: document.orderedCues[slide - 1])
-		let exported = try #require(NSBitmapImageRep(data: NativeEditingFixture.read("First Light-\(slide).png")))
-		let actual = try #require(bitmap.cgImage)
-		let expected = try #require(exported.cgImage)
-		#expect(actual.width == expected.width)
-		#expect(actual.height == expected.height)
-		#expect(try occupiedPixels(in: actual) == occupiedPixels(in: expected))
+	private func workspaceDocument(_ name: String) throws -> PresentationDocument {
+		let stream = try NativeEditingFixture.presentation(name)
+		let snapshot = NativeEditingFixture.snapshot([stream])
+		return try PresentationLoader.load(nativeDocumentID: stream.identity.documentID, from: snapshot).document
 	}
-}
 
-extension NativeTextEditingTests {
-	@Test(arguments: [1, 2, 3])
-	func authoredStudioSlideOccupancyMatchesTheNativeExport(slide: Int) throws {
+	@Test(arguments: [1, 2, 6])
+	func authoredMasterSlidesMatchTheNativeExport(slide: Int) throws {
 		let base = NativeEditingFixture.root
-		let document = try PresentationLoader.load(from: base.appendingPathComponent("Studio.pro"))
-		let bitmap = try PresentationRenderer(document: document).render(cue: document.orderedCues[slide - 1])
-		let exported = try #require(NSBitmapImageRep(data: NativeEditingFixture.read("Studio/\(slide).png")))
-		let actual = try #require(bitmap.cgImage)
-		let expected = try #require(exported.cgImage)
-		#expect(actual.width == expected.width)
-		#expect(actual.height == expected.height)
-		let difference = try occupiedPixels(in: actual).symmetricDifference(occupiedPixels(in: expected))
-		if slide == 1 {
-			// Expose the exact edge discrepancy from the independent export.
-			// Keep other differences outside this known issue.
-			withKnownIssue("Native shape and label rasterization differs at 24 edge pixels in Studio, slide 1.") {
-				#expect(difference.isEmpty)
-			} matching: { _ in difference.count == 24 }
-		} else {
-			#expect(difference.isEmpty)
+		let exported = try PresentationLoader.load(from: base.appendingPathComponent("First Light.pro"))
+		for document in try [exported, workspaceDocument("master-continued")] {
+			let bitmap = try PresentationRenderer(document: document).render(cue: document.orderedCues[slide - 1])
+			try expectExport(bitmap, base.appendingPathComponent("First Light-\(slide).png"))
+		}
+	}
+
+	@Test(arguments: [1, 2, 3])
+	func authoredStudioSlidesMatchTheNativeExport(slide: Int) throws {
+		let base = NativeEditingFixture.root
+		let exported = try PresentationLoader.load(from: base.appendingPathComponent("Studio.pro"))
+		for document in try [exported, workspaceDocument("front")] {
+			let bitmap = try PresentationRenderer(document: document).render(cue: document.orderedCues[slide - 1])
+			try expectExport(bitmap, base.appendingPathComponent("Studio/\(slide).png"))
+		}
+	}
+
+	@Test func workspaceGeometryReportsAllPaintedShapes() throws {
+		let renderer = try PresentationRenderer(document: workspaceDocument("front"))
+		let rendering = try renderer.effectiveRendering(slideIndices: [0])
+		let layers = try #require(rendering.slides.first).layers
+		#expect(layers.filter { $0.fill != nil }.count == 11)
+	}
+
+	@Test(arguments: ["typography", "line-heights"])
+	func underlineAndMixedFontPlacementMatchNativeExports(name: String) throws {
+		let document = try workspaceDocument(name)
+		let renderer = PresentationRenderer(document: document)
+		for slide in name == "typography" ? [1, 3] : [1, 2] {
+			let bitmap = try renderer.render(cue: document.orderedCues[slide - 1])
+			try expectExport(bitmap, NativeEditingFixture.root.appendingPathComponent("\(name)-\(slide).png"))
 		}
 	}
 }

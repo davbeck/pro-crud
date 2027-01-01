@@ -87,11 +87,11 @@ export have exactly matching occupied-pixel sets, including the emoji. See
 [the alignment investigation](RenderingIssues/README.md#independent-native-22-alignment-probe).
 
 The sRGB premultiplied RGBA comparison improved from **55,935 differing bytes**
-to **96 bytes at 32 letter-edge pixels**, at the same 854×480 dimensions. The
-remaining glyph antialiasing difference stays an explicit known issue in the
-original exact comparison. Existing references, tolerances, and 21 rendering
-behavior are unchanged. Native persistence and visual app acceptance do not
-imply pixel-exact CLI text rendering in 22.
+to **96 bytes at 32 letter-edge pixels** after the alignment correction.
+Preserving a full turn in the flipped text transform then brought both
+854×480 exports to **zero differing bytes**. The original exact comparison
+now passes with the existing reference and tolerances. See the
+[22.2 follow-up](RenderingIssues/README.md#native-22-glyph-coverage).
 
 ## Retained hashes (SHA-256)
 

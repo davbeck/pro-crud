@@ -201,10 +201,12 @@ The ProPresenter 21.4 layout uses a 5-point inset on every edge. In the flipped 
 
 For ProPresenter 22 documents with font scaling disabled, the renderer uses no
 intrinsic text inset. Baselines center each line's cap height within a body
-that accommodates its font descenders; vertical alignment uses the union of
-those line bodies. This also accounts for mixed text and emoji fonts. Text is
-clipped to its content bounds. Glyph antialiasing is not yet pixel-exact with
-native 22 exports. Other scaling modes retain the existing layout behavior.
+that accommodates its font descenders. Vertical alignment uses the union
+of those line bodies, including mixed text and emoji fonts. In 22.2, line
+heights retain fractional font leading, and underlines use a pixel-aligned
+block origin. Text is composited as one layer clipped to its content bounds.
+Native workspace previews use the 22.2 layout even when application version
+metadata is absent. Other scaling modes retain the existing layout behavior.
 
 Paragraph alignment, line spacing, tabs, and indents encoded in Cocoa RTF are preserved. Literal bullet or numbered-list markers in the RTF string render as normal text. Native lists use both paragraph `textLists` metadata and RTF `\\listtext` destinations. AppKit otherwise discards that destination, so the renderer restores it as ordinary RTF before decoding. This preserves the marker's own styling and its native tab sequence, including depth-specific nested-list indentation. For lists without a native destination, the renderer synthesizes a marker and two tabs as a compatibility fallback.
 
@@ -238,11 +240,18 @@ When font scaling is applied to mixed-size RTF, ProPresenter scales runs proport
 - `LINE_MASK_STYLE_MAX_LINE_WIDTH` uses a single bar spanning the complete
   multiline text block, with the width of its widest line. It does not create a
   separate bar for each wrapped line.
-- Some helper elements carry a present but default line-mask value with empty RTF text. These act as helpers and should not render their fill as a full rectangle.
+- Some helper elements carry a default line mask and empty RTF. Their fill is hidden. In native 22 workspaces, a graphic shape can have a disabled mask and a text record with neither attributes nor RTF. It keeps its fill, stroke and shadow.
 - In a line-width mask, `widthOffset` is the total added width rather than padding on both sides. For text with a positive line-height multiple, ProPresenter's bar height excludes the additional multiple-leading. When a one-line bar plus `heightOffset` would exceed its text box, the bar is constrained to that box's height.
 
 Native compatibility for full-width and max-line-width masks with nonzero
 height offsets is not established.
+
+## Native 22 paths
+
+Native previews and 22.2 exports use the saved normalized Bézier points and
+handles for complete paths, including the closing cubic on closed shapes.
+For rounded rectangles the corner radius is the roundness multiplied by the
+shorter side. A resize can leave older normalized points in the workspace.
 
 ## Shape Feathering
 
