@@ -84,6 +84,7 @@ struct NativeWorkspaceDraft {
 		case let .preset(edit): try preset(edit, key: operation.key)
 		case let .playback(edit): try playback(edit, key: operation.key)
 		case let .timeline(edit): try timeline(edit, key: operation.key)
+		case let .presentationSettings(edit): try presentationSettings(edit, key: operation.key)
 		case let .slide(edit):
 			let source = try stream(operation.key)
 			let context = current

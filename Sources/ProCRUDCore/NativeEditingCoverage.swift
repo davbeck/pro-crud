@@ -18,7 +18,7 @@ public struct NativeEditingCoverage: Encodable, Sendable {
 	}
 
 	public enum Owner: String, Encodable, Sendable {
-		case shared, client, identity, provider, projection, runtime, migration, obsolete
+		case shared, client, identity, provider, projection, runtime, migration, obsolete, discarded
 	}
 
 	public struct Field: Encodable, Sendable {
@@ -161,6 +161,7 @@ public struct NativeEditingCoverage: Encodable, Sendable {
 		let owner: Owner
 		switch reason {
 		case "obsolete storage": owner = .obsolete
+		case NativeEditPolicy.discardedGradient: owner = .discarded
 		case NativeEditPolicy.provider: owner = .provider
 		case "client playlist shell projection": owner = .projection
 		case "connection state", "live Look state": owner = .runtime
@@ -188,7 +189,12 @@ public struct NativeEditingCoverage: Encodable, Sendable {
 		let union = field.oneof.map { message.oneofNames[$0] }
 		let actions = Self.operations(node: node, step: step, choices: choices, owner: owner, schema: schema)
 		let relation = NativeWorkspaceReferences.relation(node)
-		let evidence = [Owner.shared, .client].contains(owner) ? Self.acceptance(root: root, node: node) : Self.notes + "field-ownership-in-the-coverage-matrix"
+		let evidence: String?
+		switch owner {
+		case .shared, .client: evidence = Self.acceptance(root: root, node: node)
+		case .discarded: evidence = Self.notes + "canvas-size-and-presentation-properties"
+		default: evidence = Self.notes + "field-ownership-in-the-coverage-matrix"
+		}
 		let status = Self.capabilities(root: root, node: node, owner: owner, operations: actions, evidence: evidence)
 		return .init(path: path, message: message.name, field: key, number: field.number, type: field.typeName ?? String(describing: field.type),
 		             cases: field.typeName.flatMap { schema.enums[$0] }, oneof: union, storage: storage, optional: field.isNativeOptional,

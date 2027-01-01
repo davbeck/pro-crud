@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "batchID": "B20FB0A3-A2B5-5331-AF65-A1142A240AE2",
+  "operations": [
+    {
+      "op": "resize-presentation",
+      "stream": "587693C0-6F41-51D9-AF22-D2D0880C8188",
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "op": "set-presentation-background",
+      "stream": "587693C0-6F41-51D9-AF22-D2D0880C8188",
+      "enabled": true,
+      "color": {
+        "red": 0.07058823529411765,
+        "green": 0.21176470588235294,
+        "blue": 0.3215686274509804,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "set-presentation-background",
+      "stream": "587693C0-6F41-51D9-AF22-D2D0880C8188",
+      "enabled": false
+    },
+    {
+      "op": "set-presentation-background",
+      "stream": "587693C0-6F41-51D9-AF22-D2D0880C8188",
+      "enabled": true
+    },
+    {
+      "op": "set-presentation-destination",
+      "stream": "587693C0-6F41-51D9-AF22-D2D0880C8188",
+      "destination": "presentation"
+    },
+    {
+      "op": "set-song-credits",
+      "stream": "587693C0-6F41-51D9-AF22-D2D0880C8188",
+      "title": "Spring · Arbor",
+      "author": "A. Chen",
+      "artist": "Canopy",
+      "album": "In Bloom",
+      "publisher": "Cedar Lane",
+      "year": 2026,
+      "songNumber": 289617,
+      "showOnScreen": false,
+      "artworkFile": "First Light-1.png"
+    },
+    {
+      "op": "set-song-credits",
+      "stream": "587693C0-6F41-51D9-AF22-D2D0880C8188",
+      "artist": null,
+      "year": 2025
+    },
+    {
+      "op": "set-song-credits",
+      "stream": "587693C0-6F41-51D9-AF22-D2D0880C8188",
+      "artist": "The Cedars"
+    }
+  ]
+}

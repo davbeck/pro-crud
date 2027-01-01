@@ -84,9 +84,12 @@ extension NativeEditingCoverage {
 		case ("Presentation.Timeline", _): [.setTimeline]
 		case ("Presentation.Timeline.Cue", _): [.addTimelineCue, .addTimelineAction, .addTimelineMedia, .setTimelineEvent]
 		case ("Presentation", "name"): [.setPresentationName]
-		case ("Presentation.CCLI", "song_title"): [.setCopyrightTitle]
+		case ("Presentation.CCLI", "song_title"): [.setCopyrightTitle, .setSongCredits]
 		case ("Action.DocumentType", "selected_arrangement"): [.clearDocumentActionArrangement]
 		case ("Slide", "draws_background_color"), ("Slide", "background_color"): [.setBackground]
+		case ("Presentation", "content_destination"): [.setPresentationDestination]
+		case ("Presentation", "ccli"), ("Presentation.CCLI", _): [.setSongCredits]
+		case ("Presentation", "background"), ("Background", "color"), ("Background", "is_enabled"): [.setPresentationBackground]
 		case ("Presentation", "notes"): [.setNotes]
 		case ("Presentation", "selected_arrangement"): [.selectArrangement]
 		case ("Presentation", "arrangements"): [.addArrangement, .removeArrangement, .duplicateArrangement]
@@ -98,12 +101,13 @@ extension NativeEditingCoverage {
 		case ("Template.Slide", "name"): [.renameTemplate]
 		case ("TemplateIdentification", _): [.setTemplateLink, .clearTemplateLink]
 		case ("Slide.Element", "data_links"), ("Slide.Element.DataLink", _): [.setDataLink, .removeDataLink]
-		case ("Slide", "elements"): [.addTextElement, .addShape, .copyElements, .removeElements, .layerElements, .applyTemplate]
-		case ("Slide", "size"): [.resizeSlide]
+		case ("Slide", "elements"): [.addTextElement, .addShape, .copyElements, .removeElements, .layerElements, .arrangeElements, .applyTemplate]
+		case ("Slide", "size"), ("Slide", "guidelines"), ("PresentationSlide", "template_guidelines"): [.resizeSlide, .resizePresentation]
 		case ("Slide", "element_build_order_v2"): [.setBuildOrder]
 		case ("Slide.Element", "childBuilds"), ("Slide.Element", "reveal_from_index"), ("Slide.Element", "reveal_type"): [.setTextDelivery]
 		case ("Slide.Element", "build_in"), ("Slide.Element", "build_out"), ("Slide.Element.Build", _), ("Slide.Element.ChildBuild", _): [.setBuild, .removeBuild, .setTextDelivery]
 		case ("Graphics.Element", "bounds"): [.transformElements, .alignElements]
+		case ("Graphics.Element", "flipMode"), ("Graphics.Element", "rotation"), ("Graphics.Element", "opacity"), ("Graphics.Element", "hidden"), ("Graphics.Element", "locked"), ("Graphics.Element", "aspect_ratio_locked"): [.setElementProperties]
 		case ("Graphics.Element", "path"): [.setShape]
 		case ("Graphics.Text", "rtf_data"): [.setElementText, .setText, .setTemplateText, .replaceTextRange, .formatText, .setTextAttribute]
 		case ("PresentationSlide.Notes", "rtf_data"): [.setSlideNotes, .setActionNotes]
@@ -186,6 +190,8 @@ extension NativeEditCommand {
 		// These workflows have local controls or continued native editing
 		// trials. Keep entries without an observed control at implemented.
 		switch self {
+		case .setElementProperties, .arrangeElements: return evidence.section
+		case .resizePresentation, .setPresentationBackground, .setPresentationDestination, .setSongCredits: return evidence.section
 		case .setSlideShow, .setTimeline, .addTimelineCue, .setTimelineEvent, .addTimelineMedia: return evidence.section
 		case .setMediaProperties, .setPlaybackMarker, .removePlaybackMarker: return evidence.section
 		case .createPreset, .savePreset, .applyPreset, .unlinkPreset, .reapplyPreset, .setTransition, .setMediaEffects: return evidence.section
@@ -235,6 +241,8 @@ extension NativeEditingCoverage {
 		let type = String(node.owner.dropFirst("rv.data.".count))
 		let section: String?
 		switch (root.kind, type, key) {
+		case ("Presentation", "Presentation", "content_destination"), ("Presentation", "Presentation", "background"), ("Presentation", "Presentation", "ccli"), ("Presentation", "Presentation", "music"), ("Presentation", "Presentation", "music_key"), ("Presentation", "Presentation.Music", _), ("Presentation", "MusicKeyScale", _), ("Presentation", "Background", "color"), ("Presentation", "Background", "is_enabled"), ("Presentation", "Presentation.CCLI", "artwork"), ("Presentation", "Presentation.CCLI", "song_number"), ("Presentation", "Presentation.CCLI", "display"), ("Presentation", "Presentation.CCLI", "artist_credits"), ("Presentation", "Presentation.CCLI", "album"), ("Presentation", "Presentation.CCLI", "copyright_year"), ("Presentation", "Slide", "size"), ("Presentation", "Slide", "guidelines"), ("Presentation", "PresentationSlide", "template_guidelines"), ("Presentation", "AlignmentGuide", "location"), ("Presentation", "AlignmentGuide", "orientation"), ("Presentation", "Slide.Element", "text_scroller"), ("Presentation", "Slide.Element.TextScroller", _), ("Presentation", "Graphics.Element", "rotation"), ("Presentation", "Graphics.Element", "opacity"), ("Presentation", "Graphics.Element", "locked"), ("Presentation", "Graphics.Element", "aspect_ratio_locked"), ("Presentation", "Graphics.Element", "flipMode"), ("Presentation", "Graphics.Element", "hidden"), ("Presentation", "Graphics.Fill", "gradient"), ("Presentation", "Graphics.Gradient", _), ("Presentation", "Graphics.Gradient.ColorStop", _), ("Presentation", "Graphics.Stroke", "style"), ("Presentation", "Graphics.Stroke", "width"), ("Presentation", "Graphics.Stroke", "enable"), ("Presentation", "Graphics.Text", "margins"), ("Presentation", "Graphics.EdgeInsets", _), ("Presentation", "Graphics.Text.Attributes.CustomAttribute", "chord"), ("Presentation", "Cue", "completion_target_uuid"), ("Presentation", "Cue", "completion_action_uuid"):
+			section = "canvas-size-and-presentation-properties"
 		case ("Presentation", "Presentation", "timeline"), ("Presentation", "Presentation", "slide_show_duration"), ("Presentation", "Presentation.Timeline", "duration"), ("Presentation", "Presentation.Timeline", "loop"), ("Presentation", "Presentation.Timeline", "timecode_enable"), ("Presentation", "Presentation.Timeline", "timecode_offset"), ("Presentation", "Presentation.Timeline", "cues_v2"), ("Presentation", "Presentation.Timeline.Cue", "trigger_time"), ("Presentation", "Presentation.Timeline.Cue", "name"), ("Presentation", "Presentation.Timeline.Cue", "action"), ("Presentation", "Presentation.Timeline.Cue", "cue_id"), ("Presentation", "Cue", "name"), ("Presentation", "Action.Label", "text"): section = "timeline-events-and-timecode"
 		case ("PlaylistMedia", "Action.MediaType", _) where ["markers"].contains(key):
 			section = "media-settings-and-playback-markers"
@@ -303,7 +311,7 @@ extension NativeEditingCoverage {
 		}
 		let edit: Status
 		switch owner {
-		case .projection, .runtime, .provider, .migration, .identity: edit = .inapplicable
+		case .projection, .runtime, .provider, .migration, .identity, .discarded: edit = .inapplicable
 		case .client, .shared:
 			if operations.isEmpty {
 				edit = node.readOnly == nil ? .untested : .blocked

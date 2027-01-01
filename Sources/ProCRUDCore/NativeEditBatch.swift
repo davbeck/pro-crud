@@ -172,7 +172,9 @@ public struct NativeEditBatch: Sendable {
 			}
 			do {
 				var files: [String: Data] = [:]
-				for (key, type) in (command.contract.required.merging(command.contract.exactlyOne) { first, _ in first }) where type == "file" {
+				let contract = command.contract
+				let types = contract.required.merging(contract.exactlyOne) { first, _ in first }.merging(contract.optional) { first, _ in first }
+				for (key, type) in types where type == "file" || type == "file?" {
 					guard let path = fields[key]?.string else { continue }
 					let url = URL(fileURLWithPath: path, relativeTo: URL(fileURLWithPath: directory.path, isDirectory: true)).absoluteURL
 					let bytes = try Data(contentsOf: url)
@@ -302,11 +304,18 @@ private struct NativeEditArguments {
 			case let ("references", .string(policy)) where NativeCatalogEdit.References(rawValue: policy) != nil: break
 			case ("scope", _) where value.scope.map(contract.scopes.contains) == true: break
 			case ("letter?", .null), ("letter?", .string), ("uuid?", .null), ("string", .string), ("boolean", .boolean), ("value", _): break
+			case ("file?", .null), ("string?", .null), ("string?", .string): break
+			case let ("presentationDestination", .string(destination)) where NativePresentationDestination(rawValue: destination) != nil: break
+			case let ("file?", .string(path)) where !path.isEmpty: break
 			case let ("file", .string(path)) where !path.isEmpty: break
 			case ("uuid", _), ("uuid?", _):
 				if value.uuid == nil {
 					invalid(key, "Expected a UUID.")
 				}
+			case ("uuid[]?", .null): break
+			case let ("uuid[]?", .array(list)) where list.allSatisfy { $0.uuid != nil }: break
+			case let ("layerPosition", .string(s)) where NativeLayerPosition(rawValue: s) != nil: break
+			case let ("axis", .string(s)) where NativeElementProperties.Axis(rawValue: s) != nil: break
 			case let ("uuid[]", .array(list)) where list.allSatisfy { $0.uuid != nil }: break
 			default: invalid(key, "Expected \(type) for \(contract.op.rawValue).")
 			}
@@ -478,7 +487,14 @@ private struct NativeEditArguments {
 		case .setBackground:
 			let color = try value("color")
 			edit = try slide(.background(color: color == .null ? nil : color))
-		case .resizeSlide: edit = try slide(.resize(size: .init(width: number("width"), height: number("height")), scale: flag("scale")))
+		case .resizeSlide:
+			let size = try CGSize(width: number("width"), height: number("height"))
+			let scale = try flag("scale")
+			if try fields["content"] != nil && flag("content") {
+				guard scale else { throw missing("scale") }; edit = try slide(.resizeContent(size: size))
+			} else {
+				edit = try slide(.resize(size: size, scale: scale))
+			}
 		case .transformElements:
 			guard ["dx", "dy", "scaleX", "scaleY"].contains(where: { fields[$0] != nil }) else { throw missing("transform") }
 			edit = try slide(.transform(elements: ids("elements"), dx: fields["dx"]?.double ?? 0, dy: fields["dy"]?.double ?? 0, scaleX: fields["scaleX"]?.double ?? 1, scaleY: fields["scaleY"]?.double ?? 1))
@@ -720,6 +736,20 @@ private struct NativeEditArguments {
 		case .setTimelineEvent: edit = try .timeline(.event(path: string("path"), at: fields["time"]?.double, name: fields["name"]?.string, cue: fields["cue"]?.uuid))
 		case .addTimelineMedia: edit = try .resource(.timelineMedia(action: id("action"), occurrence: id("occurrence"), at: number("time"), name: string("name"), source: mediaSource(), asset: fields["asset"]?.uuid, after: anchor))
 		case .setSlideShow: edit = .timeline(.slideShow(seconds: fields["duration"]?.double))
+		case .resizePresentation: edit = try .presentationSettings(.resize(.init(width: number("width"), height: number("height"))))
+		case .setPresentationBackground: edit = try .presentationSettings(.background(enabled: flag("enabled"), color: fields["color"]))
+		case .setPresentationDestination:
+			guard let destination = try NativePresentationDestination(rawValue: string("destination")) else { throw missing("destination") }
+			edit = .presentationSettings(.destination(destination))
+		case .setSongCredits:
+			let values = fields.filter { !["op", "stream", "scope", "artworkFile"].contains($0.key) }
+			let artwork: NativeArtworkChange? = fields["artworkFile"].map { _ in files["artworkFile"].map(NativeArtworkChange.image) ?? .clear }
+			edit = .presentationSettings(.credits(values, artwork: artwork))
+		case .setElementProperties:
+			let selection = try fields["elements"] == .null ? nil : ids("elements")
+			let properties = try NativeElementProperties(locked: fields["locked"].map { _ in try flag("locked") }, aspectRatioLocked: fields["aspectRatioLocked"].map { _ in try flag("aspectRatioLocked") }, hidden: fields["hidden"].map { _ in try flag("hidden") }, opacity: fields["opacity"]?.double, rotation: fields["rotation"]?.double, flip: fields["flip"]?.string.flatMap(NativeElementProperties.Axis.init(rawValue:)))
+			edit = try slide(.properties(elements: selection, properties))
+		case .arrangeElements: edit = try slide(.arrange(elements: ids("elements"), position: option("position")))
 		case .setField, .insertEntry:
 			guard let value = fields["value"] else { throw missing("value") }
 			let path = try string("path")

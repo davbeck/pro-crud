@@ -26,6 +26,9 @@ extension NativeEditCommand {
 		case .setTimeline, .addTimelineCue, .setTimelineEvent: .init("TimelineEditing", "TimelineEditing", "timeline-events-and-timecode")
 		case .addTimelineMedia:.init("ResourceEditing", "TimelineEditing", "timeline-events-and-timecode")
 		case .setSlideShow: .init("TimelineEditing", "TimelineEditing", "timeline-events-and-timecode")
+		case .resizePresentation: .init("CanvasScaling", "CanvasScaling", "canvas-size-and-presentation-properties")
+		case .setPresentationBackground, .setPresentationDestination, .setSongCredits: .init("PresentationSettings", "CanvasScaling", "canvas-size-and-presentation-properties")
+		case .setElementProperties, .arrangeElements:.init("ElementSelection", "CanvasScaling", "canvas-size-and-presentation-properties")
 		case .addLibrary, .addLibraryFolder, .moveLibrary, .reorderLibrary, .removeLibrary, .createPresentation, .createTheme, .duplicateDocument, .moveDocument, .reorderDocument, .removeDocument, .restoreDocument:
 			.init("CatalogEditing", "CatalogEditing", "catalog-and-placement-transaction")
 		case .addCueGroup, .addCue, .addSlide, .duplicateCue, .duplicateCueGroup, .placeCue, .moveCueGroup, .removeCue, .removeCueGroup:
@@ -148,6 +151,8 @@ extension NativeEditCommand {
 		case .addRecordingPreset, .setRecordingPreset, .duplicateRecordingPreset, .selectRecordingPreset, .setRecordingOutput: "record.json"
 		case .addDevice, .setDevice, .duplicateDevice, .bindDevice: "devices.json"
 		case .setAudioChannelCount, .setAudioBus, .setAudioRouting, .setAudioChannel: "routing.json"
+		case .setElementProperties, .arrangeElements: "canvas-arrange.json"
+		case .setPresentationDestination, .setSongCredits: "canvas-control.json"
 		case .registerResource, .linkResource, .setResourceUrl: "charts.json"
 		case .deduplicateResource, .removeResource: "clean-charts.json"
 		case .removeDevice, .unbindDevice: "device-remove.json"
@@ -177,6 +182,7 @@ extension NativeEditCommand {
 		case .addTimelineMedia: "timeline-control.json"
 		case .addTimelineCue: "timing.json"
 		case .copyDocument: "transfer.json"
+		case .resizePresentation, .setPresentationBackground: "wide-studio.json"
 		}
 	}
 }

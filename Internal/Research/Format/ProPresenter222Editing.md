@@ -951,3 +951,58 @@ Both changes committed in one receipt and replay returned it. The next
 launch showed 8.8s, 18 seconds total, and exactly 8.75 in the Custom
 dialog. Changing that value to 6.25 and quitting changed only
 `/root/SlideShow/slide_show_duration`.
+
+## Canvas size and Presentation properties
+
+Selected Resize → 1024 × 768 on both Motion Control and Studio, each
+1920 × 1080. Resized Studio Verse to 1280 × 720, including one slide
+already at that size. Changed its display checkbox, artist, author,
+album, publisher, year and song number in the Presentation inspector.
+After quit, only the larger Studio Verse slide changed size. Both Motion
+Control slides kept their timeline, notes, timing and video settings.
+Its 42-point text ran at 29.867 inside the RTF and the input font still
+read 42. See `resize-before.loro` and `resize-native.loro`.
+
+Applied `poster.json` to the duplicate workspace and replayed both
+receipts. The editor showed Leaf with Horizon, Rail and Spire on a
+1200 × 1000 canvas. Background and Show On Screen were on. The credits
+read Arbor, Rivers, North, The Garden, Cedar House, 2021 and 276547.
+Changed Size to 1280 × 720 in the inspector. The app scaled the four
+frames and both pairs of slide and template guides on independent axes,
+including locked and rotated elements. Font sizes 85 and 11 became
+61.2 and 7.92. The kerning in the RTF scaled by the height ratio.
+Custom chord ranges, text margins, stroke widths, rotation, builds,
+scroller settings, notes, credits, music keys and completion links
+survived. The two rounded rectangles retained roundness 0.275. Their
+normalized horizontal and vertical radii follow the shorter dimension
+in absolute coordinates. The app also populated empty text defaults
+on graphic layers, changed the imported paragraph tail indent in the
+metadata, and replaced the Presentation-level gradient with black.
+The gradient on Rail remained intact. The original trial file records
+the rejected background for comparison. Current preflight rejects
+that field. See `canvas-before.loro` and
+`canvas-native.loro`.
+
+Applied `wide-studio.json`. The editor showed a 1600 × 900 canvas,
+a solid blue Presentation background, Spring · Arbor, The Cedars,
+A. Chen, In Bloom, Cedar Lane, 2025, 289617 and the supplied Sunrise
+image in the Artwork well. The background offers a color swatch
+and a system color panel. The element fill inspector also supports
+gradients. The library row showed the Presentation destination.
+
+Changed the publisher to Riverside Native. Selected Rail and Spire
+together and chose Flip Vertically. Changed the library destination
+to Announcements and quit. The differences were exactly the publisher,
+destination, and flip modes 2 → 3 and 0 → 1. The encoded image stayed
+byte-identical. The three operations in `canvas-control.json` reproduce
+this native edit of `wide-studio.loro` as `wide-native.loro`.
+
+The next nine operations in `canvas-arrange.json` unlocked all,
+changed properties on two elements, moved them forward and backward,
+then to the front and the back, placed Spire first, and resized just
+the second slide. The app reopened showing Spire, Horizon, Rail, with
+Rail flipped horizontally. Used Unlock All, Hide on Rail and Bring
+Forward. Only the two lock flags, Rail's visibility and layer order
+changed. The final stack was Spire, Rail, Horizon, and slide two
+remained 1920 × 1080. `canvas-follow.json` recreates that final
+native edit. Both published batches replayed their original receipts.

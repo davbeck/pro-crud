@@ -30,7 +30,11 @@ public enum NativeFieldEdit: Codable, Equatable, Sendable {
 enum NativeEditPolicy {
 	static let connected = "connected structure requires local link or visibility operations"
 	static let provider = "provider-owned data"
+	static let discardedGradient = "ProPresenter 22.2 replaces Presentation background gradients with black. Use a solid color or a gradient on an element."
 	static func protectedContent(owner: String, key: String) -> String? {
+		if owner == "rv.data.Background", key == "gradient" {
+			return discardedGradient
+		}
 		if owner.hasPrefix("rv.data.PlanningCenter") || owner.hasPrefix("rv.data.ProviderInfo") ||
 			["provider", "provider_info", "pco_plan", "planning_center", "multi_tracks_licensing"].contains(key)
 		{
@@ -317,10 +321,12 @@ enum NativeFieldEditing {
 			return
 		}
 		guard case let .set(_, .object(object)) = edit, object.count == 1, let (name, input) = object.first,
-		      let field = descriptor.fieldsByName[name], field.protoName == name, field.oneof == oneof, !field.isExcludedFromNativeStorage,
-		      NativeEditPolicy.protectedContent(owner: target.owner, key: name) == nil
+		      let field = descriptor.fieldsByName[name], field.protoName == name, field.oneof == oneof, !field.isExcludedFromNativeStorage
 		else {
 			throw NativeSemanticError.invalidValue(path: edit.path, expected: "exactly one active member of \(descriptor.oneofNames[oneof])")
+		}
+		if let restriction = NativeEditPolicy.protectedContent(owner: target.owner, key: name) {
+			throw NativeSemanticError.unsupportedNode(path: edit.path + "/" + name, kind: restriction)
 		}
 		let value = try builder.value(input, field: field, path: edit.path + "/" + name)
 		if previous == name, case let .map(fields) = target.value {

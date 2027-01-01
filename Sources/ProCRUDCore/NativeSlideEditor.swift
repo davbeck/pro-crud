@@ -25,6 +25,9 @@ public struct NativeSlideEdit: Codable, Sendable, Equatable {
 		case attribute(element: UUID, range: Range<Int>, key: String, value: NativeEditValue)
 		case background(color: NativeEditValue?)
 		case resize(size: CGSize, scale: Bool)
+		case resizeContent(size: CGSize)
+		case properties(elements: [UUID]?, NativeElementProperties)
+		case arrange(elements: [UUID], position: NativeLayerPosition)
 		case transform(elements: [UUID], dx: Double, dy: Double, scaleX: Double, scaleY: Double)
 		case align(elements: [UUID], alignment: Alignment, canvas: Bool)
 		case layer(elements: [UUID], after: UUID?)
@@ -51,6 +54,7 @@ struct NativeSlideEditor {
 	}
 
 	let editor: NativeObjectEditor
+	let node: NativeNode
 	let path: String
 	let native: LoroMap
 	let value: [String: Value]
@@ -58,11 +62,16 @@ struct NativeSlideEditor {
 	let builder: NativeValueBuilder
 
 	init(editor: NativeObjectEditor, path: String) throws {
-		let node = try editor.resolve(path, as: "rv.data.Slide")
+		try self.init(editor: editor, node: editor.resolve(path, as: "rv.data.Slide"))
+	}
+
+	init(editor: NativeObjectEditor, node: NativeNode) throws {
+		let path = node.path
 		guard let raw = node.value, let native = try node.slot(in: editor.document).map else {
 			throw NativeSemanticError.invalidValue(path: path, expected: "an existing base Slide")
 		}
 		self.editor = editor
+		self.node = node
 		self.path = path
 		self.native = native
 		value = try raw.object(at: path)
@@ -136,10 +145,13 @@ struct NativeSlideEditor {
 		case let .background(input):
 			try NativeSubgraph().update(["draws_background_color": .boolean(input != nil), "background_color": input.map(color) ?? .null], in: native, type: "rv.data.Slide")
 		case let .resize(size, scale): try resize(size, scale: scale)
+		case let .resizeContent(size): try resizeContent(size)
 		case let .transform(ids, dx, dy, sx, sy):
 			let selection = try indices(ids)
 			try transform(selection, around: extent(selection).origin, dx: dx, dy: dy, sx: sx, sy: sy)
 		case let .align(ids, alignment, canvas): try align(indices(ids), alignment, canvas: canvas)
+		case let .properties(ids, properties): try updateElements(ids, properties: properties)
+		case let .arrange(ids, position): try arrange(ids, position: position)
 		case let .layer(ids, after): try layer(ids, after: after)
 		case let .copy(key, source, ids, namespace, after):
 			guard let document = context.streams.first(where: { $0.identity.key == key }) else {

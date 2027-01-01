@@ -7,7 +7,7 @@ public enum NativeShape: String, CaseIterable, Codable, Sendable {
 
 	/// ProPresenter stores both the shape's adjustable parameters and the
 	/// normalized editable curve, including handles for straight segments.
-	func path(_ options: NativeEditValue?) throws -> Value {
+	func path(_ options: NativeEditValue?, size: CGSize? = nil) throws -> Value {
 		guard case let .object(fields) = options ?? .object([:]) else {
 			throw NativeSemanticError.invalidValue(path: "/options", expected: "shape options")
 		}
@@ -107,9 +107,14 @@ public enum NativeShape: String, CaseIterable, Codable, Sendable {
 			code = 11
 			let r = try number("roundness", default: 0.2, range: 0 ... 0.5)
 			additional = NativeContentFactory.union("rounded_rectangle", .map(["roundness": .number(r)]))
-			let a = r * (1 - k), b = 1 - a, s = 1 - r
-			points = [vertex((r, 0), (a, 0)), vertex((s, 0), nil, (b, 0)), vertex((1, r), (1, a)), vertex((1, s), nil, (1, b)),
-			          vertex((s, 1), (b, 1)), vertex((r, 1), nil, (a, 1)), vertex((0, s), (0, b)), vertex((0, r), nil, (0, a))]
+			// The radius is relative to the shorter edge. A resize regenerates
+			// the two normalized axes to retain a circular corner.
+			let extent = size ?? CGSize(width: 1, height: 1)
+			let radius = r * min(extent.width, extent.height)
+			let x = radius / extent.width, y = radius / extent.height
+			let a = x * (1 - k), b = y * (1 - k)
+			points = [vertex((x, 0), (a, 0)), vertex((1 - x, 0), nil, (1 - a, 0)), vertex((1, y), (1, b)), vertex((1, 1 - y), nil, (1, 1 - b)),
+			          vertex((1 - x, 1), (1 - a, 1)), vertex((x, 1), nil, (a, 1)), vertex((0, 1 - y), (0, 1 - b)), vertex((0, y), nil, (0, b))]
 		}
 		guard Set(fields.keys).isSubset(of: keys) else { throw NativeSemanticError.invalidValue(path: "/options", expected: "only \(keys.sorted()) for \(rawValue)") }
 		return .map(["closed": .boolean(closed), "points": .list(points), "shape": .map(["type": .integer(code), "AdditionalData": additional])])

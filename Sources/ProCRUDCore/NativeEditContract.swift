@@ -157,6 +157,12 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 	case setTimelineEvent = "set-timeline-event"
 	case addTimelineMedia = "add-timeline-media"
 	case setSlideShow = "set-slide-show"
+	case resizePresentation = "resize-presentation"
+	case setPresentationBackground = "set-presentation-background"
+	case setPresentationDestination = "set-presentation-destination"
+	case setSongCredits = "set-song-credits"
+	case setElementProperties = "set-element-properties"
+	case arrangeElements = "arrange-elements"
 	case setField = "set-field"
 	case resetField = "reset-field"
 	case insertEntry = "insert-entry"
@@ -292,7 +298,7 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 		case .setShape: return operation(NativeRoot.kinds, selection.merging(["shape": "shape"]) { a, _ in a }, optional: ["options": "value"], scopes: both, "Replace geometry and preserve style. Options include roundness, count, innerRadius, arrow x/y or custom points with x/y and optional q0/q1 pairs.")
 		case .setElementText: return operation(NativeRoot.kinds, slide, content: true, scopes: both, "Replace the full text in any base Slide. Refresh By Bullet delivery.")
 		case .setBackground: return operation(NativeRoot.kinds, ["path": "string", "color": "value"], scopes: both, "Set a base Slide background to red/green/blue with optional alpha, or null to clear.")
-		case .resizeSlide: return operation(NativeRoot.kinds, ["path": "string", "width": "number", "height": "number", "scale": "boolean"], scopes: both, "Resize the canvas. With scale, resize and reposition element frames and guides.")
+		case .resizeSlide: return operation(NativeRoot.kinds, ["path": "string", "width": "number", "height": "number", "scale": "boolean"], optional: ["content": "boolean"], scopes: both, "Resize a canvas. With scale, resize and reposition element frames and guides. Add content=true to scale rich text, template guides and corner curves too.")
 		case .transformElements: return operation(NativeRoot.kinds, selection, optional: ["dx": "number", "dy": "number", "scaleX": "number", "scaleY": "number"], scopes: both, "Scale about the selection origin, then translate by dx and dy.")
 		case .alignElements: return operation(NativeRoot.kinds, selection.merging(["alignment": "alignment", "canvas": "boolean"]) { a, _ in a }, scopes: both, "Align left, right, top, bottom, center or middle, distributeHorizontally or distributeVertically relative to the canvas or selection.")
 		case .layerElements: return operation(NativeRoot.kinds, selection, optional: after, scopes: both, "Place in the requested front-to-back order after an unselected sibling or at the front.")
@@ -495,6 +501,12 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 		case .addTimelineMedia:
 			return operation(presentation, ["action": "uuid", "occurrence": "uuid", "time": "seconds", "name": "string"], optional: ["afterPath": "string", "asset": "uuid", "destination": "string", "managed": "boolean"], oneOf: ["file": "resource", "from": "value", "web": "string", "hls": "string", "liveVideo": "nonnegative"], "Create a timeline media or audio action. Use a file, a remote or live source or an existing occurrence with from. The name belongs to this timeline event.")
 		case .setSlideShow: return operation(presentation, ["duration": "seconds?"], "Set a positive per-slide duration in seconds. Null clears the slide show.")
+		case .resizePresentation: return operation(presentation, ["width": "number", "height": "number"], "Resize all Presentation slides in Master, including unselected groups. Scale frames and guides by axis, typography by height and rounded corners by the shorter edge.")
+		case .setPresentationBackground: return operation(presentation, ["enabled": "boolean"], optional: ["color": "value"], "Turn the Presentation background on or off and optionally set an RGBA color. Retain the color when disabling it.")
+		case .setPresentationDestination: return operation(presentation, ["destination": "presentationDestination"], "Send this Presentation to presentation or announcements on playback.")
+		case .setSongCredits: return operation(presentation, [:], optional: ["title": "string?", "artist": "string?", "author": "string?", "album": "string?", "publisher": "string?", "year": "nonnegative", "songNumber": "nonnegative", "showOnScreen": "boolean", "artworkFile": "file?"], "Change individual CCLI credits. Clear text or artwork with null. Supply a local image file for embedded artwork. Use zero to clear the year or song number.")
+		case .setElementProperties: return operation(NativeRoot.kinds, ["path": "string", "elements": "uuid[]?"], optional: ["locked": "boolean", "aspectRatioLocked": "boolean", "hidden": "boolean", "opacity": "number", "rotation": "number", "flip": "axis"], scopes: both, "Edit the selected elements. Use elements=null for all. Opacity ranges from 0 to 1, rotation is in degrees, and horizontal, vertical or both toggles each element’s own flip state.")
+		case .arrangeElements: return operation(NativeRoot.kinds, selection.merging(["position": "layerPosition"]) { a, _ in a }, scopes: both, "Move selected layers forward, backward, to the front or to the back. Preserve relative stacking order. Use forward, backward, front or back.")
 		case .setField: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], scopes: both, "Set one editable property using its native type.")
 		case .resetField: return operation(NativeRoot.kinds, ["path": "string"], scopes: both, "Clear an optional property or selected union member.")
 		case .insertEntry: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], optional: anchor, scopes: both, "Insert into a collection. Supply a fresh identity when required. Omit afterPath for first position.")

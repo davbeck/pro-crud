@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "batchID": "60D6503A-03F5-5723-B7A8-5D8F5D0E070B",
+  "operations": [
+    {
+      "op": "set-element-properties",
+      "stream": "587693C0-6F41-51D9-AF22-D2D0880C8188",
+      "path": "/root/cues/@B3971E0A-DCED-5120-AFA0-0DAE46DC7437/actions/@CEB4F229-8DC2-5B08-B048-85D8E2B5D1A4/ActionTypeData/slide/Slide/presentation/base_slide",
+      "elements": null,
+      "locked": false
+    },
+    {
+      "op": "set-element-properties",
+      "stream": "587693C0-6F41-51D9-AF22-D2D0880C8188",
+      "path": "/root/cues/@B3971E0A-DCED-5120-AFA0-0DAE46DC7437/actions/@CEB4F229-8DC2-5B08-B048-85D8E2B5D1A4/ActionTypeData/slide/Slide/presentation/base_slide",
+      "elements": [
+        "051B8239-2F78-5AEA-9C01-FE8DF3558E80"
+      ],
+      "hidden": true
+    },
+    {
+      "op": "arrange-elements",
+      "stream": "587693C0-6F41-51D9-AF22-D2D0880C8188",
+      "path": "/root/cues/@B3971E0A-DCED-5120-AFA0-0DAE46DC7437/actions/@CEB4F229-8DC2-5B08-B048-85D8E2B5D1A4/ActionTypeData/slide/Slide/presentation/base_slide",
+      "elements": [
+        "051B8239-2F78-5AEA-9C01-FE8DF3558E80"
+      ],
+      "position": "forward"
+    }
+  ]
+}
