@@ -169,7 +169,7 @@ struct NativeResourceEditingTests {
 		#expect(props["end_point"] == .number(60))
 		let cue = try #require(original.presentationLayout().orderedCueIDs().first)
 		let path = "/root/cues/@\(cue)/actions"
-		let sources: [NativeMediaSource] = [.hls("https://example.invalid/test.m3u8"), .liveVideo(2), .web("https://example.invalid/page")]
+		let sources: [NativeMediaSource] = [.hls("https://example.invalid/test.m3u8"), .liveVideo(2), .web("https://example.invalid/page"), .hlsStream("https://example.invalid/live.m3u8")]
 		var draft = NativeWorkspaceDraft(Fixture.snapshot([original]))
 		for source in sources {
 			let edit = NativeResourceEdit.addMediaAction(path: path, action: UUID(), occurrence: UUID(), role: .media, name: "Source", source: source, asset: nil, after: nil)
@@ -177,7 +177,7 @@ struct NativeResourceEditingTests {
 		}
 		#expect(draft.files.isEmpty)
 		let inventory = try NativeMediaInventory(snapshot: draft.current)
-		#expect(inventory.occurrences.map(\.state).suffix(3) == [.remoteSource, .liveDevice, .webContent])
+		#expect(inventory.occurrences.map(\.state).suffix(4) == [.remoteSource, .liveDevice, .webContent, .remoteSource])
 		#expect(throws: NativeEditIssue.self) { try NativeMediaAuthoring(source: .hls("file:/not-a-stream"), url: nil, asset: UUID()) }
 	}
 

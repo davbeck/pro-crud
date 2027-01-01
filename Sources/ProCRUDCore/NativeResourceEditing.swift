@@ -66,10 +66,7 @@ extension NativeWorkspaceDraft {
 		case let .textMedia(path, element, range, source, occurrence, asset):
 			let media = try materialize(source, asset: asset, placement: .text)
 			guard media.kind != "audio" else { throw NativeEditIssue(.invalidTarget, "Audio cannot fill text.", path: path) }
-			var fields = try media.value(occurrence: occurrence).object(at: path)
-			fields["uuid"] = NativeContentFactory.id(occurrence)
-			fields["asset_id"] = NativeContentFactory.id(media.asset)
-			let value = NativeWorkspaceValue.map(fields)
+			let value = try media.value(occurrence: occurrence, uppercaseIDs: true)
 			var copies = Set<UUID>()
 			try mutate(key) { document in
 				let editor = NativeObjectEditor(document: document, identity: identity)
@@ -81,20 +78,20 @@ extension NativeWorkspaceDraft {
 			mediaOccurrences.insert(occurrence)
 			mediaOccurrences.formUnion(copies)
 		case let .setMedia(path, source, occurrence, asset, keep):
-			let media = try materialize(source, asset: asset, placement: path.hasPrefix("/root/timeline/cues_v2/") ? .timeline : placement)
+			let target = try stream(key)
+			let node = try NativeObjectEditor(document: target.verifiedDocument(), identity: identity).resolve(path, as: "rv.data.Media", "rv.data.Graphics.Fill")
+			let fill = node.message == "rv.data.Graphics.Fill"
+			let shape = fill || path.hasSuffix("/FillType/media")
+			let location: NativeMediaAuthoring.Placement = shape ? .shape : path.hasPrefix("/root/timeline/cues_v2/") ? .timeline : placement
+			let media = try materialize(source, asset: asset, placement: location)
 			var selected: UUID?, oldOccurrence: UUID?, oldAsset: UUID?
 			try mutate(key) { document in
 				let editor = NativeObjectEditor(document: document, identity: identity)
-				let node = try editor.resolve(path, as: "rv.data.Media", "rv.data.Graphics.Fill")
-				let fill = node.message == "rv.data.Graphics.Fill"
 				let previous: NativeWorkspaceValue?
 				if fill, case let .map(fields) = node.value, case let .map(wrapper) = fields["FillType"] {
 					previous = wrapper["media"]
 				} else {
 					previous = fill || node.value == .null ? nil : node.value
-				}
-				if fill, media.kind == "audio" {
-					throw NativeEditIssue(.invalidTarget, "Audio cannot fill a shape.", path: path)
 				}
 				oldOccurrence = previous?.nativeID
 				oldAsset = previous?.mediaAssetID
@@ -103,7 +100,13 @@ extension NativeWorkspaceDraft {
 				guard let id = occurrence ?? next else { throw NativeEditIssue(.invalidTarget, "Supply a new occurrence UUID.", path: path) }
 				guard !changingAsset || id != oldOccurrence else { throw NativeEditIssue(.conflict, "A different asset needs a new occurrence UUID. Omit occurrence to derive one.", path: path) }
 				selected = id
-				let element = try media.value(occurrence: id, keeping: keep ? previous : nil)
+				let uppercaseIDs: Bool
+				if case .file = source {
+					uppercaseIDs = shape
+				} else {
+					uppercaseIDs = false
+				}
+				let element = try media.value(occurrence: id, keeping: keep ? previous : nil, uppercaseIDs: uppercaseIDs)
 				try editor.assign(fill ? .map(["enable": .boolean(true), "FillType": NativeContentFactory.union("media", element)]) : element, to: node)
 			}
 			if let selected {
@@ -136,7 +139,7 @@ extension NativeWorkspaceDraft {
 			if managed {
 				let name = destination ?? "Media/Assets/\(input.sha256.prefix(16))-\(input.url.lastPathComponent)"
 				let relative = try stageFile(input, path: name)
-				path = NativeContentFactory.url(relative, platform: placement == .timeline || placement == .text ? 1 : 0)
+				path = NativeContentFactory.url(relative, platform: placement == .timeline || placement == .text || placement == .shape ? 1 : 0)
 				label = input.sha256 + "/" + relative
 			} else {
 				guard destination == nil else { throw NativeWriteError.invalidBatch }
@@ -145,6 +148,7 @@ extension NativeWorkspaceDraft {
 			}
 		case let .liveVideo(index): path = nil; label = "live_video/\(index)"
 		case let .hls(url): path = nil; label = "hls/" + url
+		case let .hlsStream(url): path = nil; label = "hls_stream/" + url
 		case let .web(url): path = nil; label = "web_content/" + url
 		}
 		let id = asset ?? NativeIdentityCopy.derived(current.workspaceID, "asset/" + label)

@@ -254,6 +254,7 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 		}
 		let after = ["after": "uuid?"]
 		let anchor = ["afterPath": "string"]
+		let sources = ["file": "resource", "hls": "string", "hlsStream": "string", "web": "string", "liveVideo": "nonnegative", "from": "value"]
 		let slide = ["path": "string", "element": "uuid"]
 		let selection = ["path": "string", "elements": "uuid[]"]
 		let frame = ["path": "string", "element": "uuid", "name": "string", "x": "number", "y": "number", "width": "number", "height": "number"]
@@ -282,13 +283,12 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 		case .importDocument: return operation(documents, ["file": "resource", "kind": "kind", "mode": "mode"], optional: ["path": "string", "after": "uuid", "namespace": "uuid", "bindings": "bindings", "entry": "string", "resources": "root"], "Raw Presentation, Theme, Effect or Transition preset, .probundle or .proTheme. Select one archive entry when ambiguous. A raw document may specify an absolute resources directory. Use create with a new stream and path, replace to retain the destination ID and history, or merge with a fresh namespace to append slides or effects. A transition has one value and cannot merge.")
 		case .copyDocument: return operation(documents, ["sourceRoot": "root", "sourceWorkspaceID": "uuid", "sourceRevision": "revision", "source": "uuid", "mode": "mode"], optional: ["path": "string", "after": "uuid", "namespace": "uuid", "bindings": "bindings"], "Copy a native document from another registered workspace by revision. Supply external dependency UUID bindings when the destination uses different definitions.")
 		case .addMediaAction, .setMedia, .setTextMedia:
-			let sources = ["file": "resource", "hls": "string", "web": "string", "liveVideo": "nonnegative", "from": "value"]
 			let options = ["asset": "uuid", "destination": "string", "managed": "boolean"]
 			if self == .setTextMedia {
 				return operation(NativeRoot.kinds, ["path": "string", "element": "uuid", "occurrence": "uuid"], optional: options.merging(["start": "nonnegative", "end": "nonnegative"]) { a, _ in a }, oneOf: sources, scopes: both, "Set the media fill on a text element of the selected base slide. Supply one source, a fresh occurrence and optionally a half-open UTF-16 range in targets --fields text, including list markers and tabs. Omit both offsets to replace the entire text fill.")
 			}
 			if self == .addMediaAction {
-				return operation(NativeRoot.kinds, ["path": "string", "action": "uuid", "occurrence": "uuid", "role": "role", "name": "string"], optional: options.merging(anchor) { a, _ in a }, oneOf: sources, scopes: both, "Append to an actions list or insert afterPath. Use role media, foreground or background. Provide one source. Files are managed unless managed is false. Use from with stream, optional scope and path to share a media asset and its existing provider association.")
+				return operation(NativeRoot.kinds, ["path": "string", "action": "uuid", "occurrence": "uuid", "role": "role", "name": "string"], optional: options.merging(anchor) { a, _ in a }, oneOf: sources, scopes: both, "Append to an actions list or insert afterPath. Use role media, foreground or background. Provide one source. Use hls for Video Stream and hlsStream for the separate hls_stream media variant. Files are managed unless managed is false. Use from with stream, optional scope and path to share a media asset and its existing provider association.")
 			}
 			return operation(NativeRoot.kinds, ["path": "string"], optional: options.merging(["occurrence": "uuid", "keepSettings": "boolean"]) { a, _ in a }, oneOf: sources, scopes: both, "Set a Media or Fill from one source. Supply occurrence for new media. Use from to reuse an asset, including its provider association. Existing settings are retained by default, except source size and trim points.")
 		case .registerResource: return operation(NativeRoot.kinds, ["file": "resource", "path": "string"], scopes: both, "Publish or reuse a file under Media/. No occurrence is created.")
@@ -503,7 +503,7 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 		case .setTimelineEvent:
 			return operation(presentation, ["path": "string"], optional: ["time": "seconds", "name": "string", "cue": "uuid"], "Retime a timeline occurrence or rename an action event. Supply cue only when retargeting a slide trigger. Use remove-entry to delete the selected occurrence.")
 		case .addTimelineMedia:
-			return operation(presentation, ["action": "uuid", "occurrence": "uuid", "time": "seconds", "name": "string"], optional: ["afterPath": "string", "asset": "uuid", "destination": "string", "managed": "boolean"], oneOf: ["file": "resource", "from": "value", "web": "string", "hls": "string", "liveVideo": "nonnegative"], "Create a timeline media or audio action. Use a file, a remote or live source or an existing occurrence with from. The name belongs to this timeline event.")
+			return operation(presentation, ["action": "uuid", "occurrence": "uuid", "time": "seconds", "name": "string"], optional: ["afterPath": "string", "asset": "uuid", "destination": "string", "managed": "boolean"], oneOf: sources, "Create a timeline media or audio action. Use a file, a remote or live source or an existing occurrence with from. The name belongs to this timeline event.")
 		case .setSlideShow: return operation(presentation, ["duration": "seconds?"], "Set a positive per-slide duration in seconds. Null clears the slide show.")
 		case .resizePresentation: return operation(presentation, ["width": "number", "height": "number"], "Resize all Presentation slides in Master, including unselected groups. Scale frames and guides by axis, typography by height and rounded corners by the shorter edge.")
 		case .setPresentationBackground: return operation(presentation, ["enabled": "boolean"], optional: ["color": "value"], "Turn the Presentation background on or off and optionally set an RGBA color. Retain the color when disabling it.")

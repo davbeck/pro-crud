@@ -372,6 +372,9 @@ private struct NativeEditArguments {
 			if let address = fields["hls"]?.string {
 				return .hls(address)
 			}
+			if let address = fields["hlsStream"]?.string {
+				return .hlsStream(address)
+			}
 			if let address = fields["web"]?.string {
 				return .web(address)
 			}

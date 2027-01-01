@@ -1109,3 +1109,85 @@ strings, the child start and delay, the font annotations and the
 foreground preservation flag on the last box. The media inventory
 contained fourteen distinct Studio Atlas references, all matched
 and Ready. The same built-in Stage timer reference remained unresolved.
+
+## Relay slides across six owners
+
+ProPresenter 22.2 (369229837), macOS 27.0.1 (26A434), arm64, schema 9,
+Loro 1.13.3. Started with the Atlas workspace above, including both
+continued presentations (`atlas-next.loro` and `relay-studio.loro`).
+With ProPresenter closed, preflighted, applied and replayed the nine
+`relay-*.json` manifests in order — inputs, data, graphics, media,
+stage, theme, props, mask and ccli. The 263 instructions produced
+11 scoped receipts. The video and audio inputs were unbound. All
+network addresses used the reserved example.invalid domain. The
+copyright number is a test value.
+
+The three Studio Relay slides have 33, 38 and 6 objects. Signals
+sets each of the 32 data links. Palette combines editable text,
+lists, builds, paths and shapes from the two source documents.
+Sources has a title, five media fills, six disabled media actions
+and marker automation. Made layouts, templates, a single-prop
+collection and masks from those slides. Copied the elements and
+actions to the copyright template, keeping its original text box.
+Assigned the new Theme and Palette mask to the Relay Mix Look.
+
+Reopened the workspace and checked the following controls.
+
+- Show had three slides. The editor showed the managed video,
+  website and “Input 2: Camera Stage Right” on the respective tiles.
+  Both offline HLS tiles said No File Selected. Neither the inspector
+  nor persistence establishes playback support for HLS fills.
+- Edit Layouts showed all 77 objects over three layouts. Signals
+  used Any with conditions on Slide Text, Overture, Video Countdown,
+  Capture Session, Input 2 and Audio Countdown.
+- The Props module showed Single Prop Mode and 6.2, 5.2 and 4.2
+  seconds. The Props and Mask editors showed 6, 38 and 33 objects
+  per item. The CCLI editor showed 78 objects.
+- In Looks, Relay Mix had Props, Messages and Announcements off.
+  All three masks and the new Relay Graphics Theme were available.
+  Remove Alternate Theme was enabled. Kept the live Default Look.
+  The separate Theme editor's collection menu was inaccessible.
+
+Moved five objects one point right with the arrow key. After quitting,
+checked the saved streams against the applied dumps. The five X values
+advanced from 1316 to 1317 on Tile Camera in the presentation, 2882 to
+2883 in Stage, 50 to 51 on Palette in Masks, 1002 to 1003 on Alternate
+Text in Props and 86 to 87 on Tile Station in CCLI. The presentation
+is saved in `relay-saved.loro`. Each owner acquired 15 empty text
+defaults on shapes and the video fill's format changed from mp4 to
+h264, color format from 2 to 1 and artist from Studio to absent.
+Media action metadata persisted. The presentation acquired a disabled
+black background. The client audio mapping order changed with the
+same assignments. All 188 media occurrences had unique IDs. The 152
+file occurrences matched Ready assets, with nine live, nine web and
+18 remote occurrences. Only the preexisting built-in Stage timer
+reference remained unresolved.
+
+
+### Video Stream and audio fills
+
+On the same build used `stream.json` to make a five-slide comparison
+in the same workspace. Served only the manifest and six one-second
+segments from the [loopback test](ProPresenter22HLS.md) on 127.0.0.1,
+with separate request paths for each control. Preflight, commit and
+replay made no requests. In Show, both actions and both shape fills
+had the stream glyph. The warning in the document header identified
+the canvas size. Both shape inspectors said No File Selected even with
+a working endpoint. The shape menu lists Media, Web and Video Input.
+There was no playback trial. The Media Bin's **From Video Stream**
+dialog reported On-demand · 0:06 for the same VOD, and created Studio
+Network. Only this dialog requested a manifest during this check.
+
+In the third slide's shape inspector, Choose accepted Quiet Tone.m4a
+and selected the existing Relay Recording.m4a asset. After switching
+slides the inspector still displayed the linked file. On disk it is
+an audio occurrence with a file selected under SourceInfo, an empty
+FileProperties URL, no reported duration and no channels. The shape
+can contain audio even though audio has no visual frame. The other
+stream selections remained unchanged. See `stream-saved.loro` and
+`stream-playlist.loro`. The latter is the shared Media playlist,
+including its one native action. It uses video with SourceInfo.hls
+and the audio subtype. Its 16 channels, source selection, label,
+transport, frame rate and identity casing are checked against CLI
+authorship with supplied duration and frame rate. The CLI does not
+probe URLs for these values.

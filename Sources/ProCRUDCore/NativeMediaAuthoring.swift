@@ -8,7 +8,10 @@ public enum NativeMediaSource: Equatable, Codable, Sendable {
 	case file(NativeFileInput, destination: String? = nil, managed: Bool = true)
 	case reuse(stream: NativeStreamKey, path: String)
 	case liveVideo(Int)
+	/// Video Stream from Add Media uses SourceInfo.hls inside video.
 	case hls(String)
+	/// The distinct Media.hls_stream union stores its address directly.
+	case hlsStream(String)
 	case web(String)
 }
 
@@ -45,7 +48,7 @@ public enum NativeResourceEdit: Equatable, Codable, Sendable {
 }
 
 struct NativeMediaAuthoring {
-	enum Placement { case inline, playlist, timeline, text }
+	enum Placement { case inline, playlist, timeline, text, shape }
 	typealias Value = NativeWorkspaceValue
 	typealias Factory = NativeContentFactory
 
@@ -70,7 +73,7 @@ struct NativeMediaAuthoring {
 		var type: String
 		var width = 0.0, height = 0.0, duration = 0.0, rate = 0.0
 		var format = ""
-		var channelCount = 0, fileSource = false
+		var channelCount = 0, fileSource = false, playbackBehavior: Int64 = 1
 		var artist: Value = .null
 		var properties: [String: Value] = [:]
 		switch source {
@@ -86,6 +89,11 @@ struct NativeMediaAuthoring {
 					width = media.image.drawing.naturalSize.width
 					height = media.image.drawing.naturalSize.height
 				}
+			} else if case .audio = media.typeProperties, placement == .shape {
+				// The shape chooser stores the source with an untrimmed, unprobed transport.
+				type = "audio"
+				format = ""
+				playbackBehavior = 0
 			} else {
 				let video: Bool
 				if case .video = media.typeProperties {
@@ -99,7 +107,7 @@ struct NativeMediaAuthoring {
 				width = track.width
 				height = track.height
 				rate = track.frameRate
-				if placement == .timeline, let codec = track.videoFormat {
+				if placement == .timeline || placement == .shape, let codec = track.videoFormat {
 					format = codec
 				}
 				channelCount = track.channels
@@ -116,7 +124,14 @@ struct NativeMediaAuthoring {
 			type = "video"
 			let url = try Self.remote(address)
 			properties["source"] = .map(["SourceType": Factory.union("hls", .map(["url": .string(url)]))])
-			properties["file"] = Self.file(Factory.url())
+			if placement == .playlist {
+				channelCount = 16
+				playbackBehavior = 0
+			}
+			properties["file"] = Self.file(Factory.url(platform: placement == .playlist ? 0 : 1))
+		case let .hlsStream(address):
+			type = "hls_stream"
+			properties["url"] = try .string(Self.remote(address))
 		case let .web(address):
 			type = "web_content"
 			properties["url"] = try Self.absolute(Self.remote(address))
@@ -129,20 +144,21 @@ struct NativeMediaAuthoring {
 		if type != "audio" {
 			properties["drawing"] = Self.drawing(width: width, height: height, crop: fileSource || type != "image", text: placement == .text)
 		}
-		if type == "video" || type == "audio" || type == "live_video" {
+		let videoSource = type == "video" || type == "hls_stream"
+		if videoSource || type == "audio" || type == "live_video" {
 			let channels: [Value] = (0 ..< (type == "live_video" ? 16 : channelCount)).map {
 				.map(["index": .integer(Int64($0)), "muted": .boolean(false), "compress_limit": .boolean(false), "volume": .number(0), "outputs": .list([])])
 			}
 			properties["audio"] = .map(["audio_channels": .list(channels), "volume": .number(1), "is_custom_mapping": .boolean(false)])
 		}
-		if type == "video" || type == "audio" {
+		if videoSource || type == "audio" {
 			properties["transport"] = .map([
 				"play_rate": .number(1), "in_point": .number(0), "out_point": .number(duration), "end_point": .number(duration),
-				"fade_in_duration": .number(0), "fade_out_duration": .number(0), "playback_behavior": .integer(1),
+				"fade_in_duration": .number(0), "fade_out_duration": .number(0), "playback_behavior": .integer(playbackBehavior),
 				"loop_time": .number(0), "times_to_loop": .integer(1), "retrigger": .integer(3),
 			])
 		}
-		if type == "video" {
+		if videoSource {
 			properties["video"] = .map([
 				"frame_rate": .number(rate), "field_type": .integer(0), "thumbnail_position": .number(-1),
 				"end_behavior": .integer(0), "soft_loop": .boolean(false), "soft_loop_duration": .number(0.5), "hardware_decoding": .integer(0),
@@ -152,8 +168,8 @@ struct NativeMediaAuthoring {
 		provider = nil
 		kind = type
 		self.properties = properties
-		metadata = .map(["format": .string(format), "color_format": .integer(fileSource || type == "video" || type == "live_video" ? 1 : 0),
-		                 "manufacture_name": .null, "manufacture_url": fileSource ? Factory.url() : .null, "information": .null, "artist": artist])
+		metadata = .map(["format": .string(format), "color_format": .integer(fileSource || videoSource || type == "live_video" ? 1 : 0),
+		                 "manufacture_name": .null, "manufacture_url": fileSource || placement == .playlist && properties["source"]?.sourceType == .string("hls") ? Factory.url() : .null, "information": .null, "artist": artist])
 	}
 
 	private static func remote(_ string: String) throws -> String {
@@ -186,7 +202,7 @@ struct NativeMediaAuthoring {
 		return .map(fields)
 	}
 
-	func value(occurrence: UUID, keeping original: Value? = nil) throws -> Value {
+	func value(occurrence: UUID, keeping original: Value? = nil, uppercaseIDs: Bool = false) throws -> Value {
 		guard occurrence != asset else { throw NativeSemanticError.duplicateIdentity(path: "/media/asset_id", identity: asset.uuidString) }
 		var merged = properties
 		if let original {
@@ -202,8 +218,11 @@ struct NativeMediaAuthoring {
 				merged[key] = .map(new)
 			}
 		}
+		func identity(_ id: UUID) -> Value {
+			uppercaseIDs ? Factory.id(id) : .string(id.uuidString.lowercased())
+		}
 		var fields: [String: Value] = [
-			"uuid": .string(occurrence.uuidString.lowercased()), "asset_id": .string(asset.uuidString.lowercased()),
+			"uuid": identity(occurrence), "asset_id": identity(asset),
 			"identity_schema_version": .string("1"), "metadata": metadata, "TypeProperties": Factory.union(kind, .map(merged)),
 		]
 		fields["provider"] = provider
@@ -213,7 +232,8 @@ struct NativeMediaAuthoring {
 	func action(_ id: UUID, occurrence: UUID, role: NativeMediaRole, name: String, placement: Placement = .inline) throws -> Value {
 		let subtype: Value
 		let input = placement == .inline && role == .media && kind == "live_video"
-		if input || role == .media && properties["source"]?.sourceType == .string("file") {
+		let stream = placement == .playlist && properties["source"]?.sourceType == .string("hls")
+		if input || stream || role == .media && properties["source"]?.sourceType == .string("file") {
 			subtype = Factory.union("audio", .map(["audio_type": .integer(0)]))
 		} else if kind == "audio" || properties["source"]?.sourceType == .string("hls") {
 			subtype = Factory.union("audio", .map(["audio_type": .integer(0), "playback_behavior": .integer(0), "loop_time": .number(0), "times_to_loop": .integer(1)]))
@@ -221,11 +241,10 @@ struct NativeMediaAuthoring {
 			subtype = .map(["__tag": .null])
 		}
 		let duration = try properties["transport"]?.object(at: "/transport")["end_point"] ?? .number(0)
-		var element = try value(occurrence: occurrence)
-		if input || placement == .timeline {
+		let useNativeDefaults = input || stream || placement == .timeline
+		var element = try value(occurrence: occurrence, uppercaseIDs: useNativeDefaults)
+		if useNativeDefaults {
 			var fields = try element.object(at: "/element")
-			fields["uuid"] = Factory.id(occurrence)
-			fields["asset_id"] = Factory.id(asset)
 			var meta = try metadata.object(at: "/metadata")
 			meta["manufacture_url"] = meta.optional("manufacture_url") ?? Factory.url()
 			fields["metadata"] = .map(meta)
@@ -236,7 +255,7 @@ struct NativeMediaAuthoring {
 			"layer_type": .integer(input ? 3 : role == .foreground ? 1 : 0),
 		])
 		return .map(["uuid": Factory.id(id), "type": .integer(role.actionType), "isEnabled": .boolean(true), "name": .string(name),
-		             "label": .map(["text": name.isEmpty ? .null : .string(name), "color": .null]), "delay_time": .number(0), "duration": role == .media ? duration : .number(0),
+		             "label": .map(["text": name.isEmpty || stream ? .null : .string(name), "color": .null]), "delay_time": .number(0), "duration": role == .media ? duration : .number(0),
 		             "ActionTypeData": Factory.union("media", body)])
 	}
 }

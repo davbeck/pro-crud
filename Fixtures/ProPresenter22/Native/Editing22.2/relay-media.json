@@ -1,0 +1,968 @@
+{
+  "version": 1,
+  "batchID": "D5985791-13B1-5AFB-9163-77838896CF72",
+  "operations": [
+    {
+      "op": "add-slide",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "group": "0F154026-3DDC-5960-819D-5DD5AF0D5633",
+      "after": "87813B9D-C8EC-509A-A369-453F3FA2F1A3",
+      "width": 3840,
+      "height": 2160,
+      "text": "Sources",
+      "cue": "A1FAFB0A-7CB3-5EEA-887F-C0537C927603",
+      "action": "A4252EE4-D39D-543E-A9AC-D9EF1CE4CB8C",
+      "slide": "6FA95A82-D6AC-5341-BC2E-4E149CEDAD0C",
+      "element": "E858A6F9-1305-5BA4-9411-01609E599DAF"
+    },
+    {
+      "op": "set-background",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@A4252EE4-D39D-543E-A9AC-D9EF1CE4CB8C/ActionTypeData/slide/Slide/presentation/base_slide",
+      "color": {
+        "red": 0.08627450980392157,
+        "green": 0.20392156862745098,
+        "blue": 0.27450980392156865,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "format-text",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@A4252EE4-D39D-543E-A9AC-D9EF1CE4CB8C/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "E858A6F9-1305-5BA4-9411-01609E599DAF",
+      "style": {
+        "font": {
+          "name": "AvenirNext-Bold",
+          "size": 120
+        }
+      }
+    },
+    {
+      "op": "transform-elements",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@A4252EE4-D39D-543E-A9AC-D9EF1CE4CB8C/ActionTypeData/slide/Slide/presentation/base_slide",
+      "elements": [
+        "E858A6F9-1305-5BA4-9411-01609E599DAF"
+      ],
+      "dx": -230,
+      "dy": -143,
+      "scaleY": 0.12,
+      "scaleX": 1.14
+    },
+    {
+      "op": "add-media-action",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions",
+      "name": "Relay Station",
+      "role": "foreground",
+      "action": "542B100F-6E44-58DD-BE62-1380E4E73EE6",
+      "occurrence": "BF1B0435-8CB5-57FC-A953-5E451C76B9B1",
+      "asset": "9736BB78-3D18-5923-99B4-B7FC322081F8",
+      "file": "../../../ProPresenter/Media/frame-test-30fps-480p.mp4",
+      "destination": "Media/Assets/Relay Station.mp4"
+    },
+    {
+      "op": "add-media-action",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions",
+      "name": "Relay Recording",
+      "role": "media",
+      "action": "7C55E678-03D9-54B9-8B68-29C5A347E43D",
+      "occurrence": "09AF0AF9-3736-5687-93D0-DA294D79ED43",
+      "asset": "F4A166EA-B910-5800-8345-6CE3CE5B6D99",
+      "file": "Quiet Tone.m4a",
+      "destination": "Media/Assets/Relay Recording.m4a"
+    },
+    {
+      "op": "add-media-action",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions",
+      "name": "Relay Camera",
+      "role": "media",
+      "action": "BBA24DA0-FC72-54DB-B37C-B2FEEDA204BB",
+      "occurrence": "7FC3A523-760B-5FF7-83D4-E5BE7AA3628F",
+      "asset": "A5F2E87C-52F4-5A54-8250-BD4986740962",
+      "liveVideo": 1
+    },
+    {
+      "op": "add-media-action",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions",
+      "name": "Relay Website",
+      "role": "foreground",
+      "action": "895658F7-FB5F-5DA7-86D5-76EEBCD092D1",
+      "occurrence": "8617A12B-A1F0-5F76-BDAB-FC37DB40F547",
+      "asset": "9D182510-8A0B-5D1C-8615-500A130445A8",
+      "web": "https://example.invalid/relay/index.html"
+    },
+    {
+      "op": "add-media-action",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions",
+      "name": "Relay HLS",
+      "role": "background",
+      "action": "D04F4068-85C0-5668-8DCD-4B1BEB6F02A1",
+      "occurrence": "33EBB7B6-3A0D-51DA-AD7A-FC4929D125E3",
+      "asset": "2FB332EE-7A7C-51E3-AC16-1E9825908B7C",
+      "hls": "https://example.invalid/relay/source.m3u8"
+    },
+    {
+      "op": "add-media-action",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions",
+      "name": "Relay Channel",
+      "role": "media",
+      "action": "4097CF39-89EC-5874-8D6D-2918ED558233",
+      "occurrence": "8302DBBA-B2CA-5F0A-86F2-9F4559E5D6D3",
+      "asset": "E7D0B3FE-2F77-59CF-9F20-912946A67C75",
+      "hlsStream": "https://example.invalid/relay/channel.m3u8"
+    },
+    {
+      "op": "set-field",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@542B100F-6E44-58DD-BE62-1380E4E73EE6/isEnabled",
+      "value": false
+    },
+    {
+      "op": "set-field",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@7C55E678-03D9-54B9-8B68-29C5A347E43D/isEnabled",
+      "value": false
+    },
+    {
+      "op": "set-field",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@BBA24DA0-FC72-54DB-B37C-B2FEEDA204BB/isEnabled",
+      "value": false
+    },
+    {
+      "op": "set-field",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@895658F7-FB5F-5DA7-86D5-76EEBCD092D1/isEnabled",
+      "value": false
+    },
+    {
+      "op": "set-field",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@D04F4068-85C0-5668-8DCD-4B1BEB6F02A1/isEnabled",
+      "value": false
+    },
+    {
+      "op": "set-field",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@4097CF39-89EC-5874-8D6D-2918ED558233/isEnabled",
+      "value": false
+    },
+    {
+      "op": "set-field",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@542B100F-6E44-58DD-BE62-1380E4E73EE6/ActionTypeData/media/element/metadata/manufacture_name",
+      "value": "Studio Relay"
+    },
+    {
+      "op": "set-field",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@542B100F-6E44-58DD-BE62-1380E4E73EE6/ActionTypeData/media/element/metadata/artist",
+      "value": "Studio"
+    },
+    {
+      "op": "set-field",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@542B100F-6E44-58DD-BE62-1380E4E73EE6/ActionTypeData/media/element/metadata/information",
+      "value": "Numbered frames"
+    },
+    {
+      "op": "set-field",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@542B100F-6E44-58DD-BE62-1380E4E73EE6/ActionTypeData/media/element/metadata/color_format",
+      "value": 2
+    },
+    {
+      "op": "set-resource-url",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@542B100F-6E44-58DD-BE62-1380E4E73EE6/ActionTypeData/media/element/metadata/manufacture_url",
+      "location": {
+        "absolute_string": "https://example.invalid/relay/studio"
+      }
+    },
+    {
+      "op": "set-field",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@7C55E678-03D9-54B9-8B68-29C5A347E43D/ActionTypeData/media/element/metadata/artist",
+      "value": "Studio Sounds"
+    },
+    {
+      "op": "set-resource-url",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@7C55E678-03D9-54B9-8B68-29C5A347E43D/ActionTypeData/media/element/metadata/manufacture_url",
+      "location": {
+        "external": {
+          "macos": {
+            "volume_name": "Studio Audio"
+          },
+          "path": "Credits/Quiet.html"
+        }
+      }
+    },
+    {
+      "op": "set-resource-url",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@895658F7-FB5F-5DA7-86D5-76EEBCD092D1/ActionTypeData/media/element/metadata/manufacture_url",
+      "location": {
+        "relative_path": "README.html"
+      }
+    },
+    {
+      "op": "set-resource-url",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@BBA24DA0-FC72-54DB-B37C-B2FEEDA204BB/ActionTypeData/media/element/metadata/manufacture_url",
+      "location": {
+        "external": {
+          "win32": {
+            "volume_name": "example.invalid",
+            "drive_letter": "R",
+            "network_share": true
+          },
+          "path": "Relay/Source.html"
+        }
+      }
+    },
+    {
+      "op": "set-field",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@7C55E678-03D9-54B9-8B68-29C5A347E43D/ActionTypeData/media/MediaType/audio/audio_type",
+      "value": 1
+    },
+    {
+      "op": "set-field",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@7C55E678-03D9-54B9-8B68-29C5A347E43D/ActionTypeData/media/MediaType/audio/playback_behavior",
+      "value": 3
+    },
+    {
+      "op": "set-field",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@7C55E678-03D9-54B9-8B68-29C5A347E43D/ActionTypeData/media/MediaType/audio/loop_time",
+      "value": 4
+    },
+    {
+      "op": "set-field",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@7C55E678-03D9-54B9-8B68-29C5A347E43D/ActionTypeData/media/MediaType/audio/times_to_loop",
+      "value": 4
+    },
+    {
+      "op": "set-media-properties",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@542B100F-6E44-58DD-BE62-1380E4E73EE6/ActionTypeData/media/element",
+      "settings": {
+        "drawing": {
+          "scale_behavior": 1,
+          "scale_alignment": 3,
+          "alpha_type": 2,
+          "is_blurred": true,
+          "flipped_horizontally": true,
+          "flipped_vertically": true,
+          "crop_enable": true,
+          "native_rotation": 90,
+          "crop_insets": {
+            "left": 12,
+            "right": 34,
+            "top": 18,
+            "bottom": 16
+          },
+          "alpha_inverted": true,
+          "custom_image_rotation": 10,
+          "custom_image_bounds": {
+            "origin": {
+              "x": 28,
+              "y": 29
+            },
+            "size": {
+              "width": 684,
+              "height": 408
+            }
+          },
+          "custom_image_aspect_locked": true
+        },
+        "video": {
+          "frame_rate": 30,
+          "field_type": 1,
+          "thumbnail_position": 4,
+          "end_behavior": 3,
+          "soft_loop": true,
+          "soft_loop_duration": 0.625,
+          "hardware_decoding": 2
+        },
+        "audio": {
+          "volume": 0.65
+        },
+        "transport": {
+          "play_rate": 0.75,
+          "in_point": 2,
+          "out_point": 48,
+          "fade_in_duration": 1.25,
+          "fade_out_duration": 2.5,
+          "playback_behavior": "PLAYBACK_BEHAVIOR_LOOP_FOR_COUNT",
+          "times_to_loop": 3,
+          "retrigger": "RETRIGGER_SETTING_ALWAYS"
+        }
+      }
+    },
+    {
+      "op": "set-media-properties",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@7C55E678-03D9-54B9-8B68-29C5A347E43D/ActionTypeData/media/element",
+      "settings": {
+        "audio": {
+          "volume": 0.75,
+          "is_custom_mapping": true,
+          "audio_channels": [
+            {
+              "index": 0,
+              "volume": -2.5,
+              "muted": false,
+              "compress_limit": true,
+              "outputs": [
+                {
+                  "channel_index": 1
+                }
+              ]
+            }
+          ]
+        },
+        "transport": {
+          "in_point": 0.1,
+          "out_point": 0.85,
+          "fade_in_duration": 0.15,
+          "fade_out_duration": 0.2,
+          "play_rate": 0.85,
+          "playback_behavior": 3,
+          "loop_time": 4,
+          "times_to_loop": 4,
+          "retrigger": 2
+        }
+      }
+    },
+    {
+      "op": "set-media-properties",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@BBA24DA0-FC72-54DB-B37C-B2FEEDA204BB/ActionTypeData/media/element",
+      "settings": {
+        "drawing": {
+          "scale_behavior": 1,
+          "scale_alignment": 3,
+          "alpha_type": 2,
+          "is_blurred": true,
+          "flipped_horizontally": true,
+          "flipped_vertically": true,
+          "crop_enable": true,
+          "native_rotation": 90,
+          "crop_insets": {
+            "left": 12,
+            "right": 34,
+            "top": 18,
+            "bottom": 16
+          },
+          "alpha_inverted": true,
+          "custom_image_rotation": 10,
+          "custom_image_bounds": {
+            "origin": {
+              "x": 28,
+              "y": 29
+            },
+            "size": {
+              "width": 684,
+              "height": 408
+            }
+          },
+          "custom_image_aspect_locked": true
+        },
+        "audio": {
+          "volume": 0.75,
+          "is_custom_mapping": true,
+          "audio_channels": [
+            {
+              "index": 0,
+              "volume": -2.5,
+              "muted": false,
+              "compress_limit": true,
+              "outputs": [
+                {
+                  "channel_index": 1
+                }
+              ]
+            },
+            {
+              "index": 1,
+              "volume": -3.5,
+              "muted": true,
+              "compress_limit": true,
+              "outputs": [
+                {
+                  "channel_index": 0
+                }
+              ]
+            },
+            {
+              "index": 2,
+              "volume": -4.5,
+              "muted": false,
+              "compress_limit": true,
+              "outputs": [
+                {
+                  "channel_index": 1
+                }
+              ]
+            },
+            {
+              "index": 3,
+              "volume": -5.5,
+              "muted": false,
+              "compress_limit": true,
+              "outputs": [
+                {
+                  "channel_index": 0
+                }
+              ]
+            },
+            {
+              "index": 4,
+              "volume": -6.5,
+              "muted": false,
+              "compress_limit": true,
+              "outputs": [
+                {
+                  "channel_index": 1
+                }
+              ]
+            },
+            {
+              "index": 5,
+              "volume": -7.5,
+              "muted": false,
+              "compress_limit": true,
+              "outputs": [
+                {
+                  "channel_index": 0
+                }
+              ]
+            },
+            {
+              "index": 6,
+              "volume": -8.5,
+              "muted": false,
+              "compress_limit": true,
+              "outputs": [
+                {
+                  "channel_index": 1
+                }
+              ]
+            },
+            {
+              "index": 7,
+              "volume": -9.5,
+              "muted": false,
+              "compress_limit": true,
+              "outputs": [
+                {
+                  "channel_index": 0
+                }
+              ]
+            },
+            {
+              "index": 8,
+              "volume": -10.5,
+              "muted": false,
+              "compress_limit": true,
+              "outputs": [
+                {
+                  "channel_index": 1
+                }
+              ]
+            },
+            {
+              "index": 9,
+              "volume": -11.5,
+              "muted": false,
+              "compress_limit": true,
+              "outputs": [
+                {
+                  "channel_index": 0
+                }
+              ]
+            },
+            {
+              "index": 10,
+              "volume": -12.5,
+              "muted": false,
+              "compress_limit": true,
+              "outputs": [
+                {
+                  "channel_index": 1
+                }
+              ]
+            },
+            {
+              "index": 11,
+              "volume": -13.5,
+              "muted": false,
+              "compress_limit": true,
+              "outputs": [
+                {
+                  "channel_index": 0
+                }
+              ]
+            },
+            {
+              "index": 12,
+              "volume": -14.5,
+              "muted": false,
+              "compress_limit": true,
+              "outputs": [
+                {
+                  "channel_index": 1
+                }
+              ]
+            },
+            {
+              "index": 13,
+              "volume": -15.5,
+              "muted": false,
+              "compress_limit": true,
+              "outputs": [
+                {
+                  "channel_index": 0
+                }
+              ]
+            },
+            {
+              "index": 14,
+              "volume": -16.5,
+              "muted": false,
+              "compress_limit": true,
+              "outputs": [
+                {
+                  "channel_index": 1
+                }
+              ]
+            },
+            {
+              "index": 15,
+              "volume": -17.5,
+              "muted": false,
+              "compress_limit": true,
+              "outputs": [
+                {
+                  "channel_index": 0
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "set-media-properties",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@895658F7-FB5F-5DA7-86D5-76EEBCD092D1/ActionTypeData/media/element",
+      "settings": {
+        "drawing": {
+          "is_blurred": true,
+          "scale_behavior": 1
+        }
+      }
+    },
+    {
+      "op": "set-media-properties",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@4097CF39-89EC-5874-8D6D-2918ED558233/ActionTypeData/media/element",
+      "settings": {
+        "drawing": {
+          "scale_behavior": 1,
+          "scale_alignment": 3,
+          "alpha_type": 2,
+          "is_blurred": true,
+          "flipped_horizontally": true,
+          "flipped_vertically": true,
+          "crop_enable": true,
+          "native_rotation": 90,
+          "crop_insets": {
+            "left": 12,
+            "right": 34,
+            "top": 18,
+            "bottom": 16
+          },
+          "alpha_inverted": true,
+          "custom_image_rotation": 10,
+          "custom_image_bounds": {
+            "origin": {
+              "x": 28,
+              "y": 29
+            },
+            "size": {
+              "width": 684,
+              "height": 408
+            }
+          },
+          "custom_image_aspect_locked": true
+        },
+        "video": {
+          "frame_rate": 29.97,
+          "field_type": 1,
+          "thumbnail_position": 4,
+          "end_behavior": 3,
+          "soft_loop": true,
+          "soft_loop_duration": 0.625,
+          "hardware_decoding": 2
+        },
+        "audio": {
+          "volume": 0.75,
+          "is_custom_mapping": true,
+          "audio_channels": [
+            {
+              "index": 0,
+              "volume": -2.5,
+              "muted": false,
+              "compress_limit": true,
+              "outputs": [
+                {
+                  "channel_index": 1
+                }
+              ]
+            },
+            {
+              "index": 1,
+              "volume": -3.5,
+              "muted": true,
+              "compress_limit": true,
+              "outputs": [
+                {
+                  "channel_index": 0
+                }
+              ]
+            }
+          ]
+        },
+        "transport": {
+          "end_point": 18,
+          "in_point": 1,
+          "out_point": 16,
+          "loop_time": 86,
+          "playback_behavior": 3,
+          "times_to_loop": 2,
+          "play_rate": 1.25,
+          "fade_in_duration": 1.5,
+          "fade_out_duration": 1,
+          "retrigger": 1
+        }
+      }
+    },
+    {
+      "op": "set-media-properties",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@D04F4068-85C0-5668-8DCD-4B1BEB6F02A1/ActionTypeData/media/element",
+      "settings": {
+        "drawing": {
+          "scale_behavior": 1,
+          "scale_alignment": 3,
+          "alpha_type": 2,
+          "is_blurred": true,
+          "flipped_horizontally": true,
+          "flipped_vertically": true,
+          "crop_enable": true,
+          "native_rotation": 90,
+          "crop_insets": {
+            "left": 12,
+            "right": 34,
+            "top": 18,
+            "bottom": 16
+          },
+          "alpha_inverted": true,
+          "custom_image_rotation": 10,
+          "custom_image_bounds": {
+            "origin": {
+              "x": 28,
+              "y": 29
+            },
+            "size": {
+              "width": 684,
+              "height": 408
+            }
+          },
+          "custom_image_aspect_locked": true
+        },
+        "video": {
+          "frame_rate": 29.97,
+          "field_type": 1,
+          "thumbnail_position": 4,
+          "end_behavior": 3,
+          "soft_loop": true,
+          "soft_loop_duration": 0.625,
+          "hardware_decoding": 2
+        },
+        "audio": {
+          "volume": 0.75,
+          "is_custom_mapping": true,
+          "audio_channels": [
+            {
+              "index": 0,
+              "volume": -2.5,
+              "muted": false,
+              "compress_limit": true,
+              "outputs": [
+                {
+                  "channel_index": 1
+                }
+              ]
+            },
+            {
+              "index": 1,
+              "volume": -3.5,
+              "muted": true,
+              "compress_limit": true,
+              "outputs": [
+                {
+                  "channel_index": 0
+                }
+              ]
+            }
+          ]
+        },
+        "transport": {
+          "end_point": 18,
+          "in_point": 1,
+          "out_point": 16,
+          "loop_time": 86,
+          "playback_behavior": 3,
+          "times_to_loop": 2,
+          "play_rate": 1.25,
+          "fade_in_duration": 1.5,
+          "fade_out_duration": 1,
+          "retrigger": 1
+        }
+      }
+    },
+    {
+      "op": "set-transition",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@542B100F-6E44-58DD-BE62-1380E4E73EE6/ActionTypeData/media/transition",
+      "value": {
+        "duration": 1.25,
+        "effect": {
+          "behavior_description": "Move In",
+          "category": "Movements",
+          "enabled": true,
+          "name": "Move In",
+          "render_id": "31B698F6-500B-4097-B209-C6F811A99A7C",
+          "uuid": "1D1422DA-584D-5166-B6CF-CF318C0DB010",
+          "variables": [
+            {
+              "direction": {
+                "direction": 8
+              },
+              "description": "Direction of Move In",
+              "name": "Direction"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "set-playback-marker",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@542B100F-6E44-58DD-BE62-1380E4E73EE6/ActionTypeData/media",
+      "marker": "672EE64A-8D7C-5066-9C62-DBB972AAA1C8",
+      "name": "Station Cue",
+      "time": 12.25,
+      "color": {
+        "red": 0.9176470588235294,
+        "green": 0.5254901960784314,
+        "blue": 0.17254901960784313,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "set-playback-marker",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@542B100F-6E44-58DD-BE62-1380E4E73EE6/ActionTypeData/media",
+      "marker": "61E7A446-C291-517E-93FE-1E247849CF8A",
+      "name": "Outro",
+      "time": 48.0,
+      "color": {
+        "red": 0.9176470588235294,
+        "green": 0.5254901960784314,
+        "blue": 0.17254901960784313,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "add-action",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@542B100F-6E44-58DD-BE62-1380E4E73EE6/ActionTypeData/media/markers/@672EE64A-8D7C-5066-9C62-DBB972AAA1C8/actions",
+      "action": "2B996FD1-B955-5027-A981-4B0EC1FE8407",
+      "name": "Marker reset",
+      "kind": "clear",
+      "enabled": false,
+      "payload": {
+        "content_destination": 1
+      }
+    },
+    {
+      "op": "add-shape",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@A4252EE4-D39D-543E-A9AC-D9EF1CE4CB8C/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "65FB870F-234B-5993-B46B-65C2EE6CA1FD",
+      "name": "Tile Station",
+      "x": 86,
+      "y": 305,
+      "width": 1170,
+      "height": 752,
+      "shape": "roundedRectangle",
+      "options": {
+        "roundness": 0.08
+      },
+      "color": {
+        "red": 0.9372549019607843,
+        "green": 0.7058823529411765,
+        "blue": 0.42745098039215684,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "set-media",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@A4252EE4-D39D-543E-A9AC-D9EF1CE4CB8C/ActionTypeData/slide/Slide/presentation/base_slide/elements/@65FB870F-234B-5993-B46B-65C2EE6CA1FD/element/fill",
+      "occurrence": "AEB8DB05-4413-56DB-ACFD-9823D4111129",
+      "from": {
+        "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+        "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@542B100F-6E44-58DD-BE62-1380E4E73EE6/ActionTypeData/media/element"
+      }
+    },
+    {
+      "op": "add-shape",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@A4252EE4-D39D-543E-A9AC-D9EF1CE4CB8C/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "8B61C850-D5D3-5FC4-B281-AC135105B75F",
+      "name": "Tile Camera",
+      "x": 1316,
+      "y": 305,
+      "width": 1170,
+      "height": 752,
+      "shape": "roundedRectangle",
+      "options": {
+        "roundness": 0.08
+      },
+      "color": {
+        "red": 0.9372549019607843,
+        "green": 0.7058823529411765,
+        "blue": 0.42745098039215684,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "set-media",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@A4252EE4-D39D-543E-A9AC-D9EF1CE4CB8C/ActionTypeData/slide/Slide/presentation/base_slide/elements/@8B61C850-D5D3-5FC4-B281-AC135105B75F/element/fill",
+      "occurrence": "5F2E565B-10D1-52F6-A13A-F81184CE80D8",
+      "from": {
+        "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+        "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@BBA24DA0-FC72-54DB-B37C-B2FEEDA204BB/ActionTypeData/media/element"
+      }
+    },
+    {
+      "op": "add-shape",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@A4252EE4-D39D-543E-A9AC-D9EF1CE4CB8C/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "5AF34757-4369-5995-B955-F546A54D48CD",
+      "name": "Tile Website",
+      "x": 2546,
+      "y": 305,
+      "width": 1170,
+      "height": 752,
+      "shape": "roundedRectangle",
+      "options": {
+        "roundness": 0.08
+      },
+      "color": {
+        "red": 0.9372549019607843,
+        "green": 0.7058823529411765,
+        "blue": 0.42745098039215684,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "set-media",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@A4252EE4-D39D-543E-A9AC-D9EF1CE4CB8C/ActionTypeData/slide/Slide/presentation/base_slide/elements/@5AF34757-4369-5995-B955-F546A54D48CD/element/fill",
+      "occurrence": "B18CAA30-2091-51A0-BE3D-5E8B602C5E90",
+      "from": {
+        "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+        "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@895658F7-FB5F-5DA7-86D5-76EEBCD092D1/ActionTypeData/media/element"
+      }
+    },
+    {
+      "op": "add-shape",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@A4252EE4-D39D-543E-A9AC-D9EF1CE4CB8C/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "EBD8F6AA-606F-515F-92BE-40DD4F682DEE",
+      "name": "Tile HLS",
+      "x": 86,
+      "y": 1160,
+      "width": 1170,
+      "height": 752,
+      "shape": "roundedRectangle",
+      "options": {
+        "roundness": 0.08
+      },
+      "color": {
+        "red": 0.9372549019607843,
+        "green": 0.7058823529411765,
+        "blue": 0.42745098039215684,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "set-media",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@A4252EE4-D39D-543E-A9AC-D9EF1CE4CB8C/ActionTypeData/slide/Slide/presentation/base_slide/elements/@EBD8F6AA-606F-515F-92BE-40DD4F682DEE/element/fill",
+      "occurrence": "8D6B003E-9C06-5BD9-935F-171167C7FDDB",
+      "from": {
+        "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+        "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@D04F4068-85C0-5668-8DCD-4B1BEB6F02A1/ActionTypeData/media/element"
+      }
+    },
+    {
+      "op": "add-shape",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@A4252EE4-D39D-543E-A9AC-D9EF1CE4CB8C/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "C8BD35B8-631F-5A0B-9E04-2912174A6C9B",
+      "name": "Tile Channel",
+      "x": 1316,
+      "y": 1160,
+      "width": 1170,
+      "height": 752,
+      "shape": "roundedRectangle",
+      "options": {
+        "roundness": 0.08
+      },
+      "color": {
+        "red": 0.9372549019607843,
+        "green": 0.7058823529411765,
+        "blue": 0.42745098039215684,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "set-media",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@A4252EE4-D39D-543E-A9AC-D9EF1CE4CB8C/ActionTypeData/slide/Slide/presentation/base_slide/elements/@C8BD35B8-631F-5A0B-9E04-2912174A6C9B/element/fill",
+      "occurrence": "7B4A0E79-DBAC-5175-94E0-56F584368BB2",
+      "from": {
+        "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+        "path": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@4097CF39-89EC-5874-8D6D-2918ED558233/ActionTypeData/media/element"
+      }
+    }
+  ]
+}
