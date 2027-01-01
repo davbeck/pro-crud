@@ -6,7 +6,7 @@ extension NativeSlideEditor {
 		.init(x: 0, y: 0, width: slide.size.width, height: slide.size.height)
 	}
 
-	private func frame(_ index: Int) -> CGRect {
+	func frame(_ index: Int) -> CGRect {
 		let bounds = slide.elements[index].element.bounds
 		return .init(x: bounds.origin.x, y: bounds.origin.y, width: bounds.size.width, height: bounds.size.height)
 	}
@@ -28,7 +28,14 @@ extension NativeSlideEditor {
 			"origin": .map(["x": .number(frame.minX), "y": .number(frame.minY)]),
 			"size": .map(["width": .number(frame.width), "height": .number(frame.height)]),
 		])
-		try NativeSubgraph().update(["bounds": bounds], in: graphics(index), type: "rv.data.Graphics.Element")
+		let element = try graphics(index)
+		try NativeSubgraph().update(["bounds": bounds], in: element, type: "rv.data.Graphics.Element")
+		let shape = slide.elements[index].element.path.shape
+		if frame.size != self.frame(index).size, shape.type == .roundedRectangle {
+			let curve = try NativeShape.roundedRectangle.path(.object(["roundness": .number(shape.roundedRectangle.roundness)]), size: frame.size).object(at: path)
+			let stored = try NativeContainerAccess.map(element, keys: ["path"])
+			try NativeSubgraph().update(["points": curve.required("points", at: path)], in: stored, type: "rv.data.Graphics.Path")
+		}
 	}
 
 	func resize(_ size: CGSize, scale: Bool) throws {

@@ -7,7 +7,7 @@ public enum NativeShape: String, CaseIterable, Codable, Sendable {
 
 	/// ProPresenter stores both the shape's adjustable parameters and the
 	/// normalized editable curve, including handles for straight segments.
-	func path(_ options: NativeEditValue?, size: CGSize? = nil) throws -> Value {
+	func path(_ options: NativeEditValue?, size: CGSize) throws -> Value {
 		guard case let .object(fields) = options ?? .object([:]) else {
 			throw NativeSemanticError.invalidValue(path: "/options", expected: "shape options")
 		}
@@ -109,9 +109,11 @@ public enum NativeShape: String, CaseIterable, Codable, Sendable {
 			additional = NativeContentFactory.union("rounded_rectangle", .map(["roundness": .number(r)]))
 			// The radius is relative to the shorter edge. A resize regenerates
 			// the two normalized axes to retain a circular corner.
-			let extent = size ?? CGSize(width: 1, height: 1)
-			let radius = r * min(extent.width, extent.height)
-			let x = radius / extent.width, y = radius / extent.height
+			guard size.width > 0, size.height > 0 else {
+				throw NativeSemanticError.invalidValue(path: "/bounds", expected: "positive dimensions for a rounded rectangle")
+			}
+			let radius = r * min(size.width, size.height)
+			let x = radius / size.width, y = radius / size.height
 			let a = x * (1 - k), b = y * (1 - k)
 			points = [vertex((x, 0), (a, 0)), vertex((1 - x, 0), nil, (1 - a, 0)), vertex((1, y), (1, b)), vertex((1, 1 - y), nil, (1, 1 - b)),
 			          vertex((1 - x, 1), (1 - a, 1)), vertex((x, 1), nil, (a, 1)), vertex((0, 1 - y), (0, 1 - b)), vertex((0, y), nil, (0, b))]

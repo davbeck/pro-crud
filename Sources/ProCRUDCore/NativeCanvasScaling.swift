@@ -28,16 +28,8 @@ extension NativeSlideEditor {
 		guard slide.size.width != size.width || slide.size.height != size.height else { return }
 		try resize(size, scale: true)
 		let x = size.width / slide.size.width, y = size.height / slide.size.height
-		for (index, item) in slide.elements.enumerated() {
+		for item in slide.elements {
 			let object = item.element
-			if object.path.shape.type == .roundedRectangle {
-				let bounds = object.bounds.size
-				let extent = CGSize(width: bounds.width * x, height: bounds.height * y)
-				let roundness = object.path.shape.roundedRectangle.roundness
-				let path = try NativeShape.roundedRectangle.path(.object(["roundness": .number(roundness)]), size: extent).object(at: path)
-				let nativePath = try NativeContainerAccess.map(graphics(index), keys: ["path"])
-				try NativeSubgraph().update(["points": path.required("points", at: self.path)], in: nativePath, type: "rv.data.Graphics.Path")
-			}
 			if y != 1, object.hasText, let id = UUID(uuidString: object.uuid.string) {
 				try NativeRichText(owner: self, id: id, range: nil).scaleFonts(by: y)
 			}

@@ -199,6 +199,14 @@ three shapes copied from the first slide with fresh IDs, and three lines
 of text. Alignment, distribution, a resize to 1280×720 and a resize back
 ran against the same native draft.
 
+Replayed the 34 operations in a fresh local workspace with just LibraryData.
+Creation, shape changes and individual transforms now calculate circular
+rounded-rectangle corners using the shorter dimension measured in slide
+coordinates, as in the canvas resize trial below. The two receipts replayed
+without changes. `atlas-drawn.loro` is the updated CLI result for that
+comparison. `design.loro` remains the input to the original continuation
+tests. The seven text edits also replayed without changes.
+
 The next seven edits used Avenir Next, bold and italic runs, a custom
 capitalization range, a replacement within the underlined line and a
 half-second child delay. The editor showed the five steps in the requested

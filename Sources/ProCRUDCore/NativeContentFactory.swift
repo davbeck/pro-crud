@@ -72,7 +72,7 @@ enum NativeContentFactory {
 			"uuid": id(identifier), "name": .string(name), "hidden": .boolean(false), "locked": .boolean(false),
 			"bounds": .map(["origin": point(bounds.origin.x, bounds.origin.y), "size": .map(["width": .number(bounds.width), "height": .number(bounds.height)])]),
 			"aspect_ratio_locked": .boolean(false), "rotation": .number(0), "opacity": .number(1), "flipMode": .integer(0),
-			"path": NativeShape.rectangle.path(nil),
+			"path": NativeShape.rectangle.path(nil, size: bounds.size),
 			"fill": .map(["enable": .boolean(fill != nil), "FillType": union("color", fill ?? color(0.13, 0.59, 0.95))]),
 			"stroke": .map(["width": .number(3), "color": white, "style": .integer(0), "enable": .boolean(false)]),
 			"feather": .map(["enable": .boolean(false), "radius": .number(0.05), "style": .integer(0)]), "shadow": shadow,

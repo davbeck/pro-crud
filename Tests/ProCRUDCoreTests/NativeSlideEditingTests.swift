@@ -32,7 +32,7 @@ struct NativeSlideEditingTests {
 		#expect(prepared.outcomes.count == 34)
 		#expect(prepared.outcomes.first { !$0.remapped.isEmpty }?.remapped.count == 3)
 		let result = try #require(prepared.patches.first { $0.identity.kind == "Presentation" }?.stream(replacing: nil))
-		let trial = try Fixture.presentation("design")
+		let trial = try Fixture.presentation("atlas-drawn")
 		// Original placement nodes have replica-local tree IDs. Compare the
 		// full native cue subgraphs and effective placement order.
 		#expect(try result.presentationLayout().cues == trial.presentationLayout().cues)
@@ -53,6 +53,26 @@ struct NativeSlideEditingTests {
 		#expect(steps.elementBuildOrder == [steps.elements[0].buildIn.uuid, text.buildIn.uuid] + text.childBuilds.map(\.uuid) + [text.buildOut.uuid])
 		#expect(text.buildOut.delayTime == 0.75)
 		#expect(try TextDelivery.issue(in: steps, elementIndex: 4) == nil)
+	}
+
+	@Test func roundedCornersFollowTheShorterAxisForEachSelectedObject() throws {
+		let stream = try Fixture.presentation("atlas-drawn")
+		let initial = try editor(stream).slide
+		let first = try #require(panel)
+		let second = try #require(UUID(uuidString: initial.elements[1].element.uuid.string))
+		let assigned = try edit([.shape(elements: [first, second], shape: .roundedRectangle, options: .object(["roundness": .number(0.32)]))], in: stream)
+		let changed = try edit([.transform(elements: [first, second], dx: 0, dy: 0, scaleX: 2, scaleY: 0.4)], in: assigned)
+		for (selection, radius) in try [(initial.elements.prefix(1), 0.2), (editor(assigned).slide.elements.prefix(2), 0.32), (editor(changed).slide.elements.prefix(2), 0.32)] {
+			for entry in selection {
+				let element = entry.element, size = element.bounds.size
+				let expected = radius * min(size.width, size.height)
+				let curve = element.path.points
+				#expect(element.path.shape.roundedRectangle.roundness == radius)
+				try #require(curve.count == 8)
+				#expect(abs(curve[0].point.x * size.width - expected) < 1e-10)
+				#expect(abs(curve[2].point.y * size.height - expected) < 1e-10)
+			}
+		}
 	}
 
 	@Test func retainsNativeContainersAndExistingInterleavedTimings() throws {

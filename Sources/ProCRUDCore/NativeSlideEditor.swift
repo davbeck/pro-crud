@@ -129,13 +129,13 @@ struct NativeSlideEditor {
 		case let .addShape(id, name, bounds, shape, options, fill, after):
 			var element = try Content.element(id, bounds: bounds, name: name, text: nil, info: 0, fill: fill.map(color) ?? Content.white).object(at: path)
 			var graphic = try element.required("element", at: path).object(at: path)
-			graphic["path"] = try shape.path(options)
+			graphic["path"] = try shape.path(options, size: bounds.size)
 			element["element"] = .map(graphic)
 			try add(.map(element), after: after)
 			result.assigned["element"] = id
 		case let .shape(ids, shape, options):
-			let curve = try shape.path(options)
 			for i in try indices(ids) {
+				let curve = try shape.path(options, size: frame(i).size)
 				try NativeSubgraph().update(["path": curve], in: graphics(i), type: "rv.data.Graphics.Element")
 			}
 		case let .text(id, content): try NativeTextEditing.replace(content, elementID: id, slide: slide, native: native)
