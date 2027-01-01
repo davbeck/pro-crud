@@ -278,6 +278,45 @@ struct NativeCatalogEditingTests {
 		}
 	}
 
+	@Test(arguments: [false, true]) func reusedCatalogPathsCommitAtomically(removePreviousOccupant: Bool) throws {
+		let library = try Fixture.catalog(), left = UUID(), right = UUID()
+		func create(_ id: UUID, _ name: String) -> Operation {
+			.init(documentID: id, edit: .catalog(.createPresentation(path: "Service/" + name, width: 1280, height: 720, text: name, ids: .init(namespace: id), after: nil)))
+		}
+		func move(_ id: UUID, _ name: String) -> Operation {
+			.init(documentID: id, edit: .catalog(.move(path: "Service/" + name, after: nil, references: .remap)))
+		}
+		try Fixture.withStore([library]) { store in
+			_ = try store.apply(.init(operations: [
+				.init(documentID: library.identity.documentID, edit: .catalog(.addLibrary(path: "Service", folder: false, after: nil))),
+				create(left, "First"), create(right, "Last"),
+			]))
+			let original = try store.read()
+			let batch = NativeEditBatch(operations: [
+				move(left, "Spare"),
+				removePreviousOccupant ? .init(documentID: right, edit: .catalog(.remove)) : move(right, "First"),
+				move(left, "Last"),
+			], batchID: UUID())
+			let preview = try NativeBatchPreparation(batch: batch, snapshot: original, collectIssues: true)
+			#expect(preview.issues.isEmpty)
+			#expect(throws: CancellationError.self) { try store.apply(batch) { throw CancellationError() } }
+			#expect(try store.read().revision == original.revision)
+			_ = try store.apply(batch)
+			let after = try store.read()
+			for (id, key) in [(left, "service/last"), (right, "service/first")] {
+				if id == right, removePreviousOccupant {
+					#expect(!after.streams.contains { $0.identity.documentID == right })
+					continue
+				}
+				let stream = try #require(after.streams.first { $0.identity.documentID == id })
+				#expect(stream.storage?.pathKey == key)
+				#expect(stream.snapshot == original.streams.first { $0.identity.documentID == id }?.snapshot)
+			}
+			#expect(try store.apply(batch).allSatisfy(\.alreadyApplied))
+			#expect(try store.read().revision == after.revision)
+		}
+	}
+
 	@Test func batchReceiptsDetectReusedIDChangedPayloadPartialHistoryAndMetadataRaces() throws {
 		let (sample, batch) = try Fixture.mixed()
 		try Fixture.withStore(sample.streams) { store in

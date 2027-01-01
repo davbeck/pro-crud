@@ -283,6 +283,24 @@ public enum NativeLocalWorkspaceWriter {
 		}
 	}
 
+	/// An ordered draft collapses intermediate names into one patch per
+	/// document. Release the outgoing unique keys inside the transaction
+	/// so a move can reuse another document's name, including in a cycle.
+	/// Keep the paths themselves for the conflict checks below.
+	private static func releaseCatalogKeys(_ patches: [NativeLocalPatch], database: NativeTransactionDatabase) throws {
+		for patch in patches {
+			switch patch.mutation {
+			case .relocate, .remove:
+				try database.execute("""
+				UPDATE workspace_streams SET core_path_key=NULL
+				WHERE document_id=? AND scope=? AND location_type=1
+				  AND NOT EXISTS (SELECT 1 FROM workspace_operation_receipts WHERE operation_id=?)
+				""", [.blob(uuidBytes(patch.identity.documentID)), .integer(Int64(patch.identity.scope.rawValue)), .blob(uuidBytes(patch.operationID))])
+			case .insert, .update, .unchanged: continue
+			}
+		}
+	}
+
 	/// Internal transaction primitive also used with isolated schema-9 fixtures.
 	/// The public entry point always checks live writers and the selected registration.
 	static func commitPrepared(_ patches: [NativeLocalPatch], expectedReferenceStreams: [NativeWorkspaceStream]? = nil, arrangementReferenceSnapshot: NativeWorkspaceSnapshot? = nil, database url: URL, cloud: NativeCloudWorkspace? = nil, request: NativeBatchRequest? = nil, expectedMetadata: [String: String]? = nil, files: [NativeFilePlan] = [], assetReadSet: NativeAssetReadSet? = nil, beforeCommit: () throws -> Void = {}) throws -> [NativeLocalCommitReceipt] {
@@ -329,6 +347,7 @@ public enum NativeLocalWorkspaceWriter {
 			}
 		}
 
+		try releaseCatalogKeys(patches, database: database)
 		let context = try request?.context(patches.map(NativeBatchRequest.Member.init), resources: files.map(\.change)) ?? Data(repeating: 0, count: 32)
 		var receipts: [NativeLocalCommitReceipt] = []
 		let root = url.deletingLastPathComponent().deletingLastPathComponent().resolvingSymlinksInPath()
