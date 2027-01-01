@@ -139,6 +139,7 @@ required_resource_bundle_paths=(
 	"$core_resource_path_prefix/Protobuf22/schema.pb"
 	"$core_resource_path_prefix/Protobuf22/schema-22.2.pb"
 	"$core_resource_path_prefix/schema-9.sql"
+	"$core_resource_path_prefix/effects-22.2.json"
 	"$cli_resource_path_prefix/Format/README.md"
 	"$cli_resource_path_prefix/Protobuf/content-sha256.txt"
 	"$cli_resource_path_prefix/Protobuf/proto/proApi.proto"

@@ -242,6 +242,8 @@ enum NativeConfigurationAdapter {
 
 	static func message(kind: String, scope: NativeWorkspaceStream.Scope) -> String? {
 		switch (kind, scope) {
+		case ("Effect", .shared): "rv.data.Effect.Preset"
+		case ("Transition", .shared): "rv.data.Transition.Preset"
 		case ("Workspace", .shared): "rv.data.ProPresenterWorkspace"
 		case ("Workspace", .client): "rv.data.ProPresenterLocalWorkspace"
 		case ("PlaylistTemplates", .shared): "rv.data.PlaylistTemplate"

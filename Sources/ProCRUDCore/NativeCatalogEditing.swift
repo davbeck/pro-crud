@@ -71,7 +71,9 @@ extension NativeWorkspaceDraft {
 				throw NativeSemanticError.invalidValue(path: raw, expected: "after only for Presentation membership")
 			}
 			try relocate(original, path: path)
-			if policy == .remap, old != path {
+			if NativePreset(kind: original.identity.kind) != nil {
+				try renamePreset(key, to: path)
+			} else if policy == .remap, old != path {
 				try remapLinks([old: path], kind: original.identity.kind)
 			}
 		case let .reorder(after):
@@ -91,13 +93,16 @@ extension NativeWorkspaceDraft {
 			let restored = try NativeWorkspaceStream.authored(saved.verifiedDocument(), id: key.documentID, kind: saved.identity.kind,
 			                                                  path: Path.normalized(path ?? saved.identity.corePath ?? "", kind: saved.identity.kind))
 			try insert(restored, after: after)
+			if NativePreset(kind: saved.identity.kind) != nil, let name = restored.identity.corePath, name != saved.identity.corePath {
+				try renamePreset(key, to: name)
+			}
 		}
 	}
 
 	func collection(_ key: NativeStreamKey) throws -> NativeWorkspaceStream {
 		let result = try stream(key)
-		guard key.scope == .shared, result.identity.corePath != nil, ["Presentation", "Theme"].contains(result.identity.kind) else {
-			throw NativeSemanticError.invalidValue(path: "/streams/\(key.documentID)", expected: "a shared Presentation or Theme")
+		guard key.scope == .shared, result.identity.corePath != nil, NativeDocumentTransfer.Kind(rawValue: result.identity.kind) != nil else {
+			throw NativeSemanticError.invalidValue(path: "/streams/\(key.documentID)", expected: "a shared Presentation, Theme, Effect or Transition")
 		}
 		guard result.identity.availability == .available else { throw NativeWorkspaceError.unavailableStream(key.documentID.uuidString) }
 		return result
@@ -154,7 +159,10 @@ extension NativeWorkspaceDraft {
 		if original.identity.kind == "Presentation" {
 			try copy.assign(original.identity.documentID, to: id)
 		}
-		let value = try copy.remap(root, type: type)
+		var value = try copy.remap(root, type: type)
+		if let preset = NativePreset(kind: original.identity.kind) {
+			value = try preset.named(value, name: path)
+		}
 		remapped = copy.identities
 		remapped[original.identity.documentID] = id
 		let document = LoroDoc()

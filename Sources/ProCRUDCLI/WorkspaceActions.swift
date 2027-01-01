@@ -1,4 +1,5 @@
 import ArgumentParser
+import Foundation
 import ProCRUDCore
 
 struct WorkspaceActions: ParsableCommand {
@@ -12,5 +13,15 @@ struct WorkspaceDataLinks: ParsableCommand {
 	static let configuration = CommandConfiguration(commandName: "data-links", abstract: "List data sources and visibility conditions available on native slide elements.")
 	func run() throws {
 		try print(prettyJSON(NativeDataLinkCatalog()))
+	}
+}
+
+struct WorkspaceEffects: ParsableCommand {
+	static let configuration = CommandConfiguration(commandName: "effects", abstract: "List media effects and their parameters. Pass a workspace for saved presets and examples of transitions in use.")
+	@Argument(help: "Optional local workspace root.") var input: String?
+
+	func run() throws {
+		let snapshot = try input.map { try NativeWorkspaceSnapshot.read(from: URL(fileURLWithPath: $0)) }
+		try print(prettyJSON(NativeEffectCatalog(snapshot: snapshot)))
 	}
 }

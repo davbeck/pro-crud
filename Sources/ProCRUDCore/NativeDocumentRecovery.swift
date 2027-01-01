@@ -41,7 +41,7 @@ struct NativeDocumentRecovery: Codable {
 		let file = url(receipt: receipt, in: root)
 		let value = try JSONDecoder().decode(Self.self, from: Data(contentsOf: file))
 		guard value.workspaceID == workspaceID, value.receipt == receipt, value.identity.scope == .shared, value.identity.availability == .available,
-		      value.identity.kind == "Presentation" || value.identity.kind == "Theme",
+		      NativeDocumentTransfer.Kind(rawValue: value.identity.kind) != nil,
 		      value.identity.byteCount == value.snapshot.count, Data(SHA256.hash(data: value.snapshot)) == value.sha256
 		else { throw NativeWriteError.operationCollision(receipt) }
 		let saved = NativeWorkspaceStream(identity: value.identity, snapshot: value.snapshot, versionVector: value.versionVector, lastSharedVersionVector: nil)

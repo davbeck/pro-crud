@@ -3,7 +3,7 @@ import Loro
 
 public struct NativeDocumentTransfer: Codable, Sendable, Equatable {
 	public enum Mode: String, Codable, Sendable { case create, replace, merge }
-	public enum Kind: String, Codable, Sendable { case presentation = "Presentation", theme = "Theme" }
+	public enum Kind: String, Codable, CaseIterable, Sendable { case presentation = "Presentation", theme = "Theme", effect = "Effect", transition = "Transition" }
 	public enum Source: Codable, Sendable, Equatable {
 		case interchange(kind: Kind, data: Data)
 		case file(kind: Kind, input: NativeFileInput, entry: String? = nil, resources: URL? = nil)
@@ -49,17 +49,17 @@ extension NativeWorkspaceDraft {
 		case let .file(type, input, entry, resources):
 			kind = type.rawValue
 			source = try importFile(input, kind: type, entry: entry, resources: resources)
-			sourceID = source.nativeID
+			sourceID = NativePreset(kind: kind) == nil ? source.nativeID : nil
 		case let .interchange(type, data):
 			kind = type.rawValue
 			source = try importData(data, kind: type, resources: nil, archive: nil)
-			sourceID = source.nativeID
+			sourceID = NativePreset(kind: kind) == nil ? source.nativeID : nil
 		case let .workspace(_, _, _, document):
 			guard let snapshot = try edit.sourceSnapshot(), snapshot.workspaceID != current.workspaceID,
 			      let stream = snapshot.streams.first(where: { $0.identity.key == .init(documentID: document) }),
 			      stream.identity.corePath != nil, NativeDocumentTransfer.Kind(rawValue: stream.identity.kind) != nil
 			else {
-				throw NativeEditIssue(.invalidTarget, "Select a source Presentation or Theme in a different workspace.")
+				throw NativeEditIssue(.invalidTarget, "Select a source document or preset in a different workspace.")
 			}
 			kind = stream.identity.kind
 			sourceID = document
@@ -88,7 +88,20 @@ extension NativeWorkspaceDraft {
 			try owned.collect(old, type: message)
 			copy.keep(Set(owned.identities.keys))
 		}
-		if kind == "Presentation" {
+		if let preset = NativePreset(kind: kind) {
+			guard let originalID = source.nativeID else { throw NativeEditIssue(.invalidTarget, "Missing preset identity.") }
+			if let existing {
+				guard let id = try existing.decodedValue().object(at: "/").required("root", at: "/").nativeID else { throw NativeWriteError.invalidBatch }
+				if originalID == id {
+					copy.keep([id])
+				} else {
+					try copy.assign(originalID, to: id)
+				}
+			}
+			if preset == .transition, edit.mode == .merge {
+				throw NativeEditIssue(.invalidTarget, "A transition holds one effect. Use replace or create.")
+			}
+		} else if kind == "Presentation" {
 			guard let sourceID, source.nativeID == sourceID else { throw NativeEditIssue(.invalidTarget, "Missing source Presentation identity.") }
 			if sourceID == target {
 				copy.keep([target])
@@ -97,7 +110,10 @@ extension NativeWorkspaceDraft {
 			}
 		}
 		try copy.bind(bindings)
-		let value = try copy.remap(source, type: message)
+		var value = try copy.remap(source, type: message)
+		if let preset = NativePreset(kind: kind), let name = existing?.identity.corePath ?? edit.path {
+			value = try preset.named(value, name: Path.normalized(name, kind: kind))
+		}
 		remapped.merge(copy.identities) { _, new in new }
 		mediaOccurrences.formUnion(copy.occurrences.compactMap { copy.identities[$0] })
 		if let sourceID {
@@ -122,7 +138,7 @@ extension NativeWorkspaceDraft {
 		if kind == "Presentation" {
 			let result = try NativePresentationLayout(root: NativeWorkspaceValue(root.getDeepValue()))
 			guard result.id == target else { throw NativeWriteError.conflict(target) }
-		} else {
+		} else if kind == "Theme" {
 			guard let slides = root.get(key: "slides")?.asLoroMovableList(), slides.len() > 0 else {
 				throw NativeEditIssue(.invalidTarget, "The Theme contains no editable templates.")
 			}
@@ -146,6 +162,10 @@ extension NativeWorkspaceDraft {
 			for entry in values {
 				try NativeContainerAccess.write(entry, to: list.pushContainer(child: LoroMap()), message: type)
 			}
+		}
+		if kind == "Effect" {
+			try append("effects", "rv.data.Effect", fields: fields, map: root)
+			return
 		}
 		if kind == "Theme" {
 			try append("slides", "rv.data.Template.Slide", fields: fields, map: root)

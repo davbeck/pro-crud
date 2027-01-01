@@ -9,7 +9,7 @@ extension NativeWorkspaceStream.Identity {
 }
 
 enum NativeRoot {
-	static let kinds = ["Calendar", "Ccli", "ClearGroups", "CommunicationDevices", "Groups", "KeyMappings", "Labels", "LibraryData", "Macros", "Messages", "PlaylistAudio", "PlaylistLibrary", "PlaylistMedia", "PlaylistTemplates", "Presentation", "Props", "Stage", "TestPatterns", "Theme", "Timers", "Workspace"]
+	static let kinds = ["Calendar", "Ccli", "ClearGroups", "CommunicationDevices", "Effect", "Groups", "KeyMappings", "Labels", "LibraryData", "Macros", "Messages", "PlaylistAudio", "PlaylistLibrary", "PlaylistMedia", "PlaylistTemplates", "Presentation", "Props", "Stage", "TestPatterns", "Theme", "Timers", "Transition", "Workspace"]
 
 	static func message(kind: String, scope: NativeWorkspaceStream.Scope) -> String? {
 		switch (kind, scope) {

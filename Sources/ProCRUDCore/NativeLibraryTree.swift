@@ -4,6 +4,17 @@ import Loro
 /// A logical path is relative to its collection. Native display paths are
 /// decomposed and the unique SQLite key uses Unicode case folding and NFC.
 enum NativeCatalogPath {
+	/// Mirrors workspace_streams' unique (kind, core_path_key) index.
+	struct Key: Hashable {
+		let kind: String
+		let path: String
+
+		init(_ kind: String, _ path: String) {
+			self.kind = kind
+			self.path = NativeCatalogPath.key(path)
+		}
+	}
+
 	static func key(_ path: String) -> String {
 		path.folding(options: .caseInsensitive, locale: Locale(identifier: "en_US_POSIX")).precomposedStringWithCanonicalMapping
 	}
@@ -18,6 +29,7 @@ enum NativeCatalogPath {
 		}) else { throw NativeSemanticError.invalidValue(path: value, expected: "nonempty relative catalog components without traversal or separators") }
 		switch kind {
 		case "LibraryData": return path
+		case "Effect", "Transition": guard parts.count == 1 else { throw NativeSemanticError.invalidValue(path: value, expected: "one preset name") }; return path
 		case "Presentation" where parts.count >= 2 && !key(path).hasSuffix(".pro"): return path
 		case "Theme" where parts.count >= 2 && parts.last == "Theme": return path
 		default: throw NativeSemanticError.invalidValue(path: value, expected: "Library/Presentation without an extension or Collection/Theme")

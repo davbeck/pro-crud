@@ -15,12 +15,12 @@ extension NativeWorkspaceDraft {
 		let primary = source.identity.key
 		var queue = [primary]
 		var targets = [primary: key.documentID]
-		var locations: [String: String] = [:]
-		var reserved = Set(current.streams.compactMap { $0.identity.corePath.map(Path.key) })
+		var locations: [Path.Key: String] = [:]
+		var reserved = Set(current.streams.compactMap { stream in stream.identity.corePath.map { Path.Key(stream.identity.kind, $0) } })
 		let path = try transfer.path ?? collection(key).identity.corePath ?? ""
-		reserved.insert(Path.key(path))
+		reserved.insert(Path.Key(source.identity.kind, path))
 		if let original = source.identity.corePath {
-			locations[original] = path
+			locations[Path.Key(source.identity.kind, original)] = path
 		}
 		var index = 0
 		while index < queue.count {
@@ -58,7 +58,7 @@ extension NativeWorkspaceDraft {
 				   existing.versionVector == stream.versionVector, let existingPath = existing.identity.corePath
 				{
 					targets[address.stream] = id
-					locations[old] = existingPath
+					locations[Path.Key(stream.identity.kind, old)] = existingPath
 					resourcesReused.insert(id)
 					continue
 				}
@@ -80,15 +80,18 @@ extension NativeWorkspaceDraft {
 				let name = theme ? Path.parent(old) : Path.name(old)
 				let parent = source.identity.kind == "Presentation" ? Path.parent(path) : "Default"
 				func location(_ suffix: String) -> String {
-					theme ? "\(name)\(suffix)/Theme" : "\(parent)/\(name)\(suffix)"
+					if NativePreset(kind: stream.identity.kind) != nil {
+						return name + suffix
+					}
+					return theme ? "\(name)\(suffix)/Theme" : "\(parent)/\(name)\(suffix)"
 				}
 				var result = location(""), counter = 2
-				while reserved.contains(Path.key(result)) {
+				while reserved.contains(Path.Key(stream.identity.kind, result)) {
 					result = location(" \(counter)")
 					counter += 1
 				}
-				locations[old] = result
-				reserved.insert(Path.key(result))
+				locations[Path.Key(stream.identity.kind, old)] = result
+				reserved.insert(Path.Key(stream.identity.kind, result))
 			}
 		}
 		// References back to the primary document also need its complete map.
@@ -103,7 +106,7 @@ extension NativeWorkspaceDraft {
 		}
 		for dependency in queue.dropFirst() {
 			guard let stream = byKey[dependency], let id = targets[dependency],
-			      let old = stream.identity.corePath, let path = locations[old] else { throw NativeWriteError.invalidBatch }
+			      let old = stream.identity.corePath, let path = locations[Path.Key(stream.identity.kind, old)] else { throw NativeWriteError.invalidBatch }
 			let root = try transferredContent(stream, from: snapshot, locations: locations)
 			let edit = NativeDocumentTransfer(source: transfer.source, mode: .create, path: path)
 			let mappings = bindings.merging(primaryBindings) { value, _ in value }
@@ -112,7 +115,7 @@ extension NativeWorkspaceDraft {
 		return try transferredContent(source, from: snapshot, locations: locations)
 	}
 
-	private mutating func transferredContent(_ source: NativeWorkspaceStream, from snapshot: NativeWorkspaceSnapshot, locations: [String: String]) throws -> NativeWorkspaceValue {
+	private mutating func transferredContent(_ source: NativeWorkspaceStream, from snapshot: NativeWorkspaceSnapshot, locations: [Path.Key: String]) throws -> NativeWorkspaceValue {
 		try transferredContent(document: source.verifiedDocument(), identity: source.identity, sourceRoot: snapshot.root, locations: locations)
 	}
 }

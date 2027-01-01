@@ -63,6 +63,7 @@ let package = Package(
 				.copy("Resources/Protobuf"),
 				.copy("Resources/Protobuf21"),
 				.copy("Resources/Protobuf22"),
+				.copy("Resources/effects-22.2.json"),
 				.copy("../../Fixtures/ProPresenter22/Native/schema-9.sql"),
 			],
 			linkerSettings: [

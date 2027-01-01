@@ -434,6 +434,14 @@ extension NativeWorkspaceReferences {
 	}
 
 	private func validateChanges(to new: Self, changed: Set<NativeStreamKey>) throws {
+		// Preset references use a workspace-wide definition ID distinct
+		// from the UUID of the stream that contains it.
+		var presetIDs = Set<UUID>()
+		for entry in new.definitions where entry.type == "Effect.Preset" || entry.type == "Transition.Preset" {
+			guard presetIDs.insert(entry.id).inserted else {
+				throw NativeSemanticError.duplicateIdentity(path: entry.address.path, identity: entry.id.uuidString)
+			}
+		}
 		let oldIDs = Dictionary(grouping: definitions, by: Identity.init)
 		let newIDs = Dictionary(grouping: new.definitions, by: Identity.init)
 		for definition in new.definitions where changed.contains(definition.address.stream) {

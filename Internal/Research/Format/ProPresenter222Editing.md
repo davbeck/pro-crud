@@ -819,3 +819,50 @@ retain only these test objects’ data link lists, in layout and element order.
 These trials check the saved links, including the local file, reserved
 `.invalid` RSS URL and saved provider options. They did not contact a feed
 or provider, or activate a Stage output.
+
+## Effect and transition documents
+
+In Motion Control, `transit.json` added Move In from Left (1.25 seconds),
+a slide Dissolve (0.55) with a Mask Reveal text animation (1.05), a video
+Cut and an inline Color Swap. The presentation transition popover showed
+Move In, From Left and 1.25. I starred it there. In the Studio Card media
+inspector I added Adjust Color and chose Save As, Studio Grade. On quit
+the store grew from 47 to 49 streams. The `fx-` histories include both
+native definitions and the consumers. The following identities are distinct.
+
+| Kind | Catalog stream | Definition UUID | Consumer field |
+| --- | --- | --- | --- |
+| Transition | 6A3D8D8B-7B45-4C80-9703-2D28F617D5CE | 6C67AD35-84FC-431E-8EB3-7037A9A99DF8 | Transition.favorite_uuid |
+| Effect | EC7A2380-220E-4B25-A082-C0A20647FE67 | 5E8C39AA-BAB3-4AC6-9C3A-5A6CB4122A73 | Media.DrawingProperties.selected_effect_preset_uuid |
+
+The Transition definition also references its own definition UUID. The
+consumer owns its own effect UUID and retains the render ID. Starring
+changed only the effect UUID and favorite reference on Motion Control.
+
+`favorites.json` changed the first favorite to Studio Push (1.75), refreshed
+linked uses, saved Studio Dissolve and Studio Wash from inline payloads,
+created Studio Blue and Studio Lift, and changed references on the video,
+slide and media playlist. The 15 edits produced seven receipts. Both this
+batch and the subsequent `gallery.json` replayed unchanged. On reopen the
+menu listed Studio Dissolve, Studio Lift and Studio Push. The selected
+transition showed From Left and 1.75. The Effects inspector showed Studio
+Blue with Color Swap (tolerance 0.625) above Adjust Color. It also listed
+Studio Wash and Studio Grade. Disabling the second effect there changed
+the inline copy, preserved its link and left the definition enabled.
+Editing the displayed name during that session left the persisted name
+and path unchanged. All six definitions and the Motion Control document
+agreed with the pre-launch dump on exit.
+
+On Studio Palette I added each of the 38 effects offered in the media
+inspector, disabled each and saved Studio Controls. The `palette-`
+histories preserve the native list in menu order. The CLI catalog carries
+the renderer IDs and the 76 named parameters (65 float, seven color and
+four integer). A test rebuilds every entry and compares the entire payload
+with the native definition, including typed values and descriptions.
+
+Copying Motion Control to a second test workspace with a different
+Studio Wash left that Blur preset in place and created Studio Wash 2
+(Color Swap). Seven receipts replayed, all five favorite links resolved
+and the source stayed unchanged. Schema 9 indexes paths by kind, so a
+transition and an effect can share a name. The transfer test covers both
+the shared name and a case-insensitive collision in just one catalog.

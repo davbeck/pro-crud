@@ -48,6 +48,18 @@ struct NativeCloudWorkspace {
 		struct Documents: Decodable {
 			let presentations: [String: Entry]
 			let themes: [String: Entry]
+			let effects: [String: Entry]?
+			let transitions: [String: Entry]?
+
+			func catalog(for kind: String) -> [String: Entry]? {
+				switch kind {
+				case "Presentation": presentations
+				case "Theme": themes
+				case "Effect": effects
+				case "Transition": transitions
+				default: nil
+				}
+			}
 		}
 
 		let timestamp: Int64
@@ -71,8 +83,7 @@ struct NativeCloudWorkspace {
 	func verifyNew(_ identity: NativeWorkspaceStream.Identity) throws {
 		let key = identity.documentID.uuidString.lowercased()
 		guard identity.scope == .shared, let path = identity.corePath,
-		      identity.kind == "Presentation" || identity.kind == "Theme" else { throw NativeWriteError.invalidCloudImprint }
-		let entries = identity.kind == "Presentation" ? imprint.documents.presentations : imprint.documents.themes
+		      let entries = imprint.documents.catalog(for: identity.kind) else { throw NativeWriteError.invalidCloudImprint }
 		guard entries[key] == nil, !entries.values.contains(where: { NativeCatalogPath.key($0.path) == NativeCatalogPath.key(path) }) else {
 			throw NativeWriteError.unconfirmedCloudDocument(identity.documentID)
 		}
@@ -94,16 +105,12 @@ struct NativeCloudWorkspace {
 		      currentVector.eq(other: sharedVector)
 		else { throw NativeWriteError.unconfirmedCloudDocument(identity.documentID) }
 
-		let entry: Imprint.Entry?
-		switch identity.kind {
-		case "Presentation": entry = imprint.documents.presentations[key]
-		case "Theme": entry = imprint.documents.themes[key]
-		default:
+		guard let entries = imprint.documents.catalog(for: identity.kind) else {
 			guard stream.supportsProtobufProjection, identity.corePath == nil else { throw NativeWriteError.invalidCloudImprint }
 			// Intrinsic shared streams have no entry in the collection catalog.
 			return
 		}
-		guard let entry, entry.uploaded, entry.path == identity.corePath else { throw NativeWriteError.invalidCloudImprint }
+		guard let entry = entries[key], entry.uploaded, entry.path == identity.corePath else { throw NativeWriteError.invalidCloudImprint }
 	}
 }
 

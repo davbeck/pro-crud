@@ -6,7 +6,7 @@ extension NativeWorkspaceDraft {
 		try input.check()
 		let type = input.url.pathExtension.lowercased()
 		if type == "probundle" || type == "protheme" {
-			guard (type == "protheme") == (kind == .theme), resources == nil else {
+			guard kind == .theme || kind == .presentation, (type == "protheme") == (kind == .theme), resources == nil else {
 				throw NativeEditIssue(.invalidTarget, "Archive kind must match the requested document kind. Resources come from the archive.", path: input.url.path)
 			}
 			let loaded = try DocumentLoader.loadForValidation(from: input.url)
@@ -37,7 +37,7 @@ extension NativeWorkspaceDraft {
 		return try transferredContent(document: document, identity: identity, sourceRoot: resources, locations: [:], archive: archive)
 	}
 
-	mutating func transferredContent(document: LoroDoc, identity: NativeWorkspaceStream.Identity, sourceRoot: URL?, locations: [String: String], archive: TemporaryDirectoryOwner? = nil) throws -> NativeWorkspaceValue {
+	mutating func transferredContent(document: LoroDoc, identity: NativeWorkspaceStream.Identity, sourceRoot: URL?, locations: [Path.Key: String], archive: TemporaryDirectoryOwner? = nil) throws -> NativeWorkspaceValue {
 		var traversal = try NativeDocumentTraversal(identity: identity, document: document)
 		var urls: [(NativeNode, NativeNode?)] = []
 		var ancestors: [NativeNode] = []
@@ -61,7 +61,7 @@ extension NativeWorkspaceDraft {
 			guard let value = node.value, let resource = value.localResource, let field = node.field else { throw NativeWriteError.invalidBatch }
 			let replacement: NativeWorkspaceValue
 			if let catalog = value.catalogResource(kind: identity.kind) {
-				guard let location = locations[catalog.path] ?? current.streams.first(where: { $0.identity.corePath == catalog.path && $0.identity.kind == catalog.kind })?.identity.corePath else {
+				guard let location = locations[Path.Key(catalog.kind, catalog.path)] ?? current.streams.first(where: { $0.identity.corePath == catalog.path && $0.identity.kind == catalog.kind })?.identity.corePath else {
 					throw NativeEditIssue(.unavailableDependency, "No copied catalog destination.", path: catalog.path)
 				}
 				replacement = try value.replacingLocalPath(with: Path.location(location, kind: catalog.kind))

@@ -71,6 +71,12 @@ extension NativeEditingCoverage {
 	static func specialized(_ type: String, field: NativeNode.Field) -> [NativeEditCommand] {
 		let name = field.protoName
 		return switch (String(type.dropFirst("rv.data.".count)), name) {
+		case ("Effect.Preset", "name"), ("Transition.Preset", "name"): [.moveDocument, .createPreset, .savePreset]
+		case ("Transition.Preset", "transition"): [.setTransition, .createPreset, .savePreset, .reapplyPreset]
+		case ("Effect.Preset", "effects"): [.setMediaEffects, .createPreset, .savePreset, .reapplyPreset]
+		case ("Media.DrawingProperties", "effects"), ("Media.DrawingProperties", "selected_effect_preset_uuid"): [.setMediaEffects, .applyPreset, .unlinkPreset]
+		case ("Transition", _), ("Transition.TextAnimation", _): [.setTransition, .applyPreset, .unlinkPreset]
+		case (_, "transition") where field.typeName == "rv.data.Transition": [.setTransition, .applyPreset, .unlinkPreset]
 		case ("Presentation", "cues"): [.addCue, .duplicateCue, .addSlide, .removeCue, .reflowSlide, .joinSlides]
 		case ("Presentation", "cue_group_placements"): [.addCueGroup, .duplicateCueGroup, .moveCueGroup, .placeCue, .removeCueGroup, .splitCueGroup, .moveCue, .transferCue]
 		case ("Presentation", "name"): [.setPresentationName]
@@ -174,6 +180,7 @@ extension NativeEditCommand {
 		// These workflows have local controls or continued native editing
 		// trials. Keep entries without an observed control at implemented.
 		switch self {
+		case .createPreset, .savePreset, .applyPreset, .unlinkPreset, .reapplyPreset, .setTransition, .setMediaEffects: return evidence.section
 		case .setDataLink, .removeDataLink: return evidence.section
 		case .setActionNotes, .setResourceUrl, .addLibraryFolder, .moveLibrary, .reorderLibrary, .removeLibrary, .reorderDocument,
 		     .registerResource, .linkResource, .deduplicateResource, .removeResource, .restoreResource,
@@ -220,6 +227,16 @@ extension NativeEditingCoverage {
 		let type = String(node.owner.dropFirst("rv.data.".count))
 		let section: String?
 		switch (root.kind, type, key) {
+		case ("Effect", "Effect.Preset", "name"), ("Effect", "Effect.Preset", "effects"),
+		     ("Transition", "Transition.Preset", "name"), ("Transition", "Transition.Preset", "transition"),
+		     ("Transition", "Transition", "duration"), ("Transition", "Transition", "favorite_uuid"), ("Transition", "Transition", "effect"),
+		     ("Presentation", "Presentation", "transition"), ("Presentation", "PresentationSlide", "transition"), ("Presentation", "Action.MediaType", "transition"),
+		     ("Presentation", "Transition", "duration"), ("Presentation", "Transition", "effect"), ("Presentation", "Transition", "text_animation"),
+		     ("Presentation", "Transition", "favorite_uuid"), ("Presentation", "Transition.TextAnimation", "duration"), ("Presentation", "Transition.TextAnimation", "effect"),
+		     ("PlaylistMedia", "Media.DrawingProperties", "effects"), ("Presentation", "Media.DrawingProperties", "effects"),
+		     ("PlaylistMedia", "Media.DrawingProperties", "selected_effect_preset_uuid"), ("Presentation", "Media.DrawingProperties", "selected_effect_preset_uuid"),
+		     ("PlaylistMedia", "Effect", "enabled"), ("Effect", "Effect", "variables"), ("Effect", "Effect", "enabled"), ("Effect", "Effect", "render_id"):
+			section = "effect-and-transition-documents"
 		case ("Stage", "Slide.Element", "data_links"), ("Stage", "Slide.Element.DataLink.VisibilityLink", "conditions"), ("Stage", "Slide.Element.DataLink.VisibilityLink", "visibility_criterion"):
 			section = "slide-data-links-and-visibility"
 		case ("Stage", "Slide.Element.DataLink", _) where NativeDataLinkKind(rawValue: key) != nil:

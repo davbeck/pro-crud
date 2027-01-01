@@ -42,7 +42,7 @@ struct NativeEditingCoverageTests {
 			#expect(mapped == declared)
 			allFields.formUnion(mapped)
 		}
-		#expect(allFields.count == 1321)
+		#expect(allFields.count == 1327)
 	}
 
 	@Test func operationProofsResolveToTheDeclaredTestsCommandsAndAcceptanceSections() throws {

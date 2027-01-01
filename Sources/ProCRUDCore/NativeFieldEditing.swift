@@ -70,6 +70,9 @@ enum NativeEditPolicy {
 		if ["uuid", "id", "identity_schema_version"].contains(key) {
 			return "identity"
 		}
+		if ["rv.data.Effect.Preset", "rv.data.Transition.Preset"].contains(owner), key == "name" {
+			return "use move-document to rename a preset"
+		}
 		if owner == "rv.data.KeyMapping" && key == "TargetIdentifier" {
 			return "keyed identity"
 		}

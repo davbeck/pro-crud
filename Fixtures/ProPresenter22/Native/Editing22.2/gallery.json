@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "batchID": "BAFCAAC2-1B0F-559D-AC91-D9130A3F4F7C",
+  "operations": [
+    {
+      "op": "add-playlist-cue",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "cue": "F0E88962-E8B8-53AC-AE22-F54184EFD286",
+      "node": "CE18AC3E-9024-58CF-B20B-C8B47F585F44",
+      "name": "Studio Reel",
+      "parent": "8322B585-CE6F-5A9F-8393-9B2CBB3388CF",
+      "after": "222CF471-BE8B-5FDB-98BF-2664E16B65C6"
+    },
+    {
+      "op": "add-media-action",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "path": "/root/playlists/@CE18AC3E-9024-58CF-B20B-C8B47F585F44/Kind/item/ItemType/cue/actions",
+      "name": "Studio Reel",
+      "action": "8015DA5B-6F39-5997-8378-F61BD4DEEF42",
+      "occurrence": "59522436-1115-581C-8626-F5581DB203BD",
+      "role": "media",
+      "from": {
+        "stream": "185F6173-CD81-5D77-8FE9-099C1BF1635B",
+        "path": "/root/cues/@0C3739B5-3F5E-50A6-8868-41CA7D09818F/actions/@AC138886-2657-5E40-AC69-2BC186B1BD18/ActionTypeData/media/element"
+      }
+    },
+    {
+      "op": "add-playlist-cue",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "cue": "23315760-6503-514C-98F5-A2ECEDFB3171",
+      "node": "BC753ED2-5A08-513B-B58E-36F9D02E2B6D",
+      "name": "Studio Palette",
+      "parent": "8322B585-CE6F-5A9F-8393-9B2CBB3388CF",
+      "after": "CE18AC3E-9024-58CF-B20B-C8B47F585F44"
+    },
+    {
+      "op": "add-media-action",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "path": "/root/playlists/@BC753ED2-5A08-513B-B58E-36F9D02E2B6D/Kind/item/ItemType/cue/actions",
+      "name": "Studio Palette",
+      "action": "927D9F4E-0F21-53F8-98E0-D9B26A1EE236",
+      "occurrence": "54EAF2F0-82E5-5969-89E6-AA2906B1C53F",
+      "role": "media",
+      "from": {
+        "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+        "path": "/root/playlists/@222CF471-BE8B-5FDB-98BF-2664E16B65C6/Kind/item/ItemType/cue/actions/@8D24804C-5D75-502F-BD2A-8D58F0FE8B9A/ActionTypeData/media/element"
+      }
+    },
+    {
+      "op": "set-media-effects",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "path": "/root/playlists/@BC753ED2-5A08-513B-B58E-36F9D02E2B6D/Kind/item/ItemType/cue/actions/@927D9F4E-0F21-53F8-98E0-D9B26A1EE236/ActionTypeData/media/element/TypeProperties/image/drawing",
+      "effects": []
+    },
+    {
+      "op": "insert-entry",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "path": "/root/playlists/@CE18AC3E-9024-58CF-B20B-C8B47F585F44/Kind/item/ItemType/cue/actions/@8015DA5B-6F39-5997-8378-F61BD4DEEF42/ActionTypeData/media/markers",
+      "value": {
+        "uuid": "7A8C77C8-7B16-5655-B13F-BED45B4CB1CE",
+        "time": 8,
+        "name": "Intro",
+        "color": {
+          "red": 1,
+          "green": 0.6,
+          "blue": 0.2,
+          "alpha": 1
+        },
+        "actions": []
+      }
+    }
+  ]
+}

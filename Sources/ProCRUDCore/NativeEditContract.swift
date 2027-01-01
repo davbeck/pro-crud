@@ -142,6 +142,13 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 	case setResourceUrl = "set-resource-url"
 	case setDataLink = "set-data-link"
 	case removeDataLink = "remove-data-link"
+	case createPreset = "create-preset"
+	case savePreset = "save-preset"
+	case applyPreset = "apply-preset"
+	case unlinkPreset = "unlink-preset"
+	case reapplyPreset = "reapply-preset"
+	case setTransition = "set-transition"
+	case setMediaEffects = "set-media-effects"
 	case setField = "set-field"
 	case resetField = "reset-field"
 	case insertEntry = "insert-entry"
@@ -208,6 +215,7 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 
 	public var contract: Contract {
 		let presentation = ["Presentation"], theme = ["Theme"]
+		let documents = NativeDocumentTransfer.Kind.allCases.map(\.rawValue)
 		let playlists = ["PlaylistLibrary", "PlaylistMedia", "PlaylistAudio"]
 		func operation(_ kinds: [String], _ fields: [String: String], optional: [String: String] = [:], content: Bool = false, oneOf: [String: String] = [:],
 		               scopes: [NativeWorkspaceStream.Scope] = [.shared], _ constraints: String) -> Contract
@@ -242,11 +250,11 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 		case .removeLibrary: return operation(["LibraryData"], ["path": "string"], "Remove one empty non-root library or folder.")
 		case .createPresentation: return operation(presentation, ["path": "string"], optional: ["width": "positive", "height": "positive", "text": "string", "group": "uuid", "cue": "uuid", "action": "uuid", "slide": "uuid", "element": "uuid", "after": "uuid"], "Fresh stream UUID. Supply Library/Name without the .pro extension. Default canvas 1920 by 1080.")
 		case .createTheme: return operation(theme, ["path": "string", "name": "string"], optional: ["width": "positive", "height": "positive", "text": "string", "slide": "uuid", "element": "uuid"], "Fresh stream UUID, Collection/Theme path and initial template name.")
-		case .duplicateDocument: return operation(presentation + theme, ["source": "uuid", "path": "string"], optional: ["after": "uuid"], "Copy the source document to a fresh stream UUID and path. Returns owned identity mappings.")
-		case .moveDocument: return operation(presentation + theme, ["path": "string", "references": "references"], optional: ["after": "uuid"], "Move or rename the selected catalog entry. Use restrict or remap for dependent paths.")
+		case .duplicateDocument: return operation(documents, ["source": "uuid", "path": "string"], optional: ["after": "uuid"], "Copy the source document to a fresh stream UUID and path. Returns owned identity mappings.")
+		case .moveDocument: return operation(documents, ["path": "string", "references": "references"], optional: ["after": "uuid"], "Move or rename the selected catalog entry. Use restrict or remap for dependent paths. Use just a name for an Effect or Transition.")
 		case .reorderDocument: return operation(presentation, [:], optional: after, "Reorder within the library. Omit after for first.")
-		case .removeDocument: return operation(presentation + theme, [:], "Remove a document after unlinking consumers. Retain its original history for restore-document.")
-		case .restoreDocument: return operation(presentation + theme, ["receipt": "uuid"], optional: ["path": "string", "after": "uuid"], "Restore a removed stream from its own workspace and removal receipt.")
+		case .removeDocument: return operation(documents, [:], "Remove a document after unlinking consumers. Retain its original history for restore-document.")
+		case .restoreDocument: return operation(documents, ["receipt": "uuid"], optional: ["path": "string", "after": "uuid"], "Restore a removed stream from its own workspace and removal receipt.")
 		case .addCueGroup: return operation(presentation, ["group": "uuid", "name": "string"], optional: after, "Insert a group in Master order. Omit after for first.")
 		case .addCue: return operation(presentation, ["cue": "uuid", "group": "uuid?"], optional: after, "Create a cue without actions. Null group selects a root cue, which 22.2 saves in Recovered.")
 		case .addSlide: return operation(presentation, ["cue": "uuid", "group": "uuid?"], optional: ["after": "uuid?", "text": "string", "width": "positive", "height": "positive", "slide": "uuid", "action": "uuid", "element": "uuid"], "Insert a slide with an optional text element. Null group selects a root cue, which 22.2 saves in Recovered. Child IDs default to stable IDs derived from cue.")
@@ -256,8 +264,8 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 		case .moveCueGroup: return operation(presentation, ["group": "uuid"], optional: after, "Reorder a group in Master without changing arrangements.")
 		case .removeCue: return operation(presentation, ["cue": "uuid", "unlinkTimeline": "boolean"], "Remove one cue and optionally its timeline events. Other consumers must be unlinked.")
 		case .removeCueGroup: return operation(presentation, ["group": "uuid", "deleteCues": "boolean", "unlinkArrangements": "boolean", "unlinkTimeline": "boolean"], "Retain children in Master order or explicitly delete them. Unlink all repeated arrangement occurrences when requested.")
-		case .importDocument: return operation(presentation + theme, ["file": "resource", "kind": "kind", "mode": "mode"], optional: ["path": "string", "after": "uuid", "namespace": "uuid", "bindings": "bindings", "entry": "string", "resources": "root"], "Raw Presentation, Theme, .probundle or .proTheme. Select one archive entry when ambiguous. A raw document may specify an absolute resources directory. Use create with a new stream and path, replace to retain the destination ID and history, or merge with a fresh namespace to append content.")
-		case .copyDocument: return operation(presentation + theme, ["sourceRoot": "root", "sourceWorkspaceID": "uuid", "sourceRevision": "revision", "source": "uuid", "mode": "mode"], optional: ["path": "string", "after": "uuid", "namespace": "uuid", "bindings": "bindings"], "Copy a native document from another registered workspace by revision. Supply external dependency UUID bindings when the destination uses different definitions.")
+		case .importDocument: return operation(documents, ["file": "resource", "kind": "kind", "mode": "mode"], optional: ["path": "string", "after": "uuid", "namespace": "uuid", "bindings": "bindings", "entry": "string", "resources": "root"], "Raw Presentation, Theme, Effect or Transition preset, .probundle or .proTheme. Select one archive entry when ambiguous. A raw document may specify an absolute resources directory. Use create with a new stream and path, replace to retain the destination ID and history, or merge with a fresh namespace to append slides or effects. A transition has one value and cannot merge.")
+		case .copyDocument: return operation(documents, ["sourceRoot": "root", "sourceWorkspaceID": "uuid", "sourceRevision": "revision", "source": "uuid", "mode": "mode"], optional: ["path": "string", "after": "uuid", "namespace": "uuid", "bindings": "bindings"], "Copy a native document from another registered workspace by revision. Supply external dependency UUID bindings when the destination uses different definitions.")
 		case .addMediaAction, .setMedia:
 			let sources = ["file": "resource", "hls": "string", "web": "string", "liveVideo": "nonnegative", "from": "value"]
 			let options = ["asset": "uuid", "destination": "string", "managed": "boolean"]
@@ -450,6 +458,20 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 				extra["target"] = "uuid"; extra["payload"] = "value"
 			}
 			return operation(NativeRoot.kinds, ["path": "string", "element": "uuid", "kind": "dataLinkKind"], optional: extra, "Select a base Slide and element. Use workspace data-links for the kind, target and payload. Replace the unique link of this kind or add it when absent. Supply an occurrence selector to disambiguate repeated links.")
+		case .createPreset:
+			return operation(["Effect", "Transition"], ["name": "string", "preset": "uuid"], oneOf: ["effects": "value", "transition": "value"], "Create a new preset document. Provide a separate definition UUID and either an array of effects from workspace effects or a transition.")
+		case .savePreset:
+			return operation(["Effect", "Transition"], ["name": "string", "preset": "uuid", "source": "uuid", "path": "string"], "Capture a source stream's Media.DrawingProperties effects or Transition at path into a new stream and preset UUID. Use apply-preset to associate an inline use.")
+		case .applyPreset:
+			return operation(NativeRoot.kinds.filter { $0 != "Transition" }, ["path": "string", "preset": "uuid"], "Apply a preset by definition UUID to a Transition field or Media.DrawingProperties. Each consumer keeps an inline copy.")
+		case .unlinkPreset:
+			return operation(NativeRoot.kinds.filter { $0 != "Transition" }, ["path": "string"], "Detach a Transition or Media.DrawingProperties from its preset while keeping the inline copy.")
+		case .reapplyPreset:
+			return operation(["Effect", "Transition"], [:], "Refresh all consumers of this preset stream with its current settings.")
+		case .setTransition:
+			return operation(NativeRoot.kinds, ["path": "string", "value": "value"], "Replace one Transition or Transition.TextAnimation, including duration, effect and optional text_animation. Pass null to reset an optional field.")
+		case .setMediaEffects:
+			return operation(NativeRoot.kinds, ["path": "string", "effects": "value"], "Replace the ordered effects on Media.DrawingProperties or an Effect.Preset root, retaining unrelated geometry. An inline replacement detaches the preset. See workspace effects for names, parameters and defaults.")
 		case .setField: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], scopes: both, "Set one editable property using its native type.")
 		case .resetField: return operation(NativeRoot.kinds, ["path": "string"], scopes: both, "Clear an optional property or selected union member.")
 		case .insertEntry: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], optional: anchor, scopes: both, "Insert into a collection. Supply a fresh identity when required. Omit afterPath for first position.")

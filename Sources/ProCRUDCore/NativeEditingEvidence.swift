@@ -21,6 +21,7 @@ extension NativeEditCommand {
 		case .setResourceUrl: .init("ResourceLocation", "ResourceEditing", "resource-adoption-and-relocation")
 		case .setActionNotes: .init("ActionEditing", "ActionEditing", "action-controls")
 		case .setDataLink, .removeDataLink:.init("DataLinkEditing", "DataLink", "slide-data-links-and-visibility")
+		case .createPreset, .savePreset, .applyPreset, .unlinkPreset, .reapplyPreset, .setTransition, .setMediaEffects: .init("PresetEditing", "PresetEditing", "effect-and-transition-documents")
 		case .addLibrary, .addLibraryFolder, .moveLibrary, .reorderLibrary, .removeLibrary, .createPresentation, .createTheme, .duplicateDocument, .moveDocument, .reorderDocument, .removeDocument, .restoreDocument:
 			.init("CatalogEditing", "CatalogEditing", "catalog-and-placement-transaction")
 		case .addCueGroup, .addCue, .addSlide, .duplicateCue, .duplicateCueGroup, .placeCue, .moveCueGroup, .removeCue, .removeCueGroup:
@@ -147,6 +148,7 @@ extension NativeEditCommand {
 		case .deduplicateResource, .removeResource: "clean-charts.json"
 		case .removeDevice, .unbindDevice: "device-remove.json"
 		case .duplicateScreen, .resizeScreen: "duplicate-screen.json"
+		case .createPreset, .savePreset, .applyPreset, .unlinkPreset, .reapplyPreset, .setTransition, .setMediaEffects: "favorites.json"
 		case .setPlaylistFolder: "folder.json"
 		case .removeInput: "input-remove.json"
 		case .removeMessage: "message-remove.json"

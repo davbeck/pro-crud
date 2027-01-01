@@ -697,6 +697,18 @@ private struct NativeEditArguments {
 		case .setActionNotes: edit = try .action(.notes(path: string("path"), content: notes()))
 		case .setDataLink: edit = try slide(.setDataLink(element: id("element"), kind: option("kind"), target: fields["target"]?.uuid, payload: fields["payload"] ?? .object([:]), occurrence: fields["occurrence"]?.string))
 		case .removeDataLink: edit = try slide(.removeDataLink(element: id("element"), kind: option("kind"), occurrence: fields["occurrence"]?.string))
+		case .createPreset:
+			if let effects = fields["effects"] {
+				edit = try .preset(.create(id: id("preset"), name: string("name"), effects: effects))
+			} else {
+				edit = try .preset(.favorite(id: id("preset"), name: string("name"), transition: value("transition")))
+			}
+		case .savePreset: edit = try .preset(.save(id: id("preset"), name: string("name"), source: id("source"), path: string("path")))
+		case .applyPreset: edit = try .preset(.apply(path: string("path"), preset: id("preset")))
+		case .unlinkPreset: edit = try .preset(.unlink(path: string("path")))
+		case .reapplyPreset: edit = .preset(.reapply)
+		case .setTransition: edit = try .preset(.transition(path: string("path"), value: value("value")))
+		case .setMediaEffects: edit = try .preset(.effects(path: string("path"), value: value("effects")))
 		case .setField, .insertEntry:
 			guard let value = fields["value"] else { throw missing("value") }
 			let path = try string("path")

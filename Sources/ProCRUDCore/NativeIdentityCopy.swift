@@ -49,14 +49,15 @@ struct NativeIdentityCopy {
 	}
 
 	mutating func collect(_ value: NativeWorkspaceValue, type: String) throws {
-		_ = try transform(value, type: type, collecting: true)
+		_ = try transform(value, type: type, collecting: type)
 	}
 
 	mutating func remap(_ value: NativeWorkspaceValue, type: String) throws -> NativeWorkspaceValue {
-		try transform(value, type: type, collecting: false)
+		try transform(value, type: type, collecting: nil)
 	}
 
-	private mutating func transform(_ value: NativeWorkspaceValue, type: String, collecting: Bool) throws -> NativeWorkspaceValue {
+	private mutating func transform(_ value: NativeWorkspaceValue, type: String, collecting root: String?) throws -> NativeWorkspaceValue {
+		let collecting = root != nil
 		if value == .null {
 			return value
 		}
@@ -86,7 +87,7 @@ struct NativeIdentityCopy {
 				   let selected = wrapper[tag], Set(wrapper.keys) == ["__tag", tag]
 				{
 					if let nested = field.typeName, field.isMessage {
-						wrapper[tag] = try transform(selected, type: nested, collecting: collecting)
+						wrapper[tag] = try transform(selected, type: nested, collecting: root)
 						object[key] = .map(wrapper)
 					}
 				} else if wrapper != ["__tag": .null] {
@@ -97,7 +98,9 @@ struct NativeIdentityCopy {
 			guard let field = fields[key] else { throw NativeSemanticError.unsupportedNode(path: key, kind: "unknown field in copied \(type)") }
 			guard field.isMessage, let nested = field.typeName else { continue }
 			if collecting, nested == "rv.data.UUID", ["id", "uuid"].contains(key),
-			   !["rv.data.TemplateIdentification", "rv.data.Effect", "rv.data.EdgeBlend.Screen"].contains(type)
+			   !["rv.data.TemplateIdentification", "rv.data.EdgeBlend.Screen"].contains(type),
+			   // Template capture and reflow retain build effects. Preset copies own fresh effects.
+			   type != "rv.data.Effect" || root == "rv.data.Effect" || root == "rv.data.Effect.Preset" || root == "rv.data.Transition.Preset"
 			{
 				let old = try child.uuid(at: key)
 				identities[old] = Self.derived(namespace, old.uuidString)
@@ -106,29 +109,29 @@ struct NativeIdentityCopy {
 				}
 			}
 			if field.isNativeTree {
-				object[key] = try tree(child, type: nested, collecting: collecting)
+				object[key] = try tree(child, type: nested, collecting: root)
 			} else if field.isRepeated, let mapKey = field.nativeMapKey, case let .map(values) = child {
 				var result: [String: NativeWorkspaceValue] = [:]
 				for (old, entry) in values {
-					let transformed = try transform(entry, type: nested, collecting: collecting)
+					let transformed = try transform(entry, type: nested, collecting: root)
 					let new = try NativeValueBuilder.key(transformed, key: mapKey, path: key)
 					guard !collecting || old == new, result.updateValue(transformed, forKey: new) == nil else { throw NativeSemanticError.duplicateIdentity(path: key, identity: old) }
 				}
 				object[key] = .map(result)
 			} else if field.isRepeated {
-				object[key] = try .list(child.array(at: key).map { try transform($0, type: nested, collecting: collecting) })
+				object[key] = try .list(child.array(at: key).map { try transform($0, type: nested, collecting: root) })
 			} else {
-				object[key] = try transform(child, type: nested, collecting: collecting)
+				object[key] = try transform(child, type: nested, collecting: root)
 			}
 		}
 		return .map(object)
 	}
 
-	private mutating func tree(_ value: NativeWorkspaceValue, type: String, collecting: Bool) throws -> NativeWorkspaceValue {
+	private mutating func tree(_ value: NativeWorkspaceValue, type: String, collecting root: String?) throws -> NativeWorkspaceValue {
 		try .list(value.array(at: type).map { item in
 			var node = try item.object(at: type)
-			node["meta"] = try transform(node.required("meta", at: type), type: type, collecting: collecting)
-			node["children"] = try tree(node.required("children", at: type), type: type, collecting: collecting)
+			node["meta"] = try transform(node.required("meta", at: type), type: type, collecting: root)
+			node["children"] = try tree(node.required("children", at: type), type: type, collecting: root)
 			return .map(node)
 		})
 	}
