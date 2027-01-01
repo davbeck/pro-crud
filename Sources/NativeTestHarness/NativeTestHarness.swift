@@ -8,12 +8,18 @@ import ProCRUDCore
 /// replace helpers, migrate workspaces, or claim native acceptance.
 @main
 struct NativeTestHarness: AsyncParsableCommand {
-	@Option(help: "JSON profile for the authorized local test account, workspace and pinned application.") var profile: String
+	@Option(help: "JSON profile for the authorized local test account, workspace and pinned application.") var profile: String?
+	@Option(help: "Compare a JSON list of offline workspace dump trials and report candidate schema paths for review.") var compareEdits: String?
 	@Option(help: "Run manifest path, written even when a preflight check fails.") var output: String
 	@Option(help: "Disposable native Presentation UUID for an offline metadata experiment.") var documentID: String?
 	@Option(help: "Experimental: commit this copyright title only after the pinned local/offline preflight passes. Requires --document-id.") var setCopyrightTitle: String?
 
 	func run() async throws {
+		if let compareEdits {
+			guard profile == nil, documentID == nil, setCopyrightTitle == nil else { throw ValidationError("Run offline comparisons separately from workspace preflight.") }
+			return try CompareEdits.run(URL(fileURLWithPath: compareEdits), output: URL(fileURLWithPath: output))
+		}
+		guard let profile else { throw ValidationError("Specify --profile or --compare-edits.") }
 		let configuration = try JSONDecoder().decode(Profile.self, from: Data(contentsOf: URL(fileURLWithPath: profile)))
 		guard (documentID == nil) == (setCopyrightTitle == nil), documentID == nil || documentID.flatMap(UUID.init(uuidString:)) != nil else {
 			throw ValidationError("Provide both --document-id UUID and --set-copyright-title for an offline metadata experiment, or omit both for preflight only.")

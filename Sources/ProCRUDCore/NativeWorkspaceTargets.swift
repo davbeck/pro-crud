@@ -146,13 +146,17 @@ struct NativeDocumentTraversal {
 	let only: String?
 	let includeAbsent: Bool
 	var unknown: [NativeProjectionIssue] = []
+	/// Only for offline comparison of complete dumps. A positional key is
+	/// never exposed to a writer or returned by target discovery.
+	private let comparingDumps: Bool
 
-	init(identity: NativeWorkspaceStream.Identity, document: LoroDoc? = nil, only: String? = nil, includeAbsent: Bool = false) throws {
+	init(identity: NativeWorkspaceStream.Identity, document: LoroDoc? = nil, only: String? = nil, includeAbsent: Bool = false, comparingDumps: Bool = false) throws {
 		self.identity = identity
 		schema = try .nativeWorkspace()
 		self.document = document
 		self.only = only
 		self.includeAbsent = includeAbsent
+		self.comparingDumps = document == nil && comparingDumps
 	}
 
 	static func resolve(_ path: String, in document: LoroDoc, identity: NativeWorkspaceStream.Identity) throws -> NativeNode {
@@ -290,6 +294,8 @@ struct NativeDocumentTraversal {
 				let selector: String
 				if let id = identifier(value), counts[id] == 1 {
 					selector = "@\(id)"
+				} else if comparingDumps {
+					selector = "#\(index)"
 				} else if list == nil, field.isAtomicList(in: schema) {
 					// Atomic arrays have no per-element Loro operation IDs. Identify
 					// the typed value and its occurrence amongst equal values.

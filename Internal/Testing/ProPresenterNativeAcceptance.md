@@ -76,6 +76,41 @@ build/signature and helper hash, every native writer stopped, and a local regist
 entry. No new macOS account or Cloud connection was needed. This does not qualify
 cross-version helper isolation.
 
+## Comparing field edits
+
+Use `pro-crud workspace dump` to capture the disposable workspace before
+authoring, after successful CLI application, and after reopening, continuing
+the native edit and quitting. Compare the three frozen dumps offline with
+`swift run NativeTestHarness --compare-edits trials.json --output results.json`.
+Paths in each comparison are relative to the request file. Name each trial,
+list the affected document and scope pairs, and explicitly list any newly
+created streams in both `targets` and `created`.
+
+```json
+[
+  {
+    "name": "wide-studio",
+    "before": "before.json",
+    "applied": "cli.json",
+    "saved": "native.json",
+    "targets": [{"documentID": "587693C0-6F41-51D9-AF22-D2D0880C8188", "scope": 0}]
+  }
+]
+```
+
+The report groups canonical schema paths by root and scope. A `retained`
+candidate changed from its initial typed value and matched the native save at
+the same occurrence. Review `changedAgain` for subsequent deliberate edits,
+normalization and lost values. Both lists may contain a path when different
+occurrences have different outcomes. `unchangedStreams` lists root scopes
+with no candidate edits. The comparison excludes untouched properties,
+empty defaults on new rows and ambiguous moves of anonymous children.
+Review the intended change, the native control and the selected occurrence
+before recording acceptance. This comparison alone cannot certify a user
+edit, deletion, appearance, playback behavior or synchronization. Keep source
+dumps private. Trial names and reviewed schema paths can be published without
+workspace values or device identifiers.
+
 ## Local metadata experiment
 
 After the pinned process/account/build checks, this contributor-only command
