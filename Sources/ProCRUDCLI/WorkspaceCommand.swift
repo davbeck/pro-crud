@@ -4,9 +4,9 @@ import ProCRUDCore
 
 struct WorkspaceCommand: ParsableCommand {
 	static let configuration = CommandConfiguration(
-		commandName: "workspace", abstract: "Inspect workspaces and edit native ProPresenter 22.x documents directly.",
+		commandName: "workspace", abstract: "Inspect workspaces and edit native ProPresenter 22.2 documents and settings.",
 		discussion: """
-		Use workspace inspect ROOT to identify storage. For native storage, match ROOT and its local ID with workspace discover --registry PATH. Find shared document UUIDs with workspace inventory ROOT and edit targets with dump ROOT --native-stream UUID. Use workspace apply for batches. For legacy storage, use edit on individual document files.
+		Use workspace inspect ROOT to identify storage. For native storage, match ROOT and its local ID with workspace discover --registry PATH. Use workspace inventory ROOT for shared and client streams, workspace targets ROOT for selectors and workspace operations for the JSON contract. Preview with workspace preflight, then commit with workspace apply. See docs format --document native-editing for examples. For legacy storage, use edit on individual document files.
 
 		Keep ProPresenter closed during edits. Your background Workspaces service and its Snapshots child can stay running. The registry identifies Cloud workspaces automatically. Open the edited Cloud workspace in ProPresenter afterward to sync.
 		""",

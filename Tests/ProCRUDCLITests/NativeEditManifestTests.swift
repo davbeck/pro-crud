@@ -15,6 +15,20 @@ struct NativeEditManifestTests {
 		#expect(try ProCRUD.parseAsRoot(["workspace", "coverage", "--kind", "PlaylistAudio", "--scope", "client", "--message", "PlaylistNodeLocal", "--fields"]) is WorkspaceCoverage)
 	}
 
+	@Test func oneOperationSelectsTheCorrectContractAndStore() throws {
+		let args = try WorkspaceOperations.parse(["--operation", "add-slide"])
+		let batch = try WorkspaceOperations.Inventory(operation: args.operation)
+		#expect(batch.operations.map(\.op) == [.addSlide])
+		#expect(batch.deviceMappings.isEmpty && batch.management.isEmpty)
+		let registry = try WorkspaceOperations.Inventory(operation: "create-workspace")
+		#expect(registry.management == ["create-workspace": ["op", "workspaceID", "name"]])
+		#expect(registry.operations.isEmpty && registry.deviceMappings.isEmpty)
+		let mappings = try WorkspaceOperations.Inventory(operation: "set-dmx-base")
+		#expect(mappings.deviceMappings == ["set-dmx-base": ["op", "address"]])
+		#expect(mappings.operations.isEmpty && mappings.management.isEmpty)
+		#expect(throws: ValidationError.self) { try WorkspaceOperations.Inventory(operation: "unknown") }
+	}
+
 	@Test func editCommandsUseTheRegistryAndSyncStatusUsesTheReceipt() throws {
 		let base = ["/tmp/Exact", "--file", "/tmp/native-edits.json", "--registry", "/tmp/registry-v1.sqlite3"]
 		let id = UUID()

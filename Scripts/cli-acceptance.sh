@@ -186,6 +186,15 @@ run docs format --format markdown --output "$workspace/format.md"
 expect_failure docs format --format markdown --output "$workspace/format.md"
 run docs format --format markdown --output "$workspace/format.md" --replace
 run docs format --format json --output "$workspace/format.json"
+run docs format --document native-editing --output "$workspace/native-editing.md"
+cmp -s "$repo_root/Docs/Format/NativeEditing.md" "$workspace/native-editing.md"
+run workspace operations --operation create-presentation
+expect_failure workspace operations --operation unknown
+run workspace coverage --kind PlaylistLibrary --scope client --fields
+run workspace effects
+run workspace actions
+run workspace data-links
+run workspace test-patterns
 run docs protobuf --format markdown --output "$workspace/protobuf.md"
 run docs protobuf --format json --output "$workspace/protobuf.json"
 protobuf_export_log="$("$bin_path" docs protobuf export --format json --output "$workspace/protobuf-export.json")"
@@ -202,6 +211,8 @@ skill_config="$workspace/Claude Config"
 CLAUDE_CONFIG_DIR="$skill_config" "$bin_path" skill install --agent claude >/dev/null
 installed_skill="$skill_config/skills/pro-crud"
 test -L "$installed_skill"
+cmp -s "$repo_root/skills/pro-crud/SKILL.md" "$installed_skill/SKILL.md"
+cmp -s "$repo_root/skills/propresenter-api/SKILL.md" "$skill_config/skills/propresenter-api/SKILL.md"
 installed_skill_target="$(readlink "$installed_skill")"
 [[ "$installed_skill_target" == \
   "$bin_directory/ProCRUD_ProCRUDCLI.bundle/"*"skills/pro-crud" ]]

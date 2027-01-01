@@ -10,6 +10,8 @@ This directory documents the ProPresenter document formats used by this package.
 
 - [Top-level file formats](TopLevelFileFormats.md): export archives, workspace
   folders, protobuf roots, and portable paths.
+- [Native workspace editing](NativeEditing.md) covers the ProPresenter 22.2
+  manifest, selectors, registration, preview, apply, recovery and sync.
 - [Planning Center playlists](PlanningCenterPlaylists.md): connected plans,
   nested local links, visibility, supported edits, and service boundaries.
 - [Presentation documents](PresentationDocuments.md): cues, arrangements,

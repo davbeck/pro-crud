@@ -25,7 +25,12 @@ extension NativeEditingFixture {
 		}
 
 		func apply(_ batch: NativeEditBatch, beforeCommit: () throws -> Void = {}) throws -> [NativeLocalCommitReceipt] {
-			let snapshot = try read()
+			try Self.apply(batch, in: root, beforeCommit: beforeCommit)
+		}
+
+		static func apply(_ batch: NativeEditBatch, in root: URL, beforeCommit: () throws -> Void = {}) throws -> [NativeLocalCommitReceipt] {
+			let url = root.appendingPathComponent("DocumentStore/workspace-v1.sqlite3")
+			let snapshot = try NativeWorkspaceSnapshot.read(from: root)
 			let request = try NativeBatchRequest(batch, snapshot: snapshot, cloudID: nil)
 			if let replay = try request?.replay(in: snapshot) {
 				return replay.receipts

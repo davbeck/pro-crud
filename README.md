@@ -6,9 +6,9 @@ files.
 
 It works directly with documents on disk using a reverse-engineered implementation.
 
-You can [edit ProPresenter 22.x native workspaces directly](#edit-a-native-workspace)
-without exporting. Supported edits include slide text and notes, cue groups,
-arrangements, playlist items, and Theme templates. The CLI also edits raw
+You can [edit ProPresenter 22.2 workspaces directly](#edit-a-native-workspace)
+without exporting. Create a library, build slides and Themes, organize
+playlists, manage media and save shared or per-computer settings. The CLI also edits raw
 ProPresenter 21 documents and supported interchange files.
 
 Run `pro-crud workspace inspect /exact/root` to identify storage. A legacy
@@ -139,7 +139,7 @@ The main commands are:
 | ------------------- | ---------------------------------------------------------- |
 | `create`            | Create presentations, themes, and playlists                |
 | `dump`              | Inspect semantic document structure or protobuf JSON       |
-| `workspace`         | Inspect storage and edit native 22.x documents directly    |
+| `workspace`         | Inspect storage and edit native 22.2 documents and settings    |
 | `edit`              | Edit individual files and bundles                          |
 | `expand` / `bundle` | Convert between archives and extracted documents           |
 | `render`            | Produce images, PDF, or effective-rendering JSON           |
@@ -173,11 +173,25 @@ pro-crud workspace set-text ROOT --registry "$REGISTRY" --stream STREAM_UUID \
 pro-crud dump ROOT --native-stream STREAM_UUID --format json
 ```
 
-Use [`workspace apply`](Docs/Format/TopLevelFileFormats.md#offline-native-edits)
-for atomic batches. The same commands work in registered local and Cloud
-workspaces. If a receipt reports `cloudSync: pending`, open the edited
-workspace in ProPresenter to sync, then check the receipt with
-`workspace sync-status ROOT --operation UUID`.
+For [native editing in ProPresenter 22.2](Docs/Format/NativeEditing.md),
+use a JSON batch to make related changes together. Check the available
+operations and target selectors, then preview and apply the same file.
+
+```sh
+pro-crud docs format --document native-editing
+pro-crud workspace operations --operation add-slide
+pro-crud workspace targets ROOT --stream STREAM_UUID --fields
+pro-crud workspace references ROOT
+pro-crud workspace preflight ROOT --registry "$REGISTRY" --file service.json
+pro-crud workspace apply ROOT --registry "$REGISTRY" --file service.json
+```
+
+Use `workspace coverage ROOT` to check the qualified build and scan for
+unknown content. Both local and downloaded Cloud workspaces use the
+same editing commands. For a pending shared edit, open the workspace in
+ProPresenter to sync and check `workspace sync-status ROOT --operation UUID`.
+Use `workspace manage` for local registrations and `workspace device-mappings`
+for this Mac user's MIDI Map and DMX base address.
 
 ### Work with files and bundles
 
@@ -485,6 +499,7 @@ metadata, and exposes all of them alongside the version that understands them:
 
 ```sh
 pro-crud docs format
+pro-crud docs format --document native-editing
 pro-crud docs protobuf
 ```
 

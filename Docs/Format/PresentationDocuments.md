@@ -519,7 +519,7 @@ Run `pro-crud validate OUTPUT.pro` and render the edited document. Font warnings
 include the component path, requested declaration, and decoded face list. Check
 those faces and verify the result in ProPresenter before delivery.
 
-For a registered native 22 workspace, use `workspace set-text ROOT
+For a registered native 22.2 workspace, use `workspace set-text ROOT
 --stream PRESENTATION_UUID --action SLIDE_ACTION_UUID --element ELEMENT_UUID
 --registry PATH` with exactly one of `--text TEXT` or `--rtf FILE`. Select the
 slide action and element from `dump ROOT --native-stream PRESENTATION_UUID
@@ -527,14 +527,19 @@ slide action and element from `dump ROOT --native-stream PRESENTATION_UUID
 and its target `slide.elements[].uuid`. Keep ProPresenter closed during the write.
 The background Workspaces service and its Snapshots child can stay running.
 For Cloud workspaces, follow the
-[offline sync checks](TopLevelFileFormats.md#offline-native-edits).
+[sync checks](NativeEditing.md#verify-persistence-and-synchronization).
 Plain text uses the element's default formatting. Matching plain
 text preserves existing rich formatting and makes no change. Full replacement
 clears old custom ranges, updates the first-run font metadata and preserves the
-existing native containers and history. Native delivery and element builds are
-not yet supported by this operation. The version-1 `workspace apply` manifest
-also accepts `{"stream":"UUID","op":"set-text","action":"UUID",
+existing native containers and history. This shortcut requires static text.
+The version-1 `workspace apply` manifest also accepts `{"stream":"UUID","op":"set-text","action":"UUID",
 "element":"UUID","text":"Replacement"}`, or `rtfFile` instead of `text`.
+
+For elements with builds or Delivery, use `set-element-text` on the base
+Slide path from `workspace targets ROOT --message Slide --stream UUID`.
+Use `format-text`, `replace-text-range` or `set-text-attribute` to work
+with runs in place. See [native editing](NativeEditing.md#presentations-slides-and-themes)
+for slide lifecycle, templates, notes, build order, playback and text reflow.
 
 Replacing the complete RTF also clears all `custom_attributes`. Those entries
 are ranges into the previous string and can otherwise apply stale

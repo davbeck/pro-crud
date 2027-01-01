@@ -164,7 +164,19 @@ The binary layer decodes and losslessly round-trips all known fields,
 including unknown protobuf data. Graph copying regenerates element, Build, and
 child-build UUIDs, then remaps known order and `elementUUID` references.
 
-## Authoring By Bullet Delivery
+## Native workspace editing in 22.2
+
+Use a [version-1 workspace batch](NativeEditing.md) on the owning stream.
+Select a base Slide with `workspace targets ROOT --message Slide`.
+Use its path and the element UUID in `set-text-delivery`. The `mode` is
+`bullet`, `underline` or `allAtOnce`. Set `initiallyVisible` to a unit count
+or `null` to clear the entrance and its Delivery steps. Use `set-build`,
+`remove-build` and `set-build-order` for both entrance and exit schedules.
+Choose a transition with `workspace effects`. Use `set-element-text` to
+replace text on a slide with builds. Review the updated schedule in
+`workspace targets ROOT --stream UUID --fields`.
+
+## Authoring By Bullet Delivery in files
 
 Configure a text object using its canonical text path:
 
@@ -205,7 +217,7 @@ Template resolution uses the template wrapper's Delivery settings and rebuilds
 By Bullet children for assigned text. Empty template slots have no scheduled
 text reveals; their initially-visible count becomes zero. Source wrapper builds
 are not transferred. Underline and unknown Delivery modes remain preserved
-without resegmentation; use native ProPresenter to edit those modes.
+without resegmentation in this file workflow.
 
 ## Inspection And Validation
 

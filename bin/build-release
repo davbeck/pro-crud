@@ -142,6 +142,9 @@ required_resource_bundle_paths=(
 	"$core_resource_path_prefix/effects-22.2.json"
 	"$core_resource_path_prefix/edit-trials-22.2.json"
 	"$cli_resource_path_prefix/Format/README.md"
+	"$cli_resource_path_prefix/Format/NativeEditing.md"
+	"$cli_resource_path_prefix/Format/PlanningCenterPlaylists.md"
+	"$cli_resource_path_prefix/Format/TextBuilds.md"
 	"$cli_resource_path_prefix/Protobuf/content-sha256.txt"
 	"$cli_resource_path_prefix/Protobuf/proto/proApi.proto"
 	"$cli_resource_path_prefix/Protobuf/revision.txt"
@@ -241,6 +244,9 @@ if [[ "$($binary --version)" != "$reported_version" ]]; then
 	echo "Built binary did not report version $reported_version." >&2
 	exit 1
 fi
+
+"$binary" docs format --document native-editing >/dev/null
+"$binary" workspace coverage >/dev/null
 
 resource_validation_descriptor="$staging_root/resource-validation-schema.pb"
 "$binary" docs protobuf export \

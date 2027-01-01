@@ -526,19 +526,25 @@ no explicit precedence policy. The current implicit behavior and
 support limits are documented in [TextBuilds.md](TextBuilds.md).
 
 
-## Native 22 Theme editing
+## Native 22.2 Theme editing
 
-For a shared native Theme stream, `workspace apply` supports `rename-template`,
-`move-template` and `set-template-text`. Select templates by base-slide UUID and
-text slots by element UUID, rather than names or list indices. Plain text uses
-the existing element's default style; RTF supplies complete formatting. Static
-text replacement clears old range attributes and updates the atomic font metadata
-while retaining unrelated geometry, actions and native history. Text delivery
-and element builds remain gated. Matching text/name/order is a no-op.
+Use [native batches](NativeEditing.md#presentations-slides-and-themes)
+on a shared Theme stream. `create-theme` takes a fresh stream UUID and a
+catalog path ending in `/Theme`. Use `add-template` for a new slide or
+`template-from-slide` to capture a base Slide and optionally copy its
+actions. To refresh an existing template under the same ID, select that
+ID and set `replace` to `true`. Preview changes to linked Looks and messages.
 
-These operations use the same offline local-registration checks and atomic
-multi-stream transactions as native Presentation edits. See the operation table
-in [Top-level file formats](TopLevelFileFormats.md). Applying a Theme to a native
-Presentation, creating/duplicating native templates and editing native build
-semantics remain separate operations; use the exported-document template workflow
-for those cases.
+Select templates by base-slide UUID and text slots by element UUID. Use
+`rename-template` and `move-template` for names and order. For a static
+slot, `set-template-text` accepts plain text or RTF. For rich text, builds
+and Delivery use the base Slide paths from `workspace targets`. The same
+slide operations also work on Presentation slides.
+
+Apply or reapply a template with `apply-template` on the receiving
+stream. Supply `theme`, `template` and the base Slide `paths`, choose how
+to handle actions, and review the preview's `templates` results. Use
+`discardOverflow: false` to block a write when content has no destination.
+For saved screen or message overrides, use `set-template-link` or
+`clear-template-link`. The [file template workflow](#theme-documents-and-template-resolution)
+applies to exported documents.

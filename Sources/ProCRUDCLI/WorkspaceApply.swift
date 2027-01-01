@@ -35,16 +35,30 @@ struct WorkspaceTargets: ParsableCommand {
 
 struct WorkspaceOperations: ParsableCommand {
 	static let configuration = CommandConfiguration(commandName: "operations", abstract: "List the native edit manifest contract, stream kinds, scopes and constraints as JSON.")
+	@Option(help: "Show the contract for a single operation, such as add-slide or create-workspace.") var operation: String?
+
 	func run() throws {
-		try print(prettyJSON(Inventory()))
+		try print(prettyJSON(Inventory(operation: operation)))
 	}
 
-	private struct Inventory: Encodable {
+	struct Inventory: Encodable {
 		let version = NativeEditBatch.version
 		let schema = NativeWorkspaceSnapshot.schemaVersion
-		let operations = NativeEditCommand.allCases.map(\.contract)
-		let deviceMappings = Dictionary(uniqueKeysWithValues: NativeDeviceMappings.Command.allCases.map { ($0.rawValue, ["op"] + $0.required) })
-		let management = Dictionary(uniqueKeysWithValues: NativeWorkspaceManagement.Command.allCases.map { ($0.rawValue, ["op", "workspaceID"] + $0.required) })
+		let operations: [NativeEditCommand.Contract]
+		let deviceMappings: [String: [String]]
+		let management: [String: [String]]
+
+		init(operation: String?) throws {
+			func matches(_ name: String) -> Bool {
+				operation == nil || operation == name
+			}
+			operations = NativeEditCommand.allCases.filter { matches($0.rawValue) }.map(\.contract)
+			deviceMappings = Dictionary(uniqueKeysWithValues: NativeDeviceMappings.Command.allCases.filter { matches($0.rawValue) }.map { ($0.rawValue, ["op"] + $0.required) })
+			management = Dictionary(uniqueKeysWithValues: NativeWorkspaceManagement.Command.allCases.filter { matches($0.rawValue) }.map { ($0.rawValue, ["op", "workspaceID"] + $0.required) })
+			if let operation, operations.isEmpty, deviceMappings.isEmpty, management.isEmpty {
+				throw ValidationError("Unknown native edit operation \(operation). Run workspace operations for the full list.")
+			}
+		}
 	}
 }
 

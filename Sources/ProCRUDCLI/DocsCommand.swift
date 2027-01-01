@@ -16,15 +16,16 @@ struct DocsFormat: ParsableCommand {
 
 	static let configuration = CommandConfiguration(commandName: "format", abstract: "Print bundled ProPresenter format documentation.")
 
+	@Option(help: "Print one guide by identifier. Choose from \(PublicDocumentation.identifiers.joined(separator: ", ")).") var document: String?
 	@Option(help: "Output format.") var format: Format = .markdown
 	@Option(help: "Write documentation to a file instead of standard output.") var output: String?
 	@Flag(help: "Replace an existing output file.") var replace = false
 
 	func run() throws {
-		let index = try PublicDocumentation.index()
+		let index = try PublicDocumentation.index(document)
 		let contents: String
 		switch format {
-		case .markdown: contents = PublicDocumentation.markdownIndex(index)
+		case .markdown: contents = document == nil ? PublicDocumentation.markdownIndex(index) : index[0].markdown
 		case .json: contents = try PublicDocumentation.jsonIndex(index)
 		}
 		if let output {
@@ -91,8 +92,14 @@ private enum PublicDocumentation {
 		var provenance: String
 	}
 
-	static func index() throws -> [Document] {
-		try definitions.map { definition in
+	static var identifiers: [String] {
+		definitions.map(\.identifier)
+	}
+
+	static func index(_ identifier: String?) throws -> [Document] {
+		let selected = definitions.filter { identifier == nil || $0.identifier == identifier }
+		guard !selected.isEmpty else { throw ValidationError("Choose a document from \(identifiers.joined(separator: ", ")).") }
+		return try selected.map { definition in
 			guard let markdown = CLIResources.formatDocumentation[definition.filename] else {
 				throw CocoaError(.fileNoSuchFile)
 			}
@@ -127,10 +134,13 @@ private enum PublicDocumentation {
 	}
 
 	private static let definitions: [(identifier: String, filename: String, related: [String])] = [
-		("top-level-file-formats", "TopLevelFileFormats.md", ["presentation-documents", "theme-documents", "rendering-behavior"]),
-		("presentation-documents", "PresentationDocuments.md", ["top-level-file-formats", "theme-documents", "rendering-behavior"]),
-		("theme-documents", "ThemeDocuments.md", ["top-level-file-formats", "presentation-documents", "rendering-behavior"]),
-		("rendering-behavior", "RenderingBehavior.md", ["presentation-documents", "theme-documents"]),
+		("top-level-file-formats", "TopLevelFileFormats.md", ["presentation-documents", "theme-documents", "rendering-behavior", "native-editing", "planning-center-playlists"]),
+		("presentation-documents", "PresentationDocuments.md", ["top-level-file-formats", "theme-documents", "rendering-behavior", "native-editing", "text-builds", "planning-center-playlists"]),
+		("theme-documents", "ThemeDocuments.md", ["top-level-file-formats", "presentation-documents", "rendering-behavior", "native-editing"]),
+		("rendering-behavior", "RenderingBehavior.md", ["top-level-file-formats", "presentation-documents", "theme-documents", "text-builds"]),
+		("native-editing", "NativeEditing.md", ["top-level-file-formats", "presentation-documents", "theme-documents", "text-builds", "planning-center-playlists"]),
+		("text-builds", "TextBuilds.md", ["native-editing", "presentation-documents", "rendering-behavior"]),
+		("planning-center-playlists", "PlanningCenterPlaylists.md", ["native-editing", "top-level-file-formats", "presentation-documents"]),
 	]
 
 	private static func firstHeading(in markdown: String) -> String {

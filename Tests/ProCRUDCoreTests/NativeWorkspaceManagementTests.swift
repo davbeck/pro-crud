@@ -20,6 +20,33 @@ struct NativeWorkspaceManagementTests {
 		}
 	}
 
+	@Test func publishedGuideCreatesAWorkspaceThenAuthorsAndReplaysTheService() throws {
+		let guide = NativeEditingFixture.repo.appendingPathComponent("Docs/Format/NativeEditing.md")
+		let text = try String(contentsOf: guide, encoding: .utf8)
+		let manifests = text.components(separatedBy: "```json\n").dropFirst().map {
+			Data($0.components(separatedBy: "\n```")[0].utf8)
+		}
+		try #require(manifests.count == 2)
+		let service = try NativeEditBatch(data: manifests[0], relativeTo: guide.deletingLastPathComponent())
+		let management = try Management(data: manifests[1])
+		try withRegistry { store, _ in
+			let created = try management.run(registry: store.registry, checkWriters: {})
+			let root = try URL(fileURLWithPath: #require(created.changes.first?.root))
+			let workspace = try NativeWorkspaceSnapshot.read(from: root)
+			let plan = try NativeBatchPreparation(batch: service, snapshot: workspace, collectIssues: true)
+			try #require(plan.issues.isEmpty, "\(plan.issues)")
+			#expect(plan.outcomes.map(\.status) == [.changed, .changed, .changed])
+			#expect(Set(plan.patches.map(\.identity.kind)) == ["LibraryData", "Presentation"])
+			#expect(try Store.apply(service, in: root).count == 2)
+			#expect(try Store.apply(service, in: root).allSatisfy(\.alreadyApplied))
+			#expect(try store.read().streams.count == 1)
+			let edited = try NativeWorkspaceSnapshot.read(from: root)
+			let result = try #require(edited.streams.first { $0.identity.corePath == "Rehearsal/Opening" })
+			let content = try result.decodedValue().object(at: "/").required("root", at: "/").object(at: "/root")
+			#expect(content["notes"] == .string("Hold for the host."))
+		}
+	}
+
 	@Test func registrationAndSelectionResumeAfterInterruptionWithoutReinitializingContent() throws {
 		try withRegistry { store, old in
 			let registry = store.registry, id = UUID()

@@ -25,17 +25,36 @@ struct DocsCommandTests {
 				DocumentationIndex.self,
 				from: Data(contentsOf: jsonURL),
 			)
+			let guides = CLIResources.formatDocumentation.keys.filter { $0 != "README.md" }
+			#expect(index.documents.map(\.source.path).sorted() == guides.map { "Docs/Format/" + $0 }.sorted())
+			for document in index.documents {
+				for identifier in document.relatedDocuments {
+					let related = try #require(index.documents.first { $0.identifier == identifier })
+					#expect(related.relatedDocuments.contains(document.identifier))
+				}
+			}
 			let theme = try #require(index.documents.first { $0.identifier == "theme-documents" })
 			#expect(theme.source.path == "Docs/Format/ThemeDocuments.md")
 			#expect(Set(theme.relatedDocuments) == [
 				"top-level-file-formats",
 				"presentation-documents",
 				"rendering-behavior",
+				"native-editing",
 			])
-			for identifier in ["top-level-file-formats", "presentation-documents", "rendering-behavior"] {
-				let related = try #require(index.documents.first { $0.identifier == identifier })
-				#expect(related.relatedDocuments.contains("theme-documents"))
-			}
+		}
+	}
+
+	@Test func agentCanReadTheNativeEditingGuideByItself() throws {
+		try withDocumentationTemporaryDirectory { directory in
+			let file = directory.appendingPathComponent("native.md")
+			let args = ["--document", "native-editing", "--output", file.path]
+			try DocsFormat.parse(args).run()
+			let guide = try #require(CLIResources.formatDocumentation["NativeEditing.md"])
+			let output = try String(contentsOf: file, encoding: .utf8)
+			#expect(output == guide)
+			#expect(output.contains("workspace preflight"))
+			#expect(output.contains("workspace targets"))
+			#expect(throws: (any Error).self) { try DocsFormat.parse(["--document", "unknown"]).run() }
 		}
 	}
 
