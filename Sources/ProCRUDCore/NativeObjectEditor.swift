@@ -35,28 +35,7 @@ struct NativeObjectEditor {
 	}
 
 	func insert(_ value: Value, in node: NativeNode, after: String?) throws {
-		guard node.collection, let field = node.field, !field.isNativeTree, field.nativeMapKey == nil else {
-			throw NativeSemanticError.invalidValue(path: node.path, expected: "native ordered collection")
-		}
-		let slot = try node.slot(in: document)
-		let list: LoroMovableList
-		if let existing = slot.stored?.asLoroMovableList() {
-			list = existing
-		} else if node.value == nil, case let .field(owner, key) = slot {
-			list = try owner.insertContainer(key: key, child: LoroMovableList())
-		} else {
-			throw NativeSemanticError.invalidValue(path: node.path, expected: "native movable list")
-		}
-		let index: UInt32
-		if let after {
-			let anchor = try resolve(after)
-			guard case let .item(parent, position) = try anchor.slot(in: document), parent.id() == list.id() else {
-				throw NativeSemanticError.invalidValue(path: after, expected: "sibling occurrence in the destination collection")
-			}
-			index = position + 1
-		} else {
-			index = list.len()
-		}
-		try NativeFieldEditing.insert(value, in: list, at: index, field: field, path: node.path, schema: .nativeWorkspace())
+		guard node.field?.nativeMapKey == nil else { throw NativeSemanticError.invalidValue(path: node.path, expected: "ordered collection") }
+		try insertEntry(value, in: node, after: after)
 	}
 }

@@ -423,3 +423,27 @@ Timer with Loop to Beginning. The timer field read 8.55 seconds and the
 badge displayed 8.6. The only changes between second-actions and
 continued-actions were the destination (2 to 1), time (0 to 8.55),
 completion action (1 to 3) and target (0 to 4).
+
+## Entry transfer and recovery
+
+Used the Macros checkpoint immediately after the native rename. Inserted
+Studio Operations, then moved Studio Clock Continued to it. Preflight
+with restrict identified the two slide invocations that named its old
+collection. With remap both parent collection references changed while
+the invocation IDs, macro UUID and cached parameter names stayed intact.
+Copied Studio Reset into Studio Operations as Studio Stop with new IDs
+for all three actions. Copied the Look action from the second slide to
+the new macro with a two-second delay.
+
+Removed Studio Reset’s note action, changed the macro color, then
+restored just that action from the historical checkpoint. The original
+three actions compared equal including order and UUIDs, and the new color
+survived. The ten-operation batch (including the second cue’s completion
+change) wrote two streams. Replay returned both receipts without writing
+again. The move-before and move-after Macros histories and move-entries
+manifest exercise this sequence with the continued-actions presentation.
+
+On reopening, the Macros panel showed Studio Reset with all three
+action badges. Slide two showed 5.2 seconds and its Edit Action menu
+resolved Studio Clock Continued under Studio Operations. The next
+native save, after configuring outputs, retained the Macros history.

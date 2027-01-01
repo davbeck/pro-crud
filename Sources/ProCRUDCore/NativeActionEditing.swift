@@ -191,7 +191,7 @@ extension NativeActionAuthor {
 		return match
 	}
 
-	private func identification(_ target: NativeNode) throws -> Input {
+	func identification(_ target: NativeNode) throws -> Input {
 		guard let id = target.id else { throw NativeSemanticError.invalidValue(path: target.path, expected: "identified target") }
 		var fields = ["parameter_uuid": Input.string(id.uuidString)]
 		fields["parameter_name"] = target.name.map(Input.string)

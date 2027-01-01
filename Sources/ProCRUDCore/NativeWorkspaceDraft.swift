@@ -68,6 +68,10 @@ struct NativeWorkspaceDraft {
 		case let .playlistContent(edit): try playlistContent(edit, key: operation.key)
 		case let .automation(edit): try automation(edit, key: operation.key)
 		case let .action(edit): try action(edit, key: operation.key)
+		case let .entry(edit): try entry(edit, key: operation.key)
+		case let .field(.duplicate(path, id, after)):
+			guard let separator = path.lastIndex(of: "/") else { throw NativeSemanticError.invalidValue(path: path, expected: "list entry path") }
+			try entry(.transfer(.copy(id: id, bindings: [:]), source: nil, path: path, to: String(path[..<separator]), after: after), key: operation.key, duplicate: true)
 		case let .slide(edit):
 			let source = try stream(operation.key)
 			let context = current
@@ -104,6 +108,8 @@ struct NativeWorkspaceDraft {
 				try refreshTemplateLinks(from: before, to: after)
 			} else if case let .field(.set(path, .string(name))) = operation.edit, path.hasSuffix("/name"), before.versionVector != after.versionVector {
 				try refreshShortcut(from: before, path: path, name: name)
+			} else if case let .entry(.replace(path, .object(fields))) = operation.edit, let name = fields["name"]?.string, before.versionVector != after.versionVector {
+				try refreshShortcut(from: before, path: path + "/name", name: name)
 			}
 		}
 	}

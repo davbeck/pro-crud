@@ -26,14 +26,6 @@ struct NativeIdentityCopy {
 		                   value[8], value[9], value[10], value[11], value[12], value[13], value[14], value[15]))
 	}
 
-	static func copy(_ value: NativeWorkspaceValue, type: String, id: UUID) throws -> NativeWorkspaceValue {
-		var copy = try Self(namespace: id)
-		guard let original = value.nativeID, original != id else { throw NativeSemanticError.invalidValue(path: "/copy", expected: "fresh destination UUID") }
-		try copy.collect(value, type: type)
-		try copy.assign(original, to: id)
-		return try copy.remap(value, type: type)
-	}
-
 	mutating func keep(_ ids: Set<UUID>) {
 		for id in ids where identities[id] != nil {
 			identities[id] = id

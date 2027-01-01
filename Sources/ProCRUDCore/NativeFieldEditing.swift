@@ -118,6 +118,9 @@ enum NativeEditPolicy {
 		guard node.readOnly == nil else { return [] }
 		var operations: [NativeEditCommand] = []
 		if let index = node.oneof {
+			if case let .map(values) = node.value, case let .string(member) = values["__tag"], protectedContent(owner: node.owner, key: member) != nil {
+				return []
+			}
 			if !["rv.data.Action", "rv.data.Presentation.CueGroupPlacementNode", "rv.data.PlaylistNode", "rv.data.PlaylistNode.Item", "rv.data.PlaylistNode.Playlist", "rv.data.Action.SlideType", "rv.data.Media"].contains(node.owner),
 			   index >= 0
 			{
@@ -137,13 +140,20 @@ enum NativeEditPolicy {
 				return []
 			}
 			if node.collection {
-				return node.value == nil ? [] : [NativeEditCommand.insertEntry.rawValue]
+				var choices = [NativeEditCommand.insertEntry, .restoreEntry]
+				if node.message == "rv.data.Action" {
+					choices += [.addAction, .addMediaAction]
+				}
+				return choices.map(\.rawValue)
 			}
 			if node.index != nil {
-				operations.append(.moveEntry)
+				operations += [.moveEntry, .moveEntryTo, .copyEntry]
 			}
 			if node.index != nil || node.mapKey != nil {
-				operations.append(.removeEntry)
+				operations += [.removeEntry, .replaceEntry]
+				if node.message == "rv.data.Action" {
+					operations.append(.replaceAction)
+				}
 				if node.id != nil, node.index != nil {
 					operations.append(.duplicateEntry)
 				}
@@ -160,15 +170,18 @@ enum NativeEditPolicy {
 }
 
 enum NativeFieldEditing {
-	static func apply(_ edit: NativeFieldEdit, document: LoroDoc, identity: NativeWorkspaceStream.Identity) throws {
+	static func apply(_ edit: NativeFieldEdit, document: LoroDoc, identity: NativeWorkspaceStream.Identity, moveToEnd: Bool = false) throws {
 		let target = try NativeDocumentTraversal.resolve(edit.path, in: document, identity: identity)
 		guard NativeEditPolicy.operations(for: target).contains(edit.command.rawValue) else {
 			throw NativeSemanticError.unsupportedNode(path: edit.path, kind: target.readOnly ?? "unsupported \(edit.command.rawValue) on \(target.type)")
 		}
+		if target.message != nil && (edit.command == .removeEntry || edit.command == .resetField) || target.oneof != nil {
+			try NativeObjectEditor(document: document, identity: identity).checkReplacement(target)
+		}
 		let slot = try target.slot(in: document)
 		let builder = try NativeValueBuilder(schema: .nativeWorkspace())
-		if let field = target.field, field.isAtomicList(in: builder.schema) {
-			return try editAtomicList(edit, target: target, field: field, document: document, identity: identity, builder: builder)
+		if let field = target.field, field.isAtomicList(in: builder.schema), edit.command != .insertEntry {
+			return try editAtomicList(edit, target: target, field: field, document: document, identity: identity, builder: builder, moveToEnd: moveToEnd)
 		}
 		func anchor(_ path: String?, in list: LoroMovableList, excluding: UInt32? = nil) throws -> UInt32 {
 			guard let path else { return 0 }
@@ -202,27 +215,12 @@ enum NativeFieldEditing {
 		case let .insert(_, input, after):
 			guard let field = target.field else { throw NativeSemanticError.invalidValue(path: target.path, expected: "collection field") }
 			let value = try builder.value(input, field: field, path: target.path, repeatedItem: true)
-			if let key = field.nativeMapKey, let map = slot.stored?.asLoroMap(), let type = field.typeName {
-				let id = try NativeValueBuilder.key(value, key: key, path: target.path)
-				guard after == nil, map.get(key: id) == nil else { throw NativeSemanticError.duplicateIdentity(path: target.path, identity: id) }
-				if try builder.schema.message(named: type).isNativeAtomic {
-					try map.insert(key: id, v: NativeContainerAccess.atomic(value))
-				} else {
-					try NativeContainerAccess.write(value, to: map.insertContainer(key: id, child: LoroMap()), message: type)
-				}
-			} else {
-				guard let list = slot.stored?.asLoroMovableList() else { throw NativeSemanticError.invalidValue(path: target.path, expected: "native movable list") }
-				try insert(value, in: list, at: anchor(after, in: list), field: field, path: edit.path, schema: builder.schema)
-			}
-		case let .duplicate(_, id, after):
-			guard case let .item(list, _) = slot, let field = target.field, let value = target.value, let type = field.typeName else {
-				throw NativeSemanticError.invalidValue(path: edit.path, expected: "identified list entry")
-			}
-			let copy = try NativeIdentityCopy.copy(value, type: type, id: id)
-			try insert(copy, in: list, at: anchor(after, in: list), field: field, path: edit.path, schema: builder.schema)
+			try NativeObjectEditor(document: document, identity: identity).insertEntry(value, in: target, after: after, position: 0)
+		case .duplicate:
+			throw NativeEditIssue(.invalidTarget, "Duplication needs workspace-level preparation.")
 		case let .move(_, after):
 			guard case let .item(list, index) = slot else { throw NativeSemanticError.invalidValue(path: edit.path, expected: "an ordered list entry") }
-			let to = try anchor(after, in: list, excluding: index)
+			let to = try moveToEnd ? list.len() - 1 : anchor(after, in: list, excluding: index)
 			if to != index {
 				try list.mov(from: index, to: to)
 			}
@@ -236,7 +234,7 @@ enum NativeFieldEditing {
 	}
 
 	private static func editAtomicList(_ edit: NativeFieldEdit, target: NativeNode, field: NativeNode.Field, document: LoroDoc,
-	                                   identity: NativeWorkspaceStream.Identity, builder: NativeValueBuilder) throws
+	                                   identity: NativeWorkspaceStream.Identity, builder: NativeValueBuilder, moveToEnd: Bool) throws
 	{
 		let parent = try target.collection ? target : NativeDocumentTraversal.resolve(target.parent ?? "", in: document, identity: identity)
 		guard case let .list(original) = parent.value else { throw NativeSemanticError.invalidValue(path: target.path, expected: "atomic list") }
@@ -247,14 +245,12 @@ enum NativeFieldEditing {
 			guard anchor.parent == parent.path, let index = anchor.index else { throw NativeSemanticError.invalidValue(path: path, expected: "sibling occurrence") }
 			return moving.map { $0 <= index } == true ? index : index + 1
 		}
-		if case let .insert(_, input, after) = edit {
-			try values.insert(builder.value(input, field: field, path: edit.path, repeatedItem: true), at: position(after: after))
-		} else if let index = target.index, values.indices.contains(index) {
+		if let index = target.index, values.indices.contains(index) {
 			switch edit {
 			case let .set(_, input): values[index] = try builder.value(input, field: field, path: edit.path, repeatedItem: true)
 			case .remove: values.remove(at: index)
 			case let .move(_, after):
-				let destination = try position(after: after, moving: index)
+				let destination = try moveToEnd ? values.count - 1 : position(after: after, moving: index)
 				values.insert(values.remove(at: index), at: destination)
 			default: throw NativeSemanticError.invalidValue(path: edit.path, expected: "atomic occurrence edit")
 			}

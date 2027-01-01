@@ -85,6 +85,10 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 	case replaceAction = "replace-action"
 	case addTimelineAction = "add-timeline-action"
 	case setCueCompletion = "set-cue-completion"
+	case copyEntry = "copy-entry"
+	case moveEntryTo = "move-entry-to"
+	case restoreEntry = "restore-entry"
+	case replaceEntry = "replace-entry"
 	case setField = "set-field"
 	case resetField = "reset-field"
 	case insertEntry = "insert-entry"
@@ -280,6 +284,19 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 			return operation(self == .addTimelineAction ? presentation : owners, required, optional: extra, "Use workspace actions for kind and payload. Target a definition by UUID, a playlist and optional item, or a stage layout and screen. Add to an actions list or replace one action in place. Use add-media-action for media.")
 		case .setCueCompletion:
 			return operation(["Presentation", "Props", "PlaylistTemplates"] + playlists, ["path": "string", "destination": "completionDestination", "trigger": "completionTrigger"], optional: ["cue": "uuid", "action": "uuid", "time": "seconds"], "Set a cue's completion rule. Use next, first, random, cue with a cue UUID or none. Trigger on first, last, action with an action UUID or time with nonnegative seconds.")
+		case .copyEntry, .moveEntryTo:
+			var required = ["path": "string", "to": "string"]
+			var extra = ["source": "uuid", "afterPath": "string"]
+			if self == .copyEntry {
+				required["id"] = "uuid"; extra["bindings"] = "bindings"
+			} else {
+				required["references"] = "references"
+			}
+			return operation(NativeRoot.kinds, required, optional: extra, scopes: both, "Select a source list entry at path, optionally from a different stream in the same scope. Append to a compatible collection at to or insert afterPath. Copies use id for the fresh root or namespace. Moves retain IDs. Use remap to update parent collection references or restrict to reject linked moves.")
+		case .restoreEntry:
+			return operation(NativeRoot.kinds, ["path": "string", "checkpoint": "string"], optional: anchor, scopes: both, "Restore a removed native entry at a historical path from the matching stream checkpoint in workspace targets. Uses its original position unless afterPath is supplied.")
+		case .replaceEntry:
+			return operation(NativeRoot.kinds, ["path": "string", "value": "value"], scopes: both, "Replace one typed entry while keeping its native identity. Use set-field to edit individual properties.")
 		case .setField: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], scopes: both, "Set one editable property using its native type.")
 		case .resetField: return operation(NativeRoot.kinds, ["path": "string"], scopes: both, "Clear an optional property or selected union member.")
 		case .insertEntry: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], optional: anchor, scopes: both, "Insert into a collection. Supply a fresh identity when required. Omit afterPath for first position.")

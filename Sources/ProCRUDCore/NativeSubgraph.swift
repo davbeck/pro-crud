@@ -17,6 +17,13 @@ struct NativeSubgraph {
 		try reconcile(original, original.merging(changes) { _, new in new }, in: map, type: type, path: type)
 	}
 
+	func replace(_ value: Value, in map: LoroMap, type: String) throws {
+		let original = try Value(map.getDeepValue()).object(at: type)
+		var fields = try value.object(at: type)
+		fields["value_array_migration_version"] = original["value_array_migration_version"]
+		try reconcile(original, fields, in: map, type: type, path: type)
+	}
+
 	private func check(_ value: Value, type: String, path: String) throws {
 		guard value != .null else { return }
 		var encoder = NativeProtobufEncoder(schema: schema)

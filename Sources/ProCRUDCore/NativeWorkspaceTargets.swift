@@ -328,6 +328,7 @@ public struct NativeWorkspaceTargets: Encodable, Sendable {
 	public struct Document: Encodable, Sendable {
 		public let identity: NativeWorkspaceStream.Identity
 		public let targets: [Target]
+		public let checkpoint: String?
 		public let issues: [NativeProjectionIssue]
 	}
 
@@ -354,9 +355,9 @@ public struct NativeWorkspaceTargets: Encodable, Sendable {
 					                     present: node.value != nil, value: fields && !node.collection && node.message == nil && node.oneof == nil ? node.value?.summary(at: node.path) : nil,
 					                     operations: operations, restriction: node.readOnly))
 				}
-				return Document(identity: stream.identity, targets: targets, issues: traversal.unknown)
+				return Document(identity: stream.identity, targets: targets, checkpoint: document.stateFrontiers().encode().base64EncodedString(), issues: traversal.unknown)
 			} catch {
-				return Document(identity: stream.identity, targets: targets, issues: [.init(path: "/root", message: String(describing: error))])
+				return Document(identity: stream.identity, targets: targets, checkpoint: nil, issues: [.init(path: "/root", message: String(describing: error))])
 			}
 		}
 	}
