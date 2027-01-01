@@ -14,6 +14,9 @@ struct NativeWorkspaceSeed {
 		self.id = id
 		self.root = root
 		self.source = source
+		if let source, !source.store.canDuplicate {
+			throw NativeEditFailure(issues: [.init(.unknownSchema, "Duplicating this store into a schema-9 workspace may lose newer data. Use ProPresenter to duplicate it.")])
+		}
 		files = try source.map { try Self.assets(in: $0.root) } ?? [:]
 		if let source {
 			try Self.validate(source)

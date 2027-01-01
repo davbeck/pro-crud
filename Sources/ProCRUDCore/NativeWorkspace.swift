@@ -84,8 +84,9 @@ public struct NativeWorkspaceSnapshot: Sendable {
 	public let workspaceID: UUID
 	public let metadata: [String: String]
 	public let streams: [NativeWorkspaceStream]
+	public internal(set) var store = NativeStoreLayout.baseline
 
-	static func openStore(at root: URL) throws -> (UUID, WorkspaceDatabase) {
+	static func openStore(at root: URL) throws -> (UUID, WorkspaceDatabase, NativeStoreLayout) {
 		let inspection = try WorkspaceInspector.detectStorage(root)
 		guard inspection.storage == .nativeLoro, inspection.storageMarker == "sqlite-v1" else {
 			throw NativeWorkspaceError.unsupportedStorage(inspection.storageMarker ?? "missing workspace-storage-v1")
@@ -94,16 +95,11 @@ public struct NativeWorkspaceSnapshot: Sendable {
 			throw NativeWorkspaceError.database("Missing or invalid DocumentStore/workspace-id.")
 		}
 		let database = try WorkspaceDatabase(snapshotOf: root.appendingPathComponent("DocumentStore/workspace-v1.sqlite3"))
-		let version = try database.integer("PRAGMA user_version")
-		let application = try database.integer("PRAGMA application_id")
-		guard version == schemaVersion, application == applicationID else {
-			throw NativeWorkspaceError.unsupportedSchema(applicationID: application, version: version)
-		}
-		return (id, database)
+		return try (id, database, NativeStoreLayout.inspect(database))
 	}
 
 	public static func read(from root: URL) throws -> Self {
-		let (id, database) = try openStore(at: root)
+		let (id, database, store) = try openStore(at: root)
 		let metadataRows = try database.query("SELECT key, value FROM workspace_metadata ORDER BY key") { row in
 			(WorkspaceDatabase.text(row, 0) ?? "", WorkspaceDatabase.text(row, 1) ?? "")
 		}
@@ -112,7 +108,7 @@ public struct NativeWorkspaceSnapshot: Sendable {
 		       version_vector, sha256, byte_count, updated_at_ms, last_shared_version_vector, location_type, core_path_key, last_shared_version_vector_absence_reason
 		FROM workspace_streams ORDER BY kind, core_path, document_id, scope
 		""", row: readStoredStream)
-		return Self(root: root.resolvingSymlinksInPath(), workspaceID: id, metadata: Dictionary(uniqueKeysWithValues: metadataRows), streams: streams)
+		return Self(root: root.resolvingSymlinksInPath(), workspaceID: id, metadata: Dictionary(uniqueKeysWithValues: metadataRows), streams: streams, store: store)
 	}
 
 	static func readStoredStream(_ row: OpaquePointer) throws -> NativeWorkspaceStream {

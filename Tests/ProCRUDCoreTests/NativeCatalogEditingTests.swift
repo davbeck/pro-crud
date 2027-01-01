@@ -42,7 +42,7 @@ extension NativeEditingFixture {
 					patches[index].operationID = request.operationID(for: patches[index].identity.key, first: index == 0)
 				}
 			}
-			return try NativeLocalWorkspaceWriter.commitPrepared(patches, expectedReferenceStreams: snapshot.streams, database: url, request: request, expectedMetadata: snapshot.metadata, files: plan.files, assetReadSet: plan.assetReadSet, beforeCommit: beforeCommit)
+			return try NativeLocalWorkspaceWriter.commitPrepared(patches, expectedReferenceStreams: snapshot.streams, database: url, request: request, expectedStore: snapshot.store, expectedMetadata: snapshot.metadata, files: plan.files, assetReadSet: plan.assetReadSet, beforeCommit: beforeCommit)
 		}
 
 		func execute(_ sql: String) throws {

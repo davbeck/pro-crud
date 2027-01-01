@@ -12,6 +12,9 @@ extension NativeWorkspaceSnapshot {
 			var hash = SHA256()
 			try hash.update(data: encoder.encode(workspaceID))
 			try hash.update(data: encoder.encode(metadata))
+			if store != .baseline {
+				try hash.update(data: encoder.encode(store))
+			}
 			for stream in streams {
 				try hash.update(data: encoder.encode(stream.identity))
 				try hash.update(data: encoder.encode(stream.storage))
@@ -28,7 +31,7 @@ extension NativeWorkspaceSnapshot {
 		if patch.mutation == .insert, let new = patch.stream(replacing: nil) {
 			result.append(new)
 		}
-		return .init(root: root, workspaceID: workspaceID, metadata: metadata, streams: result)
+		return .init(root: root, workspaceID: workspaceID, metadata: metadata, streams: result, store: store)
 	}
 }
 
@@ -203,6 +206,9 @@ struct NativeBatchPreparation {
 
 	init(batch: NativeEditBatch, snapshot: NativeWorkspaceSnapshot, collectIssues: Bool, cloud: NativeCloudWorkspace? = nil, reportChanges: Bool = false) throws {
 		issues = batch.issues
+		if let blocker = snapshot.store.blocker() {
+			issues.append(blocker)
+		}
 		if let id = batch.workspaceID, id != snapshot.workspaceID {
 			issues.append(.init(.registration, "The requested local workspace ID does not match this root."))
 		}
@@ -337,7 +343,7 @@ public extension NativeLocalWorkspaceWriter {
 			if let registration, registration.workspaceID != snapshot.workspaceID {
 				blockers.append(.init(.registration, "Workspace identity changed while reading the selected root."))
 			}
-			if batch.issues.isEmpty, batch.batchID != nil, let registration {
+			if snapshot.store.access != .readOnly, batch.issues.isEmpty, batch.batchID != nil, let registration {
 				do {
 					let request = try NativeBatchRequest(batch, snapshot: snapshot, cloudID: registration.cloud?.id)
 					if let replay = try request?.replay(in: snapshot) {

@@ -213,15 +213,18 @@ private struct NativeInventory: Encodable {
 	var root: String
 	var workspaceID: UUID
 	var storage = WorkspaceStorage.nativeLoro
-	var schemaVersion = NativeWorkspaceSnapshot.schemaVersion
+	var schemaVersion: Int64
+	var store: NativeStoreLayout
 	var loroBindingVersion = NativeWorkspaceSnapshot.loroBindingVersion
 	var streams: [NativeWorkspaceStream.Identity]
 	var projections: [ProjectionStatus]?
-	var unresolvedCapabilities = ["non-menu-key-mapping-identities", "configuration-export-and-editing", "remaining-native-edit-families", "native-media-store-transactions", "cloud-merge"]
+	var unresolvedCapabilities = ["non-menu-key-mapping-identities", "native-media-store-transactions", "cloud-merge"]
 
 	init(_ snapshot: NativeWorkspaceSnapshot, includeProjections: Bool) throws {
 		root = snapshot.root.path
 		workspaceID = snapshot.workspaceID
+		store = snapshot.store
+		schemaVersion = store.version
 		streams = snapshot.streams.map(\.identity)
 		if includeProjections {
 			projections = try snapshot.streams.filter(\.supportsProtobufProjection).map { stream in

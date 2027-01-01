@@ -124,10 +124,12 @@ public enum NativeLocalWorkspaceWriter {
 				defer { try? workspaceContext.execute("ROLLBACK") }
 				try registration.revalidate(root: root, registry: registry)
 				try requireStoppedWriters()
+				try NativeStoreLayout.inspect(workspaceContext).requireWrite()
 				recovered = try NativeFileTransaction.recover(root: root, workspaceID: registration.workspaceID, database: workspaceContext)
 			}
 			let snapshot = try NativeWorkspaceSnapshot.read(from: root)
 			guard snapshot.workspaceID == registration.workspaceID else { throw NativeWriteError.notRegisteredLocalWorkspace }
+			try snapshot.store.requireWrite()
 			return try body(snapshot, registration, recovered)
 		}
 	}
@@ -176,7 +178,7 @@ public enum NativeLocalWorkspaceWriter {
 				}
 			}
 			let database = snapshot.root.appendingPathComponent("DocumentStore/workspace-v1.sqlite3")
-			let receipts = try commitPrepared(patches, expectedReferenceStreams: snapshot.streams, database: database, cloud: registration.cloud, request: request, expectedMetadata: snapshot.metadata, files: plan.files, assetReadSet: plan.assetReadSet) {
+			let receipts = try commitPrepared(patches, expectedReferenceStreams: snapshot.streams, database: database, cloud: registration.cloud, request: request, expectedStore: snapshot.store, expectedMetadata: snapshot.metadata, files: plan.files, assetReadSet: plan.assetReadSet) {
 				try Task.checkCancellation()
 				try batch.recheckInputs(registry: registry)
 				try registration.revalidate(root: snapshot.root, registry: registry)
@@ -206,7 +208,7 @@ public enum NativeLocalWorkspaceWriter {
 		try withOfflineWorkspace(to: root, registry: registry, localOnly: localOnly) { snapshot, registration, _ in
 			let batch = try prepare(snapshot)
 			let database = snapshot.root.appendingPathComponent("DocumentStore/workspace-v1.sqlite3")
-			return try commitPrepared(batch.patches, expectedReferenceStreams: batch.referenceReadSet, arrangementReferenceSnapshot: batch.deletionContext, database: database, cloud: registration.cloud, expectedMetadata: snapshot.metadata) {
+			return try commitPrepared(batch.patches, expectedReferenceStreams: batch.referenceReadSet, arrangementReferenceSnapshot: batch.deletionContext, database: database, cloud: registration.cloud, expectedStore: snapshot.store, expectedMetadata: snapshot.metadata) {
 				try Task.checkCancellation()
 				try verifyInputs()
 				try registration.revalidate(root: snapshot.root, registry: registry)
@@ -303,16 +305,17 @@ public enum NativeLocalWorkspaceWriter {
 
 	/// Internal transaction primitive also used with isolated schema-9 fixtures.
 	/// The public entry point always checks live writers and the selected registration.
-	static func commitPrepared(_ patches: [NativeLocalPatch], expectedReferenceStreams: [NativeWorkspaceStream]? = nil, arrangementReferenceSnapshot: NativeWorkspaceSnapshot? = nil, database url: URL, cloud: NativeCloudWorkspace? = nil, request: NativeBatchRequest? = nil, expectedMetadata: [String: String]? = nil, files: [NativeFilePlan] = [], assetReadSet: NativeAssetReadSet? = nil, beforeCommit: () throws -> Void = {}) throws -> [NativeLocalCommitReceipt] {
+	static func commitPrepared(_ patches: [NativeLocalPatch], expectedReferenceStreams: [NativeWorkspaceStream]? = nil, arrangementReferenceSnapshot: NativeWorkspaceSnapshot? = nil, database url: URL, cloud: NativeCloudWorkspace? = nil, request: NativeBatchRequest? = nil, expectedStore: NativeStoreLayout? = nil, expectedMetadata: [String: String]? = nil, files: [NativeFilePlan] = [], assetReadSet: NativeAssetReadSet? = nil, beforeCommit: () throws -> Void = {}) throws -> [NativeLocalCommitReceipt] {
 		guard !patches.isEmpty else { try beforeCommit(); return [] }
 		guard Set(patches.map(\.operationID)).count == patches.count, Set(patches.map(\.identity.key)).count == patches.count else { throw NativeWriteError.invalidBatch }
 		let database = try NativeTransactionDatabase(url: url)
 		try database.execute("BEGIN IMMEDIATE")
 		defer { try? database.execute("ROLLBACK") }
-		let schema = try database.query("SELECT (SELECT user_version FROM pragma_user_version), (SELECT application_id FROM pragma_application_id)") { (sqlite3_column_int64($0, 0), sqlite3_column_int64($0, 1)) }.first
-		guard schema?.0 == NativeWorkspaceSnapshot.schemaVersion, schema?.1 == NativeWorkspaceSnapshot.applicationID else {
-			throw NativeWorkspaceError.unsupportedSchema(applicationID: schema?.1 ?? -1, version: schema?.0 ?? -1)
+		let store = try NativeStoreLayout.inspect(database)
+		if let expectedStore, expectedStore != store, let patch = patches.first {
+			throw NativeWriteError.conflict(patch.identity.documentID)
 		}
+		try store.requireWrite(for: patches)
 		if let expectedMetadata {
 			let current = try database.query("SELECT key,value FROM workspace_metadata") { (WorkspaceDatabase.text($0, 0) ?? "", WorkspaceDatabase.text($0, 1) ?? "") }
 			if Dictionary(uniqueKeysWithValues: current) != expectedMetadata, let patch = patches.first {
@@ -462,10 +465,14 @@ final class NativeTransactionDatabase {
 	enum Binding { case blob(Data), integer(Int64), text(String), null }
 	private let handle: OpaquePointer
 
-	init(url: URL, create: Bool = false) throws {
+	convenience init(url: URL, create: Bool = false) throws {
+		try self.init(path: url.path, create: create)
+	}
+
+	init(path: String, create: Bool) throws {
 		var pointer: OpaquePointer?
 		let flags = SQLITE_OPEN_READWRITE | SQLITE_OPEN_FULLMUTEX | (create ? SQLITE_OPEN_CREATE : 0)
-		let result = sqlite3_open_v2(url.path, &pointer, flags, nil)
+		let result = sqlite3_open_v2(path, &pointer, flags, nil)
 		guard result == SQLITE_OK, let pointer else {
 			let message = pointer.map { String(cString: sqlite3_errmsg($0)) } ?? "Database unavailable."
 			if let pointer {

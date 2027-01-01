@@ -69,9 +69,12 @@ struct NativeWorkspaceTests {
 	}
 
 	@Test(arguments: [8, 10, 99])
-	func unsupportedSchemasFailWithoutMigration(version: Int) throws {
+	func incompatibleLayoutsFailWithoutMigration(version: Int) throws {
 		try withDatabase { root, database in
 			try execute("PRAGMA user_version=\(version)", in: database)
+			if version > 9 {
+				try execute("ALTER TABLE workspace_streams RENAME COLUMN scope TO unknown_scope", in: database)
+			}
 			let url = root.appendingPathComponent("DocumentStore/workspace-v1.sqlite3")
 			let before = try Data(contentsOf: url)
 			let report = try WorkspaceInspector.inspect(root)
@@ -137,7 +140,7 @@ struct NativeWorkspaceTests {
 		CREATE TABLE workspace_streams(document_id BLOB,scope INTEGER,kind TEXT,core_path TEXT,
 		availability INTEGER,snapshot BLOB,version_vector BLOB,sha256 BLOB,byte_count INTEGER,
 		updated_at_ms INTEGER,last_shared_version_vector BLOB,location_type INTEGER,
-		core_path_key TEXT,last_shared_version_vector_absence_reason INTEGER);
+		core_path_key TEXT,last_shared_version_vector_absence_reason INTEGER,PRIMARY KEY(document_id,scope));
 		""", in: database)
 		try body(root, database)
 	}

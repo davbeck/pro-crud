@@ -126,7 +126,7 @@ public struct NativeCloudSyncStatus: Encodable, Sendable {
 	public let cloudSync: Status
 
 	public static func read(operationID: UUID, in root: URL) throws -> Self {
-		let (workspaceID, database) = try NativeWorkspaceSnapshot.openStore(at: root)
+		let (workspaceID, database, _) = try NativeWorkspaceSnapshot.openStore(at: root)
 		let hex = operationID.uuidString.replacingOccurrences(of: "-", with: "")
 		let rows = try database.query("""
 		SELECT r.document_id, r.scope, s.kind, s.core_path, s.availability, s.snapshot,

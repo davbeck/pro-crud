@@ -81,7 +81,8 @@ public struct NativeEditingCoverage: Encodable, Sendable {
 	public let version = "22.2"
 	public let build = "369229837"
 	public let platform = "macOS"
-	public let schema = NativeWorkspaceSnapshot.schemaVersion
+	public let schema: Int64
+	public let store: NativeStoreLayout?
 	public let storage = "sqlite-v1"
 	public let loro = NativeWorkspaceSnapshot.loroBindingVersion
 	public let modes = ["local", "cloud"]
@@ -104,6 +105,8 @@ public struct NativeEditingCoverage: Encodable, Sendable {
 	            owner: String? = nil, command: NativeEditCommand? = nil, editStatus: Status? = nil, targetVersion: NativeEditingTarget? = nil) throws
 	{
 		self.targetVersion = targetVersion
+		store = snapshot?.store
+		schema = store?.version ?? NativeWorkspaceSnapshot.schemaVersion
 		let schema = try ProtobufSchema.nativeWorkspace()
 		let supported = NativeEditSchema.roots.filter { (kind == nil || kind == $0.kind) && (scope == nil || scope == $0.scope) }
 		guard !supported.isEmpty else { throw NativeEditIssue(.invalidTarget, "No native root for the requested kind and scope.") }

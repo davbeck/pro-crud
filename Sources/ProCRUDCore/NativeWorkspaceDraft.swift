@@ -46,7 +46,7 @@ struct NativeWorkspaceDraft {
 		if !touched.contains(key) {
 			touched.append(key)
 		}
-		current = .init(root: current.root, workspaceID: current.workspaceID, metadata: current.metadata, streams: streams)
+		current = .init(root: current.root, workspaceID: current.workspaceID, metadata: current.metadata, streams: streams, store: current.store)
 	}
 
 	mutating func mutate(_ key: NativeStreamKey, _ body: (LoroDoc) throws -> Void) throws {
@@ -252,6 +252,10 @@ extension NativeBatchPreparation {
 			}
 		}
 		patches = try draft.patches()
+		if snapshot.store.access == .existingRows, let blocker = snapshot.store.blocker(for: patches) {
+			guard collectIssues else { throw NativeEditFailure(issues: [blocker]) }
+			issues.append(blocker)
+		}
 		files = draft.files
 		if patches.isEmpty, files.contains(where: { $0.change.disposition != .reuse }), let key = batch.operations.first?.key {
 			try patches.append(.unchanged(stream: draft.stream(key), workspaceID: snapshot.workspaceID, operationID: batch.batchID ?? UUID()))

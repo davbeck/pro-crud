@@ -46,7 +46,7 @@ struct NativeDocumentRecovery: Codable {
 		else { throw NativeWriteError.operationCollision(receipt) }
 		let saved = NativeWorkspaceStream(identity: value.identity, snapshot: value.snapshot, versionVector: value.versionVector, lastSharedVersionVector: nil)
 		_ = try saved.verifiedDocument()
-		let (actualID, database) = try NativeWorkspaceSnapshot.openStore(at: root)
+		let (actualID, database, _) = try NativeWorkspaceSnapshot.openStore(at: root)
 		guard workspaceID == actualID else { throw NativeWriteError.notRegisteredLocalWorkspace }
 		let operationHex = receipt.uuidString.replacingOccurrences(of: "-", with: "")
 		let documentHex = value.identity.documentID.uuidString.replacingOccurrences(of: "-", with: "")
