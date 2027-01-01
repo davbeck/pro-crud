@@ -125,9 +125,13 @@ struct NativeEditingCoverageTests {
 				let trial = try #require(matrix.trials[observation.trial])
 				#expect(field.trial == observation.trial)
 				#expect(field.status.preserve == .nativeVerified)
-				#expect(field.status.edit == (observation.edited ? .nativeVerified : .implemented))
-				#expect(field.evidence == (observation.edited ? trial.evidence : nil))
-				#expect(!field.operations.isEmpty)
+				if observation.edited {
+					#expect(field.status.edit == .nativeVerified)
+					#expect(field.evidence == trial.evidence)
+					#expect(!field.operations.isEmpty)
+				} else {
+					#expect(field.status.edit == .implemented || field.status.edit == .inapplicable)
+				}
 			}
 		}
 		let unresolved = remaining.filter { !$0.value.isEmpty }
@@ -141,6 +145,17 @@ struct NativeEditingCoverageTests {
 	@Test func aRetainedDefaultCannotOverrideAnIntentionalEdit() throws {
 		let data = Data(#"{"trial":{"section":"controls","fixtures":["controls.json"],"edited":{"Calendar":{"/root":["active"]}},"retained":{"Calendar":{"/root":["active"]}}}}"#.utf8)
 		#expect(throws: DecodingError.self) { try NativeFieldEvidence(data: data) }
+	}
+
+	@Test func mediaReuseDoesNotMakeProviderFieldsOrMigrationVersionsWritable() throws {
+		let matrix = try Matrix(kind: "Presentation", fields: true)
+		let fields = try #require(matrix.roots.first?.fields)
+		let versions = fields.filter { $0.message == "rv.data.Media" && $0.field == "identity_schema_version" }
+		#expect(versions.count == 1)
+		#expect(versions.first?.owner == .migration)
+		let remote = fields.filter { $0.message.hasPrefix("rv.data.FileProperties.RemoteProperties") || $0.message == "rv.data.ProviderInfo" }
+		#expect(!remote.isEmpty)
+		#expect(remote.allSatisfy { $0.operations.isEmpty && $0.owner == .provider })
 	}
 
 	@Test func clientShellCannotInheritAProviderLinkException() throws {

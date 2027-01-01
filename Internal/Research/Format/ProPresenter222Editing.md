@@ -724,7 +724,12 @@ on media markers, do not require infinite paths. Use the concrete
   on Workspace, and separate version stamps for bundled Theme rollout.
   The local workspace trial contained the suffixes 1, 2 and 3 on
   `bundled_theme_rollout_sequence__version_`. These fields track migrations.
-  Preserve them when editing the enclosing document.
+  Preserve them when editing the enclosing document. Media occurrences
+  also carry their identity schema version. Adoption uses version 1.
+  The Media provider and file download identifiers follow the source.
+  A local reuse keeps the source association and allocates a distinct
+  occurrence. Provider association tests use constructed local records.
+  No provider account or remote item was modified.
 * Live Look state and device connection status follow live selection
   and connection events. Edit the saved Look, bindings and reconnect
   preference separately. The device trials used disconnected controls.

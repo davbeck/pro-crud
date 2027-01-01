@@ -51,11 +51,13 @@ struct NativeMediaAuthoring {
 	let kind: String
 	let properties: [String: Value]
 	let metadata: Value
+	let provider: Value?
 	let asset: UUID
 
 	init(media: Value) throws {
 		let object = try media.object(at: "/media")
-		guard object.optional("provider") == nil else { throw NativeSemanticError.unsupportedNode(path: "/media/provider", kind: "provider-owned media") }
+		guard object["identity_schema_version"] == .string("1") else { throw NativeSemanticError.unsupportedNode(path: "/media/identity_schema_version", kind: "unknown media identity schema") }
+		provider = object.optional("provider")
 		let selected = try object.required("TypeProperties", at: "/media").tagged(at: "/media/TypeProperties")
 		kind = selected.tag
 		properties = try selected.value.object(at: "/media/TypeProperties")
@@ -142,6 +144,7 @@ struct NativeMediaAuthoring {
 			])
 		}
 		self.asset = asset
+		provider = nil
 		kind = type
 		self.properties = properties
 		metadata = .map(["format": .string(format), "color_format": .integer(fileSource || type == "video" || type == "live_video" ? 1 : 0),
@@ -194,10 +197,12 @@ struct NativeMediaAuthoring {
 				merged[key] = .map(new)
 			}
 		}
-		return .map([
+		var fields: [String: Value] = [
 			"uuid": .string(occurrence.uuidString.lowercased()), "asset_id": .string(asset.uuidString.lowercased()),
 			"identity_schema_version": .string("1"), "metadata": metadata, "TypeProperties": Factory.union(kind, .map(merged)),
-		])
+		]
+		fields["provider"] = provider
+		return .map(fields)
 	}
 
 	func action(_ id: UUID, occurrence: UUID, role: NativeMediaRole, name: String, placement: Placement = .inline) throws -> Value {

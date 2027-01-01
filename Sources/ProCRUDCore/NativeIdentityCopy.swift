@@ -97,6 +97,11 @@ struct NativeIdentityCopy {
 			}
 			guard let field = fields[key] else { throw NativeSemanticError.unsupportedNode(path: key, kind: "unknown field in copied \(type)") }
 			guard field.isMessage, let nested = field.typeName else { continue }
+			// A local copy owns a new occurrence. Its asset and provider
+			// association still refer to the same source.
+			if type == "rv.data.Media", key == "provider" {
+				continue
+			}
 			if collecting, nested == "rv.data.UUID", ["id", "uuid"].contains(key),
 			   !["rv.data.TemplateIdentification", "rv.data.EdgeBlend.Screen"].contains(type),
 			   // Template capture and reflow retain build effects. Preset copies own fresh effects.

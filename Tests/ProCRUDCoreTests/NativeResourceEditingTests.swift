@@ -75,6 +75,64 @@ struct NativeResourceEditingTests {
 		}
 	}
 
+	@Test func adoptingAnExistingProviderAssetKeepsItsRecordWithoutTakingOwnership() throws {
+		let initial = try Fixture.presentation("media-continued")
+		let setup = try batch()
+		guard case let .resource(.setMedia(fill, .reuse(source, path), _, _, _)) = setup.operations[1].edit else {
+			Issue.record("Missing media selector")
+			return
+		}
+		let document = try initial.verifiedDocument()
+		let editor = NativeObjectEditor(document: document, identity: initial.identity)
+		let sourceNode = try editor.resolve(path, as: "rv.data.Media")
+		let provider: NativeWorkspaceValue = .map(["provider": .string("fixture"), "item_id": .string("owned-item"), "rendition_id": .string("rendition"), "content_version": .string("42"), "parent_id": .string("owner")])
+		var media = try #require(sourceNode.value).object(at: path)
+		media["provider"] = provider
+		var future = media
+		future["identity_schema_version"] = .string("future")
+		#expect(throws: NativeSemanticError.self) { try NativeMediaAuthoring(media: .map(future)) }
+		try editor.assign(.map(media), to: sourceNode)
+		let seed = try Fixture.stream(document, kind: "Presentation", id: initial.identity.documentID, path: initial.identity.corePath)
+		let occurrence = UUID()
+		let reuse = NativeResourceEdit.setMedia(path: fill, source: .reuse(stream: source, path: path), occurrence: occurrence, asset: nil, keepSettings: true)
+		let asset = try #require(media["asset_id"]).uuid(at: "asset")
+		try Fixture.withStore([seed]) { store in
+			let update = NativeEditBatch(operations: [.init(documentID: source.documentID, edit: .resource(reuse))], batchID: UUID())
+			let plan = try NativeBatchPreparation(batch: update, snapshot: store.read(), collectIssues: true)
+			#expect(plan.issues.isEmpty)
+			#expect(plan.files.isEmpty)
+			#expect(plan.outcomes.first?.reused == [asset])
+			_ = try store.apply(update)
+			let fresh = try store.read()
+			let saved = try #require(fresh.streams.first)
+			let newMedia = fill + "/FillType/media"
+			for selector in [path, newMedia] {
+				let link = try NativeDocumentTraversal.resolve(selector + "/provider", in: saved.verifiedDocument(), identity: saved.identity)
+				#expect(link.value == provider)
+				#expect(link.readOnly == NativeEditPolicy.provider)
+				let edit = NativeFieldEdit.set(path: selector + "/provider/item_id", value: .string("override"))
+				#expect(throws: (any Error).self) { try store.apply(.init(operations: [.init(documentID: source.documentID, edit: .field(edit))])) }
+			}
+			let occurrences = try NativeMediaInventory(snapshot: fresh).occurrences
+			#expect(occurrences.count == 2)
+			let linked = occurrences.allSatisfy(\.reference.hasProvider)
+			#expect(linked)
+			#expect(Set(occurrences.compactMap { $0.reference.assetID?.uppercased() }) == [asset.uuidString])
+			#expect(occurrences.contains { $0.reference.referenceID.uppercased() == occurrence.uuidString })
+			let target = try NativeDocumentTraversal.resolve(newMedia, in: saved.verifiedDocument(), identity: saved.identity)
+			let copied = try #require(target.value)
+			var copy = try NativeIdentityCopy(namespace: UUID())
+			try copy.collect(copied, type: "rv.data.Media")
+			let clone = try copy.remap(copied, type: "rv.data.Media").object(at: fill)
+			#expect(clone["provider"] == provider)
+			#expect(clone["asset_id"] == media["asset_id"])
+			#expect(try #require(clone["uuid"]).uuid(at: fill) != occurrence)
+			#expect(throws: NativeSemanticError.self) { try copy.collect(provider, type: "rv.data.ProviderInfo") }
+			let replacement = try NativeMediaAuthoring(source: .file(image()), url: NativeContentFactory.url("Media/Assets/new.png"), asset: UUID()).value(occurrence: UUID(), keeping: copied)
+			#expect(try replacement.object(at: fill).optional("provider") == nil)
+		}
+	}
+
 	@Test func sameAssetAndOccurrenceCannotBeReassignedToAnotherFileByAccident() throws {
 		let original = try Fixture.presentation("media-continued")
 		let input = try image()

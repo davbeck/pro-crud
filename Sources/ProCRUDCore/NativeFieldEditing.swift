@@ -40,7 +40,10 @@ enum NativeEditPolicy {
 		{
 			return provider
 		}
-		if owner == "rv.data.Media" && ["asset_id", "identity_schema_version"].contains(key) ||
+		if owner == "rv.data.Media" && key == "identity_schema_version" {
+			return "migration metadata"
+		}
+		if owner == "rv.data.Media" && key == "asset_id" ||
 			owner.hasPrefix("rv.data.Media.") && ["file", "source", "url"].contains(key) ||
 			owner == "rv.data.FileProperties" || owner.hasPrefix("rv.data.SourceInfo")
 		{
@@ -118,6 +121,9 @@ enum NativeEditPolicy {
 	}
 
 	static func childRestriction(owner: String, name: String, mapKey: String?, field: NativeNode.Field, value: NativeWorkspaceValue?, parent: String?) -> String? {
+		if owner == "rv.data.FileProperties", name == "remote_properties", parent == "media identity and adoption" {
+			return provider
+		}
 		let linked = owner == "rv.data.PlaylistItem.PlanningCenter" && name == "linked_data"
 		return (linked && (parent == connected || parent == provider) ? nil : parent) ?? (mapKey == name ? "keyed identity" : nil) ?? (field.isExcludedFromNativeStorage ? "obsolete storage" : restriction(owner: owner, key: name, value: value))
 	}
