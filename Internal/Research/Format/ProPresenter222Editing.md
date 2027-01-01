@@ -664,3 +664,28 @@ control channel 55. The next quit retained the same revision. Restored
 the original map (Reset Timer 27) and the original absence of the DMX
 override (base 1). No workspace changed in order to publish either
 preference.
+
+## Audio setup and route ownership
+
+The shared audio_channel_count changed from 2 to 4, then 6 and then 1.
+The local digital_audio_setup gained buses, with Pro Channel names,
+false controls and level zero. Muted channel 4, named channel 3 Booth
+Left and made a custom Main route. A count increase retained the custom
+route and expanded the automatic SDI/NDI map. Reducing the count to one
+removed routes to higher buses while keeping all 16 physical output
+rows. Capture and input settings were unchanged. The stepper stops at
+16. Typing 17 in the text field produced 17 buses in the popover.
+
+Audio-control contains these four native setup values with device
+names and render IDs replaced by test strings. The regression compares
+by channel_index because native map order varies between saves.
+
+The routing manifest returned two receipts and no writes on replay.
+After opening, the audio grid showed Pro Channel 1 routed to physical 2,
+Pro Channel 2 to physical 1, Program Left to 3 and Studio Feed to 4.
+Physical 3 and Studio Feed were muted. Renamed Program Left to Studio
+Bus A. After quit this name was the only setup change when compared by
+channel index, including the SDI/NDI routing and delay. SDI/NDI remained
+disabled. No playback or tone was started. Routing-remove restored two
+buses and automatic maps on both outputs. In the same session Devices
+showed the original DMX base of 1 and MIDI Reset Timer of 27.

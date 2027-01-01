@@ -46,6 +46,9 @@ enum NativeEditPolicy {
 		if owner == "rv.data.ProPresenterLocalWorkspace" && key == "live_audience_look" {
 			return "live Look state"
 		}
+		if owner == "rv.data.ProPresenterWorkspace" && key == "audio_channel_count" {
+			return "use set-audio-channel-count to resize local buses and routes"
+		}
 		if owner == "rv.data.ProPresenterWorkspace" && ["media_identity_schema_version", "bundled_theme_rollout_sequence"].contains(key) {
 			return "migration metadata"
 		}

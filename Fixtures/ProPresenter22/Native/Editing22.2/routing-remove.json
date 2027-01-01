@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "batchID": "2C8DE3B5-369D-5A4B-940D-3A266677D88A",
+  "operations": [
+    {
+      "op": "set-audio-channel-count",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "count": 2
+    },
+    {
+      "op": "set-audio-routing",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "output": "main",
+      "channels": null
+    },
+    {
+      "op": "set-audio-routing",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "output": "sdiNDI",
+      "channels": null
+    },
+    {
+      "op": "set-audio-channel",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "output": "main",
+      "channel": 2,
+      "settings": {
+        "mute_enable": false,
+        "level": 0
+      }
+    },
+    {
+      "op": "set-audio-channel",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "output": "sdiNDI",
+      "channel": null,
+      "settings": {
+        "audio_delay": 0
+      }
+    }
+  ]
+}

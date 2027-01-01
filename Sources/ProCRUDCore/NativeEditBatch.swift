@@ -255,6 +255,8 @@ private struct NativeEditArguments {
 			switch (type, value) {
 			case let ("deviceKind", .string(kind)) where NativeDeviceKind(rawValue: kind) != nil: break
 			case let ("deviceBehavior", .string(role)) where NativeDeviceBehavior(rawValue: role) != nil: break
+			case let ("audioOutput", .string(name)) where NativeAudioOutput(rawValue: name) != nil: break
+			case ("channelMap?", .array), ("channelMap?", .null): break
 			case let ("inputMode", .string(mode)) where NativeAudioInputMode(rawValue: mode) != nil: break
 			case let ("inputKind", .string(kind)) where NativeInputKind(rawValue: kind) != nil: break
 			case let ("copyrightDisplay", .string(mode)) where NativeCopyrightDisplay.Mode(rawValue: mode) != nil: break
@@ -675,6 +677,15 @@ private struct NativeEditArguments {
 		case .removeDevice: edit = try .device(.remove(id("device")))
 		case .bindDevice: edit = try .device(.bind(id("device"), hardware: fields["hardware"], autoReconnect: fields["autoReconnect"] == nil ? nil : flag("autoReconnect")))
 		case .unbindDevice: edit = try .device(.unbind(id("device")))
+		case .setAudioChannelCount:
+			guard let count = fields["count"]?.int else { throw missing("count") }
+			edit = .digitalAudio(.count(count))
+		case .setAudioBus:
+			guard let index = fields["bus"]?.int else { throw missing("bus") }
+			edit = try .digitalAudio(.bus(index: index, settings: value("settings")))
+		case .setAudioOutput: edit = try .digitalAudio(.output(option("output"), device: fields["device"], enabled: fields["enabled"] == nil ? nil : flag("enabled")))
+		case .setAudioRouting: edit = try .digitalAudio(.route(option("output"), channels: fields["channels"] == .null ? nil : NativeChannelMap(value("channels"))))
+		case .setAudioChannel: edit = try .digitalAudio(.channel(option("output"), index: fields["channel"]?.int, settings: value("settings")))
 		case .setField, .insertEntry:
 			guard let value = fields["value"] else { throw missing("value") }
 			let path = try string("path")

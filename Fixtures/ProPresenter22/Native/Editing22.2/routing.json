@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "batchID": "4DBC3539-6452-51F5-B982-E118AB0F5768",
+  "operations": [
+    {
+      "op": "set-audio-channel-count",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "count": 4
+    },
+    {
+      "op": "set-audio-routing",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "output": "main",
+      "channels": [
+        [
+          1
+        ],
+        [
+          0
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "op": "set-audio-bus",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "bus": 2,
+      "settings": {
+        "name": "Program Left"
+      }
+    },
+    {
+      "op": "set-audio-bus",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "bus": 3,
+      "settings": {
+        "name": "Studio Feed",
+        "muted": true
+      }
+    },
+    {
+      "op": "set-audio-channel",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "output": "main",
+      "channel": 2,
+      "settings": {
+        "mute_enable": true,
+        "level": -3
+      }
+    },
+    {
+      "op": "set-audio-channel",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "output": "sdiNDI",
+      "channel": null,
+      "settings": {
+        "audio_delay": 0.125
+      }
+    },
+    {
+      "op": "set-audio-output",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "output": "sdiNDI",
+      "enabled": false
+    },
+    {
+      "op": "set-audio-routing",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "output": "sdiNDI",
+      "channels": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          3
+        ]
+      ]
+    }
+  ]
+}

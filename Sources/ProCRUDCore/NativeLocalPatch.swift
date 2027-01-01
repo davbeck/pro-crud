@@ -8,6 +8,7 @@ public enum NativePresentationEdit: Codable, Sendable, Equatable {
 	case catalog(NativeCatalogEdit)
 	case structure(NativeCueEdit)
 	case slide(NativeSlideEdit)
+	case digitalAudio(NativeDigitalAudioEdit)
 	case device(NativeDeviceEdit)
 	case recording(NativeRecordingEdit)
 	case copyright(NativeCopyrightDisplay)
@@ -48,7 +49,7 @@ public enum NativePresentationEdit: Codable, Sendable, Equatable {
 extension NativePresentationEdit {
 	var needsOrderedDraft: Bool {
 		switch self {
-		case .field(.duplicate), .resource, .transfer, .structure, .catalog, .slide, .device, .recording, .copyright, .input, .message, .output, .entry, .action, .automation, .playlistContent, .design, .reflow: true
+		case .field(.duplicate), .resource, .transfer, .structure, .catalog, .slide, .digitalAudio, .device, .recording, .copyright, .input, .message, .output, .entry, .action, .automation, .playlistContent, .design, .reflow: true
 		default: false
 		}
 	}
@@ -191,7 +192,7 @@ public struct NativeLocalPatch: Sendable {
 	private static func apply(_ edit: NativePresentationEdit, document: LoroDoc, identity: NativeWorkspaceStream.Identity, value: NativeWorkspaceValue, layout: NativePresentationLayout) throws {
 		let root = document.getMap(id: "root")
 		switch edit {
-		case .catalog, .resource, .transfer, .structure, .reflow, .design, .playlistContent, .automation, .action, .entry, .output, .message, .input, .copyright, .recording, .device, .slide, .field, .playlist, .playlistExpanded, .template: preconditionFailure("Document operations are dispatched before Presentation operations")
+		case .catalog, .resource, .transfer, .structure, .reflow, .design, .playlistContent, .automation, .action, .entry, .output, .message, .input, .copyright, .recording, .device, .digitalAudio, .slide, .field, .playlist, .playlistExpanded, .template: preconditionFailure("Document operations are dispatched before Presentation operations")
 		case let .presentationName(name):
 			guard !name.isEmpty else { throw NativeSemanticError.invalidValue(path: "/root/name", expected: "nonempty presentation name") }
 			try root.insert(key: "name", v: name)

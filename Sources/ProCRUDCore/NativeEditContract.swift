@@ -133,6 +133,11 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 	case removeDevice = "remove-device"
 	case bindDevice = "bind-device"
 	case unbindDevice = "unbind-device"
+	case setAudioChannelCount = "set-audio-channel-count"
+	case setAudioBus = "set-audio-bus"
+	case setAudioOutput = "set-audio-output"
+	case setAudioRouting = "set-audio-routing"
+	case setAudioChannel = "set-audio-channel"
 	case setField = "set-field"
 	case resetField = "reset-field"
 	case insertEntry = "insert-entry"
@@ -422,6 +427,11 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 		case .removeDevice: return operation(["CommunicationDevices"], ["device": "uuid"], "Remove the definition and its local assignment after redirecting or removing actions.")
 		case .bindDevice: return operation(["CommunicationDevices"], ["device": "uuid"], optional: ["hardware": "value", "autoReconnect": "boolean"], scopes: [.client], "Set one supported hardware member (TCP and UDP require a port) or null for defaults. Auto-reconnect is a saved setting. This operation never connects a device.")
 		case .unbindDevice: return operation(["CommunicationDevices"], ["device": "uuid"], scopes: [.client], "Remove only this computer’s transport settings.")
+		case .setAudioChannelCount: return operation(["Workspace"], ["count": "positive"], "Resize the shared channel count and this computer's buses. Keep custom wiring for surviving buses. Use 1 through 16 for the native stepper.")
+		case .setAudioBus: return operation(["Workspace"], ["bus": "nonnegative", "settings": "value"], scopes: [.client], "Set name, muted, solo, master_level or test_tone on a zero-based Pro channel.")
+		case .setAudioOutput: return operation(["Workspace"], ["output": "audioOutput"], optional: ["device": "value", "enabled": "boolean"], scopes: [.client], "Assign a DigitalAudio.Device including routing to main, monitor or sdiNDI, or null to unbind. Disabling the monitor listens on Main.")
+		case .setAudioRouting: return operation(["Workspace"], ["output": "audioOutput", "channels": "channelMap?"], scopes: [.client], "Each row of channels lists zero-based Pro buses routed to one physical output. Null restores automatic routing.")
+		case .setAudioChannel: return operation(["Workspace"], ["output": "audioOutput", "channel": "nonnegative?", "settings": "value"], scopes: [.client], "Set audio_delay, level, mute_enable, solo_enable or tone_enable for a physical channel. Use null for the master channel.")
 		case .setField: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], scopes: both, "Set one editable property using its native type.")
 		case .resetField: return operation(NativeRoot.kinds, ["path": "string"], scopes: both, "Clear an optional property or selected union member.")
 		case .insertEntry: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], optional: anchor, scopes: both, "Insert into a collection. Supply a fresh identity when required. Omit afterPath for first position.")

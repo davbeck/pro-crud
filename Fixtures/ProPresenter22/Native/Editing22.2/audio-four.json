@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "batchID": "84570381-D5AA-51CE-8A33-925A3E4B693D",
+  "operations": [
+    {
+      "op": "set-audio-channel-count",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "count": 4
+    },
+    {
+      "op": "set-audio-routing",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "output": "main",
+      "channels": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "op": "set-audio-bus",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "bus": 3,
+      "settings": {
+        "muted": true
+      }
+    }
+  ]
+}
