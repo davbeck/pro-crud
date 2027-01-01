@@ -1,0 +1,197 @@
+import Foundation
+
+/// The rows describe the bundled Mac schema. A workspace can supply
+/// additional gap observations, never evidence for a different build.
+public struct NativeEditingCoverage: Encodable, Sendable {
+	public enum Status: String, Encodable, Sendable, CaseIterable {
+		case nativeVerified = "native-verified"
+		case implemented, untested, blocked
+		case inapplicable
+	}
+
+	public struct Capabilities: Encodable, Sendable {
+		public let inspect: Status
+		public let preserve: Status
+		public let edit: Status
+		public let render: Status
+		public let interchange: Status
+	}
+
+	public enum Owner: String, Encodable, Sendable {
+		case shared, client, identity, provider, projection, runtime, migration, obsolete
+	}
+
+	public struct Field: Encodable, Sendable {
+		public let path: String
+		public let message: String
+		public let field: String
+		public let number: Int
+		public let type: String
+		public let cases: [String: Int32]?
+		public let oneof: String?
+		public let storage: String
+		public let optional: Bool
+		public let owner: Owner
+		public let restriction: String?
+		public let relation: String?
+		public let operations: [NativeEditCommand]
+		public let status: Capabilities
+		public let evidence: String?
+	}
+
+	public struct Root: Encodable, Sendable {
+		public let kind: String
+		public let scope: NativeWorkspaceStream.Scope
+		public let message: String
+		public let fieldCount: Int
+		public let byEditStatus: [String: Int]
+		public let byOwner: [String: Int]
+		public let operations: [NativeEditCommand]
+		public let fields: [Field]?
+	}
+
+	public struct Operation: Encodable, Sendable {
+		public let command: NativeEditCommand
+		public let core: String
+		public let test: String
+		public let fixture: String?
+		public let evidence: String?
+		public let status: Status
+		public let constraints: String
+	}
+
+	public struct External: Encodable, Sendable {
+		public let command: String
+		public let owner: String
+		public let store: String
+		public let core: String
+		public let test: String
+		public let operations: [String]
+		public let evidence: String
+	}
+
+	public let version = "22.2"
+	public let build = "369229837"
+	public let platform = "macOS"
+	public let schema = NativeWorkspaceSnapshot.schemaVersion
+	public let storage = "sqlite-v1"
+	public let loro = NativeWorkspaceSnapshot.loroBindingVersion
+	public let modes = ["local", "cloud"]
+	public let syncEvidence = "Internal/Research/Format/ProPresenter22CloudSync.md"
+	public let operations: [Operation]
+	public let roots: [Root]
+	public let otherStores: [External]
+	public let fileIntents: [String: [NativeEditCommand]]
+	public let observedGaps: [NativeWorkspaceReferences.Gap]?
+	public let storageMetadata = ["/root/value_array_migration_version": "Loro value-array migration", "/root/bundled_theme_rollout_sequence__version_<UInt32>": "Workspace bundled Theme rollout"]
+	public let ownershipEvidence = NativeEditingCoverage.notes + "field-ownership-in-the-coverage-matrix"
+	public let scopeNames = ["0": "shared", "1": "client"]
+	public let prerequisites = "Resolve a registered local root, quit ProPresenter and preflight against the current revision. Inspect individual targets and references for instance-specific restrictions. ProPresenter handles Cloud delivery."
+	public let evidenceScope = "Operation evidence applies to the recorded workflow. Field evidence is specific to an owner and property. Fields use one path per declaring message and access policy. * selects an entry. Native controls use a disposable local workspace for both modes."
+	static let notes = "Internal/Research/Format/ProPresenter222Editing.md#"
+	static let fixtures = "Fixtures/ProPresenter22/Native/Editing22.2/"
+
+	public init(snapshot: NativeWorkspaceSnapshot? = nil, kind: String? = nil, scope: NativeWorkspaceStream.Scope? = nil, fields: Bool = false,
+	            owner: String? = nil, command: NativeEditCommand? = nil, editStatus: Status? = nil) throws
+	{
+		let schema = try ProtobufSchema.nativeWorkspace()
+		let supported = NativeEditSchema.roots.filter { (kind == nil || kind == $0.kind) && (scope == nil || scope == $0.scope) }
+		guard !supported.isEmpty else { throw NativeEditIssue(.invalidTarget, "No native root for the requested kind and scope.") }
+		observedGaps = try snapshot.map { try NativeWorkspaceReferences(snapshot: $0).uninspected }
+		let contracts = NativeEditCommand.allCases.map(\.contract)
+		var groups = [Root]()
+		for root in supported {
+			let names = contracts.filter { $0.kinds.contains(root.kind) && $0.scopes.contains(root.scope) }.map(\.op)
+			if let command,!names.contains(command) {
+				continue
+			}
+			var entries = [Field]()
+			let choices = Set(names)
+			for step in try NativeEditSchema.paths(root) {
+				if let owner, step.route.type != owner, step.route.type != "rv.data." + owner {
+					continue
+				}
+				let message = try schema.message(named: step.route.type)
+				for field in message.fields {
+					let result = Self.entry(field, step: step, root: root, message: message, schema: schema, choices: choices)
+					if let command,!result.operations.contains(command) {
+						continue
+					}
+					if let editStatus, result.status.edit != editStatus {
+						continue
+					}
+					entries.append(result)
+				}
+			}
+			if owner != nil && entries.isEmpty {
+				continue
+			}
+			groups.append(.init(kind: root.kind, scope: root.scope, message: root.message, fieldCount: entries.count,
+			                    byEditStatus: Dictionary(grouping: entries, by: { $0.status.edit.rawValue }).mapValues(\.count),
+			                    byOwner: Dictionary(grouping: entries, by: { $0.owner.rawValue }).mapValues(\.count),
+			                    operations: names, fields: fields || owner != nil ? entries : nil))
+		}
+		if let owner, groups.isEmpty {
+			throw NativeEditIssue(.invalidTarget, "No matching field in \(owner).")
+		}
+		roots = groups
+		let available = Set(groups.flatMap(\.operations))
+		operations = contracts.compactMap { contract in
+			let op = contract.op
+			guard available.contains(op), command == nil || command == op else { return nil }
+			let reference = op.evidence
+			let fixture = op.example.map { Self.fixtures + $0 }
+			let proof = op.verifiedSection.map { Self.notes + $0 }
+			return .init(command: op, core: "Sources/ProCRUDCore/" + reference.core, test: "Tests/ProCRUDCoreTests/" + reference.test,
+			             fixture: fixture, evidence: proof, status: proof == nil ? .implemented : .nativeVerified, constraints: contract.constraints)
+		}
+		fileIntents = Self.intents
+		otherStores = [
+			.init(command: "workspace manage", owner: "local registration", store: "registry-v1.sqlite3", core: "NativeWorkspaceManagement.swift", test: "NativeWorkspaceManagementTests.swift", operations: NativeWorkspaceManagement.Command.allCases.map(\.rawValue), evidence: Self.notes + "new-and-duplicated-local-workspaces"),
+			.init(command: "workspace device-mappings", owner: "current Mac user", store: "midiMapping-v2 and dmxBaseAddress", core: "NativeDeviceMappings.swift", test: "NativeDeviceMappingTests.swift", operations: NativeDeviceMappings.Command.allCases.map(\.rawValue), evidence: Self.notes + "mac-midi-and-dmx-maps"),
+			.init(command: "workspace apply", owner: "managed files", store: "Media", core: "NativeFileTransaction.swift", test: "NativeFileTransactionTests.swift", operations: [NativeEditCommand.registerResource, .linkResource, .relocateResource, .deduplicateResource, .removeResource, .restoreResource].map(\.rawValue), evidence: Self.notes + "resource-adoption-and-relocation"),
+		]
+	}
+
+	static func entry(_ field: NativeNode.Field, step: NativeEditSchema.Step, root: NativeEditSchema.Root, message: ProtobufSchema.MessageDescriptor, schema: ProtobufSchema, choices: Set<NativeEditCommand>) -> Field {
+		let reason = NativeEditSchema.restriction(step, field: field, in: message)
+		let path = NativeEditSchema.fieldPath(step, field: field, in: message)
+		let node = NativeNode(path: path, route: [], parent: step.path, owner: message.name, field: field, message: field.isMessage ? field.typeName : nil, oneof: nil, collection: field.isRepeated, index: nil, mapKey: nil, value: nil, readOnly: reason)
+		let key = field.protoName
+		let owner: Owner
+		switch reason {
+		case "obsolete storage": owner = .obsolete
+		case NativeEditPolicy.provider: owner = .provider
+		case "client playlist shell projection": owner = .projection
+		case "connection state", "live Look state": owner = .runtime
+		case "migration metadata": owner = .migration
+		case "identity" where message.name == "rv.data.TemplateIdentification": owner = .shared
+		case "identity", "keyed identity", "playlist kind": owner = .identity
+		default: owner = root.scope == .client ? .client : .shared
+		}
+		let storage: String
+		if field.isExcludedFromNativeStorage {
+			storage = "excluded by descriptor option 51301"
+		} else if field.isNativeTree {
+			storage = "tree"
+		} else if let key = field.nativeMapKey {
+			storage = "map keyed by " + key
+		} else if field.isRepeated {
+			storage = field.isAtomicList(in: schema) ? "atomic array" : "movable list"
+		} else if !field.isMessage || field.typeName == "rv.data.UUID" {
+			storage = "scalar"
+		} else if field.typeName.flatMap({ schema.messages[$0] })?.isNativeAtomic == true {
+			storage = "atomic message"
+		} else {
+			storage = "map"
+		}
+		let union = field.oneof.map { message.oneofNames[$0] }
+		let actions = Self.operations(node: node, step: step, choices: choices, owner: owner)
+		let relation = NativeWorkspaceReferences.relation(node)
+		let evidence = [Owner.shared, .client].contains(owner) ? Self.acceptance(root: root, node: node) : Self.notes + "field-ownership-in-the-coverage-matrix"
+		let status = Self.capabilities(root: root, node: node, owner: owner, operations: actions, evidence: evidence)
+		return .init(path: path, message: message.name, field: key, number: field.number, type: field.typeName ?? String(describing: field.type),
+		             cases: field.typeName.flatMap { schema.enums[$0] }, oneof: union, storage: storage, optional: field.isNativeOptional,
+		             owner: owner, restriction: reason, relation: relation, operations: actions, status: status, evidence: evidence)
+	}
+}

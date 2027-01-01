@@ -28,11 +28,13 @@ public enum NativeFieldEdit: Codable, Equatable, Sendable {
 }
 
 enum NativeEditPolicy {
+	static let connected = "connected structure requires local link or visibility operations"
+	static let provider = "provider-owned data"
 	static func protectedContent(owner: String, key: String) -> String? {
 		if owner.hasPrefix("rv.data.PlanningCenter") || owner.hasPrefix("rv.data.ProviderInfo") ||
 			["provider", "provider_info", "pco_plan", "planning_center", "multi_tracks_licensing"].contains(key)
 		{
-			return "provider-owned data"
+			return provider
 		}
 		if owner == "rv.data.Media" && ["asset_id", "identity_schema_version"].contains(key) ||
 			owner.hasPrefix("rv.data.Media.") && ["file", "source", "url"].contains(key) ||
@@ -105,13 +107,18 @@ enum NativeEditPolicy {
 		return nil
 	}
 
+	static func childRestriction(owner: String, name: String, mapKey: String?, field: NativeNode.Field, value: NativeWorkspaceValue?, parent: String?) -> String? {
+		let linked = owner == "rv.data.PlaylistItem.PlanningCenter" && name == "linked_data"
+		return (linked && (parent == connected || parent == provider) ? nil : parent) ?? (mapKey == name ? "keyed identity" : nil) ?? (field.isExcludedFromNativeStorage ? "obsolete storage" : restriction(owner: owner, key: name, value: value))
+	}
+
 	static func entryRestriction(_ type: String?, value: NativeWorkspaceValue) -> String? {
 		guard type == "rv.data.PlaylistNode", case let .map(node) = value, case let .map(kind) = node["Kind"] else { return nil }
 		for key in ["playlist", "item"] {
 			if case let .map(data) = kind[key], case let .map(wrapper) = data["LinkData"] ?? data["ItemType"],
 			   case let .string(tag) = wrapper["__tag"], ["planning_center", "pco_plan", "provider_info"].contains(tag)
 			{
-				return "connected structure requires local link or visibility operations"
+				return connected
 			}
 		}
 		return nil

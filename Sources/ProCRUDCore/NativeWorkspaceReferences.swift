@@ -464,3 +464,44 @@ extension NativeWorkspaceReferences {
 		}
 	}
 }
+
+extension NativeWorkspaceReferences {
+	/// Use the same foreign-key and client-mirror catalog for discovery and
+	/// final graph validation. Name-only links also depend on the path.
+	static func relation(_ node: NativeNode) -> String? {
+		NativeReferenceSlice.relation(node)
+	}
+}
+
+private extension NativeReferenceSlice {
+	static func relation(_ node: NativeNode) -> String? {
+		guard let field = node.field else { return nil }
+		if let input = NativeInputKind.reference(node) {
+			return input.definition + " position"
+		}
+		let owner = String(node.owner.dropFirst("rv.data.".count))
+		let key = field.protoName
+		if key == "message_text" && owner == "Message" {
+			return "Message.Token"
+		}
+		if field.typeName == "rv.data.URL" {
+			return "catalog or resource"
+		}
+		if field.typeName == "rv.data.CollectionElementType" || field.typeName == "rv.data.KeyMapping.CollectionElementTypeKey" {
+			return collectionType(node.path) ?? "collection"
+		}
+		if field.typeName == "rv.data.UUID" {
+			if key == "id" || key == "uuid" {
+				return mirrors[owner]
+			}
+			if key == "application_group_identifier" {
+				return "Group"
+			}
+			if key == "parameter_uuid" {
+				return collectionType(node.parent ?? "") ?? "collection"
+			}
+			return referenceTypes[key] ?? "workspace identity"
+		}
+		return namedPairs[owner]?.first { $0.1 == key }?.2
+	}
+}

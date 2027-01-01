@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "batchID": "3EF27665-DE7F-5BA6-9EE8-EA15096D75EA",
+  "operations": [
+    {
+      "op": "apply-planning-center-sequence",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "item": "238CC056-DB4F-8A8B-859E-24CBB93888B3",
+      "presentation": "1B2A83EB-CD62-802F-8B80-0FF7163F42C2",
+      "arrangement": "855359B7-8EC9-5769-A0F8-E9ED051694A1",
+      "name": "Stored Order",
+      "linkedItem": "FACD3166-6874-804B-BA5E-E711DD5E389E"
+    },
+    {
+      "op": "set-field",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "path": "/root/playlists/@238CC056-DB4F-8A8B-859E-24CBB93888B3/Kind/item/ItemType/planning_center/linked_data/ItemType/presentation/user_music_key",
+      "value": {
+        "music_key": 1,
+        "music_scale": 1
+      }
+    },
+    {
+      "op": "set-field",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "path": "/root/playlists/@238CC056-DB4F-8A8B-859E-24CBB93888B3/Kind/item/ItemType/planning_center/linked_data/ItemType/presentation/content_destination",
+      "value": 1
+    },
+    {
+      "op": "set-playlist-item-hidden",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "item": "238CC056-DB4F-8A8B-859E-24CBB93888B3",
+      "hidden": true
+    }
+  ]
+}

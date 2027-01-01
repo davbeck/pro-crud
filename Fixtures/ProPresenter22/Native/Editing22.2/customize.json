@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "batchID": "DE368732-6844-5F1D-AC9B-43F288809C5C",
+  "operations": [
+    {
+      "op": "set-hot-key",
+      "stream": "4146CAF7-A192-5492-A9A0-7AA116105D19",
+      "path": "/root/groups/@25253BD6-9707-5E59-8C76-A0EC27A64057",
+      "letter": null
+    },
+    {
+      "op": "set-key-mapping",
+      "stream": "E17451E8-5D76-5DFC-92ED-166F636DAC6D",
+      "keyboard": {
+        "key_equivalent": "r",
+        "key_equivalent_modifier_flags": [
+          3,
+          2,
+          1
+        ]
+      },
+      "macro": "B892A391-2025-510B-A96D-0EB93D350016"
+    },
+    {
+      "op": "set-key-mapping",
+      "stream": "E17451E8-5D76-5DFC-92ED-166F636DAC6D",
+      "macro": "B892A391-2025-510B-A96D-0EB93D350016",
+      "midi": {
+        "channel": 1,
+        "pitch": 43,
+        "velocity": 65
+      }
+    },
+    {
+      "op": "set-key-mapping",
+      "stream": "E17451E8-5D76-5DFC-92ED-166F636DAC6D",
+      "keyboard": {
+        "key_equivalent": "w",
+        "key_equivalent_modifier_flags": [
+          3,
+          2,
+          1
+        ]
+      },
+      "macro": "166E4565-8335-524C-93FB-53FE7A8747C9"
+    },
+    {
+      "op": "remove-key-mapping",
+      "stream": "E17451E8-5D76-5DFC-92ED-166F636DAC6D",
+      "menu": "MAIN_MENU_APPLICATION_ABOUT_PROPRESENTER_title"
+    },
+    {
+      "op": "restore-occurrence",
+      "stream": "1B094386-B67D-5762-ABB0-BCADB5FB9E95",
+      "event": "8660494F-B679-5040-9385-D61094AA2347",
+      "seconds": 2220026400,
+      "timeZone": "America/Los_Angeles"
+    },
+    {
+      "op": "exclude-occurrence",
+      "stream": "1B094386-B67D-5762-ABB0-BCADB5FB9E95",
+      "event": "8660494F-B679-5040-9385-D61094AA2347",
+      "seconds": 2219594400,
+      "timeZone": "America/Los_Angeles"
+    },
+    {
+      "op": "detach-occurrence",
+      "stream": "1B094386-B67D-5762-ABB0-BCADB5FB9E95",
+      "event": "8660494F-B679-5040-9385-D61094AA2347",
+      "seconds": 2220199200,
+      "timeZone": "America/Los_Angeles",
+      "newEvent": "358E5E22-D365-5702-A894-86E56765823D",
+      "includeFuture": false
+    },
+    {
+      "op": "set-field",
+      "stream": "1B094386-B67D-5762-ABB0-BCADB5FB9E95",
+      "scope": "shared",
+      "path": "/root/events/@358E5E22-D365-5702-A894-86E56765823D/name",
+      "value": "Studio Single"
+    }
+  ]
+}

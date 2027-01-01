@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "batchID": "6D03B736-A034-5DA2-9217-B6AEDC8B9764",
+  "operations": [
+    {
+      "stream": "1DCC8C06-7D34-5D0D-8BCB-488817EA7098",
+      "op": "remove-document"
+    }
+  ]
+}

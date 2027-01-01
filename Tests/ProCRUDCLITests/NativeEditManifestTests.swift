@@ -6,6 +6,15 @@ import Testing
 
 @Suite("Native edit manifest")
 struct NativeEditManifestTests {
+	@Test func fileIntentsAndNativeCoverageMatchTheCLI() throws {
+		let matrix = try NativeEditingCoverage()
+		let create = try Create.configuration.subcommands.map { try "create " + #require($0.configuration.commandName) }
+		let edit = try Edit.configuration.subcommands.map { try "edit " + #require($0.configuration.commandName) }
+		#expect(Set(matrix.fileIntents.keys) == Set(create + edit))
+		#expect(matrix.fileIntents.values.allSatisfy { !$0.isEmpty })
+		#expect(try ProCRUD.parseAsRoot(["workspace", "coverage", "--kind", "PlaylistAudio", "--scope", "client", "--message", "PlaylistNodeLocal", "--fields"]) is WorkspaceCoverage)
+	}
+
 	@Test func editCommandsUseTheRegistryAndSyncStatusUsesTheReceipt() throws {
 		let base = ["/tmp/Exact", "--file", "/tmp/native-edits.json", "--registry", "/tmp/registry-v1.sqlite3"]
 		let id = UUID()

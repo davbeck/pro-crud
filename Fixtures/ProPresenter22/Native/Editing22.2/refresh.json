@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "batchID": "04CFB983-D00F-56FD-9885-4287AEF5949F",
+  "operations": [
+    {
+      "op": "unlink-playlist-content",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "item": "238CC056-DB4F-8A8B-859E-24CBB93888B3"
+    },
+    {
+      "op": "set-playlist-item-hidden",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "item": "238CC056-DB4F-8A8B-859E-24CBB93888B3",
+      "hidden": false
+    }
+  ]
+}

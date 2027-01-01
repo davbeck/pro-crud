@@ -689,3 +689,47 @@ channel index, including the SDI/NDI routing and delay. SDI/NDI remained
 disabled. No playback or tone was started. Routing-remove restored two
 buses and automatic maps on both outputs. In the same session Devices
 showed the original DMX base of 1 and MIDI Reset Timer of 27.
+
+## Field ownership in the coverage matrix
+
+Use `workspace coverage --fields` with the pinned 22.2 descriptor.
+An entry combines the declaring message, field name and number with
+a root kind, scope and access context. The first matching path is a
+selector pattern. References back to the same type, such as actions
+on media markers, do not require infinite paths. Use the concrete
+`workspace targets --fields` listing to resolve each occurrence.
+
+* Option 51301 excludes obsolete storage from the native adapter.
+  A legacy protobuf may still use that field. See the
+  [schema and storage observations](ProPresenter22Storage.md#native-document-representation).
+* The paired playlist histories use fixed document types 1 (Library),
+  2 (Media) and 3 (Audio) across both scopes. A mismatched pair fails
+  projection. ProPresenter builds the client shell from the shared rows.
+  Only node state such as expansion can override this structure. See
+  [playlist materialization](ProPresenter22Playlists.md#native-oracle)
+  and the tree and expansion trials above.
+* Provider records and local links have separate ownership. During the
+  [connected playlist checks](ProPresenter22PlaylistTemplateEditing.md#connected-local-overlays-and-stored-sequence-workflow)
+  the local link and visibility stayed editable while the stored plan
+  and item stayed intact. The access rule applies to the complete
+  provider branch, except for the local linked item.
+* UUIDs on created objects and the key fields of keyed maps identify
+  the row. Moves preserve those identities. Copies allocate fresh
+  identities and rewrite internal references. Matching per-computer
+  overrides use the identity of their shared owner. See the entry,
+  device, input and recording trials and
+  [typed map keys](ProPresenter22ConfigurationRoots.md#scoped-projections).
+* ProPresenter writes `value_array_migration_version` on document roots,
+  `media_identity_schema_version` and `bundled_theme_rollout_sequence`
+  on Workspace, and separate version stamps for bundled Theme rollout.
+  The local workspace trial contained the suffixes 1, 2 and 3 on
+  `bundled_theme_rollout_sequence__version_`. These fields track migrations.
+  Preserve them when editing the enclosing document.
+* Live Look state and device connection status follow live selection
+  and connection events. Edit the saved Look, bindings and reconnect
+  preference separately. The device trials used disconnected controls.
+
+Operation evidence identifies a specific observed invocation. Property
+evidence applies only to the named owner and property. An implemented
+operation without a native trial stays separate from a verified edit.
+The status of rendering or interchange never promotes editing status.

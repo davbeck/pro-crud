@@ -207,6 +207,10 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 		func operation(_ kinds: [String], _ fields: [String: String], optional: [String: String] = [:], content: Bool = false, oneOf: [String: String] = [:],
 		               scopes: [NativeWorkspaceStream.Scope] = [.shared], _ constraints: String) -> Contract
 		{
+			let targets = targetMessages
+			let roots = targets.isEmpty ? [] : NativeEditSchema.owners(targets, in: kinds, scopes: scopes)
+			let kinds = targets.isEmpty ? kinds : kinds.filter { kind in roots.contains { $0.kind == kind }}
+			let scopes = targets.isEmpty ? scopes : scopes.filter { scope in roots.contains { $0.scope == scope }}
 			let requireScope = !scopes.contains(.shared)
 			var required = fields, extra = optional
 			required["stream"] = "uuid"
@@ -313,7 +317,7 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 			}
 			return operation(["Calendar"], fields, "Select a recurring event occurrence by Unix seconds and time zone from workspace schedule. Detach to edit just this occurrence or this and future ones using newEvent. End stops the series before this occurrence.")
 		case .addAction, .replaceAction, .addTimelineAction:
-			let owners = ["Presentation", "Theme", "Macros", "Calendar", "Props", "PlaylistTemplates"] + playlists
+			let owners = NativeRoot.kinds
 			var required = ["kind": "actionKind"]
 			if self != .replaceAction {
 				required["action"] = "uuid"
