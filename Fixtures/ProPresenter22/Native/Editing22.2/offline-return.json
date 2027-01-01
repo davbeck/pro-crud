@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "batchID": "98916CD2-474A-5E2A-ADCE-AD19F863338A",
+  "operations": [
+    {
+      "op": "import-playlist",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "file": "../PlanningCenterEditing/CLIInput.proPlaylist",
+      "parent": "93DB59CF-FECE-5A79-A81C-1E408059AC7A",
+      "namespace": "12530BA4-5A0F-51E8-A90C-CC29C3022444",
+      "library": "Default",
+      "reusePresentations": false
+    }
+  ]
+}

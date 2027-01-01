@@ -13,12 +13,18 @@ export/edit/reimport cycles.
 This plan expands [work package 6 of the 22 support plan](ProPresenter22Support.md#6-add-native-edits-only-after-persistence-semantics-are-proven).
 It covers local and Cloud-backed workspaces, shared documents and persistent
 per-computer settings. The [implementation status](ProPresenter22ImplementationStatus.md)
-records what works today. Everything below is a target until verified.
+records the reference build and coverage counts. Use `workspace coverage --fields`
+to inspect the evidence by root, property and operation.
+
+Maintain 21.x file workflows and the entire 22.x family, including later
+point releases. Use the [compatibility comparison](../Research/Format/ProPresenter22Compatibility.md)
+to distinguish a new field from a change to the document or storage layout.
+Keep existing edits available when those contracts remain compatible.
 
 ## What counts as complete
 
 1. **Native authoring.** Cover every user-editable object, property, relationship
-   and operation in each qualified 22.x build. Existing file-based `create` and
+   and operation across 22.x releases. Existing file-based `create` and
    `edit` capabilities are a minimum. Include native-only features and objects
    that have no interchange representation.
 2. **Full lifecycle.** For each applicable object support list, inspect, create,
@@ -52,13 +58,13 @@ conflict handling and durable agreement before enabling that mode.
 Start with the [native kinds and scopes](../Research/Format/ProPresenter22Storage.md#native-kinds-and-scopes)
 and [configuration adapters](../Research/Format/ProPresenter22ConfigurationRoots.md).
 The observed baseline has 21 kinds, including eight with both shared and client
-streams. Expand it against each target build using native editor controls,
+streams. Extend it for changed capabilities using native editor controls,
 populated documents, descriptors, storage changes and every existing CLI edit.
 A successful projection of an empty collection proves very little about editing
 its entries.
 
-Maintain a versioned coverage matrix keyed by build, storage schema, kind,
-scope, object or field path, operation and local/Cloud mode. For each entry
+Maintain a versioned coverage matrix keyed by editor capabilities, storage
+schema, kind, scope, field path, operation and local/Cloud mode. For each entry
 record ownership, prerequisites, affected references, core implementation,
 CLI operation, fixture and native acceptance evidence. Track inspection,
 preservation, editing, rendering and interchange independently. Distinguish
@@ -89,7 +95,9 @@ visible as coverage gaps until classified.
 ## Implementation sequence
 
 Deliver each phase through the same inspect, plan, apply and verify workflow.
-Start local and Cloud acceptance with the first operation in each family.
+Use local acceptance for both workspace modes from the first operation in each
+family. External edits already sync through ProPresenter. No separate Cloud
+workspace or second client is needed for editing acceptance.
 The phases describe dependencies. They do not limit which edits count.
 
 ### 1. Establish the native editing contract
@@ -186,24 +194,21 @@ path. Exercise cross-family batches, such as creating definitions and consumers
 together, duplicating a linked hierarchy, and restructuring a library while
 updating its playlists and automation. Verify effects on every consumer.
 
-### 5. Complete Cloud and multi-client behavior
+### 5. Preserve Cloud and client behavior
 
-Extend the [current Cloud checks](../../Sources/ProCRUDCore/NativeCloudWorkspace.swift)
-beyond confirmed existing documents to the full lifecycle. Establish native
-publication and reconciliation rules for new documents, path changes, deletions,
-client-only edits, file availability and shared asset changes. Preserve the
-app's synchronization bookkeeping and use its sync engine.
+Qualify shared and client edits in a disposable local workspace. Apply that
+evidence to both local and Cloud modes, following the
+[confirmed external edit and sync experiment](../Research/Format/ProPresenter22CloudSync.md).
+Keep the source of that evidence visible in the coverage matrix.
 
-Verify pending, confirmed, conflicted and unavailable states per affected
-document and resource. Local atomicity does not guarantee simultaneous remote
-delivery. Exercise paused sync, reconnects, concurrent edits, interrupted
-uploads, conflicting moves, deletes, restores and recovery from stale copies.
-Check final values and dependencies on an independent client as well as
-[local receipts](../Research/Format/ProPresenter22CloudSync.md).
+Use fixtures to exercise registration, pending, confirmed, conflicted and
+unavailable states. Preserve synchronization metadata and shared history
+when creating, moving, deleting and restoring documents or changing assets.
+ProPresenter owns remote delivery, offline recovery and conflict reconciliation.
 
-**Exit check.** Every shared edit converges as expected or reports a specific
-recoverable conflict. A second client sees the intended content and assets
-after sync. Client-only changes stay on the originating computer.
+**Exit check.** Shared changes are durable locally or report a specific
+recoverable conflict. Client-only changes stay in their own scope. Receipts
+and inspection distinguish local persistence from confirmed synchronization.
 
 ## Verification and release
 
@@ -222,10 +227,11 @@ after sync. Client-only changes stay on the originating computer.
 - Exercise the installed CLI, bundled documentation and matching skills from
   a clean agent session. Verify discovery, preview, commit and readback across
   object families without editor automation. Clearly report the scope of
-  partial releases and any unsupported build, operation or sync condition.
+  partial releases and any unsupported layout, operation or sync condition.
 - Check the matrix against the CLI registry, native roots, descriptors and
-  fixture coverage on every relevant change. Reconcile it with the native
-  editor on each new 22.x build. Full support requires **zero unclassified
-  persistent fields and zero missing or unverified user edits** for the
-  advertised builds and workspace modes. Passing a representative workflow
-  or preserving an opaque field cannot close an editing gap.
+  fixture coverage on every relevant change. Compare new 22.x releases
+  with the reference. Reuse evidence for unchanged behavior, and verify
+  changed features with focused native trials. The parity goal remains
+  **zero unclassified persistent fields and zero missing or unverified
+  user edits**. Track new gaps explicitly while preserving access to
+  compatible operations. Preserving an opaque field cannot close an editing gap.

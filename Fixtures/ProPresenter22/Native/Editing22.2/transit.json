@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "batchID": "E54132E1-6AF1-582E-9020-E3E5B6A3EC7A",
+  "operations": [
+    {
+      "op": "set-field",
+      "stream": "185F6173-CD81-5D77-8FE9-099C1BF1635B",
+      "path": "/root/transition",
+      "value": {
+        "duration": 1.25,
+        "effect": {
+          "behavior_description": "Move In",
+          "category": "Movements",
+          "enabled": true,
+          "name": "Move In",
+          "render_id": "31B698F6-500B-4097-B209-C6F811A99A7C",
+          "uuid": "C89EA2DF-AA48-53FA-856C-BD9C7757F100",
+          "variables": [
+            {
+              "direction": {
+                "direction": 8
+              },
+              "description": "Direction of Move In",
+              "name": "Direction"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "set-field",
+      "stream": "185F6173-CD81-5D77-8FE9-099C1BF1635B",
+      "path": "/root/cues/@0C3739B5-3F5E-50A6-8868-41CA7D09818F/actions/@E741FDB7-B027-8AB5-A40A-566B60E33368/ActionTypeData/slide/Slide/presentation/transition",
+      "value": {
+        "duration": 0.55,
+        "effect": {
+          "behavior_description": "Cross Dissolve.",
+          "category": "Dissolves",
+          "enabled": true,
+          "name": "Dissolve",
+          "render_id": "EC52A828-AD85-4602-B70C-1DEE7C904DB6",
+          "uuid": "FC16DD6C-8DA4-5897-A588-A8D98724F1DD",
+          "variables": []
+        },
+        "text_animation": {
+          "duration": 1.05,
+          "effect": {
+            "behavior_description": "Mask Reveal",
+            "category": "TextAnimation",
+            "enabled": true,
+            "name": "Mask Reveal",
+            "render_id": "1F5074C8-6F81-45F6-ABC9-BF6EDBEDF1A2",
+            "uuid": "C2454B6C-FBEE-5562-8488-CA67894F7C53",
+            "variables": [
+              {
+                "grouping": {
+                  "grouping": 4
+                },
+                "description": "How parts of text are grouped in the animation",
+                "name": "Grouping"
+              },
+              {
+                "direction": {
+                  "direction": 128
+                },
+                "description": "Direction of the reveal",
+                "name": "Direction"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "op": "set-field",
+      "stream": "185F6173-CD81-5D77-8FE9-099C1BF1635B",
+      "path": "/root/cues/@0C3739B5-3F5E-50A6-8868-41CA7D09818F/actions/@AC138886-2657-5E40-AC69-2BC186B1BD18/ActionTypeData/media/transition",
+      "value": {
+        "duration": 0,
+        "effect": {
+          "behavior_description": "Cut",
+          "category": "None",
+          "enabled": true,
+          "name": "Cut",
+          "render_id": "AB29D07B-E9E2-4E0A-93BD-AD3EA58120FA",
+          "uuid": "02643CBE-F028-5131-9CB0-B2F3B75357F1",
+          "variables": []
+        }
+      }
+    },
+    {
+      "op": "insert-entry",
+      "stream": "185F6173-CD81-5D77-8FE9-099C1BF1635B",
+      "path": "/root/cues/@0C3739B5-3F5E-50A6-8868-41CA7D09818F/actions/@AC138886-2657-5E40-AC69-2BC186B1BD18/ActionTypeData/media/markers",
+      "value": {
+        "uuid": "9F263916-6960-505C-AD30-A503938BC56C",
+        "time": 6.5,
+        "name": "Start",
+        "color": {
+          "red": 0.2,
+          "green": 0.4,
+          "blue": 0.7,
+          "alpha": 1
+        },
+        "actions": []
+      }
+    },
+    {
+      "op": "insert-entry",
+      "stream": "185F6173-CD81-5D77-8FE9-099C1BF1635B",
+      "path": "/root/cues/@0C3739B5-3F5E-50A6-8868-41CA7D09818F/actions/@AC138886-2657-5E40-AC69-2BC186B1BD18/ActionTypeData/media/element/TypeProperties/video/drawing/effects",
+      "value": {
+        "behavior_description": "Swaps one color for another.",
+        "category": "",
+        "enabled": true,
+        "name": "Color Swap",
+        "render_id": "7511AE15-3C2D-4840-BD66-DDC0C4A3DABE",
+        "uuid": "82C2FCDE-59DC-56A4-BE71-58F878F35C14",
+        "variables": [
+          {
+            "float": {
+              "value": 0.5
+            },
+            "description": "Amount to Blend",
+            "name": "Tolerance"
+          },
+          {
+            "color": {
+              "color": {
+                "alpha": 1,
+                "blue": 1,
+                "green": 1,
+                "red": 1
+              }
+            },
+            "description": "color to change",
+            "name": "Old Color"
+          },
+          {
+            "color": {
+              "color": {
+                "alpha": 1,
+                "blue": 0.18001693487167358,
+                "green": 0.17945179343223572,
+                "red": 0.9733068346977234
+              }
+            },
+            "description": "color to change to",
+            "name": "New Color"
+          }
+        ]
+      }
+    }
+  ]
+}

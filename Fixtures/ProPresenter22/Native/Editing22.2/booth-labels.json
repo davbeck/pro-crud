@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "batchID": "4D01D036-E1CC-5DBF-BC3D-E783C8AD2F42",
+  "operations": [
+    {
+      "op": "add-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "name": "Relay Listen",
+      "kind": "amp",
+      "device": "12EA8228-85B1-59F3-A212-8236D0308D22"
+    },
+    {
+      "op": "bind-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "scope": "client",
+      "device": "12EA8228-85B1-59F3-A212-8236D0308D22",
+      "hardware": {
+        "udp_network": {
+          "address": "127.0.0.1",
+          "mode": 1,
+          "port": 36750,
+          "interface_id": "en3"
+        }
+      },
+      "autoReconnect": false
+    },
+    {
+      "op": "add-playlist-cue",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "name": "Check Blank",
+      "node": "E931C489-226A-57E3-93B4-CD98A10196D6",
+      "parent": "F58C3A0F-2679-5ED7-9D5E-8E5CEE198657",
+      "cue": "4D142298-4C5F-529A-B41C-CE3797276197",
+      "after": "568AAD7F-4A97-5003-81E0-9BAB787A6ED1"
+    },
+    {
+      "op": "set-field",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "path": "/root/playlists/@E931C489-226A-57E3-93B4-CD98A10196D6/Kind/item/ItemType/cue/isEnabled",
+      "value": false
+    },
+    {
+      "op": "add-playlist-cue",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "name": "Check Layers",
+      "node": "11BFD716-0529-5B44-93E2-7D65EFA5F5C9",
+      "parent": "F58C3A0F-2679-5ED7-9D5E-8E5CEE198657",
+      "cue": "F33410DC-A94F-5EC2-A9A9-5B73416E5CD8",
+      "after": "E931C489-226A-57E3-93B4-CD98A10196D6"
+    },
+    {
+      "op": "set-field",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "path": "/root/playlists/@11BFD716-0529-5B44-93E2-7D65EFA5F5C9/Kind/item/ItemType/cue/isEnabled",
+      "value": false
+    },
+    {
+      "op": "copy-actions",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "source": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "sourcePath": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions",
+      "path": "/root/playlists/@11BFD716-0529-5B44-93E2-7D65EFA5F5C9/Kind/item/ItemType/cue/actions",
+      "namespace": "B85CD969-801E-5898-9927-B0B7C7F278EE",
+      "actions": [
+        "542B100F-6E44-58DD-BE62-1380E4E73EE6",
+        "895658F7-FB5F-5DA7-86D5-76EEBCD092D1",
+        "D04F4068-85C0-5668-8DCD-4B1BEB6F02A1"
+      ]
+    },
+    {
+      "op": "add-playlist-cue",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "name": "Check Camera",
+      "node": "839F4B56-6F0E-5813-820C-69E7BECA91D5",
+      "parent": "F58C3A0F-2679-5ED7-9D5E-8E5CEE198657",
+      "cue": "395ED81D-7C4B-596C-AD4F-D5AAE361AD5E",
+      "after": "11BFD716-0529-5B44-93E2-7D65EFA5F5C9"
+    },
+    {
+      "op": "set-field",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "path": "/root/playlists/@839F4B56-6F0E-5813-820C-69E7BECA91D5/Kind/item/ItemType/cue/isEnabled",
+      "value": false
+    },
+    {
+      "op": "copy-actions",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "source": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "sourcePath": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions",
+      "path": "/root/playlists/@839F4B56-6F0E-5813-820C-69E7BECA91D5/Kind/item/ItemType/cue/actions",
+      "namespace": "29FB20A1-C00D-56E7-8F74-CD204660691A",
+      "actions": [
+        "BBA24DA0-FC72-54DB-B37C-B2FEEDA204BB",
+        "7C55E678-03D9-54B9-8B68-29C5A347E43D"
+      ]
+    },
+    {
+      "op": "add-playlist-cue",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "name": "Check Source",
+      "node": "B53C033C-2E72-5F24-85ED-350A5200984F",
+      "parent": "F58C3A0F-2679-5ED7-9D5E-8E5CEE198657",
+      "cue": "B9058298-E336-54C4-AF29-75EF04E5803F",
+      "after": "839F4B56-6F0E-5813-820C-69E7BECA91D5"
+    },
+    {
+      "op": "set-field",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "path": "/root/playlists/@B53C033C-2E72-5F24-85ED-350A5200984F/Kind/item/ItemType/cue/isEnabled",
+      "value": false
+    },
+    {
+      "op": "copy-actions",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "source": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "sourcePath": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions",
+      "path": "/root/playlists/@B53C033C-2E72-5F24-85ED-350A5200984F/Kind/item/ItemType/cue/actions",
+      "namespace": "0ABFE019-623A-5683-A520-9688A248930C",
+      "actions": [
+        "4097CF39-89EC-5874-8D6D-2918ED558233",
+        "BBA24DA0-FC72-54DB-B37C-B2FEEDA204BB",
+        "7C55E678-03D9-54B9-8B68-29C5A347E43D"
+      ]
+    }
+  ]
+}

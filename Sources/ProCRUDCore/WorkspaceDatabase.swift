@@ -13,7 +13,7 @@ public enum NativeWorkspaceError: Error, CustomStringConvertible, Sendable {
 	public var description: String {
 		switch self {
 		case let .database(message): "Cannot read a consistent workspace database: \(message)"
-		case let .unsupportedSchema(applicationID, version): "Unsupported workspace database application ID \(applicationID), schema \(version). Expected application ID 1381390163, schema 9. No migration or repair was attempted."
+		case let .unsupportedSchema(applicationID, version): "Unsupported workspace database application ID \(applicationID), schema \(version). Expected application ID 1381390163 and a compatible sqlite-v1 document layout (schema 9 or later). No migration or repair was attempted."
 		case let .invalidStream(message): "Invalid native workspace stream: \(message)"
 		case let .unsupportedStorage(marker): "Unsupported native workspace storage marker: \(marker)."
 		case let .unavailableStream(id): "Native stream \(id) is unavailable locally. Materialize it in ProPresenter before reading its content."

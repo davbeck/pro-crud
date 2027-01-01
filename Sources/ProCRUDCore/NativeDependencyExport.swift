@@ -9,7 +9,7 @@ enum NativeDependencyWire {
 		if let replacement = try visit(data, message, path) {
 			return replacement
 		}
-		let descriptor = try ProtobufSchema.bundled(version: .v22).message(named: message)
+		let descriptor = try ProtobufSchema.nativeWorkspace().message(named: message)
 		let wire = try MediaWireMessage(data)
 		var replacements: [Int: Data] = [:]
 		for field in descriptor.fields where field.isMessage && !field.isRepeated {
@@ -207,7 +207,7 @@ final class NativeDependencyExport {
 		_ = try NativeDependencyWire.rewrite(data, message: "rv.data.Media", path: path) { bytes, message, path in
 			guard message == "rv.data.Media.DrawingProperties" else { return nil }
 			let drawing = try MediaWireMessage(bytes)
-			let schema = try ProtobufSchema.bundled(version: .v22).message(named: message)
+			let schema = try ProtobufSchema.nativeWorkspace().message(named: message)
 			if let field = schema.fieldsByName["selected_effect_preset_uuid"], let preset = try drawing.message(field.number), try !Rv_Data_UUID(serializedBytes: preset.data).string.isEmpty {
 				self.issue("native-effect-preset-dependency", path: path, message: "Selected effect preset requires its receiving-workspace definition.")
 			}

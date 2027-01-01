@@ -1,8 +1,8 @@
 # Top-Level ProPresenter File Formats
 
 ProPresenter 22.x native workspaces use SQLite and Loro. `pro-crud`
-[reads and edits supported documents directly](#offline-native-edits)
-in registered local and Cloud workspaces. No export or import is required.
+[edits native 22.x documents directly](NativeEditing.md)
+in registered local and downloaded Cloud workspaces. No export or import is required.
 Legacy workspaces and interchange files use protobuf documents.
 
 Run `pro-crud workspace inspect /exact/workspace/root` to report storage
@@ -11,8 +11,8 @@ Choose the exact root before writing. Discovery does not select a workspace.
 
 - `native-loro-sqlite` identifies a native store even when legacy files remain.
   Inspection checks the database schema and stream records. A `nativeStoreError`
-  leaves only storage inspection available. `native-document-write-offline`
-  describes support for that storage format. Each write still checks the
+  leaves only storage inspection available. Check `nativeStore.access` and
+  `nativeStore.restriction` for limits on writing or creating rows. Each write still checks the
   registration, running processes, sync state and selected operation.
 - `legacy-protobuf` identifies the [file layout](#legacy-workspace-layout).
   An earlier version such as ProPresenter 21 may still use this workspace
@@ -29,12 +29,12 @@ snapshot including committed WAL content, checks the database format and stream
 identities and checksums, and reports shared/client streams and unavailable content.
 With `--projections`, inventory checks the mapped document/configuration roots
 and reports each document ID and scope independently, including client state.
-Unknown fields and unavailable content prevent a complete projection. This
-diagnostic view does not enable configuration export or editing.
-Native menu key-mapping projections retain command identifiers and stored
-keyboard/MIDI fields. Other mapping-key categories remain gated. Group and cue
-hotkeys are separate stored fields; an empty KeyMappings stream does not imply
-that the workspace has no shortcuts.
+A projection can be incomplete when content is unavailable or a field
+has no interchange equivalent. Use `workspace targets` for native edits.
+The key mapping targets include menu commands, Macros, Clear Groups and
+Props. Group and cue hotkeys live on their owners. An empty KeyMappings
+stream therefore says little about the available shortcuts.
+
 `workspace dump ROOT [--stream UUID] [--scope shared|client]` decodes native
 snapshots with the pinned official Loro Swift binding. Its typed diagnostic
 values preserve binary data as base64. They are not protobuf JSON and cannot
@@ -124,64 +124,34 @@ representation remain explicit errors.
 
 ## Offline native edits
 
-Use `workspace discover --registry PATH` to match the exact registered root
-and `localID` with the `workspaceID` from `workspace inspect ROOT`. On macOS
-the usual path is
-`~/Library/Application Support/RenewedVision/ProPresenter/Workspaces/registry-v1.sqlite3`.
-Find a shared stream's `documentID` (`scope` 0) with `workspace inventory ROOT`.
-Use `workspace contents ROOT` for library membership, cue and arrangement
-order, and playlist trees.
+See [Native workspace editing](NativeEditing.md) for ProPresenter 22.x
+and compatible `sqlite-v1` stores. It covers local registrations, shared and
+client edits, cross-workspace transfers, file recovery, saved settings
+and [synchronization](NativeEditing.md#verify-persistence-and-synchronization).
+The guide is available in the CLI with
+`pro-crud docs format --document native-editing`.
 
-`pro-crud dump ROOT --native-stream UUID --format json` reads a supported
-shared Presentation, Theme or playlist directly. The semantic report
-identifies the root and `source.streamID`. Use the UUIDs of the actions,
-elements, templates or playlist nodes within that stream for edits.
-`--path` narrows the report to one component. The compatibility report
-describes interchange files only. The protobuf view omits native history
-and cannot replace a stream. Use `workspace dump` for native diagnostics,
-including separate client state.
+Match `workspace discover --registry PATH` to `workspace inspect ROOT`
+and select the exact stream from `workspace inventory ROOT`. Use
+`workspace targets ROOT --stream UUID --fields` for selectors, types and
+scope. `workspace references ROOT` shows the consumers of a definition.
+Use `workspace operations` for the complete JSON contract. Preview a
+manifest with `workspace preflight ROOT --registry PATH --file FILE`
+before using `workspace apply` with the same arguments.
 
-Quit ProPresenter and keep it closed until the write finishes. Your background
-Workspaces service and its Snapshots child can stay running. Other ProPresenter
-writers block the edit. Direct MediaStore changes remain unsupported.
+Keep ProPresenter closed during writes. The current user's Workspaces
+service and its Snapshots child can stay running. Use the same commands
+for local and downloaded Cloud workspaces. After applying, check the
+receipts, read the affected streams again and use
+`workspace sync-status ROOT --operation UUID` for a shared Cloud edit.
 
-After a write, check the receipts and read the same stream again.
-Preview a supported shared Presentation with
-`render ROOT --native-stream UUID --output SEPARATE_PATH`. The native reader
-resolves order and builds from one consistent snapshot. Local images and video
-thumbnails use the selected source. Unsupported native media or features and
-missing assets cause the render to fail before replacing output. See
-[RenderingBehavior.md](RenderingBehavior.md) for the static preview limits.
+For supported Presentation, Theme and playlist views, `pro-crud dump ROOT
+--native-stream UUID --format json` returns a semantic report. `--path`
+narrows the report to one component. A protobuf projection omits native
+history. Use `workspace dump` for typed storage diagnostics, including
+client state, and [render](RenderingBehavior.md) for static previews.
 
-Local and Cloud edits use the same commands. Each write reads the Cloud ID
-from the selected workspace registration. If you convert a workspace to Cloud,
-existing scripts use Cloud sync on their next edit. If the local or Cloud ID
-changes before the final check, the writer rolls back the transaction.
-
-A downloaded Cloud workspace has a `cloudID` and reports availability `local`.
-The writer checks that each changed document matches ProPresenter's last
-confirmed shared version. For Presentations and Themes it also checks for
-an uploaded catalog entry at the matching path. Group changes to the same
-document in one batch.
-
-When a receipt reports `cloudSync: pending`, open the edited workspace in
-ProPresenter to sync. Each document syncs separately even after an atomic
-local batch. To check a receipt, pass its `operationID` to
-`pro-crud workspace sync-status /exact/native/root --operation UUID`.
-This read-only command works with the app open and reads this Mac's
-database without contacting the service.
-
-| `cloudSync` | What this Mac can verify |
-| --- | --- |
-| `pending` | The local history includes the edit. The last shared version does not yet include it. |
-| `confirmed` | ProPresenter's last shared version includes the edit, possibly alongside later changes. |
-| `unverified` | The available history cannot establish confirmation. A replayed receipt also requires a fresh status check. |
-
-If the receipt or document is missing, the command reports an error. Check
-the actual field values after sync, especially if someone else edited the
-same document. Confirmation cannot establish what another device shows or
-which value won a conflict. Resolve stalled sync in ProPresenter before
-making further changes to that document. Quit the app again before writing.
+### Single edits
 
 For example, select the shared stream UUID from `workspace inventory` and
 set an existing Presentation's CCLI song title.
@@ -258,34 +228,14 @@ Existing occurrence identities are reused during moves; the arrangement's name,
 identity and selected state are preserved. These commands use the same local
 transaction rules.
 
-Use one command to apply supported edits across existing native Presentations,
-Themes and playlists atomically.
+### Selected version-1 batch operations
 
-```sh
-pro-crud workspace apply /exact/native/root --file native-edits.json \
-  --registry /exact/path/registry-v1.sqlite3
-```
-
-For example, `native-edits.json` can contain:
-
-```json
-{
-  "version": 1,
-  "operations": [
-    {"stream": "PRESENTATION_UUID", "op": "set-copyright-title", "title": "Song title"},
-    {"stream": "PRESENTATION_UUID", "op": "rename-cue-group", "group": "GROUP_UUID", "name": "Verse"}
-  ]
-}
-```
-
-Use actual UUIDs from inventory, contents and the semantic dump. Manifest operations run in order
-within each shared document and share one Loro commit; all changed streams
-and receipts publish in one transaction. Presentation definitions prepare before
-local playlist links, so an arrangement created in this batch can be selected by
-an item in the same batch. Any invalid operation prevents the
-entire batch from publishing, and conflicts roll back every affected stream.
-An entirely matching batch makes no change. The manifest version is independent
-of the application version. The same process and workspace registration checks apply.
+The following table covers common shortcuts. Additional operations,
+including client overrides, file transactions, object lifecycle and
+the creation of new streams, are listed by `workspace operations`.
+Use `workspace operations --operation NAME` for one contract.
+See [the complete example](NativeEditing.md#preview-and-apply-a-batch)
+for registration, preview, publication and replay.
 
 | `op` | Additional fields |
 | --- | --- |
@@ -327,7 +277,8 @@ Local association, arrangement and visibility edits preserve remote snapshots,
 outer identity and order. New links resolve exact native logical library paths;
 linked items must be explicitly unlinked before reassignment. Theme text editing
 retains the canvas, element identity, actions and every unrelated native field.
-All edits retain client streams and media-store data.
+Use `set-playlist-expanded` on the matching client stream for local
+expansion settings.
 
 Use `workspace planning-center-sequence --dry-run` to inspect a stored song
 sequence's exact local group mapping. Applying it requires the same offline write checks.
@@ -357,19 +308,18 @@ and uninspected scopes. Document-action target identity is unresolved in the
 qualified native representation; a matching selector still blocks deletion.
 Deletion fails when a matching link remains or any reference scope cannot be
 inspected completely. Explicitly clear a Presentation document-action selector
-in the same batch, or remove other links in ProPresenter first. The writer checks
+in the same batch, or change other links in the same transaction. The writer checks
 the final batch graph and rechecks the entire inspected stream set inside its
 SQLite transaction, including added/removed streams. It never removes links
 implicitly. An already absent arrangement is an error; clearing an already
 empty document-action selector makes no change.
 
-Media-action removal deletes the selected action from its existing native list,
-retaining the cue, slide action, other actions, groups and arrangements. An
-active after-action completion selector targeting that action blocks removal;
-choose another completion source in ProPresenter first. The operation does not
-delete files or write MediaStore records. ProPresenter rematerializes reference
-tombstones when reopening the saved document. Media-only cue removal, media
-replacement and media-file transactions remain unsupported.
+`remove-media-action` removes the selected action while retaining the
+cue, slide, other actions and files. An active completion selector pointing
+to it blocks removal. Use `set-cue-completion` to choose another source.
+Use `remove-cue` for a whole cue and `set-media` for replacement. File
+retirement is a separate operation. ProPresenter materializes MediaStore
+changes after reopening the document.
 
 Every operation requires `stream` and `op`. Unknown keys, operations and manifest
 versions fail. Native editing preserves the source storage generation; target
@@ -384,14 +334,16 @@ does not identify the originating application version.
 ## Output Compatibility Profiles
 
 `create presentation`, `create theme`, `create playlist`, and `bundle` accept
-`--target-version 21|22`; creation and export default to 22. Both profiles use
-protobuf interchange containers. The 21 constructor retains the existing
-legacy construction encoding, including its version-7 application metadata;
-the 22 constructor declares the requested 22 target. Metadata is not itself
-proof of native application acceptance. Existing-source edits preserve their
-stored metadata and representation, including absent metadata. `edit --output`
-and edit batches do not request conversion: export the edited document with
-`bundle --target-version` for explicit target checking.
+the 21.x and 22.x families. You can specify a major, minor or patch release
+with `--target-version`. For example, `21.4.1` selects the same interchange
+profile as `21`, and `22.1` selects `22`. Creation and export default to 22.
+The requested version selects a profile without stamping an exact app build.
+
+Both profiles use protobuf interchange containers. The 21 constructor retains
+the legacy encoding, including version-7 application metadata. The 22
+constructor declares 22. Existing-source edits preserve stored metadata and
+representation, including absent metadata. Use `bundle --target-version` on
+the edited document for explicit target checking.
 
 Use `compatibility INPUT --target-version 21|22` to obtain a structured report.
 The core protobuf-root analyzer also handles configuration/runtime roots. It
@@ -687,7 +639,7 @@ and prop collections and media inside Workspace masks; it does not export those
 configuration documents. Other mapped roots include calendar, CCLI, clear
 groups, communication devices, groups/labels, key mappings, library data, test
 patterns and shared/client timers. Non-Media URL/reference roles are not file
-assets in this report. Non-menu oneof-keyed KeyMappings remain unqualified.
+assets in this report. For those locations use `workspace references`.
 Every occurrence reports its document ID and stream scope. It distinguishes reference, asset and
 container identities, identity schema strings, and each stored locator.
 `activeLocators` identifies the selected source: a selected `SourceInfo` file or
@@ -725,5 +677,6 @@ Document and MediaStore snapshots are captured independently. The report does
 not claim a transaction across both stores; native helper updates can lag
 document edits. Other model families remain listed as uninspected. Native
 checksums are retained as opaque metadata and are not compared to the optional
-SHA-256 file hashes. MediaStore writes and native media transactions remain
-unsupported.
+SHA-256 file hashes. For managed file operations and changes to native media occurrences,
+see [Playlists, media and files](NativeEditing.md#playlists-media-and-files).
+ProPresenter owns the MediaStore index.

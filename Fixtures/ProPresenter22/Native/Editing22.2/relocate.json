@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "batchID": "C02FA742-CE0D-55D1-99EE-25CF6F439A7B",
+  "operations": [
+    {
+      "op": "relocate-resource",
+      "stream": "0AA923EE-FB73-5D9B-816B-74207FC4BAB2",
+      "path": "Media/Assets/First-Light-Rectangle.png",
+      "to": "Media/Assets/First-Light-Relocated.png"
+    }
+  ]
+}

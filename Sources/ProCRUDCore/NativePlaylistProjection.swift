@@ -16,7 +16,7 @@ public struct NativePlaylistProjection: Sendable {
 		documentID = shared.identity.documentID
 		var root = try shared.decodedValue().object(at: "/").required("root", at: "/").object(at: "/root")
 		_ = try NativePlaylistLayout(root: .map(root))
-		var encoder = try NativeProtobufEncoder(schema: .bundled(version: .v22))
+		var encoder = try NativeProtobufEncoder(schema: .nativeWorkspace())
 		var expanded: [UUID: Bool] = [:]
 		if let client {
 			guard client.identity.scope == .client, client.identity.documentID == documentID, client.identity.kind == shared.identity.kind else {

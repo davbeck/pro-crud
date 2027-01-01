@@ -34,6 +34,7 @@ esac
 rm -rf "$core_output_root" "$cli_output_root" "$native_output_root" "$baseline_output_root"
 mkdir -p "$core_output_root" "$cli_output_root/proto/google/protobuf" "$native_output_root" "$baseline_output_root"
 cp "$native_source" "$native_output_root/schema.pb"
+cp "$repo_root/Vendor/ProPresenter22Proto/schema-22.2.pb" "$native_output_root/schema-22.2.pb"
 baseline_protos=()
 while IFS= read -r proto; do
   baseline_protos+=("$proto")

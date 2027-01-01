@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "batchID": "BCA10E8D-F46F-5445-8812-7B54895FE981",
+  "operations": [
+    {
+      "op": "select-recording-preset",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "preset": "5828F5E3-A344-43C7-B1B7-448F28670832"
+    },
+    {
+      "op": "remove-recording-preset",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "preset": "DE0E9074-3B2C-540E-B85A-44961A6ACDFC"
+    }
+  ]
+}

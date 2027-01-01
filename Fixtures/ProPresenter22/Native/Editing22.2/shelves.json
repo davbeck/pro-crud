@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "batchID": "460F6F8C-7141-599F-9BE0-31D987191DA8",
+  "operations": [
+    {
+      "op": "add-library-folder",
+      "stream": "304CA2D5-41C6-505D-930D-74D5F4CC4E04",
+      "path": "Venue"
+    },
+    {
+      "op": "add-library",
+      "stream": "304CA2D5-41C6-505D-930D-74D5F4CC4E04",
+      "path": "Venue/Practice"
+    },
+    {
+      "op": "create-presentation",
+      "stream": "BE11949E-9471-5487-86EC-257B22E72FD0",
+      "path": "Venue/Practice/Arrival",
+      "width": 1920,
+      "height": 1080,
+      "group": "015E4B2B-DB5F-5906-9EEC-0A7D9DAC8C65",
+      "cue": "284B9D64-E7BA-550F-8E70-7F02D4F6BC42",
+      "slide": "116FD5B1-A258-5243-A84C-632A2C52CBED",
+      "element": "B829B1AC-1D92-55D2-BD03-97B65A0379FB",
+      "action": "B6461198-1F5C-5503-8B0C-1CBDA84FC023",
+      "text": "Waiting for doors"
+    },
+    {
+      "op": "add-playlist",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "node": "956BACEA-0E6E-59D6-9706-863A35AD865E",
+      "name": "Concert Program",
+      "parent": "93DB59CF-FECE-5A79-A81C-1E408059AC7A"
+    },
+    {
+      "op": "add-playlist-presentation",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "name": "Arrival",
+      "node": "96213B12-BBFF-5169-B15B-EBF72D8976CC",
+      "parent": "956BACEA-0E6E-59D6-9706-863A35AD865E",
+      "presentation": "BE11949E-9471-5487-86EC-257B22E72FD0"
+    },
+    {
+      "op": "add-playlist",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "node": "AF1D2437-A929-5F65-B395-7B37206E4DBF",
+      "name": "Concert Media",
+      "parent": "2539CE3F-3888-5FF0-9951-E15E34091759"
+    },
+    {
+      "op": "add-playlist-presentation",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "name": "Arrival",
+      "node": "3C75F7DA-5B84-5ACB-B3CA-63C58A1C1548",
+      "parent": "AF1D2437-A929-5F65-B395-7B37206E4DBF",
+      "presentation": "BE11949E-9471-5487-86EC-257B22E72FD0"
+    },
+    {
+      "op": "add-playlist",
+      "stream": "BD42ED50-41B7-5028-8922-2BD782F79BCE",
+      "node": "609B218B-7C06-5696-B92D-7FD23F844BD5",
+      "name": "Concert Audio",
+      "parent": "D13ABFDA-8F24-50EB-A457-55974BAB2AF6"
+    },
+    {
+      "op": "add-playlist-presentation",
+      "stream": "BD42ED50-41B7-5028-8922-2BD782F79BCE",
+      "name": "Arrival",
+      "node": "50FD0B59-CEDB-597A-9446-F00EBCBA6806",
+      "parent": "609B218B-7C06-5696-B92D-7FD23F844BD5",
+      "presentation": "BE11949E-9471-5487-86EC-257B22E72FD0"
+    },
+    {
+      "op": "save-playlist-template",
+      "stream": "33F263CE-95E2-51E9-9115-C5C2DD77EC92",
+      "source": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "playlist": "956BACEA-0E6E-59D6-9706-863A35AD865E",
+      "name": "Concert Plan",
+      "namespace": "B14E2B9E-8CEC-59BE-8EC3-14E9F0617851"
+    }
+  ]
+}

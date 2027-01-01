@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "batchID": "D1558C2D-4F2C-5622-80FF-218F965B7CCF",
+  "operations": [
+    {
+      "op": "copy-document",
+      "stream": "A70DDC5B-8C70-56C5-AAE5-E568713520E3",
+      "mode": "create",
+      "path": "Default/Transferred",
+      "sourceRoot": "/Example/Workspaces/5e119e31-bbdb-45b3-9637-f5f372e724bc",
+      "sourceWorkspaceID": "5e119e31-bbdb-45b3-9637-f5f372e724bc",
+      "sourceRevision": "4392667dbe84658229da88ec59f7042ffa6a218de726ca5c258acad0ef07ef2e",
+      "source": "0AA923EE-FB73-5D9B-816B-74207FC4BAB2"
+    },
+    {
+      "op": "import-document",
+      "stream": "F0FA4C94-D52E-52EF-97C4-D557BC63E6E5",
+      "mode": "create",
+      "path": "Default/Imported",
+      "kind": "Presentation",
+      "file": "First Light.pro"
+    },
+    {
+      "op": "import-document",
+      "stream": "DE622EE0-1FD8-59BA-AA85-0E9E99F84B0C",
+      "mode": "create",
+      "path": "Imported Parity Theme/Theme",
+      "kind": "Theme",
+      "file": "reexported-Theme"
+    },
+    {
+      "op": "import-document",
+      "stream": "DE622EE0-1FD8-59BA-AA85-0E9E99F84B0C",
+      "mode": "merge",
+      "namespace": "219EB80B-33AD-5F43-95AA-1A041850E296",
+      "kind": "Theme",
+      "file": "reexported-Theme"
+    },
+    {
+      "op": "import-document",
+      "stream": "A70DDC5B-8C70-56C5-AAE5-E568713520E3",
+      "mode": "merge",
+      "namespace": "37242EFA-A9D2-58A7-8FFA-B3539ECF907A",
+      "kind": "Presentation",
+      "file": "First Light.pro"
+    }
+  ]
+}

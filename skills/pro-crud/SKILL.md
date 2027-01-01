@@ -36,179 +36,143 @@ For legacy macOS registration hints, use `workspace discover --preferences
 PLIST_PATH`. Inspect the chosen root even if a preference marks it active.
 For a standalone document or bundle, go to [Raw documents and archives](#raw-documents-and-archives).
 
-## Direct edits in ProPresenter 22.x
+## Edit a native workspace
 
-1. Find the requested workspace's `root` in the registry. If names overlap,
-   match `localID` to the `workspaceID` from `workspace inspect`. On macOS
-   the usual registry path is shown below.
+Use the same native commands for **ProPresenter 22.x on macOS** in local
+and downloaded Cloud workspaces. Check `nativeStore.access` and
+`nativeStore.restriction` in `workspace inspect`. A read-only store still
+supports inventory. With `existingRows`, edit documents in place.
 
-   ```sh
-   REGISTRY="$HOME/Library/Application Support/RenewedVision/ProPresenter/Workspaces/registry-v1.sqlite3"
-   pro-crud workspace discover --registry "$REGISTRY"
-   ```
+Native edits use the installed 22.x release when available. If the receiving
+editor differs or is on another machine, set `"targetVersion": "22.1"` in
+the manifest using the receiving release. Pass the same release to
+`workspace targets` and `workspace coverage` with `--target-version`.
+Keep unrecognized content intact and use preflight to check each edit.
+Use `pro-crud docs format --document native-editing` for examples,
+supported operation families, selectors, recovery and sync.
 
-2. Use `workspace inventory ROOT` to find the shared stream (`scope: 0`)
-   by kind and logical path. Use its `documentID` as the stream UUID.
-   `workspace contents ROOT` shows library membership, cue groups,
-   arrangements and playlist trees. For one Presentation, Theme or playlist,
-   inspect the actual content and UUIDs with
-   `pro-crud dump ROOT --native-stream UUID --format json`.
-3. Before writing, ask the user to quit ProPresenter if it is running.
-   Keep it closed through the edit. The current user's Workspaces service
-   and its Snapshots child can stay running. Other ProPresenter writers
-   block the edit.
-4. Use a dedicated `workspace` command or `workspace apply` for an atomic
-   batch. For example, take the slide action's `uuid` from
-   `presentation.cues[].actions[]` and the target element's `uuid` from
-   its `slide.elements[]`. Substitute those UUIDs and the exact root below.
+### Find the target
 
-   ```sh
-   pro-crud workspace set-text ROOT --registry "$REGISTRY" --stream STREAM_UUID \
-     --action SLIDE_ACTION_UUID --element ELEMENT_UUID --text 'Welcome'
-   ```
+```sh
+REGISTRY="$HOME/Library/Application Support/RenewedVision/ProPresenter/Workspaces/registry-v1.sqlite3"
+pro-crud workspace discover --registry "$REGISTRY"
+```
 
-5. Check `changed` and the receipts. Read the same stream again with
-   `dump ROOT --native-stream UUID --format json` or check order and links
-   with `workspace contents ROOT`. Preview visual changes with
-   `render ROOT --native-stream UUID --output SEPARATE_PATH`.
+Use the requested registration's exact `root` as `ROOT`. Match `localID`
+to `workspaceID` even when the registration has a Cloud ID. Use the
+document UUID as `STREAM`. Quote paths with spaces.
 
-These operations update existing shared documents and preserve their history. Use
-`workspace --help` and `pro-crud docs format` to check support. If a change
-is unsupported, report the specific limitation and use ProPresenter for
-that change. Never write the database, MediaStore or diagnostic JSON by hand.
+```sh
+pro-crud workspace inspect "$ROOT"
+pro-crud workspace inventory "$ROOT"
+pro-crud workspace coverage "$ROOT"
+pro-crud workspace contents "$ROOT"
+pro-crud workspace targets "$ROOT" --stream "$STREAM" --scope shared --fields
+pro-crud workspace references "$ROOT"
+```
 
-### Cloud sync
+* Check `observedGaps`, target restrictions and incomplete sources.
+  Match the kind, path, ID and scope before writing. Scope 0 is shared,
+  scope 1 is client. The same ID can occur in both. Inspect local settings
+  separately with `--scope client`.
+* Use `workspace operations` to list the contract and
+  `workspace operations --operation NAME` for individual required,
+  optional and mutually exclusive keys. Check `constraints` and
+  `scopesByKind`. Use `workspace coverage --kind KIND --fields` for
+  native property types, enum choices and ownership. Its `fileIntents`
+  maps file commands to native operations.
+* `workspace targets` accepts `--message Slide` or `--operation NAME`
+  for concrete paths. Use UUIDs for identified objects. Copy occurrence
+  selectors verbatim for repeated entries. Preserve the stream's
+  `checkpoint` and full path if an entry may need restoration. A
+  playlist item's ID differs from the storage tree's `nodeID`.
+* Inspect inbound links before moving or removing a target. Include
+  dependent changes and explicit remap, unlink or removal choices in
+  the same batch. Use a fresh UUID for a new object. Later operations can
+  use that UUID. Do not reuse an ID just because two names match.
 
-Use the same commands for local and Cloud workspaces. `pro-crud` detects
-Cloud sync automatically. Group related changes to a document in one batch.
+### Prepare, apply and verify
 
-If a receipt reports `cloudSync: pending`, the edit is saved locally. Open
-the edited workspace in ProPresenter to sync. To check progress, use the
-receipt's `operationID` with `workspace sync-status ROOT --operation OPERATION_UUID`.
-`confirmed` means this Mac's last shared history includes the operation.
-Verify the final field values separately. For `pending` or `unverified` results,
-check sync in ProPresenter before editing the document again.
+1. Keep ProPresenter closed from preflight through commit. The current
+   user's Workspaces service and its Snapshots child can stay running.
+   If another writer blocks the operation, wait for it to exit.
+2. Write a version-1 JSON object with `version`, `workspaceID`,
+   `revision` from `targets`, a fresh `batchID` and an ordered `operations`
+   array. Each operation needs `op` and `stream`. Specify `scope` for
+   client settings. File paths are relative to the manifest. Give an
+   operation exactly one of its `exactlyOne` arguments when listed.
+3. Run `pro-crud workspace preflight "$ROOT" --registry "$REGISTRY" --file edits.json`.
+   Check `canApply`, `blockers`, `changes`, `assigned`, `remapped`,
+   file changes, template assignments and warnings. Correct the manifest
+   or refresh stale inputs and preview again if needed.
+4. Run `pro-crud workspace apply "$ROOT" --registry "$REGISTRY" --file edits.json`.
+   Keep the returned receipt IDs. After an interrupted response retry
+   the same file with the same batch ID. Use `workspace recover` for
+   interrupted resource publication. Never edit the database, MediaStore,
+   recovery data or a diagnostic dump by hand.
+5. Inspect the resulting targets, links and order. For supported
+   Presentation, Theme and playlist views, use
+   `pro-crud dump "$ROOT" --native-stream "$STREAM" --format json`.
+   Render visual changes when possible. Explain any rendering limits
+   separately from the saved edit.
 
-### Presentations and batches
+When `cloudSync` is `pending`, the edit is saved locally. ProPresenter
+syncs when the user opens that workspace. Check shared receipts with
+`workspace sync-status ROOT --operation OPERATION_UUID`. `confirmed`
+means ProPresenter's last shared history contains the change. Catalog
+moves and removals return `unverified` because document history alone
+cannot confirm them. Leave remote conflict resolution to ProPresenter.
 
-For a registered native workspace, `workspace set-copyright-title ROOT
---stream UUID --registry PATH --title TEXT` atomically edits the existing
-Presentation's CCLI song title. Select the shared Presentation stream UUID. An empty
-string clears the title, and a matching title makes no change. This preserves
-native history and workspace registration.
-Use batch `set-notes` with `text` for plain Presentation Operator Notes.
-Use `workspace set-slide-notes ROOT --stream UUID --action SLIDE_ACTION_UUID
---registry PATH --text TEXT` for native Slide Notes, or `--rtf FILE` for rich
-text. The action UUID identifies the Presentation slide action, distinct from
-the cue and base-slide UUIDs. Matching text is a no-op; empty text clears notes.
-The same offline checks apply.
-Use `workspace set-text ROOT --stream UUID --action SLIDE_ACTION_UUID
---element ELEMENT_UUID --registry PATH --text TEXT` to replace a static native
-slide element's text using its default formatting, or `--rtf FILE` to supply
-complete rich text. Matching plain text preserves existing rich formatting.
-Replacing content clears old range attributes and updates the first-run font
-metadata. Native elements with delivery or element builds are currently rejected.
-The same offline checks apply.
-Use `workspace move-cue ROOT --stream UUID --cue CUE_UUID --after ANCHOR_CUE_UUID
---registry PATH` to move an existing cue after another in the same group. This
-retains the existing cue and placement identities, content and arrangements.
-The same offline checks apply; self/already-after moves make no change.
-Use `workspace rename-cue-group ROOT --stream UUID --group GROUP_UUID --name TEXT
---registry PATH` to rename an existing group while preserving its identity,
-color, hotkey and arrangements.
-Use `workspace set-arrangement-groups ROOT --stream UUID --arrangement UUID
---group GROUP_UUID --group GROUP_UUID --registry PATH` to set explicit ordered
-group occurrences; repeat `--group` for each occurrence or use `--clear` for an
-empty arrangement.
+### Choose the right editor
 
-For a batch or an operation without its own command, use
-`workspace apply ROOT --file NATIVE_EDITS.json --registry PATH`.
-Each entry in the version-1 manifest's `operations` array needs the shared
-document `stream` UUID and an `op`. See `pro-crud docs format` for the fields
-each operation accepts. All operations prepare before one atomic commit,
-with ordered edits within each document, one receipt per changed document
-and no changes if any operation fails. RTF paths are relative to the manifest.
-
-Batch `split-cue-group` uses a `cue` UUID after the first cue of its group, a new
-`group` UUID, an existing `templateGroup` UUID in the same Presentation and an
-explicit `name`. The selected cue and following cues form a new group directly
-after the source group, preserving Master order and cue-node identities. Color,
-hotkey and application-group link are copied from the template and retained
-with the new name. Unmapped template metadata blocks copying. Existing
-arrangements stay unchanged; add `set-arrangement-groups` in the same batch when
-the new group belongs in an arrangement. Matching stable-ID replay makes no
-change. This operation does not create an empty group or split at its first cue.
-
-### Playlists and Themes
-
-Native playlist batches support `rename-playlist-node`, `move-playlist-node`,
-`remove-playlist-node`, `add-playlist-group`, `add-playlist`,
-`add-playlist-header` and `add-playlist-presentation`. For `node` and `parent`
-use the UUID in `id` from `workspace contents`. The `nodeID` field is an
-internal Loro identifier. Use explicit names and stable new IDs.
-Omitted `after` inserts/moves first.
-Removal requires an item or empty non-root container, and checks remaining
-references across mapped scopes. Connected/provider structure stays protected.
-For connected items, use `set-playlist-item-hidden` with `item` and `hidden`,
-`link-planning-center-item` with `item`, local `presentation`, new `linkedItem`
-and optional `arrangement`, or `unlink-planning-center-item` with `item`.
-Use `set-playlist-item-arrangement` with `item` and an `arrangement` UUID or
-explicit null for Master. These edit local overlays only and retain remote data.
-
-Use `workspace planning-center-sequence --help` for the stored-sequence workflow.
-Start with `--dry-run` and inspect exact group-name matches, including repeats.
-Applying requires explicit local Presentation/arrangement/nested-item IDs and
-`--registry`; it publishes the definition and local link/selection atomically.
-It does not refresh plans, upload/download attachments or change remote sequences.
-CLI playlist exports preserve connected metadata; native Export → Playlist can
-flatten the connection into standard local items.
-
-Native Theme batches support `rename-template`, `move-template` and
-`set-template-text`. Use the Theme stream and the base-slide UUID from
-`theme.documents[].templates[].slide.uuid` as `template`.
-Text also requires an `element` UUID and exactly one of `text` or `rtfFile`.
-These retain native history and use the same static-text policy as Presentation
-text edits. Native template application/duplication and build editing remain gated.
-
-### Arrangements and cue actions
-
-Native batches also accept `rename-arrangement` with `arrangement` UUID and
-`name`, and `select-arrangement` with `arrangement` UUID or explicit JSON `null`
-for Master. Naming preserves the group sequence; selection preserves all
-arrangements. Matching names/selections make no change.
-Use batch `add-arrangement` with a new `arrangement` UUID, `name`, explicit
-`groups` UUID array and `select` Boolean. Repeat groups or pass an empty array.
-Use `duplicate-arrangement` with source `arrangement`, new `newArrangement`
-UUID, explicit `name` and `select`. Both append, retain existing content and
-accept a matching replay as a no-op; conflicting UUID reuse is rejected.
-Duplication rejects unmapped source-arrangement fields. Inspect links with
-`workspace arrangement-references ROOT` before batch `remove-arrangement` with
-an existing `arrangement` UUID. Deletion selects Master if necessary and rejects
-remaining links or uninspected scopes. Batch `clear-document-action-arrangement`
-with an `action` UUID clears only a Presentation cue document-action selector;
-combine explicit unlinking and deletion in one batch. Remove other links in
-ProPresenter first. Document-action targets may remain unresolved; matching
-selectors still protect their arrangement definitions.
-Batch `remove-media-action` accepts an `action` UUID in a cue with a presentation
-slide. It retains the cue/other actions and makes an absent UUID a no-op. A cue's
-active after-action completion selector blocks removal of its source action.
-This removes the action, preserves media files and lets ProPresenter update its
-reference records on reopen. Media-only cue removal and native media replacement
-remain gated.
-Use `workspace transfer-cue ROOT --stream UUID --cue CUE_UUID --group GROUP_UUID
---registry PATH` to transfer ownership into an existing group. Omit `--after` to
-append or name a cue in the destination group. Cue and placement identities are
-retained. Moving the last cue removes the emptied group and its arrangement
-occurrences, matching native 22 behavior; unmapped content blocks that deletion.
-The same offline checks apply. Other native edit families remain unsupported.
+* **Libraries and files** — Use `add-library` and `create-presentation`
+  with paths like `Sunday/Welcome`. Use `move-document` for a catalog
+  rename and `set-presentation-name` for the stored name. Use
+  `duplicate-document` locally, `copy-document` between workspaces and
+  `import-document` for a file. Inspect reuse and remapping before a
+  copy, merge or in-place replacement. Keep removal receipts for restore.
+* **Slides** — Distinguish the cue, slide action, base Slide and element
+  IDs. Use `set-notes` for operator notes, `set-slide-notes` for the slide
+  action, and `set-element-text` for text on a base Slide. To retain rich
+  formatting, use `format-text` or `replace-text-range`. Use UTF-16 offsets
+  in the text from `targets --fields`. For structural edits, check Master
+  order and arrangements independently. Repeated groups are meaningful.
+  `transfer-cue` removes an emptied source group and its occurrences.
+* **Design** — Use `add-shape`, `transform-elements`, `layer-elements`,
+  `set-text-delivery` and `set-build`. `workspace data-links` lists
+  dynamic sources and visibility conditions. `workspace effects` lists
+  media filters, transition renderers, text animations and parameters.
+  Capture a template with `template-from-slide`. Use `apply-template`
+  with `discardOverflow` false and check the assignments. Use
+  `set-template-link` for a Look or message.
+* **Playlists** — Use the correct Library, Media, Audio or Templates
+  stream. Select `set-playlist-expanded` in client scope. Change local
+  Planning Center links and visibility on the outer item. Before refresh,
+  save `workspace playlist-overrides` to a file for reconciliation.
+  `apply-planning-center-sequence` uses the stored sequence. See
+  `pro-crud docs format --document planning-center-playlists`.
+* **Files and actions** — `workspace actions` lists typed payloads.
+  Edit a definition separately from an invocation. Check every consumer
+  when moving shared definitions or files. Use `set-media`, `add-media-action`,
+  `set-media-properties` and `set-resource-url` for the correct owner.
+  Use `workspace schedule` for Calendar occurrences.
+* **Configuration** — Use shared definitions for Looks, screens, timers,
+  messages, inputs and devices. Check the paired client scope for local
+  values, audio routing, display bindings and connections. These edits
+  change saved settings without triggering live output.
+* **Other stores** — Use `workspace manage` for local registration,
+  duplication, next-launch selection, detachment or restoration.
+  `workspace device-mappings` edits MIDI and DMX preferences across
+  workspaces for this Mac user. Both have separate manifests. Use
+  `--dry-run` before writing.
 
 ## Native inspection and preview
 
 `workspace inventory ROOT --projections` checks mapped Presentation,
 Theme, playlist and configuration views, including
 independent client streams. Statuses include document ID and scope. Unknown
-fields and unavailable content remain explicit; this does not enable
-configuration export/editing.
+fields and unavailable content remain explicit. Use `workspace targets`
+for native configuration edits.
 
 Use `workspace dump ROOT --stream UUID --scope shared` for the underlying
 typed Loro values. Keep client and shared streams separate. In a semantic
@@ -233,8 +197,8 @@ separate result; an association difference does not authorize rewriting IDs.
 Add `--hash-files` when local content hashes are needed.
 Supported video-source HLS actions can be preserved in target-22 raw
 edits, exports and bundles. Streams are never downloaded by these workflows;
-static rendering reports an unsupported runtime source. Other native media
-editing/packaging gates still apply.
+static rendering reports an unsupported runtime source. Use `workspace
+operations --operation set-media` for native source choices.
 `workspace configuration ROOT` lists saved/live Looks, screens and Theme links.
 Render screen variations with `render PRESENTATION --workspace ROOT --screen NAME`
 to follow attached Looks and recursive Macro actions in cue order. Omit the screen
@@ -301,7 +265,9 @@ containing that Presentation and its media. For supported
 extracted presentations, `bundle DIRECTORY --output FILE.probundle` validates
 all root presentations before writing the archive.
 
-New creation and bundle exports default to target 22. Use `--target-version 21`
+Creation and bundle exports default to target 22. Dotted versions such as
+`21.4` and `22.1.3` select the corresponding interchange family.
+Use `--target-version 21`
 on `create presentation`, `create theme`, `create playlist`, or `bundle` for a
 21 compatibility profile. Inspect `compatibility INPUT --target-version 21`
 before a downgrade. Unknown features can block conversion; preserved bytes do

@@ -21,6 +21,7 @@ public struct WorkspaceInspection: Codable, Sendable {
 	public var unresolvedCapabilities: [String]
 	public var legacyExportManifest: LegacyExportManifest?
 	public var nativeStoreError: String?
+	public var nativeStore: NativeStoreLayout?
 }
 
 public struct LegacyExportManifest: Codable, Sendable {
@@ -79,12 +80,12 @@ public enum WorkspaceInspector {
 		var report = try detectStorage(directory)
 		guard report.storage == .nativeLoro else { return report }
 		do {
-			_ = try NativeWorkspaceSnapshot.read(from: URL(fileURLWithPath: report.root))
-			report.schemaVersion = NativeWorkspaceSnapshot.schemaVersion
-			report.supportedOperations += nativeOperations
+			let store = try NativeWorkspaceSnapshot.read(from: URL(fileURLWithPath: report.root)).store
+			report.schemaVersion = store.version
+			report.nativeStore = store
+			report.supportedOperations += nativeOperations.filter { store.access != .readOnly || $0 != "native-document-write-offline" }
 			report.unresolvedCapabilities = [
-				"workspace-registration", "cloud-availability", "remaining-native-edit-families",
-				"configuration-export-and-editing", "native-media-store-transactions",
+				"workspace-registration", "cloud-availability", "native-media-store-transactions",
 			]
 		} catch {
 			report.nativeStoreError = String(describing: error)

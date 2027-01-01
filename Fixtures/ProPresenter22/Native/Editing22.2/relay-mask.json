@@ -1,0 +1,274 @@
+{
+  "version": 1,
+  "batchID": "C175E73C-E162-59F0-B2CF-0E4B967FD168",
+  "operations": [
+    {
+      "op": "add-mask",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "id": "0984C65F-1F0B-5879-AC30-BC21E67AC65F",
+      "name": "Relay Sources",
+      "width": 3840,
+      "height": 2160
+    },
+    {
+      "op": "set-background",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "path": "/root/masks/@0984C65F-1F0B-5879-AC30-BC21E67AC65F/base_slide",
+      "color": {
+        "red": 0.08627450980392157,
+        "green": 0.20392156862745098,
+        "blue": 0.27450980392156865,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "insert-entry",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "path": "/root/masks/@0984C65F-1F0B-5879-AC30-BC21E67AC65F/base_slide/guidelines",
+      "value": {
+        "uuid": "3E513390-9491-59C3-8723-098028A57EB7",
+        "orientation": 0,
+        "location": 394
+      }
+    },
+    {
+      "op": "insert-entry",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "path": "/root/masks/@0984C65F-1F0B-5879-AC30-BC21E67AC65F/base_slide/guidelines",
+      "value": {
+        "uuid": "0C8E32F2-01E6-5E7C-9D7B-5945C4FDD056",
+        "orientation": 1,
+        "location": 225
+      }
+    },
+    {
+      "op": "copy-elements",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "path": "/root/masks/@0984C65F-1F0B-5879-AC30-BC21E67AC65F/base_slide",
+      "source": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "sourcePath": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@A4252EE4-D39D-543E-A9AC-D9EF1CE4CB8C/ActionTypeData/slide/Slide/presentation/base_slide",
+      "namespace": "749C5154-E325-5372-9FBF-D96BCADA45B9",
+      "elements": [
+        "E858A6F9-1305-5BA4-9411-01609E599DAF",
+        "65FB870F-234B-5993-B46B-65C2EE6CA1FD",
+        "8B61C850-D5D3-5FC4-B281-AC135105B75F",
+        "5AF34757-4369-5995-B955-F546A54D48CD",
+        "EBD8F6AA-606F-515F-92BE-40DD4F682DEE",
+        "C8BD35B8-631F-5A0B-9E04-2912174A6C9B"
+      ]
+    },
+    {
+      "op": "add-mask",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "id": "E5427F0B-59BF-5C3C-A88D-DBC64EC4986B",
+      "name": "Relay Palette",
+      "width": 3840,
+      "height": 2160
+    },
+    {
+      "op": "set-background",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "path": "/root/masks/@E5427F0B-59BF-5C3C-A88D-DBC64EC4986B/base_slide",
+      "color": {
+        "red": 0.08627450980392157,
+        "green": 0.20392156862745098,
+        "blue": 0.27450980392156865,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "insert-entry",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "path": "/root/masks/@E5427F0B-59BF-5C3C-A88D-DBC64EC4986B/base_slide/guidelines",
+      "value": {
+        "uuid": "7AC008D7-8B01-5647-97E8-5AE4B35CCD4B",
+        "orientation": 0,
+        "location": 394
+      }
+    },
+    {
+      "op": "insert-entry",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "path": "/root/masks/@E5427F0B-59BF-5C3C-A88D-DBC64EC4986B/base_slide/guidelines",
+      "value": {
+        "uuid": "B7FA9F79-029D-50EF-8902-56C1472496DA",
+        "orientation": 1,
+        "location": 225
+      }
+    },
+    {
+      "op": "copy-elements",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "path": "/root/masks/@E5427F0B-59BF-5C3C-A88D-DBC64EC4986B/base_slide",
+      "source": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "sourcePath": "/root/cues/@87813B9D-C8EC-509A-A369-453F3FA2F1A3/actions/@4E898CCF-FADC-5026-BEB9-2F9E559C1BA9/ActionTypeData/slide/Slide/presentation/base_slide",
+      "namespace": "9439D7FB-CDAA-5BD8-8240-CD84DB7F6AA6",
+      "elements": [
+        "66DFBADE-4045-558A-AC47-8C74F2C30713",
+        "3DED8DFC-C92C-87E8-8106-60540BF2FEFA",
+        "6E1A9DCE-0106-86B4-81DC-09254132520B",
+        "BA4061AF-368F-83F8-BF48-E6E36B92C749",
+        "9084803B-62C9-8DC3-B066-1A251970DF0F",
+        "C3A1C6D7-DD77-8A0A-B27C-ED71649B17FF",
+        "2D42CB4E-EC75-84B5-890D-6C9493867473",
+        "7883118C-42E4-8397-847F-A20955862C32",
+        "DC222EF8-42BF-8110-A2B1-9F53A3124D37",
+        "EEEF7FDC-1D41-80A5-8CA8-6E6CBDC6BB9A",
+        "49CD2010-BBB3-893B-AFFF-316090CCAF16",
+        "4713E93F-F2E2-803C-99F8-A2EEAC06DDA7",
+        "00A5911B-D7AC-8967-BC51-5CA329B291D1",
+        "93A9578E-296A-8E54-9F6C-CA10388FF2EB",
+        "CDC13F2E-9E6F-8613-8F33-FB4841C60E70",
+        "C84D33D7-B0F4-8CF7-8D58-728C2F596A04",
+        "FBE8112C-FC51-82FE-BB0C-7D0CD1A043B7",
+        "CA4BE6AB-81FF-8346-8CD8-DEB0660894D1",
+        "30C038E2-EFD6-8BBB-81A6-4B75732DA605",
+        "7272ECC8-BAA3-8DAB-89D5-650439063AF6",
+        "B2D5284D-B608-8CE2-8AF9-2EB2018AD64D",
+        "16128DF1-9440-8C3D-A405-419D61BD1357",
+        "F16C6A61-5A2F-89AB-A11E-8FDA408A61BA",
+        "50210E4A-4E94-8CD7-B7AB-B96B89B211B7",
+        "8B7AF46C-A314-857A-B41A-3600BF4B392B",
+        "2252E014-D6D8-828F-AC5F-A174625FCB5B",
+        "7D0E7850-0DF2-87DB-8ED6-20DD12E8F4F3",
+        "7E72AF77-825D-8769-B573-1A9E25BB53F0",
+        "EFBF01BE-9704-8558-A748-1E6C1E57B293",
+        "1BEA2FBA-FE8F-8C4E-AAFC-41C3ECA5D8CE",
+        "0AD82BBD-00B0-84DA-B7DC-D8CFB72EE18C",
+        "0E09E6A0-D4EA-840A-A863-3140AEC5A257",
+        "91D56C1A-C73B-89C4-907E-6C2EF34152DF",
+        "8318D799-5292-8510-847C-1F194BD73AD1",
+        "9AB3FC6F-04AE-8CC6-86CB-3982C78A8055",
+        "81D48E54-02BC-8603-A447-31AD226EB301",
+        "3EB2DBE7-BEB4-8F07-97B0-C2AB469F7210",
+        "9DE7EB06-0CB9-85DA-9AC5-B97AD80886DD"
+      ]
+    },
+    {
+      "op": "add-mask",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "id": "EB0358EF-9BD1-55CB-8103-70FE7687AA46",
+      "name": "Relay Signals",
+      "width": 3840,
+      "height": 2160
+    },
+    {
+      "op": "set-background",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "path": "/root/masks/@EB0358EF-9BD1-55CB-8103-70FE7687AA46/base_slide",
+      "color": {
+        "red": 0.08627450980392157,
+        "green": 0.20392156862745098,
+        "blue": 0.27450980392156865,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "insert-entry",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "path": "/root/masks/@EB0358EF-9BD1-55CB-8103-70FE7687AA46/base_slide/guidelines",
+      "value": {
+        "uuid": "8D38DD7A-92F2-5C04-8446-2150A07862CF",
+        "orientation": 0,
+        "location": 394
+      }
+    },
+    {
+      "op": "insert-entry",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "path": "/root/masks/@EB0358EF-9BD1-55CB-8103-70FE7687AA46/base_slide/guidelines",
+      "value": {
+        "uuid": "0CF83DA2-68C4-5116-9DA0-C25C32E89680",
+        "orientation": 1,
+        "location": 225
+      }
+    },
+    {
+      "op": "copy-elements",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "path": "/root/masks/@EB0358EF-9BD1-55CB-8103-70FE7687AA46/base_slide",
+      "source": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "sourcePath": "/root/cues/@4FF9A244-FF48-5933-A9BA-4193C2811F24/actions/@24DF9B16-7F87-534B-90DC-59E581AD0A44/ActionTypeData/slide/Slide/presentation/base_slide",
+      "namespace": "4D1774F9-AE16-5A81-AB3F-DD40450E1007",
+      "elements": [
+        "3EE19475-6310-5F8E-8138-06B83C4857AA",
+        "DD4A13DA-1737-5FF8-9477-B36F8FFEA930",
+        "B2C878D2-CB7E-52A8-8EAE-30A0523323C8",
+        "ACF377D0-758C-5015-8C17-BF9A62E538C2",
+        "973EE803-0918-5138-9353-BCA8C3A71C9E",
+        "06865F76-7BB9-5C35-980B-081B4F405EFF",
+        "1FCA093B-41C2-599C-8878-8FF64B053241",
+        "2461E437-8A39-55A1-A13D-B6879C5F9949",
+        "59C92F4A-B395-5E7B-BF30-5C820A307A43",
+        "E7358DF1-4906-5BD5-9206-667FCC1EEE89",
+        "7BB2381B-FF11-5176-B109-A0993906F75C",
+        "C77BCF72-FEB0-5564-92A7-8AAFFFC3F3A2",
+        "30C6C2E8-4513-5280-9EEF-D3FB0C19A73C",
+        "04F4345A-E204-5776-BC04-15469C55DE95",
+        "3A0438F7-FBA7-5C09-BDF7-6BE668A52D1F",
+        "94408CF4-3349-5AC6-A55A-ACE7958B8B5F",
+        "AB6DF2ED-E99F-5AB4-A698-30899B2D7F91",
+        "3B633FBF-F1D8-5C3B-A32C-7CB5BF2FAC18",
+        "3BE6A4D1-878F-5137-948E-3C7B7CC68014",
+        "71BF6C08-0841-5C54-8E40-F0771D6DC71A",
+        "29E74A07-AD01-58C9-A9AA-1D75D3FDF8DF",
+        "9ED45E9C-E9D3-5483-AA71-33B69980A31B",
+        "ABE98D84-B116-5C2D-AF3F-51CE873328D9",
+        "9717CDB0-2CC6-552D-82A3-6D01BA576B1A",
+        "8005A167-F65E-5E4D-B867-1DDC6C5CE8E4",
+        "E8BF2FD9-DA83-5D4F-AFB1-A3AD11D13506",
+        "1AEC65D0-ADDC-532F-A915-0B4DB23936C6",
+        "AD784D1B-FF90-5028-9CB4-FE3F1A858986",
+        "96858CA2-0106-5C33-8740-4E1E3FF59D1C",
+        "35203154-8139-5330-9ED5-59CE7FC0C96B",
+        "650E6C80-EA7D-5FAF-BBBF-C3ABD790F8F6",
+        "7ACAEA32-5F67-5239-A2D8-5FFC14B5195D",
+        "53849016-BA6B-5051-AFB1-0BA196478758"
+      ]
+    },
+    {
+      "op": "add-look",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "look": "84C7F50F-974B-5445-8A5A-999E21D72C00",
+      "name": "Relay Mix",
+      "duration": 1.5
+    },
+    {
+      "op": "set-look-layers",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "look": "84C7F50F-974B-5445-8A5A-999E21D72C00",
+      "screen": "76DF51A3-11ED-5E71-ABB9-23DDFBD54B09",
+      "settings": {
+        "mask_uuid": "E5427F0B-59BF-5C3C-A88D-DBC64EC4986B",
+        "props_layer_enabled": false,
+        "announcements_enabled": false,
+        "messages_layer_enabled": false
+      }
+    },
+    {
+      "op": "set-field",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "path": "/root/audience_looks/@84C7F50F-974B-5445-8A5A-999E21D72C00/original_look_uuid",
+      "value": "9B1A7501-2511-5B76-B326-FCA4EC76FC54"
+    },
+    {
+      "op": "set-field",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "path": "/root/audience_looks/@84C7F50F-974B-5445-8A5A-999E21D72C00/screen_looks/@76DF51A3-11ED-5E71-ABB9-23DDFBD54B09/props_enabled",
+      "value": true
+    },
+    {
+      "op": "set-field",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "path": "/root/audio_input_transition_time",
+      "value": 0.625
+    },
+    {
+      "op": "set-template-link",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "path": "/root/audience_looks/@84C7F50F-974B-5445-8A5A-999E21D72C00/screen_looks/@76DF51A3-11ED-5E71-ABB9-23DDFBD54B09",
+      "theme": "CCED8208-3C70-58B6-A0D2-9B1C6AC6B669",
+      "template": "240602BD-25C8-5C29-885C-6948D4804C47"
+    }
+  ]
+}

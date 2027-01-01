@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "batchID": "40F8FBE2-1DE1-5CE4-A4EE-B7D7ADDD088D",
+  "operations": [
+    {
+      "op": "create-presentation",
+      "stream": "0AA923EE-FB73-5D9B-816B-74207FC4BAB2",
+      "path": "Default/First Light",
+      "text": "Sunrise",
+      "group": "73BC5B31-473B-5F5C-B7F9-584C385337F2",
+      "cue": "B3A1751B-F891-575C-BC3D-3090086818EC",
+      "action": "6B000AFD-8A5C-5DED-B5B4-4DE97DB507C4",
+      "slide": "88A2BBCE-4D60-507E-B3A3-18E5E8106D36",
+      "element": "0F155CB1-0003-5143-918E-DB3EE5C053CA"
+    },
+    {
+      "op": "rename-cue-group",
+      "stream": "0AA923EE-FB73-5D9B-816B-74207FC4BAB2",
+      "group": "73BC5B31-473B-5F5C-B7F9-584C385337F2",
+      "name": "Verse"
+    },
+    {
+      "op": "add-slide",
+      "stream": "0AA923EE-FB73-5D9B-816B-74207FC4BAB2",
+      "group": "73BC5B31-473B-5F5C-B7F9-584C385337F2",
+      "cue": "51472D11-3F1C-5F8D-BD38-FB40F0500C8B",
+      "text": "Daylight",
+      "after": "B3A1751B-F891-575C-BC3D-3090086818EC",
+      "action": "F3E471D4-DB73-5123-AA31-291F658E264F",
+      "element": "3EFF00CE-6DC4-510F-B28F-B774E5AFB484",
+      "slide": "CC837E55-95E3-5921-93FD-C08E9288F324"
+    },
+    {
+      "op": "add-arrangement",
+      "stream": "0AA923EE-FB73-5D9B-816B-74207FC4BAB2",
+      "arrangement": "802577F7-6354-5C99-9F94-90EB01B26DCB",
+      "name": "Double",
+      "groups": [
+        "73BC5B31-473B-5F5C-B7F9-584C385337F2",
+        "73BC5B31-473B-5F5C-B7F9-584C385337F2"
+      ],
+      "select": false
+    },
+    {
+      "op": "duplicate-cue-group",
+      "stream": "0AA923EE-FB73-5D9B-816B-74207FC4BAB2",
+      "source": "73BC5B31-473B-5F5C-B7F9-584C385337F2",
+      "group": "7A2516C2-F6D7-5D8D-8F1C-A0FF57057CCC",
+      "name": "Reprise",
+      "after": "73BC5B31-473B-5F5C-B7F9-584C385337F2",
+      "includeInArrangements": true
+    },
+    {
+      "op": "add-cue-group",
+      "stream": "0AA923EE-FB73-5D9B-816B-74207FC4BAB2",
+      "group": "AC8FB880-247A-5F77-8511-5ECADC21618D",
+      "name": "Break",
+      "after": "7A2516C2-F6D7-5D8D-8F1C-A0FF57057CCC"
+    },
+    {
+      "op": "duplicate-cue",
+      "stream": "0AA923EE-FB73-5D9B-816B-74207FC4BAB2",
+      "source": "51472D11-3F1C-5F8D-BD38-FB40F0500C8B",
+      "cue": "CCB703BD-D4FA-5A16-AA66-2F3EF960D83E",
+      "group": "AC8FB880-247A-5F77-8511-5ECADC21618D"
+    },
+    {
+      "op": "add-cue",
+      "stream": "0AA923EE-FB73-5D9B-816B-74207FC4BAB2",
+      "cue": "25DC60B9-F418-5467-A7D8-62CD8907FFC6",
+      "group": "AC8FB880-247A-5F77-8511-5ECADC21618D",
+      "after": "CCB703BD-D4FA-5A16-AA66-2F3EF960D83E"
+    },
+    {
+      "op": "remove-cue",
+      "stream": "0AA923EE-FB73-5D9B-816B-74207FC4BAB2",
+      "cue": "25DC60B9-F418-5467-A7D8-62CD8907FFC6",
+      "unlinkTimeline": false
+    },
+    {
+      "op": "move-cue-group",
+      "stream": "0AA923EE-FB73-5D9B-816B-74207FC4BAB2",
+      "group": "AC8FB880-247A-5F77-8511-5ECADC21618D",
+      "after": "73BC5B31-473B-5F5C-B7F9-584C385337F2"
+    },
+    {
+      "op": "add-slide",
+      "stream": "0AA923EE-FB73-5D9B-816B-74207FC4BAB2",
+      "cue": "8527D93B-831E-5472-AA18-BC96987E8459",
+      "group": null,
+      "after": "7A2516C2-F6D7-5D8D-8F1C-A0FF57057CCC",
+      "text": "Dusk"
+    },
+    {
+      "op": "place-cue",
+      "stream": "0AA923EE-FB73-5D9B-816B-74207FC4BAB2",
+      "cue": "CCB703BD-D4FA-5A16-AA66-2F3EF960D83E",
+      "group": null,
+      "after": "8527D93B-831E-5472-AA18-BC96987E8459"
+    },
+    {
+      "op": "place-cue",
+      "stream": "0AA923EE-FB73-5D9B-816B-74207FC4BAB2",
+      "cue": "CCB703BD-D4FA-5A16-AA66-2F3EF960D83E",
+      "group": "AC8FB880-247A-5F77-8511-5ECADC21618D"
+    },
+    {
+      "op": "remove-cue-group",
+      "stream": "0AA923EE-FB73-5D9B-816B-74207FC4BAB2",
+      "group": "AC8FB880-247A-5F77-8511-5ECADC21618D",
+      "deleteCues": false,
+      "unlinkArrangements": false,
+      "unlinkTimeline": false
+    },
+    {
+      "op": "add-cue-group",
+      "stream": "0AA923EE-FB73-5D9B-816B-74207FC4BAB2",
+      "group": "2904EC1B-178D-5C7D-BBD3-548340F312C9",
+      "name": "Bridge",
+      "after": "7A2516C2-F6D7-5D8D-8F1C-A0FF57057CCC"
+    },
+    {
+      "op": "place-cue",
+      "stream": "0AA923EE-FB73-5D9B-816B-74207FC4BAB2",
+      "cue": "CCB703BD-D4FA-5A16-AA66-2F3EF960D83E",
+      "group": "2904EC1B-178D-5C7D-BBD3-548340F312C9"
+    },
+    {
+      "op": "create-theme",
+      "stream": "D6C5453E-175A-551B-940D-A27697E17D1B",
+      "path": "Morning/Theme",
+      "name": "Title",
+      "text": "Morning title",
+      "slide": "7CB8679D-FB06-5832-922C-67250472E541",
+      "element": "F73A7BEE-83FB-5383-8566-2FC64CE3A721"
+    }
+  ]
+}

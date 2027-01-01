@@ -1,0 +1,15 @@
+{
+  "batchID": "D892C67E-C4A5-4CF5-B6E0-87A0D61D47EA",
+  "operations": [
+    {
+      "checkpoint": "AcDG2cyL4+a+pwEA",
+      "op": "reconcile-playlist",
+      "playlist": "B1C50BD0-9A0C-81A8-97E4-5845552FA8E4",
+      "replaceExisting": false,
+      "skipMissing": false,
+      "sourcePlaylist": "B1C50BD0-9A0C-81A8-97E4-5845552FA8E4",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE"
+    }
+  ],
+  "version": 1
+}

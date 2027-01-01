@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "batchID": "763D065B-800F-5174-BB6F-F39915B471D2",
+  "operations": [
+    {
+      "op": "add-screen",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "screen": "44C2A812-395C-5403-806C-0196EDCA979C",
+      "role": "stage",
+      "name": "Relay Stage Right",
+      "width": 1920,
+      "height": 1080,
+      "output": "placeholder",
+      "part": "FC98BED3-9999-5E46-ABE5-E1CA4F095EC1",
+      "device": "29C5FD26-E573-5615-910C-7747A2994216",
+      "outputName": "Relay Stage",
+      "enabled": false
+    },
+    {
+      "op": "set-stage-layout",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "screen": "44C2A812-395C-5403-806C-0196EDCA979C",
+      "layout": "E2485623-55A3-5FC1-8D93-B999881801F1"
+    },
+    {
+      "op": "set-audio-input-mode",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "input": "75561A9F-6E66-560B-AC8D-EF5CA800962E",
+      "mode": "on"
+    },
+    {
+      "op": "set-audio-input-mode",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "input": "81CE3945-E363-516E-90B2-8D811ED18020",
+      "mode": "autoOff"
+    }
+  ]
+}

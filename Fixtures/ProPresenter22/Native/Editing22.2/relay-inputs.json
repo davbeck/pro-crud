@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "batchID": "C383853E-581B-5631-AC99-7620EC30EE1A",
+  "operations": [
+    {
+      "op": "add-input",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "input": "A97B0F94-91F9-5BEA-AFC1-8F41518B3B4A",
+      "kind": "video",
+      "name": "Camera Stage Left"
+    },
+    {
+      "op": "add-input",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "input": "CF15057C-3BD2-5554-8770-8199A4840EE2",
+      "kind": "video",
+      "name": "Camera Stage Right"
+    },
+    {
+      "op": "add-input",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "input": "75561A9F-6E66-560B-AC8D-EF5CA800962E",
+      "kind": "audio",
+      "name": "Audio Booth"
+    },
+    {
+      "op": "add-input",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "input": "81CE3945-E363-516E-90B2-8D811ED18020",
+      "kind": "audio",
+      "name": "Audio Room"
+    }
+  ]
+}

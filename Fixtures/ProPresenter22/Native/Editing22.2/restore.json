@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "batchID": "260F865E-B817-4C2B-A2C2-84FF870BA9D7",
+  "operations": [
+    {
+      "op": "restore-document",
+      "stream": "1DCC8C06-7D34-5D0D-8BCB-488817EA7098",
+      "receipt": "808C8FE0-B385-8C0C-B9B2-81CF60200C09"
+    }
+  ]
+}

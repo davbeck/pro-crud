@@ -394,6 +394,27 @@ extension NativeLocalTransactionTests {
 		}
 	}
 
+	@Test func sharedHistoryCannotConfirmCatalogMovesOrRemovals() throws {
+		try withCloudWorkspace { fixture, _ in
+			let cloud = try #require(try fixture.registration().cloud)
+			let workspace = try NativeWorkspaceSnapshot.read(from: fixture.root)
+			let original = fixture.streams[0]
+			var moved = original.identity
+			moved.corePath = "MISC/Moved"
+			let relocated = NativeWorkspaceStream(identity: moved, snapshot: original.snapshot, versionVector: original.versionVector, lastSharedVersionVector: original.lastSharedVersionVector)
+			let move = try #require(try NativeLocalPatch.transition(from: original, to: relocated, workspace: workspace))
+			let remove = try #require(try NativeLocalPatch.transition(from: fixture.streams[1], to: nil, workspace: workspace))
+			let receipts = try NativeLocalWorkspaceWriter.commitPrepared([move, remove], database: fixture.database, cloud: cloud)
+			#expect(receipts.map(\.operationKind) == ["move-document", "remove-document"])
+			for receipt in receipts {
+				#expect(receipt.cloudSync == .pending)
+				let status = try NativeCloudSyncStatus.read(operationID: receipt.operationID, in: fixture.root)
+				#expect(status.documentID == receipt.documentID && status.workspaceID == workspace.workspaceID)
+				#expect(status.operationKind == receipt.operationKind && status.cloudSync == .unverified)
+			}
+		}
+	}
+
 	@Test func cloudCatalogRequiresTheExactUploadedCollectionEntryButOmitsIntrinsicPlaylists() throws {
 		try withCloudWorkspace { fixture, _ in
 			let source = fixture.streams[0]

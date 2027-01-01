@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "batchID": "77874FF1-5537-52C3-96D2-47C81A0BC35E",
+  "operations": [
+    {
+      "op": "duplicate-screen",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "screen": "488B3671-E7A7-4FA5-9507-00C06B707069",
+      "id": "D25FEB40-0E9B-5BBC-9347-D24ABA366B4E",
+      "name": "Studio Rehearsal"
+    },
+    {
+      "op": "resize-screen",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "screen": "D25FEB40-0E9B-5BBC-9347-D24ABA366B4E",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "op": "set-screen-rendering",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "screen": "D25FEB40-0E9B-5BBC-9347-D24ABA366B4E",
+      "enabled": null
+    },
+    {
+      "op": "remove-screen",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "screen": "D25FEB40-0E9B-5BBC-9347-D24ABA366B4E",
+      "references": "remap"
+    }
+  ]
+}

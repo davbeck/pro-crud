@@ -158,6 +158,16 @@ public struct NativeMediaInventory: Encodable, Sendable {
 			} else {
 				throw NativeSemanticError.unsupportedNode(path: locator.field, kind: "relative root \(locator.localRoot.map(String.init) ?? "absent") needs its explicit resource/volume context")
 			}
+		} else if let volume = locator.external {
+			guard let name = volume.macOSVolumeName, !name.isEmpty else {
+				throw NativeSemanticError.unsupportedNode(path: locator.field, kind: "external Windows volume needs its original drive or network share")
+			}
+			let mounts = FileManager.default.mountedVolumeURLs(includingResourceValuesForKeys: [.volumeNameKey], options: []) ?? []
+			let matching = mounts.filter { (try? $0.resourceValues(forKeys: [.volumeNameKey]).volumeName) == name }
+			guard matching.count == 1, let mount = matching.first else {
+				throw NativeSemanticError.unsupportedNode(path: locator.field, kind: "external volume \(name) is offline or ambiguous")
+			}
+			candidate = try contained(volume.path, root: mount)
 		} else if let path = locator.relative {
 			candidate = try contained(path, root: workspaceRoot)
 		} else if let string = locator.absolute {
@@ -200,7 +210,7 @@ public extension NativeWorkspaceStream {
 			throw NativeSemanticError.unsupportedNode(path: identity.documentID.uuidString, kind: "media traversal of \(identity.kind)/\(identity.scope)")
 		}
 		let value = try decodedValue().object(at: "/").required("root", at: "/")
-		var encoder = try NativeProtobufEncoder(schema: .bundled(version: .v22))
+		var encoder = try NativeProtobufEncoder(schema: .nativeWorkspace())
 		if identity.scope == .client {
 			let data = try encoder.encode(value, message: "rv.data.PlaylistLocalDocument", path: "/root")
 			guard encoder.issues.isEmpty else { throw NativeProjectionError(issues: encoder.issues) }
@@ -237,7 +247,13 @@ public extension NativeWorkspaceStream {
 /// separate dependency and interchange adapters; projection alone is read-only.
 enum NativeConfigurationAdapter {
 	static func message(for identity: NativeWorkspaceStream.Identity) -> String? {
-		switch (identity.kind, identity.scope) {
+		message(kind: identity.kind, scope: identity.scope)
+	}
+
+	static func message(kind: String, scope: NativeWorkspaceStream.Scope) -> String? {
+		switch (kind, scope) {
+		case ("Effect", .shared): "rv.data.Effect.Preset"
+		case ("Transition", .shared): "rv.data.Transition.Preset"
 		case ("Workspace", .shared): "rv.data.ProPresenterWorkspace"
 		case ("Workspace", .client): "rv.data.ProPresenterLocalWorkspace"
 		case ("PlaylistTemplates", .shared): "rv.data.PlaylistTemplate"

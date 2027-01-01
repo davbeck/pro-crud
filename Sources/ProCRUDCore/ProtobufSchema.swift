@@ -30,6 +30,8 @@ struct ProtobufSchema: Sendable {
 		var nativeMapKey: String?
 		var isNativeTree = false
 		var isNativeContainer = false
+		var isNativeOptional = false
+		var isExcludedFromNativeStorage = false
 
 		var isMessage: Bool {
 			type == .message
@@ -38,6 +40,19 @@ struct ProtobufSchema: Sendable {
 
 	static func bundled(version: ProPresenterTargetVersion = .v21) throws -> ProtobufSchema {
 		try (version == .v21 ? legacy : native).get()
+	}
+
+	/// The 22.2 document descriptor adds client playlist shell items and text
+	/// animations. Keep the earlier interchange and 21 descriptors independent.
+	static func nativeWorkspace() throws -> Self {
+		try workspace.get()
+	}
+
+	private static let workspace = Result {
+		guard let url = Bundle.module.url(forResource: "schema-22.2", withExtension: "pb", subdirectory: "Protobuf22") else {
+			throw CocoaError(.fileNoSuchFile)
+		}
+		return try Self(descriptorSet: Google_Protobuf_FileDescriptorSet(serializedBytes: Data(contentsOf: url)))
 	}
 
 	private static let legacy = Result { try load(.v21) }
@@ -59,6 +74,7 @@ struct ProtobufSchema: Sendable {
 
 	var descriptorSet: Google_Protobuf_FileDescriptorSet
 	var messages: [String: MessageDescriptor]
+	var enums: [String: [String: Int32]]
 
 	init(descriptorSet: Google_Protobuf_FileDescriptorSet) throws {
 		self.descriptorSet = descriptorSet
@@ -67,6 +83,28 @@ struct ProtobufSchema: Sendable {
 			try Self.add(messages: file.messageType, prefix: file.package, into: &messages)
 		}
 		self.messages = messages
+		var enums: [String: [String: Int32]] = [:]
+		func addEnum(_ descriptor: Google_Protobuf_EnumDescriptorProto, prefix: String) {
+			enums[prefix + "." + descriptor.name] = Dictionary(uniqueKeysWithValues: descriptor.value.map { ($0.name, $0.number) })
+		}
+		func nested(_ descriptor: Google_Protobuf_DescriptorProto, prefix: String) {
+			let path = prefix + "." + descriptor.name
+			for item in descriptor.enumType {
+				addEnum(item, prefix: path)
+			}
+			for item in descriptor.nestedType {
+				nested(item, prefix: path)
+			}
+		}
+		for file in descriptorSet.file {
+			for item in file.enumType {
+				addEnum(item, prefix: file.package)
+			}
+			for item in file.messageType {
+				nested(item, prefix: file.package)
+			}
+		}
+		self.enums = enums
 	}
 
 	func message(named name: String) throws -> MessageDescriptor {
@@ -135,6 +173,8 @@ struct ProtobufSchema: Sendable {
 					nativeMapKey: options.first(where: { $0.number == 51302 })?.payload.flatMap { String(data: $0, encoding: .utf8) },
 					isNativeTree: options.first(where: { $0.number == 51304 })?.varint == 1,
 					isNativeContainer: options.first(where: { $0.number == 51303 })?.varint == 1,
+					isNativeOptional: options.first(where: { $0.number == 51300 })?.varint == 1,
+					isExcludedFromNativeStorage: options.first(where: { $0.number == 51301 })?.varint == 1,
 				)
 			}
 			let options = try ProtobufJSONPatcher.WireField.parse(message.options.serializedData())

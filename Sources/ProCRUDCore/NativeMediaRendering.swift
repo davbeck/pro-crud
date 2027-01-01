@@ -20,7 +20,13 @@ enum NativeMediaRendering {
 			throw NativeSemanticError.invalidValue(path: path, expected: "media identity schema 1 with occurrence and asset UUIDs")
 		}
 		guard !reference.hasProvider else { throw NativeSemanticError.unsupportedNode(path: path, kind: "media provider association") }
-		guard let locator = reference.activeLocators.first else { throw NativeSemanticError.invalidValue(path: path, expected: "selected file locator") }
+		guard let locator = reference.activeLocators.first else {
+			let error = NativeSemanticError.invalidValue(path: path, expected: "selected file locator")
+			// NativeTemplateMedia clears the URL when its resource is missing.
+			// A document with no URL at all is malformed.
+			guard media.hasURL, media.url.storage == nil, media.url.relativeFilePath == nil else { throw error }
+			throw RenderError.nativeMediaFile(path: path, source: "media " + reference.referenceID, underlyingError: error)
+		}
 		if contextRoot == nil, locator.relative != nil || locator.localPath != nil {
 			throw NativeSemanticError.invalidValue(path: path, expected: "explicit resource/workspace root for a relative file source")
 		}
@@ -90,7 +96,7 @@ enum NativeMediaRendering {
 	}
 
 	private static func stripMediaFields(_ data: Data, message: String, path: String) throws -> Data {
-		let descriptor = try ProtobufSchema.bundled(version: .v22).message(named: message)
+		let descriptor = try ProtobufSchema.nativeWorkspace().message(named: message)
 		var output = Data()
 		for wire in try MediaWireMessage(data).fields {
 			guard let field = descriptor.fields.first(where: { $0.number == wire.number }) else {

@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "batchID": "ADEAE344-B15C-5BD6-84DF-D70F24F3BC56",
+  "operations": [
+    {
+      "op": "set-resource-url",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "path": "/root/state/user_logo_location",
+      "location": {
+        "external": {
+          "path": "Preview/View.png",
+          "macos": {
+            "volume_name": "Studio Archive"
+          }
+        }
+      }
+    },
+    {
+      "op": "set-resource-url",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "scope": "client",
+      "path": "/root/state/user_logo_location",
+      "location": {
+        "external": {
+          "path": "Preview/View.png",
+          "macos": {
+            "volume_name": "Studio Archive"
+          }
+        }
+      }
+    },
+    {
+      "op": "set-test-pattern",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "scope": "client",
+      "pattern": "solidColor",
+      "properties": {
+        "color": {
+          "red": 0.125,
+          "green": 0.375,
+          "blue": 0.875,
+          "alpha": 0.75
+        }
+      }
+    },
+    {
+      "op": "set-test-pattern",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "scope": "client",
+      "pattern": "text",
+      "properties": {
+        "font": {
+          "name": "AvenirNext-DemiBold",
+          "family": "Avenir Next",
+          "face": "Demi Bold",
+          "size": 86,
+          "bold": true,
+          "italic": false
+        }
+      },
+      "location": "audience"
+    }
+  ]
+}

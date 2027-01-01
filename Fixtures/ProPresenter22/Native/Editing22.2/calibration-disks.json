@@ -1,0 +1,194 @@
+{
+  "version": 1,
+  "batchID": "D39C5F94-E981-53DC-AA2C-8124F4CA0519",
+  "operations": [
+    {
+      "op": "add-recording-preset",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "preset": "BF01D543-A45F-5073-9406-8EB9739BDEE1",
+      "name": "Side Archive",
+      "streams": [
+        {
+          "id": "6E4A3F4B-B03A-556D-BD2A-71C89AF9B8FC",
+          "encoder": {
+            "codec": 1,
+            "frameRate": 7,
+            "video_width": 1280,
+            "video_height": 720,
+            "video_bitrate": 16000000,
+            "audio_bitrate": 128000,
+            "is_interlaced": false
+          },
+          "screen": "76DF51A3-11ED-5E71-ABB9-23DDFBD54B09",
+          "destinations": [
+            {
+              "disk": {
+                "container": 2
+              }
+            }
+          ]
+        },
+        {
+          "id": "E754A3B6-EB7D-5E5F-885C-198410F09258",
+          "encoder": {
+            "codec": 1,
+            "frameRate": 7,
+            "video_width": 1280,
+            "video_height": 720,
+            "video_bitrate": 16000000,
+            "audio_bitrate": 128000,
+            "is_interlaced": false
+          },
+          "screen": "76DF51A3-11ED-5E71-ABB9-23DDFBD54B09",
+          "destinations": [
+            {
+              "disk": {
+                "container": 2
+              }
+            }
+          ]
+        },
+        {
+          "id": "7049B0E9-5190-5591-A461-1CE6F14F9F6A",
+          "encoder": {
+            "codec": 1,
+            "frameRate": 7,
+            "video_width": 1280,
+            "video_height": 720,
+            "video_bitrate": 16000000,
+            "audio_bitrate": 128000,
+            "is_interlaced": false
+          },
+          "screen": "76DF51A3-11ED-5E71-ABB9-23DDFBD54B09",
+          "destinations": [
+            {
+              "disk": {
+                "container": 2
+              }
+            }
+          ]
+        },
+        {
+          "id": "0F698B09-16B6-54DC-B116-3CDC93EF414C",
+          "encoder": {
+            "codec": 1,
+            "frameRate": 7,
+            "video_width": 1280,
+            "video_height": 720,
+            "video_bitrate": 16000000,
+            "audio_bitrate": 128000,
+            "is_interlaced": false
+          },
+          "screen": "76DF51A3-11ED-5E71-ABB9-23DDFBD54B09",
+          "destinations": [
+            {
+              "disk": {
+                "container": 2
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "op": "set-recording-output",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "preset": "BF01D543-A45F-5073-9406-8EB9739BDEE1",
+      "recording": "6E4A3F4B-B03A-556D-BD2A-71C89AF9B8FC",
+      "location": {
+        "absolute_string": "file:///Example/Studio/"
+      }
+    },
+    {
+      "op": "set-recording-output",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "preset": "BF01D543-A45F-5073-9406-8EB9739BDEE1",
+      "recording": "E754A3B6-EB7D-5E5F-885C-198410F09258",
+      "location": {
+        "relative_path": "Clips/Archive"
+      }
+    },
+    {
+      "op": "set-recording-output",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "preset": "BF01D543-A45F-5073-9406-8EB9739BDEE1",
+      "recording": "7049B0E9-5190-5591-A461-1CE6F14F9F6A",
+      "location": {
+        "external": {
+          "path": "Sessions/One",
+          "macos": {
+            "volume_name": "Studio Archive"
+          }
+        }
+      }
+    },
+    {
+      "op": "set-recording-output",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "preset": "BF01D543-A45F-5073-9406-8EB9739BDEE1",
+      "recording": "0F698B09-16B6-54DC-B116-3CDC93EF414C",
+      "location": {
+        "external": {
+          "path": "Sessions/Two",
+          "win32": {
+            "drive_letter": "S",
+            "volume_name": "Studio Vault",
+            "network_share": true
+          }
+        }
+      }
+    },
+    {
+      "op": "select-recording-preset",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "preset": "66ED3A44-E60A-56B8-AD84-BBDED68D6A89"
+    },
+    {
+      "op": "set-field",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "path": "/root/state/logo_type",
+      "value": 1
+    },
+    {
+      "op": "set-field",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "path": "/root/state/identify_screens",
+      "value": true
+    },
+    {
+      "op": "set-test-pattern",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "scope": "client",
+      "pattern": "radar",
+      "properties": {
+        "showGrid": true,
+        "gridSpacing": 61
+      },
+      "logo": "proPresenter",
+      "identify": false,
+      "location": "stage"
+    },
+    {
+      "op": "set-resource-url",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "path": "/root/state/user_logo_location",
+      "location": {
+        "absolute_string": "file:///Example/Stage.png"
+      }
+    },
+    {
+      "op": "set-resource-url",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "scope": "client",
+      "path": "/root/state/user_logo_location",
+      "location": {
+        "absolute_string": "file:///Example/Stage.png"
+      }
+    }
+  ]
+}

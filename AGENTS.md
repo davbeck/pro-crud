@@ -70,6 +70,17 @@ Captures preserve the configured source resolution. Treat Syphon captures as dia
 - Read `Docs/Format/README.md` and the relevant companion reference before changing parser, renderer, bundle, playlist, or fixture behavior.
 - `Internal/Research/Format/Experiments.md` lists behavior that is not yet proven. Prefer adding a ProPresenter-exported fixture over guessing.
 
+### Version compatibility
+
+- Maintain support for ProPresenter 21.x file workflows and the entire 22.x family, including future point releases. Identify storage from the selected input. Treat specific app builds as evidence for behavior, never as a global allowlist.
+- Keep interchange profiles, native editor field availability and SQLite layout checks separate. Preserve unknown state during unrelated edits. Restrict only operations that need an incompatible capability and report the reason.
+- When a release changes a field or storage contract, compare it with the [compatibility reference](Internal/Research/Format/ProPresenter22Compatibility.md) and add focused coverage for earlier readers, the change and a later point release.
+
+### Native workspace acceptance
+
+- Use disposable local workspaces for native editing acceptance. Assume an edit to a local workspace works the same in a Cloud workspace. External edits have already been shown to sync. Do not ask for a Cloud workspace or a second client to test editing features.
+- Preserve Cloud registration, availability, scope and sync bookkeeping. Use fixtures for those checks. Leave synchronization to ProPresenter. See [the Cloud experiment](Internal/Research/Format/ProPresenter22CloudSync.md).
+
 ### Safety
 
 - Before an experiment changes saved ProPresenter library data, check whether the user has explicitly identified the local instance as a development/test host or otherwise authorized library changes. If not, ask whether the local library may be changed. Until authorized, use copied/disposable documents and do not edit the library in place.

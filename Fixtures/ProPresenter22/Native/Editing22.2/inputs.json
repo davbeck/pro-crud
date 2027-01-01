@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "batchID": "65E9C795-3A00-51F2-846F-3E21DB9254A4",
+  "operations": [
+    {
+      "op": "add-input",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "input": "72870BB9-F910-5508-ADFC-6A95EC2F1464",
+      "kind": "audio",
+      "name": "Studio Monitor"
+    },
+    {
+      "op": "add-input",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "input": "827EF3A7-B160-5B40-A1FA-8619ECE7CC6A",
+      "kind": "video",
+      "name": "Studio Rear"
+    },
+    {
+      "op": "set-audio-input-mode",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "input": "72870BB9-F910-5508-ADFC-6A95EC2F1464",
+      "mode": "autoOn",
+      "linked": [
+        "827EF3A7-B160-5B40-A1FA-8619ECE7CC6A",
+        "7AA70404-6D4D-5885-864D-4EE4609C3C49"
+      ]
+    },
+    {
+      "op": "add-action",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "path": "/root/cues/@3F098782-12FC-585D-A8EA-9BB18AAA04B9/actions",
+      "kind": "audio-input",
+      "action": "519B48A4-819F-5935-AF75-DEF3D767B44C",
+      "target": "72870BB9-F910-5508-ADFC-6A95EC2F1464",
+      "payload": {
+        "override_mode": true,
+        "behavior_mode": {
+          "auto_on": {
+            "linked_video_inputs": [
+              1
+            ]
+          }
+        },
+        "override_volume": true,
+        "volume": 0.56
+      }
+    },
+    {
+      "op": "move-input",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "kind": "video",
+      "input": "827EF3A7-B160-5B40-A1FA-8619ECE7CC6A",
+      "after": null,
+      "references": "remap"
+    },
+    {
+      "op": "move-input",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "kind": "audio",
+      "input": "72870BB9-F910-5508-ADFC-6A95EC2F1464",
+      "after": null,
+      "references": "remap"
+    },
+    {
+      "op": "rename-input",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "input": "44F744FA-070E-4754-AE9C-648BE81C8372",
+      "kind": "video",
+      "name": "Studio Aux Left"
+    },
+    {
+      "op": "duplicate-input",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "input": "44F744FA-070E-4754-AE9C-648BE81C8372",
+      "kind": "video",
+      "id": "6B837E16-58D6-581A-BF10-CF91D9981F97",
+      "name": "Studio Aux Right"
+    },
+    {
+      "op": "set-video-input",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "input": "827EF3A7-B160-5B40-A1FA-8619ECE7CC6A",
+      "settings": {
+        "display_color": {
+          "red": 0.3,
+          "green": 0.86,
+          "blue": 0.68,
+          "alpha": 1
+        },
+        "alpha_type": 0
+      }
+    },
+    {
+      "op": "set-copyright-display",
+      "stream": "AC633368-C2DD-5B08-97D8-AAB51A62275E",
+      "enabled": true,
+      "display": "both",
+      "parts": [
+        {
+          "field": "title"
+        },
+        " by ",
+        {
+          "field": "author"
+        },
+        "\n",
+        {
+          "field": "artist"
+        },
+        " | ",
+        {
+          "field": "publisher"
+        },
+        " © ",
+        {
+          "field": "year"
+        },
+        "\nNo. ",
+        {
+          "field": "song"
+        },
+        " / ",
+        {
+          "field": "license"
+        }
+      ]
+    }
+  ]
+}

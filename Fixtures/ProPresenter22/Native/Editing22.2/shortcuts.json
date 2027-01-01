@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "batchID": "E801F5A5-2E58-5A3B-B2B7-EA5121B9A583",
+  "operations": [
+    {
+      "op": "set-key-mapping",
+      "stream": "E17451E8-5D76-5DFC-92ED-166F636DAC6D",
+      "keyboard": {
+        "key_equivalent": "j",
+        "key_equivalent_modifier_flags": [
+          3,
+          2,
+          1
+        ]
+      },
+      "macro": "166E4565-8335-524C-93FB-53FE7A8747C9"
+    },
+    {
+      "op": "set-key-mapping",
+      "stream": "E17451E8-5D76-5DFC-92ED-166F636DAC6D",
+      "keyboard": {
+        "key_equivalent": "c",
+        "key_equivalent_modifier_flags": [
+          3,
+          2,
+          1
+        ]
+      },
+      "clearGroup": "D4C1CB09-FE34-5075-BB58-2A10EC776BEF"
+    },
+    {
+      "op": "set-key-mapping",
+      "stream": "E17451E8-5D76-5DFC-92ED-166F636DAC6D",
+      "keyboard": {
+        "key_equivalent": "p",
+        "key_equivalent_modifier_flags": [
+          3,
+          2,
+          1
+        ]
+      },
+      "prop": "FCC9936E-DE62-54C9-95A4-13C0C6A332D4"
+    },
+    {
+      "op": "set-field",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "scope": "shared",
+      "path": "/root/devices/@34CF57A7-0042-55E7-9007-218BBE7E3098/name",
+      "value": "Studio MIDI Local"
+    }
+  ]
+}

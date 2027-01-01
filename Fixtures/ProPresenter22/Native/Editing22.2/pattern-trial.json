@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "batchID": "8B53C00D-0839-51A3-9EDE-B9180E621CAB",
+  "operations": [
+    {
+      "op": "set-test-pattern",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "scope": "client",
+      "pattern": "text",
+      "properties": {
+        "text": "Studio Calibration",
+        "font": {
+          "name": "AvenirNext-Bold",
+          "family": "Avenir Next",
+          "face": "Bold",
+          "size": 68,
+          "bold": true,
+          "italic": false
+        }
+      },
+      "screen": "BE207A07-FC62-5F9C-8EC4-A46A66CD919B",
+      "logo": "none",
+      "identify": false
+    },
+    {
+      "op": "set-test-pattern",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "scope": "client",
+      "pattern": "lines",
+      "properties": {
+        "speed": 30,
+        "backgroundColor": {
+          "red": 0,
+          "green": 0,
+          "blue": 0,
+          "alpha": 1
+        }
+      }
+    },
+    {
+      "op": "set-test-pattern",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "scope": "client",
+      "pattern": "focus",
+      "properties": {
+        "showGrid": true,
+        "gridSpacing": 56
+      }
+    },
+    {
+      "op": "set-test-pattern",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "scope": "client",
+      "pattern": "blendGrid",
+      "properties": {
+        "centerCircle": true,
+        "centerLines": false,
+        "showGrid": true,
+        "gridSpacing": 64,
+        "invert": true
+      }
+    }
+  ]
+}

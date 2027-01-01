@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "batchID": "FEB7ECF2-4219-5A1C-92C8-C7E44264DEBE",
+  "operations": [
+    {
+      "op": "create-theme",
+      "stream": "CCED8208-3C70-58B6-A0D2-9B1C6AC6B669",
+      "path": "Relay Graphics/Theme",
+      "name": "Relay Title",
+      "slide": "645728F5-44C2-51F6-8A09-D280F5A0DF5A",
+      "element": "6F623831-EBC7-5AC1-B380-A64C9F55329E",
+      "text": "Title",
+      "width": 3840,
+      "height": 2160
+    },
+    {
+      "op": "template-from-slide",
+      "stream": "CCED8208-3C70-58B6-A0D2-9B1C6AC6B669",
+      "template": "A1ABB342-1AA6-5DA9-822C-03AE494B6E74",
+      "name": "Relay Signals",
+      "replace": false,
+      "source": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "sourcePath": "/root/cues/@4FF9A244-FF48-5933-A9BA-4193C2811F24/actions/@24DF9B16-7F87-534B-90DC-59E581AD0A44/ActionTypeData/slide/Slide/presentation/base_slide",
+      "includeActions": true,
+      "after": "645728F5-44C2-51F6-8A09-D280F5A0DF5A"
+    },
+    {
+      "op": "template-from-slide",
+      "stream": "CCED8208-3C70-58B6-A0D2-9B1C6AC6B669",
+      "template": "240602BD-25C8-5C29-885C-6948D4804C47",
+      "name": "Relay Palette",
+      "replace": false,
+      "source": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "sourcePath": "/root/cues/@87813B9D-C8EC-509A-A369-453F3FA2F1A3/actions/@4E898CCF-FADC-5026-BEB9-2F9E559C1BA9/ActionTypeData/slide/Slide/presentation/base_slide",
+      "includeActions": true,
+      "after": "A1ABB342-1AA6-5DA9-822C-03AE494B6E74"
+    },
+    {
+      "op": "template-from-slide",
+      "stream": "CCED8208-3C70-58B6-A0D2-9B1C6AC6B669",
+      "template": "01563D03-7C97-59BF-BB79-D88321CB0EBB",
+      "name": "Relay Sources",
+      "replace": false,
+      "source": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "sourcePath": "/root/cues/@A1FAFB0A-7CB3-5EEA-887F-C0537C927603/actions/@A4252EE4-D39D-543E-A9AC-D9EF1CE4CB8C/ActionTypeData/slide/Slide/presentation/base_slide",
+      "includeActions": true,
+      "after": "240602BD-25C8-5C29-885C-6948D4804C47"
+    }
+  ]
+}

@@ -137,7 +137,12 @@ struct NativeThemeExporterTests {
 		let blank = DocumentFactory.presentation(name: "Blank")
 		let presentation = try DocumentFactory.applying(template: candidate.slide, to: blank)
 		let fill = presentation.cues[0].actions[0].slide.presentation.baseSlide.elements[0].element.fill.media
+		#expect(fill.hasURL)
+		#expect(fill.url.storage == nil && fill.url.relativeFilePath == nil)
 		#expect(throws: RenderError.self) { try NativeMediaRendering.resolvedFile(fill, contextRoot: expanded) }
+		var malformed = fill
+		malformed.clearURL()
+		#expect(throws: NativeSemanticError.self) { try NativeMediaRendering.resolvedFile(malformed, contextRoot: expanded) }
 
 		let raw = root.appendingPathComponent("Slides.pro")
 		try DocumentWriter.writeRaw(.init(payload: .presentation(blank), origin: .raw(raw)), to: raw)

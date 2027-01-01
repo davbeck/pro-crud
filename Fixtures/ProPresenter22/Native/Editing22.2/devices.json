@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "batchID": "5FF4EBE7-AFBE-5BA7-8C2F-921539BEE539",
+  "operations": [
+    {
+      "op": "add-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "device": "9F5C8A0D-80DC-5F2F-80D6-9ACDF7B9E553",
+      "kind": "midi",
+      "name": "Studio Keys",
+      "behavior": "controller"
+    },
+    {
+      "op": "add-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "device": "CAEB1D32-1D31-54E1-B7FC-3532272B9D07",
+      "kind": "rossTalk",
+      "name": "Studio Port"
+    },
+    {
+      "op": "bind-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "device": "CAEB1D32-1D31-54E1-B7FC-3532272B9D07",
+      "scope": "client",
+      "hardware": {
+        "tcp_network": {
+          "port": 19002
+        }
+      }
+    },
+    {
+      "op": "duplicate-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "device": "CAEB1D32-1D31-54E1-B7FC-3532272B9D07",
+      "id": "6313F1F4-EFB5-5FA2-8CE7-46039DE8FC64",
+      "name": "Studio Other Port"
+    },
+    {
+      "op": "bind-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "device": "6313F1F4-EFB5-5FA2-8CE7-46039DE8FC64",
+      "scope": "client",
+      "hardware": {
+        "tcp_network": {
+          "port": 19003,
+          "mode": 0,
+          "address": "127.0.0.1"
+        }
+      },
+      "autoReconnect": false
+    },
+    {
+      "op": "set-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "device": "6313F1F4-EFB5-5FA2-8CE7-46039DE8FC64",
+      "behavior": "controller"
+    },
+    {
+      "op": "add-action",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "path": "/root/cues/@3F098782-12FC-585D-A8EA-9BB18AAA04B9/actions",
+      "kind": "communication",
+      "action": "AA1EE4A9-D2AD-588E-91C5-F71FBCCBBA6C",
+      "target": "9F5C8A0D-80DC-5F2F-80D6-9ACDF7B9E553",
+      "payload": {
+        "midi_command": {
+          "state": 0,
+          "channel": 6,
+          "note": 55,
+          "intensity": 83
+        }
+      },
+      "enabled": false
+    },
+    {
+      "op": "set-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "device": "9F5C8A0D-80DC-5F2F-80D6-9ACDF7B9E553",
+      "name": "Studio Keyboard"
+    }
+  ]
+}

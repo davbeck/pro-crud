@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "batchID": "EA03CC9E-2BEF-5ADF-96CF-69E0D5BD0E41",
+  "operations": [
+    {
+      "op": "create-preset",
+      "stream": "F791E755-206B-5D23-8C3E-AADB6AD30673",
+      "preset": "9E0CEA59-2553-5F4A-8625-40F37654D4DB",
+      "name": "Evening Wash",
+      "effects": [
+        {
+          "effect": "Toon",
+          "uuid": "6321293E-76D7-529E-B951-6D10918BBBEC",
+          "values": {
+            "Number of colors": 9,
+            "Saturation": 0.65
+          }
+        },
+        {
+          "effect": "Color Swap",
+          "uuid": "1FC05312-3505-51C7-8A68-E442479D0188",
+          "values": {
+            "Tolerance": 0.52,
+            "Old Color": {
+              "red": 0.7058823529411765,
+              "green": 0.4823529411764706,
+              "blue": 0.7490196078431373,
+              "alpha": 1
+            },
+            "New Color": {
+              "red": 0.592156862745098,
+              "green": 0.5411764705882353,
+              "blue": 0.6431372549019608,
+              "alpha": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "op": "create-preset",
+      "stream": "3307BB8D-4E4F-58F1-9F47-082FF9972025",
+      "preset": "2C92BA22-EC7B-5438-939A-8473AF7C39F9",
+      "name": "Evening Lyrics",
+      "transition": {
+        "duration": 0.85,
+        "effect": {
+          "renderer": "Blur Reveal",
+          "uuid": "DA37DBBE-9E75-5872-ABB0-009A51261EEA",
+          "values": {
+            "Grouping": "EFFECT_GROUPING_WORD",
+            "Direction": "EFFECT_DIRECTION_RIGHT",
+            "Motion": "EFFECT_MOTION_GROW",
+            "Motion Style": "EFFECT_MOTION_STYLE_DRAMATIC"
+          }
+        }
+      }
+    },
+    {
+      "op": "create-preset",
+      "stream": "F3C9E9D2-2400-5158-AE3F-0E13F0A501A2",
+      "preset": "50387166-7874-51BE-8F34-5CA8393A4B71",
+      "name": "Evening Scene",
+      "transition": {
+        "duration": 0.45,
+        "effect": {
+          "renderer": "Move In",
+          "uuid": "568104EE-A7E5-5EF8-B276-4E9F72D06F49",
+          "values": {
+            "Direction": "EFFECT_DIRECTION_TOP"
+          }
+        }
+      }
+    },
+    {
+      "op": "apply-preset",
+      "stream": "F3C9E9D2-2400-5158-AE3F-0E13F0A501A2",
+      "preset": "2C92BA22-EC7B-5438-939A-8473AF7C39F9",
+      "path": "/root/transition/text_animation"
+    }
+  ]
+}

@@ -71,6 +71,9 @@ public struct PresentationDocument: Sendable {
 	var renderCueOverrides: [Int: Rv_Data_Cue] = [:]
 	public var renderScreen: EffectiveRendering.Screen?
 	var renderCanvasSize: CGSize?
+	/// A workspace projection omits the version normally found on exports.
+	/// Keep its origin for rendering without synthesizing interchange metadata.
+	var isNativeWorkspace = false
 	/// Media identities introduced from a separately loaded resource, such as a
 	/// Theme. Their exact URLs must win over a same-named asset beside the source
 	/// presentation, while ordinary document media retains archive-local precedence.
@@ -378,9 +381,11 @@ public enum PresentationLoader {
 			throw NativeSemanticError.missingReference(path: "/streams", identity: nativeDocumentID.uuidString)
 		}
 		let presentation = try stream.protobufProjection().presentation()
+		var document = PresentationDocument(presentation: presentation, mediaDirectory: snapshot.root)
+		document.isNativeWorkspace = true
 		return LoadedPresentationDocument(
 			sourceName: safeDirectoryName(presentation.name.isEmpty ? nativeDocumentID.uuidString : presentation.name),
-			document: PresentationDocument(presentation: presentation, mediaDirectory: snapshot.root),
+			document: document,
 		)
 	}
 

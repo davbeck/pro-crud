@@ -9,21 +9,34 @@ public enum NativeSlideTextContent: Codable, Sendable, Equatable {
 }
 
 enum NativeTextEditing {
-	static func apply(_ content: NativeSlideTextContent, actionID: UUID, elementID: UUID, root: LoroMap, identity: NativeWorkspaceStream.Identity, value: NativeWorkspaceValue) throws {
-		let presentation = try NativeProtobufProjection.read(identity: identity, source: value).presentation()
-		let actions = presentation.cues.enumerated().flatMap { cueIndex, cue in
-			cue.actions.enumerated().compactMap { actionIndex, action in
-				UUID(uuidString: action.uuid.string) == actionID ? (cueIndex, actionIndex) : nil
+	/// Resolve a single action from its owning cue. Master-only placements
+	/// and unrelated unknown fields do not require an interchange projection.
+	static func action(_ id: UUID, root: LoroMap, layout: NativePresentationLayout) throws -> (LoroMap, Rv_Data_Action) {
+		let path = "/actions/\(id)"
+		var selected: (LoroMap, Rv_Data_Action)?
+		let cues = try NativeContainerAccess.map(root, keys: ["cues"])
+		for (key, value) in layout.cues {
+			let cue = try value.object(at: "/cues/\(key)")
+			let actions = try cue.optional("actions")?.array(at: path) ?? []
+			for (index, item) in actions.enumerated() where item.nativeID == id {
+				let stored = try cue.required("uuid", at: path).text(at: path)
+				guard selected == nil, let map = cues.get(key: stored)?.asLoroMap()?.get(key: "actions")?.asLoroMovableList()?.get(index: UInt32(index))?.asLoroMap()
+				else { throw NativeSemanticError.invalidValue(path: path, expected: "one native action occurrence") }
+				var encoder = try NativeProtobufEncoder(schema: .nativeWorkspace())
+				let bytes = try encoder.encode(item, message: Rv_Data_Action.protoMessageName, path: path)
+				selected = try (map, Rv_Data_Action(serializedBytes: bytes))
 			}
 		}
-		guard actions.count == 1, let (cueIndex, actionIndex) = actions.first,
-		      case let .presentation(slide)? = presentation.cues[cueIndex].actions[actionIndex].slide.slide
-		else { throw NativeSemanticError.invalidValue(path: "/actions/\(actionID)", expected: "one Presentation slide action") }
-		let cueID = presentation.cues[cueIndex].uuid.string
-		guard let cues = root.get(key: "cues")?.asLoroMap(), let cue = cues.get(key: cueID)?.asLoroMap(),
-		      let actions = cue.get(key: "actions")?.asLoroMovableList(), let action = actions.get(index: UInt32(actionIndex))?.asLoroMap()
-		else { throw NativeSemanticError.invalidValue(path: "/actions/\(actionID)", expected: "native cue map and movable action list") }
-		let baseSlide = try map(action, keys: ["ActionTypeData", "slide", "Slide", "presentation", "base_slide"], path: "/actions/\(actionID)")
+		guard let selected else { throw NativeSemanticError.missingReference(path: path, identity: id.uuidString) }
+		return selected
+	}
+
+	static func apply(_ content: NativeSlideTextContent, actionID: UUID, elementID: UUID, root: LoroMap, layout: NativePresentationLayout) throws {
+		let (stored, action) = try action(actionID, root: root, layout: layout)
+		guard action.type == .presentationSlide, case let .presentation(slide)? = action.slide.slide else {
+			throw NativeSemanticError.invalidValue(path: "/actions/\(actionID)", expected: "one Presentation slide action")
+		}
+		let baseSlide = try map(stored, keys: ["ActionTypeData", "slide", "Slide", "presentation", "base_slide"], path: "/actions/\(actionID)")
 		try replace(content, elementID: elementID, slide: slide.baseSlide, native: baseSlide)
 	}
 
@@ -36,7 +49,7 @@ enum NativeTextEditing {
 		let oldText = original.element.text
 		switch content {
 		case let .text(text):
-			let existing = oldText.rtfData.isEmpty ? "" : try NSAttributedString(data: oldText.rtfData, options: [.documentType: NSAttributedString.DocumentType.rtf], documentAttributes: nil).string
+			let existing = try NativeRichText.read(oldText.rtfData, includingMarkers: false).string
 			if existing == text {
 				return
 			}
@@ -44,9 +57,7 @@ enum NativeTextEditing {
 				return
 			}
 		}
-		guard original.revealType == .none, original.childBuilds.isEmpty, !original.hasBuildIn, !original.hasBuildOut else {
-			throw NativeSemanticError.invalidValue(path: "/elements/\(elementID)", expected: "text without delivery or element builds; native build editing is not yet qualified")
-		}
+		try NativeBuildEditing.validate(slide, index: elementIndex)
 		// Use the same rich-text policy for Presentation and Theme elements.
 		var presentation = Rv_Data_Presentation.with {
 			$0.cues = [.with { $0.actions = [.with { $0.slide.presentation.baseSlide = slide }] }]
@@ -56,7 +67,7 @@ enum NativeTextEditing {
 		case let .text(text): try DocumentEditor.setText(in: &presentation, at: path, to: text)
 		case let .rtf(data): try DocumentEditor.setRTF(in: &presentation, at: path, data: data)
 		}
-		let replacement = presentation.cues[0].actions[0].slide.presentation.baseSlide.elements[elementIndex].element.text
+		var replacement = presentation.cues[0].actions[0].slide.presentation.baseSlide.elements[elementIndex].element.text
 		guard let elements = native.get(key: "elements")?.asLoroMovableList(), let element = elements.get(index: UInt32(elementIndex))?.asLoroMap() else {
 			throw NativeSemanticError.invalidValue(path: path.description, expected: "native movable element list")
 		}
@@ -75,9 +86,22 @@ enum NativeTextEditing {
 			try attributes.insert(key: "font", v: LoroValue.map(value: font))
 		}
 		if ranges.len() > 0 {
-			try ranges.delete(pos: 0, len: ranges.len())
+			var retained = [NativeWorkspaceValue]()
+			if case .text = content {
+				let previous = try NativeWorkspaceValue(ranges.getDeepValue()).array(at: path.description)
+				let defaults = try NativeWorkspaceValue(attributes.getDeepValue()).object(at: path.description)
+				let uniform = try NativeRichText.uniformRanges(previous, defaults: defaults, oldLength: NativeRichText.read(oldText.rtfData).length, newLength: NativeRichText.read(replacement.rtfData).length)
+				retained = uniform.runs
+				if uniform.hasFill {
+					let formatted = try NSMutableAttributedString(attributedString: NativeRichText.read(replacement.rtfData))
+					formatted.removeAttribute(.foregroundColor, range: NSRange(location: 0, length: formatted.length))
+					replacement.rtfData = try NativeRichText.rtf(formatted)
+				}
+			}
+			try NativeSubgraph().update(["custom_attributes": .list(retained)], in: attributes, type: "rv.data.Graphics.Text.Attributes")
 		}
 		try text.insert(key: "rtf_data", v: LoroValue.binary(value: replacement.rtfData))
+		try NativeBuildEditing.refresh(slide, index: elementIndex, rtf: replacement.rtfData, native: native)
 	}
 
 	private static func map(_ parent: LoroMap, keys: [String], path: String) throws -> LoroMap {

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "batchID": "0F3C5B51-FAAB-58E0-9BF9-2C03B3A8ED09",
+  "operations": [
+    {
+      "op": "import-document",
+      "stream": "A70DDC5B-8C70-56C5-AAE5-E568713520E3",
+      "mode": "replace",
+      "kind": "Presentation",
+      "file": "First Light.pro"
+    },
+    {
+      "op": "set-copyright-title",
+      "stream": "A70DDC5B-8C70-56C5-AAE5-E568713520E3",
+      "title": "Replaced in place"
+    }
+  ]
+}

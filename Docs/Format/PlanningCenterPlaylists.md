@@ -159,14 +159,14 @@ local overlays across remote refreshes are not specified by this file-editing
 contract. Use ProPresenter for those service workflows.
 
 
-## Native 22 local workflows
+## Native 22.x local workflows
 
 In native 22 storage, inspect `workspace contents ROOT` and the shared
 PlaylistLibrary stream with `workspace dump ROOT --stream UUID`. Version-1
 `workspace apply` batches support local `link-planning-center-item`,
 `unlink-planning-center-item`, `set-playlist-item-hidden` and
 `set-playlist-item-arrangement` operations. Their UUID fields and transaction
-rules are documented in [Top-level file formats](TopLevelFileFormats.md).
+rules are documented in [Native workspace editing](NativeEditing.md).
 These native operations preserve the remote plan/item snapshots and shared tree
 placements. Unlinking deletes `linked_data`; repeating it makes no change.
 Client expansion state and media-store records remain independent.
@@ -186,7 +186,7 @@ ambiguous labels fail before any write. Omit `--dry-run` and provide `--registry
 /exact/path/registry-v1.sqlite3` to apply with ProPresenter closed. The background
 Workspaces service and its Snapshots child can stay running.
 For Cloud workspaces, follow the
-[offline sync checks](TopLevelFileFormats.md#offline-native-edits).
+[sync checks](NativeEditing.md#verify-persistence-and-synchronization).
 The arrangement UUID identifies the definition to create or update; its stored
 Presentation selection stays unchanged. The item selects this arrangement
 locally. An existing link must target the explicitly selected Presentation;
@@ -197,8 +197,27 @@ with all reference reads checked before commit.
 This workflow uses the remote snapshot already stored locally. Refresh, upload,
 download, attachment association and remote sequence changes require the
 respective authenticated service workflow and are not performed by this command.
-The native 22 local contract is qualified against build 369098875. Authenticated
-refresh/reconciliation and cross-account behavior are outside this contract.
+Use `apply-planning-center-sequence` inside a larger batch to create the
+arrangement alongside its other consumers.
+
+### Keep local overrides through a refresh
+
+Save a local checkpoint **before** refreshing a connected plan.
+
+```sh
+pro-crud workspace playlist-overrides "$ROOT" --stream "$STREAM" --playlist "$PLAYLIST" > overrides.json
+```
+
+Refresh the plan in ProPresenter, then close it. If the destination
+playlist ID changed, update the manifest's `playlist` while retaining
+`sourcePlaylist` and `checkpoint`. Preview with `workspace preflight`
+and apply the reviewed file with `workspace apply`. The
+`reconcile-playlist` operation uses the original shared stream's history
+to match stored plan and item IDs even when row UUIDs or order changed.
+`skipMissing` and `replaceExisting` default to false in the generated
+file. Review any missing items and conflicts before changing either.
+This restores local links and visibility. Service authentication, remote
+changes and cross-account transfers stay outside the operation.
 
 CLI `workspace export-playlist` retains connected wrappers, remote metadata and
 local overlays. Native 22 **Export → Playlist** instead flattens connected items

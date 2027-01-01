@@ -29,3 +29,25 @@ renderable behavior.
 resource bundle; `--check` verifies freshness alongside the retained legacy
 schema. Never replace this file with descriptors from a different app build
 without updating provenance, versioned adapters, and native acceptance evidence.
+
+## ProPresenter 22.2
+
+`schema-22.2.pb` pins the same 58-file document closure from build
+369229837. `provenance-22.2.json` records offsets in the universal macOS
+ProCore binary. This build contains multiple encodings of its descriptors.
+The captured arm64 set includes JSON field names and native storage options.
+It omits source-location information. The native reader and editor use this
+set. The original beta descriptor remains the interchange baseline.
+
+The [release comparison](../../Internal/Research/Format/ProPresenter22Compatibility.md)
+tracks differences between the released 22.0, 22.0.1, 22.1 and 22.2
+descriptors. Reuse the same native descriptor for compatible point releases
+and check the receiving editor's fields before authoring. The reference
+build supplies provenance only.
+
+Compared with the beta, the document closure adds client playlist shell
+items, MIDI port descriptions, effect controls, transition text animations,
+an HLS recording destination and a direct trigger source. Some effect fields
+and the Planning Center last-check time also change storage annotations.
+The descriptors describe types and storage. They do not establish ownership
+or authorize changes to provider data, runtime state or helper-managed files.

@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "batchID": "F8EEBE57-BFAB-5F7F-AA07-EAD30D5D9924",
+  "operations": [
+    {
+      "op": "add-action",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "kind": "audience-look",
+      "path": "/root/cues/@3F098782-12FC-585D-A8EA-9BB18AAA04B9/actions",
+      "action": "5351098F-35FE-5801-9E03-671B049B6B63",
+      "target": "51BE9B25-AD9E-59DB-AAF3-57EC13FBD538"
+    },
+    {
+      "op": "add-action",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "kind": "clear-group",
+      "path": "/root/cues/@3F098782-12FC-585D-A8EA-9BB18AAA04B9/actions",
+      "action": "9F421E9E-F88A-57A7-8452-CCD5BD24A3C6",
+      "target": "D4C1CB09-FE34-5075-BB58-2A10EC776BEF"
+    },
+    {
+      "op": "add-action",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "kind": "slide-destination",
+      "path": "/root/cues/@3F098782-12FC-585D-A8EA-9BB18AAA04B9/actions",
+      "action": "42AD8FE1-5235-5DBC-A6D2-33E9952C9188",
+      "payload": {
+        "slide_target": 2
+      }
+    },
+    {
+      "op": "add-action",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "kind": "prop",
+      "path": "/root/cues/@3F098782-12FC-585D-A8EA-9BB18AAA04B9/actions",
+      "action": "89EF14F6-BA18-54F0-978A-2B5A8EAD005D",
+      "target": "FCC9936E-DE62-54C9-95A4-13C0C6A332D4"
+    },
+    {
+      "op": "add-action",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "kind": "macro",
+      "path": "/root/cues/@3F098782-12FC-585D-A8EA-9BB18AAA04B9/actions",
+      "action": "81629201-7EAD-5D34-B2A3-10B2A32CC30D",
+      "target": "166E4565-8335-524C-93FB-53FE7A8747C9"
+    },
+    {
+      "op": "add-action",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "kind": "capture",
+      "path": "/root/cues/@3F098782-12FC-585D-A8EA-9BB18AAA04B9/actions",
+      "action": "F999B8EA-064B-5BE6-AE0B-869084B4011A"
+    },
+    {
+      "op": "add-action",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "kind": "audio-playlist",
+      "path": "/root/cues/@3F098782-12FC-585D-A8EA-9BB18AAA04B9/actions",
+      "action": "34AC381F-7794-5332-82B1-74D15B836832",
+      "target": "55047B8C-843F-529B-96B2-B8061E1194B9"
+    },
+    {
+      "op": "add-action",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "kind": "media-playlist",
+      "path": "/root/cues/@3F098782-12FC-585D-A8EA-9BB18AAA04B9/actions",
+      "action": "70DEBA05-4F02-55CE-855F-6FC712FA9C3B",
+      "target": "D65C1A94-D054-53E2-91FC-B6439DE04C9C"
+    },
+    {
+      "op": "add-media-action",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "role": "media",
+      "name": "",
+      "liveVideo": 0,
+      "occurrence": "39B5C209-7317-58DA-AFEC-98C188D36676",
+      "asset": "A09CBF55-29F0-59C5-8088-E3255FB3C9CF",
+      "path": "/root/cues/@3F098782-12FC-585D-A8EA-9BB18AAA04B9/actions",
+      "action": "E90F8DA9-BCED-5167-8DB2-86A6C04AD913"
+    },
+    {
+      "op": "add-action",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "kind": "timer",
+      "path": "/root/cues/@3F098782-12FC-585D-A8EA-9BB18AAA04B9/actions",
+      "action": "13E3431E-5032-5BB3-A722-50B87C1FCAC8",
+      "target": "134A0479-0A4B-5A42-86DE-126A1D578EA8"
+    },
+    {
+      "op": "add-action",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "kind": "message",
+      "path": "/root/cues/@3F098782-12FC-585D-A8EA-9BB18AAA04B9/actions",
+      "action": "0E2D6D05-C34A-5547-9FF6-34C351837EE3",
+      "target": "9631CD07-1473-51A9-AC7A-13BE7EB8EF4E"
+    },
+    {
+      "op": "add-action",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "kind": "communication",
+      "path": "/root/cues/@3F098782-12FC-585D-A8EA-9BB18AAA04B9/actions",
+      "action": "B23EFA68-E993-5A54-A152-BD28867F41BB",
+      "target": "34CF57A7-0042-55E7-9007-218BBE7E3098",
+      "payload": {
+        "midi_command": {
+          "state": 1,
+          "channel": 1,
+          "note": 0,
+          "intensity": 0
+        }
+      },
+      "enabled": false
+    },
+    {
+      "op": "add-action",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "kind": "clear",
+      "path": "/root/cues/@3F098782-12FC-585D-A8EA-9BB18AAA04B9/actions",
+      "action": "02FC22B5-5A82-5CBA-BA7A-02356A204A37",
+      "payload": {
+        "content_destination": 1
+      }
+    },
+    {
+      "op": "set-hot-key",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "path": "/root/cues/@3F098782-12FC-585D-A8EA-9BB18AAA04B9",
+      "letter": "Y"
+    },
+    {
+      "op": "replace-action",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "path": "/root/cues/@3F098782-12FC-585D-A8EA-9BB18AAA04B9/actions/@F999B8EA-064B-5BE6-AE0B-869084B4011A",
+      "kind": "capture",
+      "payload": {
+        "start": {}
+      },
+      "enabled": false,
+      "delay": 1.25
+    },
+    {
+      "op": "add-timeline-action",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "time": 36.5,
+      "timelineName": "Preview",
+      "action": "2590853D-AF47-59C7-B636-37FA01E6988A",
+      "kind": "audience-look",
+      "target": "51BE9B25-AD9E-59DB-AAF3-57EC13FBD538"
+    },
+    {
+      "op": "set-field",
+      "stream": "DEEDC043-67CD-5656-88C2-0060B6789D2A",
+      "scope": "shared",
+      "path": "/root/macro_collections/@32A493ED-E455-58BF-BB4C-80EFB872C528/macros/@166E4565-8335-524C-93FB-53FE7A8747C9/name",
+      "value": "Studio Clock Continued"
+    },
+    {
+      "op": "set-key-mapping",
+      "stream": "E17451E8-5D76-5DFC-92ED-166F636DAC6D",
+      "macro": "B892A391-2025-510B-A96D-0EB93D350016",
+      "midi": {
+        "channel": 1,
+        "pitch": 43,
+        "velocity": 65
+      }
+    }
+  ]
+}

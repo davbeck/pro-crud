@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "batchID": "091194B8-C3E4-541D-9574-2BF32A233984",
+  "operations": [
+    {
+      "op": "add-playlist",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "node": "D65C1A94-D054-53E2-91FC-B6439DE04C9C",
+      "name": "Photo Bin",
+      "parent": "2539CE3F-3888-5FF0-9951-E15E34091759",
+      "after": "8322B585-CE6F-5A9F-8393-9B2CBB3388CF"
+    },
+    {
+      "op": "set-playlist-folder",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "node": "D65C1A94-D054-53E2-91FC-B6439DE04C9C",
+      "foreground": false,
+      "directory": "/Example/ParityMediaDirectory"
+    }
+  ]
+}

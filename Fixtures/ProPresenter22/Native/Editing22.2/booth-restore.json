@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "batchID": "CA18C50F-7317-561B-B2DC-2CBD9D5B8C57",
+  "operations": [
+    {
+      "op": "apply-playlist-template",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "source": "33F263CE-95E2-51E9-9115-C5C2DD77EC92",
+      "name": "Relay Control Sheet",
+      "namespace": "3C3D34DA-B4ED-5ABA-94AC-7A3B68918095",
+      "playlist": "E3E5D2E6-0EAC-549E-BAEB-AD0D70B8CFC4",
+      "replace": false
+    },
+    {
+      "op": "rename-playlist-node",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "node": "E931C489-226A-57E3-93B4-CD98A10196D6",
+      "name": "Field Blank"
+    },
+    {
+      "op": "rename-playlist-node",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "node": "11BFD716-0529-5B44-93E2-7D65EFA5F5C9",
+      "name": "Field Layers"
+    },
+    {
+      "op": "rename-playlist-node",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "node": "839F4B56-6F0E-5813-820C-69E7BECA91D5",
+      "name": "Field Camera"
+    },
+    {
+      "op": "rename-playlist-node",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "node": "B53C033C-2E72-5F24-85ED-350A5200984F",
+      "name": "Field Source"
+    },
+    {
+      "op": "rename-playlist-node",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "node": "568AAD7F-4A97-5003-81E0-9BAB787A6ED1",
+      "name": "Control Desk"
+    },
+    {
+      "op": "save-playlist-template",
+      "stream": "33F263CE-95E2-51E9-9115-C5C2DD77EC92",
+      "source": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "playlist": "E3E5D2E6-0EAC-549E-BAEB-AD0D70B8CFC4",
+      "name": "Floor samples",
+      "namespace": "449764B6-5DEF-53EF-92A5-F05177251A54"
+    }
+  ]
+}

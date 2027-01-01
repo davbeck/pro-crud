@@ -1,0 +1,307 @@
+{
+  "version": 1,
+  "batchID": "17497065-979D-51AB-8A45-B497FC1EE4C4",
+  "operations": [
+    {
+      "op": "add-slide",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "group": "19C449CE-F844-5B04-B741-1F0CB497F608",
+      "text": "Rise in the east\nHigh at midday\nSet in the west",
+      "width": 1600,
+      "height": 900,
+      "after": "8D7DD464-5664-5997-9747-92EE1703ACF1",
+      "cue": "46A3274F-A1EB-52BA-A85A-7EBF5287BB42",
+      "action": "7E4C0934-9862-5231-BE71-16E5C6F437A1",
+      "slide": "75359672-C7A4-55C5-834A-90C6361EFE4D",
+      "element": "3AC77881-6341-56DE-9773-2D1E90EF2AC1"
+    },
+    {
+      "op": "set-background",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@46A3274F-A1EB-52BA-A85A-7EBF5287BB42/actions/@7E4C0934-9862-5231-BE71-16E5C6F437A1/ActionTypeData/slide/Slide/presentation/base_slide",
+      "color": {
+        "red": 0.21568627450980393,
+        "green": 0.3254901960784314,
+        "blue": 0.32941176470588235,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "add-slide",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "group": "19C449CE-F844-5B04-B741-1F0CB497F608",
+      "text": "Sunnyside\nHillside\nBayside",
+      "width": 1600,
+      "height": 900,
+      "after": "46A3274F-A1EB-52BA-A85A-7EBF5287BB42",
+      "cue": "08D489F8-3AE2-560A-8FD3-0779275AA0A2",
+      "action": "B25264F2-C409-57FE-A8A7-49ED0886AE58",
+      "slide": "02B4369D-F48B-57B6-ADFA-5AFF2688DEE9",
+      "element": "46134B17-4C2E-5D01-B9F3-C4BD809ACA8F"
+    },
+    {
+      "op": "set-background",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@08D489F8-3AE2-560A-8FD3-0779275AA0A2/actions/@B25264F2-C409-57FE-A8A7-49ED0886AE58/ActionTypeData/slide/Slide/presentation/base_slide",
+      "color": {
+        "red": 0.21568627450980393,
+        "green": 0.3254901960784314,
+        "blue": 0.32941176470588235,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "add-slide",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "group": "19C449CE-F844-5B04-B741-1F0CB497F608",
+      "text": "The distant station",
+      "width": 1600,
+      "height": 900,
+      "after": "08D489F8-3AE2-560A-8FD3-0779275AA0A2",
+      "cue": "202439F5-B8D2-5C1B-80BB-083A8AAC7F93",
+      "action": "26BCC21D-2723-586B-B1E8-DA8FE8F8AD8A",
+      "slide": "6D1286D0-7FA2-524E-8BD0-299B0B59E2BA",
+      "element": "37876F2F-D19B-5884-A111-AD9526577D54"
+    },
+    {
+      "op": "set-background",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@202439F5-B8D2-5C1B-80BB-083A8AAC7F93/actions/@26BCC21D-2723-586B-B1E8-DA8FE8F8AD8A/ActionTypeData/slide/Slide/presentation/base_slide",
+      "color": {
+        "red": 0.21568627450980393,
+        "green": 0.3254901960784314,
+        "blue": 0.32941176470588235,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "set-text-attribute",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@46A3274F-A1EB-52BA-A85A-7EBF5287BB42/actions/@7E4C0934-9862-5231-BE71-16E5C6F437A1/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "3AC77881-6341-56DE-9773-2D1E90EF2AC1",
+      "attribute": "chord",
+      "start": 17,
+      "end": 18,
+      "value": "Dm"
+    },
+    {
+      "op": "format-text",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@46A3274F-A1EB-52BA-A85A-7EBF5287BB42/actions/@7E4C0934-9862-5231-BE71-16E5C6F437A1/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "3AC77881-6341-56DE-9773-2D1E90EF2AC1",
+      "style": {
+        "font": {
+          "name": "AvenirNext-DemiBold",
+          "size": 64
+        },
+        "paragraph_style": {
+          "alignment": 0,
+          "tab_stops": [
+            {
+              "location": 75,
+              "alignment": 0
+            },
+            {
+              "location": 525,
+              "alignment": 1
+            }
+          ],
+          "tail_indent": 1200,
+          "head_indent": 145,
+          "first_line_head_indent": 56,
+          "default_tab_interval": 64,
+          "text_lists": [
+            {
+              "is_enabled": true,
+              "number_type": 7,
+              "prefix": "(",
+              "postfix": ")",
+              "starting_number": 9
+            }
+          ]
+        },
+        "capitalization": 1,
+        "text_solid_fill": {
+          "red": 1,
+          "green": 0.875,
+          "blue": 0.625,
+          "alpha": 1
+        },
+        "background_color": {
+          "red": 0.125,
+          "green": 0.125,
+          "blue": 0.375,
+          "alpha": 0.75
+        },
+        "stroke_width": -2,
+        "stroke_color": {
+          "red": 0.125,
+          "green": 0.625,
+          "blue": 0.5,
+          "alpha": 1
+        },
+        "underline_style": {
+          "style": 1,
+          "pattern": 1,
+          "by_word": true
+        },
+        "underline_color": {
+          "red": 0.875,
+          "green": 0.75,
+          "blue": 0.625,
+          "alpha": 1
+        },
+        "strikethrough_style": {
+          "style": 1,
+          "pattern": 1,
+          "by_word": true
+        },
+        "strikethrough_color": {
+          "red": 0.375,
+          "green": 0.875,
+          "blue": 0.5,
+          "alpha": 1
+        }
+      }
+    },
+    {
+      "op": "format-text",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@08D489F8-3AE2-560A-8FD3-0779275AA0A2/actions/@B25264F2-C409-57FE-A8A7-49ED0886AE58/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "46134B17-4C2E-5D01-B9F3-C4BD809ACA8F",
+      "style": {
+        "font": {
+          "name": "AvenirNext-DemiBold",
+          "size": 64
+        },
+        "paragraph_style": {
+          "alignment": 0,
+          "tab_stops": [
+            {
+              "location": 75,
+              "alignment": 0
+            },
+            {
+              "location": 525,
+              "alignment": 1
+            }
+          ],
+          "tail_indent": 1200,
+          "head_indent": 145,
+          "first_line_head_indent": 56,
+          "default_tab_interval": 64,
+          "text_list": {
+            "is_enabled": true,
+            "number_type": 7,
+            "prefix": "[",
+            "postfix": "]",
+            "starting_number": 9
+          }
+        }
+      }
+    },
+    {
+      "op": "format-text",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@202439F5-B8D2-5C1B-80BB-083A8AAC7F93/actions/@26BCC21D-2723-586B-B1E8-DA8FE8F8AD8A/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "37876F2F-D19B-5884-A111-AD9526577D54",
+      "style": {
+        "font": {
+          "name": "AvenirNext-DemiBold",
+          "size": 64
+        }
+      }
+    },
+    {
+      "op": "set-text-attribute",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@202439F5-B8D2-5C1B-80BB-083A8AAC7F93/actions/@26BCC21D-2723-586B-B1E8-DA8FE8F8AD8A/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "37876F2F-D19B-5884-A111-AD9526577D54",
+      "attribute": "original_font_size",
+      "start": 0,
+      "end": 3,
+      "value": 62
+    },
+    {
+      "op": "set-text-attribute",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@202439F5-B8D2-5C1B-80BB-083A8AAC7F93/actions/@26BCC21D-2723-586B-B1E8-DA8FE8F8AD8A/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "37876F2F-D19B-5884-A111-AD9526577D54",
+      "attribute": "font_scale_factor",
+      "start": 4,
+      "end": 11,
+      "value": 0.875
+    },
+    {
+      "op": "set-text-attribute",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@202439F5-B8D2-5C1B-80BB-083A8AAC7F93/actions/@26BCC21D-2723-586B-B1E8-DA8FE8F8AD8A/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "37876F2F-D19B-5884-A111-AD9526577D54",
+      "attribute": "original_font",
+      "start": 4,
+      "end": 11,
+      "value": {
+        "name": "AvenirNext-Bold",
+        "family": "Avenir Next",
+        "face": "Bold",
+        "size": 77,
+        "bold": true,
+        "italic": false
+      }
+    },
+    {
+      "op": "set-text-attribute",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@202439F5-B8D2-5C1B-80BB-083A8AAC7F93/actions/@26BCC21D-2723-586B-B1E8-DA8FE8F8AD8A/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "37876F2F-D19B-5884-A111-AD9526577D54",
+      "attribute": "should_preserve_foreground_color",
+      "start": 12,
+      "end": 18,
+      "value": true
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8D953495-1F0E-518C-9716-78F674D549F5/actions/@8E43F0BD-E3ED-59B7-B303-4E86152C3C26/ActionTypeData/slide/Slide/presentation/base_slide/elements/@4A05BA63-A0FF-52D5-8E48-04C3550C9369/childBuilds/@852A2CD3-2C59-8EC6-B2A3-70744F5BF74A/start",
+      "value": 2
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8D953495-1F0E-518C-9716-78F674D549F5/actions/@8E43F0BD-E3ED-59B7-B303-4E86152C3C26/ActionTypeData/slide/Slide/presentation/base_slide/elements/@4A05BA63-A0FF-52D5-8E48-04C3550C9369/childBuilds/@852A2CD3-2C59-8EC6-B2A3-70744F5BF74A/delayTime",
+      "value": 0.67
+    },
+    {
+      "op": "set-build",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@202439F5-B8D2-5C1B-80BB-083A8AAC7F93/actions/@26BCC21D-2723-586B-B1E8-DA8FE8F8AD8A/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "37876F2F-D19B-5884-A111-AD9526577D54",
+      "side": "in",
+      "build": "397BBC8C-1529-54C1-AADD-6905F4DB9AC3",
+      "start": "withSlide",
+      "delay": 0.55,
+      "transition": {
+        "duration": 1.25,
+        "effect": {
+          "behavior_description": "Cross Dissolve.",
+          "category": "Dissolves",
+          "enabled": true,
+          "name": "Dissolve",
+          "render_id": "EC52A828-AD85-4602-B70C-1DEE7C904DB6",
+          "uuid": "163A8771-982F-5912-8607-45E4992D5DBF",
+          "variables": []
+        },
+        "favorite_uuid": null
+      }
+    },
+    {
+      "op": "replace-text-range",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8AAA16CA-4FDC-5FBF-94EA-A4B074D2BFC3/actions/@6F70F279-DC5F-52D7-A501-84B5201600B9/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "27F514FF-20A4-5CFC-9F76-738023626834",
+      "start": 47,
+      "end": 51,
+      "text": "trees"
+    }
+  ]
+}

@@ -1,8 +1,75 @@
 # ProPresenter 22 implementation status
 
-Tracking `ProPresenter22Support.md`. This branch is a **partial implementation**
-and must remain a draft; it does not satisfy the plan's completion criteria.
-Do not describe the entire ProPresenter 22 feature set or native writes as supported.
+## Native editing in 22.x
+
+The [editing plan](ProPresenter22EditingParity.md) covers **ProPresenter
+22.x on macOS**. Keep 21.x file editing and interchange available. The
+[release comparison](../Research/Format/ProPresenter22Compatibility.md)
+records field introductions, the distinct 21.x and 22.x profiles, and
+how to test a later release. A point release inherits compatible behavior.
+
+ProPresenter 22.2 build 369229837 and `sqlite-v1` schema 9 are the
+references for the native trials and counts below. The CLI tests
+the actual table layout at inspection and commit time. A compatible
+schema bump leaves document edits available. Restrictions on inserting,
+removing or duplicating rows are reported separately from read access.
+Use the [native editing guide](../../Docs/Format/NativeEditing.md) for
+commands, selectors, operation constraints and recovery. This qualification
+covers saved state. Runtime playback, provider administration, complete
+interchange conversion and general rendering parity have separate gates in
+the [broader support plan](ProPresenter22Support.md).
+
+The [native trials](../Research/Format/ProPresenter222Editing.md) used
+macOS 27.0.1 (26A434) arm64 and Loro Swift 1.13.3. They cover document
+histories, registration and catalog changes, transfers, authored slides,
+Themes, media, playlists, automation, saved outputs, devices and client
+settings. The editor must be closed during writes. The qualified background
+Workspaces service and its Snapshots child can remain running.
+
+### Editing coverage
+
+`pro-crud workspace coverage --fields` combines the pinned descriptor,
+native root and scope, access rules and [reviewed trials](../../Sources/ProCRUDCore/Resources/edit-trials-22.2.json).
+A field in several access contexts counts once per context. Repeated
+occurrences in one document do not multiply the count.
+
+| Scope | Roots | Native-verified editable field contexts |
+| --- | ---: | ---: |
+| Shared | 23 | 7,364 |
+| Per computer | 8 | 335 |
+| Total | 31 | 7,699 |
+
+The other 3,795 of 11,494 contexts have explicit exclusions. They include
+2,043 client projections, 966 obsolete fields, 384 provider-owned fields,
+189 identity fields, 120 inactive fields, 34 runtime fields, 32 constants,
+14 migration markers and 13 discarded values. The [field review](../Research/Format/ProPresenter222Editing.md#field-ownership-in-the-coverage-matrix)
+distinguishes edits from preservation. The 35 trial groups cover the
+editable contexts. No editable field is classified solely by preservation.
+All 201 document operations have native evidence. The local registry
+has seven operations and this Mac's MIDI and DMX mappings have six.
+`workspace operations` reports each contract. The matrix tests check
+the registry, roots, descriptor paths, test sources, manifests and
+acceptance sections. Review changes to fields, ownership and behavior.
+Use `--target-version` to inspect the subset available to an earlier editor.
+
+Local acceptance covers both local and downloaded Cloud workspaces.
+[External changes already synchronize](../Research/Format/ProPresenter22CloudSync.md).
+The writer preserves Cloud identities and sync metadata. A local receipt
+establishes persistence, and `workspace sync-status` reports subsequent
+evidence from ProPresenter. Client-only changes stay local. Unavailable
+content, unknown storage, concurrent writers and stale inputs have their
+own diagnostics.
+
+The [installed CLI trial](../Testing/ProPresenterNativeAcceptance.md#installed-cli-and-clean-agent-check)
+exercises the packaged guide, skills, discovery, preflight, application,
+readback and replay. See the [rendering controls](../Research/Format/RenderingIssues/README.md#native-22-glyph-coverage)
+for the scope of exact comparisons and remaining differences.
+
+## Earlier 22 milestones
+
+The following notes record the state of each investigation when it was
+performed, including limitations at that point. For current native editing
+coverage, use the build and matrix above.
 
 `../Research/Format/ProPresenter22HLS.md` adds native video-source HLS creation,
 both export paths and same-workspace reimport evidence. Runtime classification
@@ -56,12 +123,12 @@ remain gated.
 | Export compatibility | Optional application metadata; independent 22 raw/Theme/empty-playlist fixtures; empty playlist expand/rebundle; multi-Presentation bundle collection loading, media-free collection edit/rebundle/native re-import acceptance; absent metadata and unknown-field preservation | Remaining action/configuration adapters, runtime/provider dependencies and native acceptance across every export path |
 | Targets and conversion | Typed 21/22 profiles; default 22 construction/export; retained 21 construction; JSON results; recursive wire/enum issues; known v2/media gates; atomic failed export | Complete versioned schemas/adapters; dependency/feature conversions and receiving-app 21.4/22 qualification; no lossy fallback is currently qualified |
 | Schema | Existing generated decoder names retained, with verified 21.4 ligature/character-size/original-font fields and optional rendering-enabled state and playlist arrangement names; exact upstream 21.4 baseline with 146 pinned source files and separate descriptor; independently pinned 58-file 22 descriptor set with binary provenance, CRDT map/tree/atomic annotations and versioned binary materialization; repeated timeline preservation through known-field edits, singular-merge negative control and common/scoped KeyMapping wire tests and structured cross-target parent-scope, multi-Presentation timeline and per-item reference gates; schema resources and generated Swift freshness pass using the generator from the resolved SwiftProtobuf 1.38.1 package | Integrate remaining 21.4 fields into editable views and receiving-app KeyMapping/timeline behavior and any deliberate fallback conversions |
-| Native reader | System SQLite committed-WAL backups and stable sidecar-free in-memory images with bounded external-writer retries; schema-9 gates, IDs/scopes/availability/checksums/counts/vectors; pinned official Swift Loro; registry metadata; typed library membership, logical presentation/Theme references, Master/group/arrangement ordering, playlist trees and transient protobuf views with matching client node expansion state; portable playlist export with repeated/hidden/connected links, recursive file dependencies, asset-association checks and native 22 import acceptance; selected shared/client saved/live Look and screen inspection with native-export agreement; media-free native Look preview with explicit Workspace-relative Theme context and disabled-state preservation; 336 presentation comparisons pass; all 358 retained Presentation/Theme streams materialize without unmapped fields; separate-target export and direct `render ROOT --native-stream UUID` with same-snapshot native Look resolution and pixel-exact native probe render | Non-menu oneof-keyed KeyMappings, remaining configuration export/editing and runtime/provider/resource-root adapters |
+| Native reader | System SQLite committed-WAL backups and stable sidecar-free in-memory images with bounded external-writer retries; schema-9 layout and compatible extensions, IDs/scopes/availability/checksums/counts/vectors; pinned official Swift Loro; registry metadata; typed library membership, logical presentation/Theme references, Master/group/arrangement ordering, playlist trees and transient protobuf views with matching client node expansion state; portable playlist export with repeated/hidden/connected links, recursive file dependencies, asset-association checks and native 22 import acceptance; selected shared/client saved/live Look and screen inspection with native-export agreement; media-free native Look preview with explicit Workspace-relative Theme context and disabled-state preservation; 336 presentation comparisons pass; all 358 retained Presentation/Theme streams materialize without unmapped fields; separate-target export and direct `render ROOT --native-stream UUID` with same-snapshot native Look resolution and pixel-exact native probe render | Non-menu oneof-keyed KeyMappings, remaining configuration export/editing and runtime/provider/resource-root adapters |
 | Native media | Distinct occurrence/asset/container/schema identities and file/source/HLS locators; authoritative SourceInfo/FileProperties/root precedence with all stored locators retained; read-only Presentation/Theme, nested/live-video playlists, macro/prop collections, stage layouts, playlist templates, messages and independent shared/client Workspace dependency inspection, independent client playlist state checks, 946 occurrence identities matching official WASM, exact selected-root file resolution, optional bounded content hashes and explicit uninspected future/unavailable content; all 385 retained scopes now project and inspect; independent native shared-asset/bundle/standalone fixtures; unsafe writes remain gated | Asset-store authority, remaining non-Media dependency traversal, write/reference adapters, remaining configuration/runtime dependency adapters, real stale projection and complete migration mapping cases |
 | Native writes | Targeted existing-Loro metadata and static slide plain-text/RTF replacement with native range cleanup, atomic font values and byte-identical native reopen/export, plus same-group cue-tree moves, cue ownership transfers with native empty-source/reference cleanup and cue-group splitting from an existing template with preserved node identities/atomic color and native batch acceptance, group-name, arrangement-name/default-selection and arrangement-sequence operations, plus stable-ID arrangement creation/duplication and reference-aware deletion with explicit document-action unlinking, native child containers and independent native acceptance; native state-vector byte encoding regression and accepted restart; atomic SQLite stream/receipt publication and production `workspace apply` batches with ordered operations, one Loro commit per document and native two-document acceptance, no-op/idempotency/conflict/rollback tests; pinned contributor harness and production `workspace set-copyright-title`, action-UUID `workspace set-slide-notes` with plain/RTF content, `workspace move-cue`, `workspace rename-cue-group`, `workspace set-arrangement-groups` and `workspace transfer-cue`; disposable local CCLI commit survives native restart, continued edit and native re-export; native playlist tree edits, connected local overlays, stored PCO sequence workflows and Theme name/order/static-text batches with native acceptance | Remaining production edit families: remaining placement/group/build operations, library locations, creation/deletion/duplication, playlist/template duplication and template application/lifecycle, remaining media transactions and authenticated PCO refresh; corresponding native acceptance |
 | New features/rendering | Existing unknown bytes preserved; schema-1 native local image/video static previews with exact selected-root resolution, explicit HDR/alpha/blur/provider/live/unknown-field gates, eight native-vs-export exact CLI comparisons and a fresh loaded native PNG comparison at existing 21 precision; unsupported active representations are visible and gated; existing 21 snapshots retained | Native fixtures and independent inspect/preserve/edit/render/package statuses for animations, stickers, APlay, HLS, ProDisplay, disabled screens, PowerPoint backgrounds and new rendering/PCO cases |
 | CI/docs/release | Distinct immutable-fixture 21/22 checks plus full suite; scoped public docs/skills; native test guidance; Loro license packaging; universal arm64/x86_64 release build, local ad-hoc signature and arm64 CLI/native-reader acceptance | Extend existing 21 regression coverage for changed adapters; native 22 acceptance for new behavior; signed universal package and transitive dependency license audit |
-| Cloud | Discovery reports local/Cloud metadata. The offline writer checks the Cloud ID, catalog and shared history. Native 22.1 confirmed a CLI playlist edit and its restoration. Separate trials recovered offline edits and merged divergent Presentation histories. | Independent clients, conflicts, deletion, paused sync, unavailable content and additional builds still need qualification. |
+| Cloud | Discovery reports local/Cloud metadata. The offline writer checks the Cloud ID, catalog and shared history. Native 22.1 confirmed a CLI playlist edit and its restoration. Separate trials recovered offline edits and merged divergent Presentation histories. | Use the local editing matrix for both modes. Check registration, unconfirmed histories and unavailable content with fixtures. |
 
 Evidence is in `../Research/Format/ProPresenter22Reader.md`. The official Swift
 binding decoded all 385 retained native snapshots, with exact deep-value agreement
@@ -103,9 +170,9 @@ Cloud experiment used two specifically authorized sample workspaces on one
 
 The installed 22 test instance is authorized for local experiments. Stop actual
 workspace writers and use disposable copies for direct persistence experiments.
-No active Cloud connection is needed for local reads, exports, media resolution,
-local editing, or their tests. The plan explicitly permits local/offline writes
-without qualified Cloud merges. Cloud write qualification remains independent.
+Use disposable local workspaces for editing acceptance in both modes.
+The external edit and sync trial also applies to subsequent operations.
+Cloud-specific safeguards are exercised with fixtures.
 
 `../Research/Format/ProPresenter22GroupEditing.md` records the native repeated
 arrangement, group rename, production operations, unchanged unrelated rows,
@@ -130,8 +197,8 @@ remains unfinished.
 and font-range edits, production plain-text and RTF transactions, byte-identical
 native reopens, continued native editing and independent Presentation exports.
 Static text replacement is qualified; text delivery/element builds are gated.
-The fresh 22 native PNG exposes a remaining CLI text-layout difference, retained
-as a precise known-issue comparison without changing any 21 references.
+The original CLI text-layout difference was later resolved in the
+[native glyph comparisons](../Research/Format/RenderingIssues/README.md#native-22-glyph-coverage).
 
 `../Research/Format/ProPresenter22ArrangementEditing.md` records independent
 native Master selection and arrangement naming, production batch rename/select,

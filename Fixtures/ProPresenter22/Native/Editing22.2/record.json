@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "batchID": "093EA605-89B8-5F15-8B4D-7F03E1FD8B89",
+  "operations": [
+    {
+      "op": "add-recording-preset",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "preset": "F1285A5F-6FB9-55E8-9FA6-18472ED1FCDD",
+      "name": "Studio Backup",
+      "streams": [
+        {
+          "id": "AB10B3BA-2157-575D-A1E3-3E4774DB5A81",
+          "encoder": {
+            "codec": 1,
+            "frameRate": 7,
+            "video_width": 1280,
+            "video_height": 720,
+            "video_bitrate": 16000000,
+            "audio_bitrate": 128000,
+            "is_interlaced": false
+          },
+          "screen": "BE207A07-FC62-5F9C-8EC4-A46A66CD919B",
+          "destinations": [
+            {
+              "disk": {
+                "container": 2
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "op": "set-recording-output",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "preset": "F1285A5F-6FB9-55E8-9FA6-18472ED1FCDD",
+      "recording": "AB10B3BA-2157-575D-A1E3-3E4774DB5A81",
+      "channels": [
+        [
+          1
+        ],
+        [
+          0
+        ]
+      ],
+      "folder": "Movies"
+    },
+    {
+      "op": "duplicate-recording-preset",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "preset": "F1285A5F-6FB9-55E8-9FA6-18472ED1FCDD",
+      "id": "DE0E9074-3B2C-540E-B85A-44961A6ACDFC",
+      "name": "Studio Booth"
+    },
+    {
+      "op": "set-recording-preset",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "preset": "DE0E9074-3B2C-540E-B85A-44961A6ACDFC",
+      "name": "Studio Annex"
+    },
+    {
+      "op": "select-recording-preset",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "preset": "F1285A5F-6FB9-55E8-9FA6-18472ED1FCDD"
+    },
+    {
+      "op": "add-action",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "path": "/root/cues/@3F098782-12FC-585D-A8EA-9BB18AAA04B9/actions",
+      "kind": "capture",
+      "action": "2468722B-39AE-567E-BA49-630FA0099AC0",
+      "target": "F1285A5F-6FB9-55E8-9FA6-18472ED1FCDD"
+    }
+  ]
+}

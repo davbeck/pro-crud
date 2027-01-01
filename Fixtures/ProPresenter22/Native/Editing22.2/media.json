@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "batchID": "9C87C6F2-72A9-58B6-B4A3-2AF27E5F33BF",
+  "operations": [
+    {
+      "op": "add-media-action",
+      "stream": "0AA923EE-FB73-5D9B-816B-74207FC4BAB2",
+      "action": "F819182D-5B6D-594D-82B6-F174B7334E6F",
+      "occurrence": "CCB1E4DA-FE52-510C-AC77-A71184ABF797",
+      "asset": "ED60965B-F5BC-5AF3-A59C-BC82A38C3808",
+      "role": "background",
+      "name": "First Light Rectangle",
+      "path": "/root/cues/@B3A1751B-F891-575C-BC3D-3090086818EC/actions",
+      "file": "../../Interchange/MediaIdentity/Media/Assets/SharedRectangle.png",
+      "destination": "Media/Assets/First-Light-Rectangle.png"
+    },
+    {
+      "op": "set-media",
+      "stream": "0AA923EE-FB73-5D9B-816B-74207FC4BAB2",
+      "path": "/root/cues/@51472D11-3F1C-5F8D-BD38-FB40F0500C8B/actions/@F3E471D4-DB73-5123-AA31-291F658E264F/ActionTypeData/slide/Slide/presentation/base_slide/elements/@3EFF00CE-6DC4-510F-B28F-B774E5AFB484/element/fill",
+      "occurrence": "32942663-477C-5669-AC39-24884EB4EE66",
+      "from": {
+        "stream": "0AA923EE-FB73-5D9B-816B-74207FC4BAB2",
+        "path": "/root/cues/@B3A1751B-F891-575C-BC3D-3090086818EC/actions/@F819182D-5B6D-594D-82B6-F174B7334E6F/ActionTypeData/media/element"
+      }
+    },
+    {
+      "op": "set-field",
+      "stream": "0AA923EE-FB73-5D9B-816B-74207FC4BAB2",
+      "path": "/root/cues/@51472D11-3F1C-5F8D-BD38-FB40F0500C8B/actions/@F3E471D4-DB73-5123-AA31-291F658E264F/ActionTypeData/slide/Slide/presentation/base_slide/elements/@3EFF00CE-6DC4-510F-B28F-B774E5AFB484/element/fill/FillType/media/TypeProperties/image/drawing/flipped_horizontally",
+      "value": true
+    }
+  ]
+}

@@ -1,0 +1,329 @@
+{
+  "version": 1,
+  "batchID": "79EC8DEA-C9CE-53C4-8DDB-0C06F8F0799A",
+  "operations": [
+    {
+      "op": "add-slide",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "group": "0F154026-3DDC-5960-819D-5DD5AF0D5633",
+      "after": "A1FAFB0A-7CB3-5EEA-887F-C0537C927603",
+      "width": 3840,
+      "height": 2160,
+      "text": "On tour",
+      "cue": "D2D423DB-07BE-56FE-9469-7C8133EC3FE1",
+      "action": "09A65D24-AD0D-5C06-BF97-D592C288F87C",
+      "slide": "F96C58D0-BCD2-5494-8C34-1091228BBFC1",
+      "element": "856DCE3A-023B-5BA9-86F4-416B934DC8D9"
+    },
+    {
+      "op": "set-background",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@D2D423DB-07BE-56FE-9469-7C8133EC3FE1/actions/@09A65D24-AD0D-5C06-BF97-D592C288F87C/ActionTypeData/slide/Slide/presentation/base_slide",
+      "color": {
+        "red": 0.08627450980392157,
+        "green": 0.20392156862745098,
+        "blue": 0.27450980392156865,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "format-text",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@D2D423DB-07BE-56FE-9469-7C8133EC3FE1/actions/@09A65D24-AD0D-5C06-BF97-D592C288F87C/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "856DCE3A-023B-5BA9-86F4-416B934DC8D9",
+      "style": {
+        "font": {
+          "name": "AvenirNext-Bold",
+          "size": 106
+        }
+      }
+    },
+    {
+      "op": "transform-elements",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@D2D423DB-07BE-56FE-9469-7C8133EC3FE1/actions/@09A65D24-AD0D-5C06-BF97-D592C288F87C/ActionTypeData/slide/Slide/presentation/base_slide",
+      "elements": [
+        "856DCE3A-023B-5BA9-86F4-416B934DC8D9"
+      ],
+      "scaleY": 0.11,
+      "dy": -128,
+      "dx": -185
+    },
+    {
+      "op": "add-shape",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@D2D423DB-07BE-56FE-9469-7C8133EC3FE1/actions/@09A65D24-AD0D-5C06-BF97-D592C288F87C/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "C0F1FBEB-1050-5442-A74C-6B5653E43B32",
+      "name": "Tour Festival",
+      "x": 100,
+      "y": 310,
+      "width": 1130,
+      "height": 773,
+      "shape": "rectangle",
+      "color": {
+        "red": 0.8588235294117647,
+        "green": 0.6823529411764706,
+        "blue": 0.47058823529411764,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "set-media",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@D2D423DB-07BE-56FE-9469-7C8133EC3FE1/actions/@09A65D24-AD0D-5C06-BF97-D592C288F87C/ActionTypeData/slide/Slide/presentation/base_slide/elements/@C0F1FBEB-1050-5442-A74C-6B5653E43B32/element/fill",
+      "occurrence": "B4F69F2E-06D8-55F3-A24A-6858A9FCC0E8",
+      "asset": "87F10E74-BC93-5DC8-8D36-737F665997D9",
+      "locator": {
+        "kind": "image",
+        "location": {
+          "external": {
+            "path": "Concert/Poster.png",
+            "macos": {
+              "volume_name": "Studio Archive"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add-shape",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@D2D423DB-07BE-56FE-9469-7C8133EC3FE1/actions/@09A65D24-AD0D-5C06-BF97-D592C288F87C/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "72691CAB-922E-52A3-AB14-348893738B6F",
+      "name": "Tour Anthem",
+      "x": 1320,
+      "y": 310,
+      "width": 1130,
+      "height": 773,
+      "shape": "rectangle",
+      "color": {
+        "red": 0.8588235294117647,
+        "green": 0.6823529411764706,
+        "blue": 0.47058823529411764,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "set-media",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@D2D423DB-07BE-56FE-9469-7C8133EC3FE1/actions/@09A65D24-AD0D-5C06-BF97-D592C288F87C/ActionTypeData/slide/Slide/presentation/base_slide/elements/@72691CAB-922E-52A3-AB14-348893738B6F/element/fill",
+      "occurrence": "DDD9FC8F-45AE-596F-A870-5C3637C110B7",
+      "asset": "0B0A6136-F728-558A-8A65-7F03183EAEE1",
+      "locator": {
+        "kind": "audio",
+        "location": {
+          "external": {
+            "path": "Tracks/Anthem.m4a",
+            "win32": {
+              "drive_letter": "S",
+              "volume_name": "example.invalid",
+              "network_share": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add-shape",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@D2D423DB-07BE-56FE-9469-7C8133EC3FE1/actions/@09A65D24-AD0D-5C06-BF97-D592C288F87C/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "873B9373-385B-5172-80C6-A9205BEE3E58",
+      "name": "Tour Screen",
+      "x": 2540,
+      "y": 310,
+      "width": 1130,
+      "height": 773,
+      "shape": "rectangle",
+      "color": {
+        "red": 0.8588235294117647,
+        "green": 0.6823529411764706,
+        "blue": 0.47058823529411764,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "set-media",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@D2D423DB-07BE-56FE-9469-7C8133EC3FE1/actions/@09A65D24-AD0D-5C06-BF97-D592C288F87C/ActionTypeData/slide/Slide/presentation/base_slide/elements/@873B9373-385B-5172-80C6-A9205BEE3E58/element/fill",
+      "occurrence": "44F32784-4E94-59FB-BCA9-B00040A7EF7F",
+      "asset": "9736BB78-3D18-5923-99B4-B7FC322081F8",
+      "locator": {
+        "kind": "video",
+        "location": {
+          "relative_path": "Media/Assets/Relay Station.mp4"
+        }
+      }
+    },
+    {
+      "op": "set-media-properties",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@D2D423DB-07BE-56FE-9469-7C8133EC3FE1/actions/@09A65D24-AD0D-5C06-BF97-D592C288F87C/ActionTypeData/slide/Slide/presentation/base_slide/elements/@873B9373-385B-5172-80C6-A9205BEE3E58/element/fill/FillType/media",
+      "settings": {
+        "drawing": {
+          "natural_size": {
+            "width": 854,
+            "height": 480
+          }
+        },
+        "video": {
+          "frame_rate": 30
+        },
+        "transport": {
+          "end_point": 60,
+          "out_point": 60
+        }
+      }
+    },
+    {
+      "op": "add-shape",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@D2D423DB-07BE-56FE-9469-7C8133EC3FE1/actions/@09A65D24-AD0D-5C06-BF97-D592C288F87C/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "26274E89-7733-53CF-A0B7-57A0D811F1F8",
+      "name": "Tour Kiosk",
+      "x": 100,
+      "y": 1200,
+      "width": 1130,
+      "height": 773,
+      "shape": "rectangle",
+      "color": {
+        "red": 0.8588235294117647,
+        "green": 0.6823529411764706,
+        "blue": 0.47058823529411764,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "set-media",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@D2D423DB-07BE-56FE-9469-7C8133EC3FE1/actions/@09A65D24-AD0D-5C06-BF97-D592C288F87C/ActionTypeData/slide/Slide/presentation/base_slide/elements/@26274E89-7733-53CF-A0B7-57A0D811F1F8/element/fill",
+      "occurrence": "0CC35193-4A9A-555F-8AAC-3A9AC76BB9FA",
+      "asset": "BFD7C388-4CB2-57E3-9722-569206ADD82E",
+      "locator": {
+        "kind": "web",
+        "location": {
+          "external": {
+            "path": "Pages/index.html",
+            "macos": {
+              "volume_name": "Studio Programs"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add-shape",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@D2D423DB-07BE-56FE-9469-7C8133EC3FE1/actions/@09A65D24-AD0D-5C06-BF97-D592C288F87C/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "C99C2E5C-FAE2-573B-B022-ACE90037DAA5",
+      "name": "Tour Remote",
+      "x": 1320,
+      "y": 1200,
+      "width": 1130,
+      "height": 773,
+      "shape": "rectangle",
+      "color": {
+        "red": 0.8588235294117647,
+        "green": 0.6823529411764706,
+        "blue": 0.47058823529411764,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "set-media",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@D2D423DB-07BE-56FE-9469-7C8133EC3FE1/actions/@09A65D24-AD0D-5C06-BF97-D592C288F87C/ActionTypeData/slide/Slide/presentation/base_slide/elements/@C99C2E5C-FAE2-573B-B022-ACE90037DAA5/element/fill",
+      "occurrence": "1F399B88-006C-5160-95C3-5A4D77FA7C09",
+      "asset": "8C2CD0EC-804F-5E5B-BFEC-FBF83F520E20",
+      "locator": {
+        "kind": "video",
+        "location": {
+          "absolute_string": "https://example.invalid/talk.mp4"
+        }
+      }
+    },
+    {
+      "op": "add-shape",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@D2D423DB-07BE-56FE-9469-7C8133EC3FE1/actions/@09A65D24-AD0D-5C06-BF97-D592C288F87C/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "164E6891-2D39-56E5-88CC-208C3EC89D83",
+      "name": "Tour Recording",
+      "x": 2540,
+      "y": 1200,
+      "width": 1130,
+      "height": 773,
+      "shape": "rectangle",
+      "color": {
+        "red": 0.8588235294117647,
+        "green": 0.6823529411764706,
+        "blue": 0.47058823529411764,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "set-media",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@D2D423DB-07BE-56FE-9469-7C8133EC3FE1/actions/@09A65D24-AD0D-5C06-BF97-D592C288F87C/ActionTypeData/slide/Slide/presentation/base_slide/elements/@164E6891-2D39-56E5-88CC-208C3EC89D83/element/fill",
+      "occurrence": "E789D660-7843-5DDC-912B-DE8F1271F084",
+      "asset": "F4A166EA-B910-5800-8345-6CE3CE5B6D99",
+      "locator": {
+        "kind": "audio",
+        "location": {
+          "local": {
+            "root": 10,
+            "path": "Media/Assets/Relay Recording.m4a"
+          }
+        }
+      }
+    },
+    {
+      "op": "set-media-properties",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@D2D423DB-07BE-56FE-9469-7C8133EC3FE1/actions/@09A65D24-AD0D-5C06-BF97-D592C288F87C/ActionTypeData/slide/Slide/presentation/base_slide/elements/@164E6891-2D39-56E5-88CC-208C3EC89D83/element/fill/FillType/media",
+      "settings": {
+        "transport": {
+          "end_point": 1,
+          "out_point": 0.9,
+          "in_point": 0.1,
+          "times_to_loop": 3,
+          "playback_behavior": 3
+        },
+        "audio": {
+          "volume": 0.75,
+          "is_custom_mapping": true,
+          "audio_channels": [
+            {
+              "index": 0,
+              "volume": -2.5,
+              "muted": false,
+              "compress_limit": true,
+              "outputs": [
+                {
+                  "channel_index": 1
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "set-field",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@D2D423DB-07BE-56FE-9469-7C8133EC3FE1/actions/@09A65D24-AD0D-5C06-BF97-D592C288F87C/ActionTypeData/slide/Slide/presentation/base_slide/elements/@164E6891-2D39-56E5-88CC-208C3EC89D83/element/fill/FillType/media/metadata/artist",
+      "value": "Demo Choir"
+    },
+    {
+      "op": "set-resource-url",
+      "stream": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "path": "/root/cues/@D2D423DB-07BE-56FE-9469-7C8133EC3FE1/actions/@09A65D24-AD0D-5C06-BF97-D592C288F87C/ActionTypeData/slide/Slide/presentation/base_slide/elements/@164E6891-2D39-56E5-88CC-208C3EC89D83/element/fill/FillType/media/metadata/manufacture_url",
+      "location": {
+        "external": {
+          "path": "Credits/Choir.html",
+          "macos": {
+            "volume_name": "Studio Credits"
+          }
+        }
+      }
+    }
+  ]
+}

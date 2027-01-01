@@ -12,10 +12,15 @@ enum TextDelivery {
 				: nil
 		}
 		let count = try unitCount(element.element.text.rtfData)
+		return scheduleIssue(in: slide, elementIndex: elementIndex, count: count, label: "By Bullet")
+	}
+
+	static func scheduleIssue(in slide: Rv_Data_Slide, elementIndex: Int, count: Int, label: String) -> String? {
+		let element = slide.elements[elementIndex]
 		guard element.hasBuildIn, !element.buildIn.uuid.string.isEmpty,
 		      Int(element.revealFromIndex) <= count,
 		      element.childBuilds.map(\.index).sorted() == (0 ..< max(0, count - 1)).map(UInt32.init)
-		else { return "By Bullet builds do not match the \(count) nonempty text paragraphs. Run set-text-delivery with the intended --initially-visible count." }
+		else { return "\(label) builds do not match the \(count) text units. Run set-text-delivery with the intended --initially-visible count." }
 		var expected = element.childBuilds.filter { Int($0.index) + 1 >= Int(element.revealFromIndex) }.map(\.uuid.string)
 		if count > 0, element.revealFromIndex == 0 {
 			expected.insert(element.buildIn.uuid.string, at: 0)
@@ -23,7 +28,7 @@ enum TextDelivery {
 		let owned = Set(element.childBuilds.map(\.uuid.string) + [element.buildIn.uuid.string])
 		let scheduled = slide.elementBuildOrder.map(\.string).filter { owned.contains($0) }
 		guard !expected.contains(""), Set(expected).count == expected.count, scheduled.sorted() == expected.sorted() else {
-			return "By Bullet Build Order does not schedule the expected text units exactly once. Run set-text-delivery with the intended --initially-visible count."
+			return "\(label) Build Order does not schedule the expected text units exactly once. Run set-text-delivery with the intended --initially-visible count."
 		}
 		return nil
 	}
@@ -37,19 +42,24 @@ enum TextDelivery {
 	}
 
 	static func refresh(in slide: inout Rv_Data_Slide, elementIndex: Int, initiallyVisible: Int? = nil) throws {
-		var element = slide.elements[elementIndex]
+		let element = slide.elements[elementIndex]
 		guard initiallyVisible != nil || element.revealType == .bullet else { return }
 		let count = try unitCount(element.element.text.rtfData)
+		try synchronize(in: &slide, elementIndex: elementIndex, count: count, type: .bullet, initiallyVisible: initiallyVisible) { _ in UUID() }
+	}
+
+	static func synchronize(in slide: inout Rv_Data_Slide, elementIndex: Int, count: Int, type: Rv_Data_Slide.Element.TextRevealType, initiallyVisible: Int?, identity: (String) -> UUID) throws {
+		var element = slide.elements[elementIndex]
 		let visible = initiallyVisible ?? min(Int(element.revealFromIndex), count)
 		guard visible >= 0, visible <= count else {
-			throw DocumentEditError.unsupportedPatchValue("Initially visible must be between 0 and the text's \(count) nonempty paragraphs.")
+			throw DocumentEditError.unsupportedPatchValue("Initially visible must be between 0 and the text's \(count) text units.")
 		}
 		let oldIDs = Set(element.childBuilds.map(\.uuid.string) + (element.hasBuildIn ? [element.buildIn.uuid.string] : []))
 		if !element.hasBuildIn {
-			element.buildIn.uuid.string = UUID().uuidString
+			element.buildIn.uuid.string = identity("build-in").uuidString
 			element.buildIn.transition.duration = 0.3
 			var effect = Rv_Data_Effect()
-			effect.uuid.string = UUID().uuidString
+			effect.uuid.string = identity("dissolve").uuidString
 			effect.name = "Dissolve"
 			effect.category = "Dissolves"
 			effect.behaviorDescription = "Cross Dissolve."
@@ -57,7 +67,7 @@ enum TextDelivery {
 			element.buildIn.transition.effect = effect
 		}
 		element.buildIn.elementUuid = element.element.uuid
-		element.revealType = .bullet
+		element.revealType = type
 		element.revealFromIndex = UInt32(visible)
 		let oldChildren = element.childBuilds
 		element.childBuilds = (0 ..< max(0, count - 1)).map { index in
@@ -65,7 +75,7 @@ enum TextDelivery {
 				return existing
 			}
 			var child = Rv_Data_Slide.Element.ChildBuild()
-			child.uuid.string = UUID().uuidString
+			child.uuid.string = identity("child-\(index)").uuidString
 			child.index = UInt32(index)
 			return child
 		}

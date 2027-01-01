@@ -3,7 +3,7 @@ import ProPresenterProto
 import Testing
 @testable import ProCRUDCore
 
-@Suite("Native menu key-mapping projections")
+@Suite("Native key-mapping projections")
 struct NativeKeyMappingProjectionTests {
 	@Test func nativeMenuControlRetainsTargetModifiersAndSourceHistory() throws {
 		let before = try stream("native-before"), after = try stream("native-menu-key")
@@ -28,14 +28,14 @@ struct NativeKeyMappingProjectionTests {
 		let entries = try mappings(), value = try #require(entries.values.first)
 		let invalidKeys = ["not-json", "{}", key(category: "unqualified-category", name: command), key(category: category, name: "DIFFERENT_MENU_COMMAND"), "{\"category\":1,\"name\":\"\(command)\"}"]
 		for key in invalidKeys {
-			#expect(throws: NativeSemanticError.self) { try NativeKeyMappingProjection.menuEntries([key: value], path: "/root/keymappings") }
+			#expect(throws: NativeSemanticError.self) { try NativeKeyMappingProjection.entries([key: value], path: "/root/keymappings") }
 		}
 		let reordered = "{\"name\":\"\(command)\",\"category\":\"\(category)\"}"
 		var duplicate = entries; duplicate[reordered] = value
-		#expect(throws: NativeSemanticError.self) { try NativeKeyMappingProjection.menuEntries(duplicate, path: "/root/keymappings") }
+		#expect(throws: NativeSemanticError.self) { try NativeKeyMappingProjection.entries(duplicate, path: "/root/keymappings") }
 		var target = try value.object(at: "/entry")
 		target["TargetIdentifier"] = .map(["__tag": .string("group_identifier"), "group_identifier": .map([:])])
-		#expect(throws: NativeSemanticError.self) { try NativeKeyMappingProjection.menuEntries([key(category: category, name: command): .map(target)], path: "/root/keymappings") }
+		#expect(throws: NativeSemanticError.self) { try NativeKeyMappingProjection.entries([key(category: category, name: command): .map(target)], path: "/root/keymappings") }
 	}
 
 	@Test func unknownEntryFieldsRemainVisibleAndPreventCompleteInspection() throws {

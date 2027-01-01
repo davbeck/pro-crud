@@ -50,6 +50,12 @@ public struct NativeWorkspaceStream: Sendable {
 	public let snapshot: Data?
 	public let versionVector: Data?
 	public let lastSharedVersionVector: Data?
+	struct Storage: Sendable, Codable, Equatable {
+		let pathKey: String?
+		let absence: Int64?
+	}
+
+	var storage: Storage?
 
 	public func decodedValue() throws -> NativeWorkspaceValue {
 		try NativeWorkspaceValue(verifiedDocument().getDeepValue())
@@ -78,8 +84,9 @@ public struct NativeWorkspaceSnapshot: Sendable {
 	public let workspaceID: UUID
 	public let metadata: [String: String]
 	public let streams: [NativeWorkspaceStream]
+	public internal(set) var store = NativeStoreLayout.baseline
 
-	static func openStore(at root: URL) throws -> (UUID, WorkspaceDatabase) {
+	static func openStore(at root: URL) throws -> (UUID, WorkspaceDatabase, NativeStoreLayout) {
 		let inspection = try WorkspaceInspector.detectStorage(root)
 		guard inspection.storage == .nativeLoro, inspection.storageMarker == "sqlite-v1" else {
 			throw NativeWorkspaceError.unsupportedStorage(inspection.storageMarker ?? "missing workspace-storage-v1")
@@ -88,25 +95,26 @@ public struct NativeWorkspaceSnapshot: Sendable {
 			throw NativeWorkspaceError.database("Missing or invalid DocumentStore/workspace-id.")
 		}
 		let database = try WorkspaceDatabase(snapshotOf: root.appendingPathComponent("DocumentStore/workspace-v1.sqlite3"))
-		let version = try database.integer("PRAGMA user_version")
-		let application = try database.integer("PRAGMA application_id")
-		guard version == schemaVersion, application == applicationID else {
-			throw NativeWorkspaceError.unsupportedSchema(applicationID: application, version: version)
-		}
-		return (id, database)
+		return try (id, database, NativeStoreLayout.inspect(database))
 	}
 
 	public static func read(from root: URL) throws -> Self {
-		let (id, database) = try openStore(at: root)
+		let (id, database, store) = try openStore(at: root)
 		let metadataRows = try database.query("SELECT key, value FROM workspace_metadata ORDER BY key") { row in
 			(WorkspaceDatabase.text(row, 0) ?? "", WorkspaceDatabase.text(row, 1) ?? "")
 		}
 		let streams = try database.query("""
 		SELECT document_id, scope, kind, core_path, availability, snapshot,
-		       version_vector, sha256, byte_count, updated_at_ms, last_shared_version_vector, location_type
+		       version_vector, sha256, byte_count, updated_at_ms, last_shared_version_vector, location_type, core_path_key, last_shared_version_vector_absence_reason
 		FROM workspace_streams ORDER BY kind, core_path, document_id, scope
-		""", row: readStream)
-		return Self(root: root.resolvingSymlinksInPath(), workspaceID: id, metadata: Dictionary(uniqueKeysWithValues: metadataRows), streams: streams)
+		""", row: readStoredStream)
+		return Self(root: root.resolvingSymlinksInPath(), workspaceID: id, metadata: Dictionary(uniqueKeysWithValues: metadataRows), streams: streams, store: store)
+	}
+
+	static func readStoredStream(_ row: OpaquePointer) throws -> NativeWorkspaceStream {
+		var stream = try readStream(row)
+		stream.storage = .init(pathKey: WorkspaceDatabase.text(row, 12), absence: sqlite3_column_type(row, 13) == SQLITE_NULL ? nil : sqlite3_column_int64(row, 13))
+		return stream
 	}
 
 	static func readStream(_ row: OpaquePointer) throws -> NativeWorkspaceStream {
@@ -147,7 +155,7 @@ public struct NativeWorkspaceSnapshot: Sendable {
 	}
 }
 
-public struct WorkspaceRegistryEntry: Codable, Sendable {
+public struct WorkspaceRegistryEntry: Codable, Sendable, Equatable {
 	public var localID: String
 	public var root: String
 	public var displayName: String
@@ -161,8 +169,11 @@ public enum WorkspaceRegistry {
 	/// Reads only the documented workspace metadata table, never accounts or
 	/// credentials. Registry roots are reported verbatim, never auto-selected.
 	public static func read(from url: URL) throws -> [WorkspaceRegistryEntry] {
-		let database = try WorkspaceDatabase(snapshotOf: url)
-		return try database.query("SELECT local_uuid, root_path, display_name, cloud_uuid, schema_version, availability FROM workspaces ORDER BY display_name, local_uuid") { row in
+		try entries(in: WorkspaceDatabase(snapshotOf: url))
+	}
+
+	static func entries(in database: WorkspaceDatabase) throws -> [WorkspaceRegistryEntry] {
+		try database.query("SELECT local_uuid, root_path, display_name, cloud_uuid, schema_version, availability FROM workspaces ORDER BY display_name, local_uuid") { row in
 			guard let id = WorkspaceDatabase.text(row, 0), let root = WorkspaceDatabase.text(row, 1),
 			      let name = WorkspaceDatabase.text(row, 2), let schema = WorkspaceDatabase.text(row, 4),
 			      let availability = WorkspaceDatabase.text(row, 5)

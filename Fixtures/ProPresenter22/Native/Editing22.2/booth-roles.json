@@ -1,0 +1,451 @@
+{
+  "version": 1,
+  "batchID": "FB4C68DF-099C-561F-A377-8DE4DEF57859",
+  "operations": [
+    {
+      "op": "add-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "name": "Studio Port en0",
+      "kind": "amp",
+      "device": "0F7F42FB-819C-5B05-A910-2C1C32122553"
+    },
+    {
+      "op": "bind-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "scope": "client",
+      "device": "0F7F42FB-819C-5B05-A910-2C1C32122553",
+      "hardware": {
+        "udp_network": {
+          "port": 36755,
+          "mode": 1,
+          "interface_id": "en0"
+        }
+      },
+      "autoReconnect": false
+    },
+    {
+      "op": "add-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "name": "Studio Port en3",
+      "kind": "amp",
+      "device": "D055980B-9A4E-5B00-9A6B-6A6DA782A0F7"
+    },
+    {
+      "op": "bind-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "scope": "client",
+      "device": "D055980B-9A4E-5B00-9A6B-6A6DA782A0F7",
+      "hardware": {
+        "udp_network": {
+          "port": 36756,
+          "mode": 1,
+          "interface_id": "en3"
+        }
+      },
+      "autoReconnect": false
+    },
+    {
+      "op": "add-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "name": "Studio Port lo0",
+      "kind": "amp",
+      "device": "827C9001-9F10-5061-8D33-ABE6231C0EE4"
+    },
+    {
+      "op": "bind-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "scope": "client",
+      "device": "827C9001-9F10-5061-8D33-ABE6231C0EE4",
+      "hardware": {
+        "udp_network": {
+          "port": 36757,
+          "mode": 1,
+          "interface_id": "lo0"
+        }
+      },
+      "autoReconnect": false
+    },
+    {
+      "op": "add-arrangement",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "name": "Instrumental",
+      "arrangement": "07882AAB-A53D-57F6-90D1-104187986517",
+      "select": false,
+      "groups": [
+        "56F2A04A-10F0-5155-8B01-BD32455C0CDB"
+      ]
+    },
+    {
+      "op": "add-playlist-group",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "name": "Live Program",
+      "node": "8BBA2938-4372-5CD0-8B40-6BF69F05C404",
+      "parent": "93DB59CF-FECE-5A79-A81C-1E408059AC7A",
+      "after": "F58C3A0F-2679-5ED7-9D5E-8E5CEE198657"
+    },
+    {
+      "op": "set-playlist-expanded",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "scope": "client",
+      "node": "8BBA2938-4372-5CD0-8B40-6BF69F05C404",
+      "expanded": true
+    },
+    {
+      "op": "add-playlist",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "name": "Floor Program",
+      "node": "E3E5D2E6-0EAC-549E-BAEB-AD0D70B8CFC4",
+      "parent": "8BBA2938-4372-5CD0-8B40-6BF69F05C404"
+    },
+    {
+      "op": "add-playlist-presentation",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "name": "Opener",
+      "node": "902C58E2-1A72-5E0B-A6B2-842BDBA1AF9C",
+      "parent": "E3E5D2E6-0EAC-549E-BAEB-AD0D70B8CFC4",
+      "presentation": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "arrangement": "07882AAB-A53D-57F6-90D1-104187986517"
+    },
+    {
+      "op": "set-field",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "path": "/root/playlists/@902C58E2-1A72-5E0B-A6B2-842BDBA1AF9C/Kind/item/ItemType/presentation/content_destination",
+      "value": 1
+    },
+    {
+      "op": "set-field",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "path": "/root/playlists/@902C58E2-1A72-5E0B-A6B2-842BDBA1AF9C/Kind/item/ItemType/presentation/user_music_key",
+      "value": {
+        "music_key": 10,
+        "music_scale": 1
+      }
+    },
+    {
+      "op": "set-playlist-item-hidden",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "item": "902C58E2-1A72-5E0B-A6B2-842BDBA1AF9C",
+      "hidden": true
+    },
+    {
+      "op": "add-playlist-placeholder",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "name": "Sample 1",
+      "node": "7B633723-821F-5C2D-9979-5880B3F4441E",
+      "parent": "E3E5D2E6-0EAC-549E-BAEB-AD0D70B8CFC4",
+      "after": "902C58E2-1A72-5E0B-A6B2-842BDBA1AF9C"
+    },
+    {
+      "op": "link-playlist-content",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "item": "7B633723-821F-5C2D-9979-5880B3F4441E",
+      "source": "902C58E2-1A72-5E0B-A6B2-842BDBA1AF9C",
+      "sourceStream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "linkedItem": "A368975A-4B2C-5D39-ACB1-854CCF1992A2"
+    },
+    {
+      "op": "add-playlist-placeholder",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "name": "Sample 2",
+      "node": "22897494-2B3F-55E1-A54B-8517604FCF9D",
+      "parent": "E3E5D2E6-0EAC-549E-BAEB-AD0D70B8CFC4",
+      "after": "7B633723-821F-5C2D-9979-5880B3F4441E"
+    },
+    {
+      "op": "link-playlist-content",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "item": "22897494-2B3F-55E1-A54B-8517604FCF9D",
+      "source": "1601A9AD-528C-575C-8599-7663E79368CB",
+      "sourceStream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "linkedItem": "37E78885-5522-5749-8EBA-A1856934E3C9"
+    },
+    {
+      "op": "add-playlist-placeholder",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "name": "Sample 3",
+      "node": "45F68607-5B67-5C15-8FED-C5D85E07B1CB",
+      "parent": "E3E5D2E6-0EAC-549E-BAEB-AD0D70B8CFC4",
+      "after": "22897494-2B3F-55E1-A54B-8517604FCF9D"
+    },
+    {
+      "op": "link-playlist-content",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "item": "45F68607-5B67-5C15-8FED-C5D85E07B1CB",
+      "source": "0DA9D7C7-C86B-54F5-AD8F-2EDE20DDD8B4",
+      "sourceStream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "linkedItem": "FC5993BE-EC37-59FD-9A69-71A142586031"
+    },
+    {
+      "op": "add-playlist-placeholder",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "name": "Sample 4",
+      "node": "1020C12F-0F41-5DC2-843E-D86C43FFE73F",
+      "parent": "E3E5D2E6-0EAC-549E-BAEB-AD0D70B8CFC4",
+      "after": "45F68607-5B67-5C15-8FED-C5D85E07B1CB"
+    },
+    {
+      "op": "set-playlist-item-hidden",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "item": "1020C12F-0F41-5DC2-843E-D86C43FFE73F",
+      "hidden": true
+    },
+    {
+      "op": "add-playlist-group",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "name": "Live Media",
+      "node": "5B172849-1BFF-573D-9DA3-B5E17729AB2D",
+      "parent": "2539CE3F-3888-5FF0-9951-E15E34091759",
+      "after": "22D207DF-958D-59D3-86B5-52CC27D73B4A"
+    },
+    {
+      "op": "set-playlist-expanded",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "scope": "client",
+      "node": "5B172849-1BFF-573D-9DA3-B5E17729AB2D",
+      "expanded": true
+    },
+    {
+      "op": "add-playlist",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "name": "Floor Media",
+      "node": "4C2C5CA2-D98F-5D5B-983B-02DBD714262A",
+      "parent": "5B172849-1BFF-573D-9DA3-B5E17729AB2D"
+    },
+    {
+      "op": "add-playlist",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "name": "From booth",
+      "node": "4604DE08-FCCC-5B46-B941-B2414CA4E67F",
+      "parent": "5B172849-1BFF-573D-9DA3-B5E17729AB2D",
+      "after": "4C2C5CA2-D98F-5D5B-983B-02DBD714262A"
+    },
+    {
+      "op": "set-playlist-folder",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "node": "4604DE08-FCCC-5B46-B941-B2414CA4E67F",
+      "directory": "/Example/Studio-Media",
+      "foreground": true
+    },
+    {
+      "op": "add-playlist-presentation",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "name": "Opener",
+      "node": "631ABC31-C20F-58E3-B861-328C3E02143E",
+      "parent": "4C2C5CA2-D98F-5D5B-983B-02DBD714262A",
+      "presentation": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "arrangement": "07882AAB-A53D-57F6-90D1-104187986517"
+    },
+    {
+      "op": "set-field",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "path": "/root/playlists/@631ABC31-C20F-58E3-B861-328C3E02143E/Kind/item/ItemType/presentation/content_destination",
+      "value": 1
+    },
+    {
+      "op": "set-field",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "path": "/root/playlists/@631ABC31-C20F-58E3-B861-328C3E02143E/Kind/item/ItemType/presentation/user_music_key",
+      "value": {
+        "music_key": 10,
+        "music_scale": 1
+      }
+    },
+    {
+      "op": "set-playlist-item-hidden",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "item": "631ABC31-C20F-58E3-B861-328C3E02143E",
+      "hidden": true
+    },
+    {
+      "op": "add-playlist-placeholder",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "name": "Sample 1",
+      "node": "95AACE1A-621B-5C1F-8DBC-20099C013651",
+      "parent": "4C2C5CA2-D98F-5D5B-983B-02DBD714262A",
+      "after": "631ABC31-C20F-58E3-B861-328C3E02143E"
+    },
+    {
+      "op": "link-playlist-content",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "item": "95AACE1A-621B-5C1F-8DBC-20099C013651",
+      "source": "631ABC31-C20F-58E3-B861-328C3E02143E",
+      "sourceStream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "linkedItem": "8B946946-CA15-5D80-8AFD-2D3947B33CA6"
+    },
+    {
+      "op": "add-playlist-placeholder",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "name": "Sample 2",
+      "node": "D8B59361-103F-5AE0-B9CF-3C04F9A9CABD",
+      "parent": "4C2C5CA2-D98F-5D5B-983B-02DBD714262A",
+      "after": "95AACE1A-621B-5C1F-8DBC-20099C013651"
+    },
+    {
+      "op": "link-playlist-content",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "item": "D8B59361-103F-5AE0-B9CF-3C04F9A9CABD",
+      "source": "B7638CF5-A5F3-51E8-8A59-5BFCAED0790B",
+      "sourceStream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "linkedItem": "3124D485-7515-5416-8043-0F25F4EAC15B"
+    },
+    {
+      "op": "add-playlist-placeholder",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "name": "Sample 3",
+      "node": "BAF5B3F8-46DD-5E7D-BCB3-C87C46F5E7FD",
+      "parent": "4C2C5CA2-D98F-5D5B-983B-02DBD714262A",
+      "after": "D8B59361-103F-5AE0-B9CF-3C04F9A9CABD"
+    },
+    {
+      "op": "link-playlist-content",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "item": "BAF5B3F8-46DD-5E7D-BCB3-C87C46F5E7FD",
+      "source": "7A167502-1AA1-5814-8049-952BED89ED0B",
+      "sourceStream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "linkedItem": "ADD3AD25-7A90-5454-A23B-BB398A866A44"
+    },
+    {
+      "op": "add-playlist-placeholder",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "name": "Sample 4",
+      "node": "F39987B4-A072-5F67-89F5-AB89541860E4",
+      "parent": "4C2C5CA2-D98F-5D5B-983B-02DBD714262A",
+      "after": "BAF5B3F8-46DD-5E7D-BCB3-C87C46F5E7FD"
+    },
+    {
+      "op": "set-playlist-item-hidden",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "item": "F39987B4-A072-5F67-89F5-AB89541860E4",
+      "hidden": true
+    },
+    {
+      "op": "add-playlist-group",
+      "stream": "BD42ED50-41B7-5028-8922-2BD782F79BCE",
+      "name": "Live Audio",
+      "node": "BE23C664-A780-5A50-B4FD-BBB389BA4F48",
+      "parent": "D13ABFDA-8F24-50EB-A457-55974BAB2AF6",
+      "after": "981BC983-5984-59E3-9AD1-5FBB65F080E1"
+    },
+    {
+      "op": "set-playlist-expanded",
+      "stream": "BD42ED50-41B7-5028-8922-2BD782F79BCE",
+      "scope": "client",
+      "node": "BE23C664-A780-5A50-B4FD-BBB389BA4F48",
+      "expanded": true
+    },
+    {
+      "op": "add-playlist",
+      "stream": "BD42ED50-41B7-5028-8922-2BD782F79BCE",
+      "name": "Floor Audio",
+      "node": "7255F263-36F2-5323-954C-8A6FBDC3EA7C",
+      "parent": "BE23C664-A780-5A50-B4FD-BBB389BA4F48"
+    },
+    {
+      "op": "add-playlist",
+      "stream": "BD42ED50-41B7-5028-8922-2BD782F79BCE",
+      "name": "From booth",
+      "node": "F590630F-ECF3-53F6-B90B-D23293273C6C",
+      "parent": "BE23C664-A780-5A50-B4FD-BBB389BA4F48",
+      "after": "7255F263-36F2-5323-954C-8A6FBDC3EA7C"
+    },
+    {
+      "op": "set-playlist-folder",
+      "stream": "BD42ED50-41B7-5028-8922-2BD782F79BCE",
+      "node": "F590630F-ECF3-53F6-B90B-D23293273C6C",
+      "directory": "/Example/Studio-Audio",
+      "foreground": true
+    },
+    {
+      "op": "add-playlist-presentation",
+      "stream": "BD42ED50-41B7-5028-8922-2BD782F79BCE",
+      "name": "Opener",
+      "node": "43495A8B-1C23-51C0-A40F-EADA93387460",
+      "parent": "7255F263-36F2-5323-954C-8A6FBDC3EA7C",
+      "presentation": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "arrangement": "07882AAB-A53D-57F6-90D1-104187986517"
+    },
+    {
+      "op": "set-field",
+      "stream": "BD42ED50-41B7-5028-8922-2BD782F79BCE",
+      "path": "/root/playlists/@43495A8B-1C23-51C0-A40F-EADA93387460/Kind/item/ItemType/presentation/content_destination",
+      "value": 1
+    },
+    {
+      "op": "set-field",
+      "stream": "BD42ED50-41B7-5028-8922-2BD782F79BCE",
+      "path": "/root/playlists/@43495A8B-1C23-51C0-A40F-EADA93387460/Kind/item/ItemType/presentation/user_music_key",
+      "value": {
+        "music_key": 10,
+        "music_scale": 1
+      }
+    },
+    {
+      "op": "set-playlist-item-hidden",
+      "stream": "BD42ED50-41B7-5028-8922-2BD782F79BCE",
+      "item": "43495A8B-1C23-51C0-A40F-EADA93387460",
+      "hidden": true
+    },
+    {
+      "op": "add-playlist-placeholder",
+      "stream": "BD42ED50-41B7-5028-8922-2BD782F79BCE",
+      "name": "Sample 1",
+      "node": "DCB78052-6DFD-504F-9A0F-D9D66C66060C",
+      "parent": "7255F263-36F2-5323-954C-8A6FBDC3EA7C",
+      "after": "43495A8B-1C23-51C0-A40F-EADA93387460"
+    },
+    {
+      "op": "link-playlist-content",
+      "stream": "BD42ED50-41B7-5028-8922-2BD782F79BCE",
+      "item": "DCB78052-6DFD-504F-9A0F-D9D66C66060C",
+      "source": "43495A8B-1C23-51C0-A40F-EADA93387460",
+      "sourceStream": "BD42ED50-41B7-5028-8922-2BD782F79BCE",
+      "linkedItem": "E044F0D0-1C0F-5D49-B5CD-C95ADC5DE803"
+    },
+    {
+      "op": "add-playlist-placeholder",
+      "stream": "BD42ED50-41B7-5028-8922-2BD782F79BCE",
+      "name": "Sample 2",
+      "node": "D60FA209-E63A-585C-89CC-A0524CE7A584",
+      "parent": "7255F263-36F2-5323-954C-8A6FBDC3EA7C",
+      "after": "DCB78052-6DFD-504F-9A0F-D9D66C66060C"
+    },
+    {
+      "op": "link-playlist-content",
+      "stream": "BD42ED50-41B7-5028-8922-2BD782F79BCE",
+      "item": "D60FA209-E63A-585C-89CC-A0524CE7A584",
+      "source": "247131EC-9432-5808-84F2-4538228CDF52",
+      "sourceStream": "BD42ED50-41B7-5028-8922-2BD782F79BCE",
+      "linkedItem": "2403A3BA-FF39-5D1C-9F4E-A56618162169"
+    },
+    {
+      "op": "add-playlist-placeholder",
+      "stream": "BD42ED50-41B7-5028-8922-2BD782F79BCE",
+      "name": "Sample 3",
+      "node": "E804C9F3-2B24-5E64-B6A5-0B75FB52BBC7",
+      "parent": "7255F263-36F2-5323-954C-8A6FBDC3EA7C",
+      "after": "D60FA209-E63A-585C-89CC-A0524CE7A584"
+    },
+    {
+      "op": "link-playlist-content",
+      "stream": "BD42ED50-41B7-5028-8922-2BD782F79BCE",
+      "item": "E804C9F3-2B24-5E64-B6A5-0B75FB52BBC7",
+      "source": "5EE1100E-7CBA-56B4-94A8-87AD67E45AF4",
+      "sourceStream": "BD42ED50-41B7-5028-8922-2BD782F79BCE",
+      "linkedItem": "E5735AEE-3442-5877-97B0-3A0F43B3DBCE"
+    },
+    {
+      "op": "add-playlist-placeholder",
+      "stream": "BD42ED50-41B7-5028-8922-2BD782F79BCE",
+      "name": "Sample 4",
+      "node": "EEA6862E-1601-586D-BF45-3C3CCBA199CB",
+      "parent": "7255F263-36F2-5323-954C-8A6FBDC3EA7C",
+      "after": "E804C9F3-2B24-5E64-B6A5-0B75FB52BBC7"
+    },
+    {
+      "op": "set-playlist-item-hidden",
+      "stream": "BD42ED50-41B7-5028-8922-2BD782F79BCE",
+      "item": "EEA6862E-1601-586D-BF45-3C3CCBA199CB",
+      "hidden": true
+    }
+  ]
+}

@@ -170,6 +170,7 @@ public enum TemplateResolver {
 		source: Rv_Data_Slide?,
 		destinationSize: CGSize,
 		mode: TemplateResolutionMode,
+		rebuildsNativeDelivery: Bool = false,
 	) throws -> TemplateResolutionResult {
 		try validate(size: template.baseSlide.size, label: "template")
 		guard destinationSize.width.isFinite,
@@ -193,6 +194,7 @@ public enum TemplateResolver {
 			xScale: xScale,
 			yScale: yScale,
 			mode: mode,
+			rebuildsNativeDelivery: rebuildsNativeDelivery,
 		)
 		if containsUnknownFields(in: template) {
 			warnings.append("Unknown protobuf fields are preserved, but UUID references hidden inside them cannot be remapped after template identity changes.")
@@ -783,7 +785,7 @@ public enum TemplateResolver {
 		case .UNRECOGNIZED: .disc
 		}
 		return NSTextList(
-			markerFormat: format,
+			markerFormat: .init(rawValue: value.prefix + format.rawValue + value.postfix),
 			options: [],
 			startingItemNumber: Int(value.startingNumber),
 		)
@@ -871,6 +873,7 @@ public enum TemplateResolver {
 		xScale: Double,
 		yScale: Double,
 		mode: TemplateResolutionMode,
+		rebuildsNativeDelivery: Bool,
 	) -> [String] {
 		var warnings: [String] = []
 		if mode == .instantiateNew, abs(xScale - yScale) > 0.000_001 {
@@ -902,7 +905,7 @@ public enum TemplateResolver {
 		if hasBuildState(in: templateSlide) {
 			warnings.append("Template Build In/Out and Build Order state is retained in the resolved slide; native precedence and remapping behavior are unproven.")
 		}
-		if hasDeliveryState(in: templateSlide) {
+		if !rebuildsNativeDelivery, hasDeliveryState(in: templateSlide) {
 			warnings.append("Template By Bullet Delivery is rebuilt for the resolved text; other Delivery modes are preserved without resegmentation.")
 		}
 		if let source, hasBuildState(in: source) {

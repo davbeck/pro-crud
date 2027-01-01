@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "batchID": "041EC92C-7347-54FA-80D3-2024059D5B9B",
+  "operations": [
+    {
+      "op": "move-library",
+      "stream": "304CA2D5-41C6-505D-930D-74D5F4CC4E04",
+      "path": "Venue/Practice",
+      "to": "Venue/Concert",
+      "references": "remap"
+    },
+    {
+      "op": "move-document",
+      "stream": "BE11949E-9471-5487-86EC-257B22E72FD0",
+      "path": "Venue/Concert/Doors",
+      "references": "remap"
+    }
+  ]
+}

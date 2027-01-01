@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "batchID": "45EC1AD8-345A-52C5-936F-63CBE9A987DA",
+  "operations": [
+    {
+      "op": "insert-entry",
+      "stream": "DEEDC043-67CD-5656-88C2-0060B6789D2A",
+      "scope": "shared",
+      "path": "/root/macro_collections",
+      "value": {
+        "uuid": "AABDF70E-6006-5A1A-A4E1-C4B933C73409",
+        "name": "Studio Operations",
+        "macros": []
+      },
+      "afterPath": "/root/macro_collections/@32A493ED-E455-58BF-BB4C-80EFB872C528"
+    },
+    {
+      "op": "move-entry-to",
+      "stream": "DEEDC043-67CD-5656-88C2-0060B6789D2A",
+      "path": "/root/macro_collections/@32A493ED-E455-58BF-BB4C-80EFB872C528/macros/@166E4565-8335-524C-93FB-53FE7A8747C9",
+      "to": "/root/macro_collections/@AABDF70E-6006-5A1A-A4E1-C4B933C73409/macros",
+      "references": "remap"
+    },
+    {
+      "op": "copy-entry",
+      "stream": "DEEDC043-67CD-5656-88C2-0060B6789D2A",
+      "path": "/root/macro_collections/@32A493ED-E455-58BF-BB4C-80EFB872C528/macros/@B892A391-2025-510B-A96D-0EB93D350016",
+      "to": "/root/macro_collections/@AABDF70E-6006-5A1A-A4E1-C4B933C73409/macros",
+      "id": "E4AC4CC0-0F59-58BD-B775-444498979488"
+    },
+    {
+      "op": "set-field",
+      "stream": "DEEDC043-67CD-5656-88C2-0060B6789D2A",
+      "path": "/root/macro_collections/@AABDF70E-6006-5A1A-A4E1-C4B933C73409/macros/@E4AC4CC0-0F59-58BD-B775-444498979488/name",
+      "value": "Studio Stop"
+    },
+    {
+      "op": "remove-entry",
+      "stream": "DEEDC043-67CD-5656-88C2-0060B6789D2A",
+      "path": "/root/macro_collections/@32A493ED-E455-58BF-BB4C-80EFB872C528/macros/@B892A391-2025-510B-A96D-0EB93D350016/actions/@F6F2057C-F7B4-555B-946B-A8F7D5F7A2FE"
+    },
+    {
+      "op": "set-field",
+      "stream": "DEEDC043-67CD-5656-88C2-0060B6789D2A",
+      "path": "/root/macro_collections/@32A493ED-E455-58BF-BB4C-80EFB872C528/macros/@B892A391-2025-510B-A96D-0EB93D350016/color/red",
+      "value": 0.625
+    },
+    {
+      "op": "restore-entry",
+      "stream": "DEEDC043-67CD-5656-88C2-0060B6789D2A",
+      "path": "/root/macro_collections/@32A493ED-E455-58BF-BB4C-80EFB872C528/macros/@B892A391-2025-510B-A96D-0EB93D350016/actions/@F6F2057C-F7B4-555B-946B-A8F7D5F7A2FE",
+      "checkpoint": "AbWxq9WpkIOGtgEA"
+    },
+    {
+      "op": "copy-entry",
+      "stream": "DEEDC043-67CD-5656-88C2-0060B6789D2A",
+      "source": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "path": "/root/cues/@3F098782-12FC-585D-A8EA-9BB18AAA04B9/actions/@5351098F-35FE-5801-9E03-671B049B6B63",
+      "to": "/root/macro_collections/@AABDF70E-6006-5A1A-A4E1-C4B933C73409/macros/@E4AC4CC0-0F59-58BD-B775-444498979488/actions",
+      "id": "2EABF5A6-8D53-5539-AED7-2B7AEF31F143"
+    },
+    {
+      "op": "set-field",
+      "stream": "DEEDC043-67CD-5656-88C2-0060B6789D2A",
+      "path": "/root/macro_collections/@AABDF70E-6006-5A1A-A4E1-C4B933C73409/macros/@E4AC4CC0-0F59-58BD-B775-444498979488/actions/@2EABF5A6-8D53-5539-AED7-2B7AEF31F143/delay_time",
+      "value": 2
+    },
+    {
+      "op": "set-cue-completion",
+      "stream": "15208101-EDF4-5ED8-863C-CB8F4E685E8D",
+      "path": "/root/cues/@3F098782-12FC-585D-A8EA-9BB18AAA04B9",
+      "destination": "next",
+      "trigger": "time",
+      "time": 5.25
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "batchID": "B1F29ED5-4A63-5A38-BD50-22B021B5B9BD",
+  "operations": [
+    {
+      "op": "add-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "device": "18D8ED84-5194-4590-9855-B6AA6AA6941A",
+      "kind": "dmx",
+      "name": "Studio Lights"
+    },
+    {
+      "op": "add-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "device": "75835D72-A180-456F-A192-73835517DBFA",
+      "kind": "rossTalk",
+      "name": "RossTalk"
+    },
+    {
+      "op": "add-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "device": "4CAE8FA1-DB14-4B41-A4F6-429588260AA6",
+      "kind": "amp",
+      "name": "AMP"
+    },
+    {
+      "op": "add-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "device": "75850919-BC2E-437D-9B42-D636F0A5F81F",
+      "kind": "citp",
+      "name": "CITP"
+    },
+    {
+      "op": "add-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "device": "4D6A6574-BBC5-4E80-88A4-49C0703512B5",
+      "kind": "globalCache",
+      "name": "GlobalCache"
+    },
+    {
+      "op": "add-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "device": "9263E210-1253-4E8B-BE8F-8485C4C2EA51",
+      "kind": "gvg100",
+      "name": "GVG100"
+    },
+    {
+      "op": "add-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "device": "E45C10F2-803A-428D-BE40-04FC22B63A84",
+      "kind": "sonyBVS",
+      "name": "Sony BVS"
+    },
+    {
+      "op": "add-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "device": "22EB881D-939D-4306-964A-72CAD73CC166",
+      "kind": "sonyBVW",
+      "name": "Sony BVW"
+    },
+    {
+      "op": "add-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "device": "B1EEB96B-A85C-4C0F-8A95-C4E997988E57",
+      "kind": "vdcp",
+      "name": "VDCP"
+    },
+    {
+      "op": "add-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "device": "A3376621-6010-4D06-83C8-C61AF2679378",
+      "kind": "midi",
+      "name": "Studio MIDI Control"
+    }
+  ]
+}

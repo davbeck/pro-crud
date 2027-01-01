@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "operations": [
+    {
+      "op": "insert-entry",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "path": "/root/cloud_video_inputs",
+      "value": {
+        "uuid": "7AA70404-6D4D-5885-864D-4EE4609C3C49",
+        "user_description": "Studio Input"
+      }
+    },
+    {
+      "op": "insert-entry",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "path": "/root/video_inputs",
+      "value": {
+        "uuid": "7AA70404-6D4D-5885-864D-4EE4609C3C49",
+        "user_description": "Studio Input",
+        "display_color": {
+          "red": 0.2,
+          "green": 0.45,
+          "blue": 0.8,
+          "alpha": 1
+        },
+        "audio_type": 1,
+        "alpha_type": 0
+      }
+    },
+    {
+      "op": "add-playlist-cue",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "cue": "CEA8690D-5351-55F3-9721-B76FFADE93D2",
+      "node": "F8FA6E3B-755C-50D4-9CDC-3DD78B2272E3",
+      "name": "Studio Live",
+      "parent": "2998A7A7-F6E5-5BAA-9710-69BEE4719FB3"
+    },
+    {
+      "op": "add-media-action",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "path": "/root/live_video_playlist_nodes/@F8FA6E3B-755C-50D4-9CDC-3DD78B2272E3/Kind/item/ItemType/cue/actions",
+      "name": "Studio Live",
+      "action": "60CFB2D5-C369-503D-8FC8-8A68C6810EB8",
+      "occurrence": "62650974-FCB5-5D31-B46E-4122BFDB4AF2",
+      "role": "media",
+      "liveVideo": 0,
+      "asset": "2B5E2269-9526-5EBF-986C-2DADC1E86920"
+    }
+  ]
+}

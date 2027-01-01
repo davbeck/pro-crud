@@ -1,0 +1,30 @@
+[
+  {
+    "release": "22",
+    "build": 369098928,
+    "proCoreSHA256": "c3eeae84031f328d8f91ce6f4a2cd64e1d750257cf598eff4fda30f0c50d9d7f",
+    "fields": 1680,
+    "fieldSHA256": "fbfac22686b2fcf986e05e9ce4a7a839d9160d871d2ca458ad804d026da6588b"
+  },
+  {
+    "release": "22.0.1",
+    "build": 369099010,
+    "proCoreSHA256": "37f4bb5bf1a987fc4981218128f465c8c1feaf2990c3a4acaf4d9ea36f52e809",
+    "fields": 1680,
+    "fieldSHA256": "fbfac22686b2fcf986e05e9ce4a7a839d9160d871d2ca458ad804d026da6588b"
+  },
+  {
+    "release": "22.1",
+    "build": 369164326,
+    "proCoreSHA256": "c1895d85fb00b86c7008866f77ad458b247684ab26f920d8aab6193ea75c531a",
+    "fields": 1683,
+    "fieldSHA256": "ec2049d193e9de4169b667b56f6b9a076cc194c09e73bf36bcb174a156d41156"
+  },
+  {
+    "release": "22.2",
+    "build": 369229861,
+    "proCoreSHA256": "7b356a1dc5ec97be49718f9fe1de7a77ae577e80841f680b307f8d56919bf05a",
+    "fields": 1687,
+    "fieldSHA256": "fcf7fe3b663724e2a025dc0044083d5c239d722eed36ed9b66d52a7782f96d4e"
+  }
+]

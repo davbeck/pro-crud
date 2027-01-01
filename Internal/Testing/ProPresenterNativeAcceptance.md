@@ -6,13 +6,61 @@ or launching another app version. Extend that coverage for changed adapters;
 use fresh native acceptance where a changed conversion or behavior needs an
 additional oracle. Record fixture tests and new native experiments separately.
 
+Use [the release comparison](../Research/Format/ProPresenter22Compatibility.md)
+for point releases. Run the compatibility fixtures on each change. Verify
+new or changed behavior against a real editor where necessary and retain
+the evidence for unaffected features. The contributor harness checks the
+exact build in its profile to label an experiment accurately. The product
+selects capabilities from the release family and the actual data.
+
 When actually switching between pinned 21.4 and 22 applications, use isolated
 macOS test accounts as described in `../Plans/ProPresenter22Support.md`. A renamed
 app alone does not isolate the per-user workspace helper. Cross-version helper
 isolation is not a prerequisite for local 22 implementation or fixture tests.
 The installed 22 instance is an authorized test host. Use disposable local
 workspaces and stop actual workspace writers for direct persistence experiments.
-Cloud acceptance is independent of these local experiments.
+Use that editing evidence for local and Cloud workspaces. External edits
+already sync through ProPresenter. Test Cloud registration, availability and
+sync bookkeeping with fixtures. Do not request a Cloud workspace or a second
+client for editing acceptance.
+
+## Installed CLI and clean agent check
+
+The 22.2 editing trial used a universal arm64 and x86_64 release build and
+the two SwiftPM resource bundles. The architecture-specific bundles matched
+byte for byte. The installation was ad-hoc signed for local validation.
+Only the arm64 slice ran on the test Mac. No installer was distributed.
+
+Repeat these checks after changes to the installed interface.
+
+1. Stage the executable beside `ProCRUD_ProCRUDCore.bundle` and
+   `ProCRUD_ProCRUDCLI.bundle`. Verify both slices and the commit reported
+   by `--version`. Run `Scripts/cli-acceptance.sh` with `PRO_CRUD_BIN_PATH`
+   set to the installed executable.
+2. From outside the checkout, start with a clean environment, a new
+   `CODEX_HOME`, and the installed bin directory first on `PATH`. Keep
+   the test account's `HOME` so it can access its authorized registry.
+   Use `skill install --agent codex`. Verify both installed skill links
+   resolve inside the CLI bundle and compare the skill files and the
+   output of `docs format --document native-editing` with their sources.
+3. With the editor closed, use `workspace discover` and `workspace
+   operations`. Follow both manifests in the installed guide. Choose
+   unused IDs and names. Check that the registration preview creates
+   no root, then create and replay the registration. Read the catalog
+   ID from inventory. Compare `preflight` and `apply --dry-run` and
+   verify unchanged inventory before applying the service manifest.
+4. Inspect receipts, `contents`, `references` and the Presentation dump.
+   In the trial the catalog and Presentation each had a receipt. Retrying
+   reported both as already applied. The new Presentation retained
+   “Hold for the host.” as its notes.
+5. Select the slide with `targets --fields --operation apply-template`.
+   A second batch created a Theme, changed the template text, applied it
+   to the discovered slide, added a second slide in the existing group
+   and set song credits. The two slides rendered, the three references
+   resolved, coverage reported no observed gaps and replay made no change.
+6. Return to the original registration, detach disposable test roots with
+   `workspace manage` and verify the initial registrations and selection.
+   The registration operation preserves the workspace directories.
 
 ## Offline preflight harness
 
@@ -72,6 +120,41 @@ new disposable **ProCRUD Local Persistence Test** workspace, with exact app
 build/signature and helper hash, every native writer stopped, and a local registry
 entry. No new macOS account or Cloud connection was needed. This does not qualify
 cross-version helper isolation.
+
+## Comparing field edits
+
+Use `pro-crud workspace dump` to capture the disposable workspace before
+authoring, after successful CLI application, and after reopening, continuing
+the native edit and quitting. Compare the three frozen dumps offline with
+`swift run NativeTestHarness --compare-edits trials.json --output results.json`.
+Paths in each comparison are relative to the request file. Name each trial,
+list the affected document and scope pairs, and explicitly list any newly
+created streams in both `targets` and `created`.
+
+```json
+[
+  {
+    "name": "wide-studio",
+    "before": "before.json",
+    "applied": "cli.json",
+    "saved": "native.json",
+    "targets": [{"documentID": "587693C0-6F41-51D9-AF22-D2D0880C8188", "scope": 0}]
+  }
+]
+```
+
+The report groups canonical schema paths by root and scope. A `retained`
+candidate changed from its initial typed value and matched the native save at
+the same occurrence. Review `changedAgain` for subsequent deliberate edits,
+normalization and lost values. Both lists may contain a path when different
+occurrences have different outcomes. `unchangedStreams` lists root scopes
+with no candidate edits. The comparison excludes untouched properties,
+empty defaults on new rows and ambiguous moves of anonymous children.
+Review the intended change, the native control and the selected occurrence
+before recording acceptance. This comparison alone cannot certify a user
+edit, deletion, appearance, playback behavior or synchronization. Keep source
+dumps private. Trial names and reviewed schema paths can be published without
+workspace values or device identifiers.
 
 ## Local metadata experiment
 
@@ -134,5 +217,3 @@ offline preflight cannot substitute for these checks.
 Store 22 reference images separately from 21.4 references, with pinned app/OS,
 fonts and export settings. Follow `../../Fixtures/ProPresenter/README.md`;
 Syphon frames remain diagnostics, not replacements for native Slide Images.
-Cloud/offline/reconnect/concurrent-delete acceptance needs a separately
-authorized disposable Cloud workspace and remains unqualified here.

@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "batchID": "20D22F71-44EA-59C8-BD45-DC32A88F64C6",
+  "operations": [
+    {
+      "stream": "304CA2D5-41C6-505D-930D-74D5F4CC4E04",
+      "scope": 0,
+      "op": "add-library",
+      "path": "ProCRUD Parity Set"
+    },
+    {
+      "stream": "5D7B1CF2-32D2-5250-BF64-1638A643CF95",
+      "op": "create-presentation",
+      "path": "ProCRUD Parity Set/First",
+      "text": "Published by pro-crud",
+      "cue": "4DB06A7B-FBF8-5BE2-9B72-1102CFAE4D4C",
+      "group": "CE6DCBD0-6C58-52C6-84E7-3D3B77ACC3CD",
+      "action": "83C5A85D-0972-5465-AE0B-CB75C4BF695B",
+      "slide": "759910B2-9CB7-5F9B-88BA-9A46C87D3E59",
+      "element": "B455F453-BDEF-50C7-A635-4B008A5E2560"
+    },
+    {
+      "stream": "5D7B1CF2-32D2-5250-BF64-1638A643CF95",
+      "op": "rename-cue-group",
+      "group": "CE6DCBD0-6C58-52C6-84E7-3D3B77ACC3CD",
+      "name": "Opening"
+    },
+    {
+      "stream": "5D7B1CF2-32D2-5250-BF64-1638A643CF95",
+      "op": "add-arrangement",
+      "arrangement": "A1AB0F67-3BF5-598F-91F8-97EC5E5E1C21",
+      "name": "Repeat",
+      "groups": [
+        "CE6DCBD0-6C58-52C6-84E7-3D3B77ACC3CD",
+        "CE6DCBD0-6C58-52C6-84E7-3D3B77ACC3CD"
+      ],
+      "select": false
+    },
+    {
+      "stream": "5D7B1CF2-32D2-5250-BF64-1638A643CF95",
+      "op": "set-copyright-title",
+      "title": "Created in a batch"
+    },
+    {
+      "stream": "1F59677A-C68E-5737-B518-6B93D7B08D23",
+      "op": "duplicate-document",
+      "path": "ProCRUD Parity Set/Second",
+      "source": "5D7B1CF2-32D2-5250-BF64-1638A643CF95",
+      "after": "5D7B1CF2-32D2-5250-BF64-1638A643CF95"
+    },
+    {
+      "stream": "1DCC8C06-7D34-5D0D-8BCB-488817EA7098",
+      "op": "duplicate-document",
+      "path": "ProCRUD Parity Lab/Third",
+      "source": "0CB602EE-A21F-4A64-9E8A-0DADB7303B1D"
+    },
+    {
+      "stream": "52A52E40-E82E-58E5-9CC1-4FA9F5FB8245",
+      "op": "create-theme",
+      "path": "ProCRUD Parity Theme/Theme",
+      "name": "Headline",
+      "text": "Template headline"
+    },
+    {
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "scope": 0,
+      "op": "add-playlist",
+      "parent": "93DB59CF-FECE-5A79-A81C-1E408059AC7A",
+      "node": "12CCE3A2-46BB-578D-9350-3356F4CF912C",
+      "name": "ProCRUD Parity Links"
+    },
+    {
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "scope": 0,
+      "op": "add-playlist-presentation",
+      "parent": "12CCE3A2-46BB-578D-9350-3356F4CF912C",
+      "node": "EC1AA43C-B809-5662-911B-EDC4778E107C",
+      "name": "Opening test",
+      "presentation": "5D7B1CF2-32D2-5250-BF64-1638A643CF95",
+      "arrangement": "A1AB0F67-3BF5-598F-91F8-97EC5E5E1C21"
+    },
+    {
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "scope": 1,
+      "op": "set-playlist-expanded",
+      "node": "12CCE3A2-46BB-578D-9350-3356F4CF912C",
+      "expanded": true
+    },
+    {
+      "stream": "5D7B1CF2-32D2-5250-BF64-1638A643CF95",
+      "op": "move-document",
+      "path": "ProCRUD Parity Lab/First Relocated",
+      "references": "remap"
+    },
+    {
+      "stream": "1F59677A-C68E-5737-B518-6B93D7B08D23",
+      "op": "reorder-document"
+    }
+  ]
+}

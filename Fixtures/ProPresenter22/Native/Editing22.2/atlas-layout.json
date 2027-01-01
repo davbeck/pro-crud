@@ -1,0 +1,1128 @@
+{
+  "version": 1,
+  "batchID": "F8E11424-F3AB-5AAD-BD2D-E41FD49D66CB",
+  "operations": [
+    {
+      "op": "create-presentation",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "Default/Studio Atlas",
+      "width": 1600,
+      "height": 900,
+      "text": "On the river\nA quiet path\nThrough the firs",
+      "group": "92976986-9DEB-539E-B003-30E3A3B96471",
+      "cue": "8AAA16CA-4FDC-5FBF-94EA-A4B074D2BFC3",
+      "action": "6F70F279-DC5F-52D7-A501-84B5201600B9",
+      "slide": "CB334604-451E-5676-9D12-EB52DC5F71F5",
+      "element": "27F514FF-20A4-5CFC-9F76-738023626834"
+    },
+    {
+      "op": "rename-cue-group",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "group": "92976986-9DEB-539E-B003-30E3A3B96471",
+      "name": "Watercourse"
+    },
+    {
+      "op": "add-slide",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "group": "92976986-9DEB-539E-B003-30E3A3B96471",
+      "text": "Into the morning",
+      "width": 1600,
+      "height": 900,
+      "after": "8AAA16CA-4FDC-5FBF-94EA-A4B074D2BFC3",
+      "cue": "61CCDB2E-BCEF-501E-9EFE-1C4DC9E1FB21",
+      "action": "E0454743-2D96-56EA-AFD6-5464AD30DEED",
+      "slide": "0ED19CC4-7C6C-5C3F-81B1-7D03D5F6D00E",
+      "element": "4B7B13FA-CA63-5E84-BBD1-E7DB971C7F04"
+    },
+    {
+      "op": "add-slide",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "group": "92976986-9DEB-539E-B003-30E3A3B96471",
+      "text": "Harbor lights",
+      "width": 1600,
+      "height": 900,
+      "after": "61CCDB2E-BCEF-501E-9EFE-1C4DC9E1FB21",
+      "cue": "275E1622-B62A-5EA3-BDFE-CD2220A3453D",
+      "action": "5A777225-E245-57AB-898C-C935935DDA0B",
+      "slide": "8057BDF2-292F-53A8-B5E1-436A24BECB1A",
+      "element": "E61A139D-BB32-56E0-AADB-D380453EBFF3"
+    },
+    {
+      "op": "add-slide",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "group": "92976986-9DEB-539E-B003-30E3A3B96471",
+      "text": "The mountain trail",
+      "width": 1600,
+      "height": 900,
+      "after": "275E1622-B62A-5EA3-BDFE-CD2220A3453D",
+      "cue": "E7DACCC4-BF42-5ACC-BD1C-CD0DBD64493D",
+      "action": "DB868CF7-8E0C-56E5-80AB-2C3F9F2B14B3",
+      "slide": "9593F536-FEBD-52C3-A9F3-CF421037F89A",
+      "element": "C05DC70F-F070-5985-8ECC-B5F251E800B9"
+    },
+    {
+      "op": "add-slide",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "group": "92976986-9DEB-539E-B003-30E3A3B96471",
+      "text": "Beneath the trees",
+      "width": 1600,
+      "height": 900,
+      "after": "E7DACCC4-BF42-5ACC-BD1C-CD0DBD64493D",
+      "cue": "991F14D3-C3AD-544C-938A-388E368863C7",
+      "action": "EE45271A-3D88-55C1-A61B-2FB4798B6924",
+      "slide": "08F330DE-1DC7-5184-88D6-3C181AE056C0",
+      "element": "6B45CA40-2C16-54A9-A800-BF24D259C88C"
+    },
+    {
+      "op": "add-slide",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "group": "92976986-9DEB-539E-B003-30E3A3B96471",
+      "text": "Crossing over",
+      "width": 1600,
+      "height": 900,
+      "after": "991F14D3-C3AD-544C-938A-388E368863C7",
+      "cue": "5C36121D-1257-5766-B6C7-2C32D9E39299",
+      "action": "B5F83891-0869-5CDE-9409-EB2C91459C7C",
+      "slide": "CE2DE7CB-B54F-5C91-B4C7-B4340843902D",
+      "element": "B0087C2A-1A28-58A2-8EBF-617E69FCEC1C"
+    },
+    {
+      "op": "add-slide",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "group": "92976986-9DEB-539E-B003-30E3A3B96471",
+      "text": "Northbound\nSouthbound\nHome",
+      "width": 1600,
+      "height": 900,
+      "after": "5C36121D-1257-5766-B6C7-2C32D9E39299",
+      "cue": "8D953495-1F0E-518C-9716-78F674D549F5",
+      "action": "8E43F0BD-E3ED-59B7-B303-4E86152C3C26",
+      "slide": "2CE7DB13-F9C5-5C38-90A4-51E25D18D1C6",
+      "element": "4A05BA63-A0FF-52D5-8E48-04C3550C9369"
+    },
+    {
+      "op": "set-background",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8AAA16CA-4FDC-5FBF-94EA-A4B074D2BFC3/actions/@6F70F279-DC5F-52D7-A501-84B5201600B9/ActionTypeData/slide/Slide/presentation/base_slide",
+      "color": {
+        "red": 0.11764705882352941,
+        "green": 0.19607843137254902,
+        "blue": 0.2823529411764706,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "set-background",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@61CCDB2E-BCEF-501E-9EFE-1C4DC9E1FB21/actions/@E0454743-2D96-56EA-AFD6-5464AD30DEED/ActionTypeData/slide/Slide/presentation/base_slide",
+      "color": {
+        "red": 0.12549019607843137,
+        "green": 0.24313725490196078,
+        "blue": 0.25098039215686274,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "set-background",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@275E1622-B62A-5EA3-BDFE-CD2220A3453D/actions/@5A777225-E245-57AB-898C-C935935DDA0B/ActionTypeData/slide/Slide/presentation/base_slide",
+      "color": {
+        "red": 0.2,
+        "green": 0.1843137254901961,
+        "blue": 0.37254901960784315,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "set-background",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@E7DACCC4-BF42-5ACC-BD1C-CD0DBD64493D/actions/@DB868CF7-8E0C-56E5-80AB-2C3F9F2B14B3/ActionTypeData/slide/Slide/presentation/base_slide",
+      "color": {
+        "red": 0.26666666666666666,
+        "green": 0.21176470588235294,
+        "blue": 0.26666666666666666,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "set-background",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@991F14D3-C3AD-544C-938A-388E368863C7/actions/@EE45271A-3D88-55C1-A61B-2FB4798B6924/ActionTypeData/slide/Slide/presentation/base_slide",
+      "color": {
+        "red": 0.13725490196078433,
+        "green": 0.3215686274509804,
+        "blue": 0.2627450980392157,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "set-background",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@5C36121D-1257-5766-B6C7-2C32D9E39299/actions/@B5F83891-0869-5CDE-9409-EB2C91459C7C/ActionTypeData/slide/Slide/presentation/base_slide",
+      "color": {
+        "red": 0.1568627450980392,
+        "green": 0.2196078431372549,
+        "blue": 0.29411764705882354,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "set-background",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8D953495-1F0E-518C-9716-78F674D549F5/actions/@8E43F0BD-E3ED-59B7-B303-4E86152C3C26/ActionTypeData/slide/Slide/presentation/base_slide",
+      "color": {
+        "red": 0.13725490196078433,
+        "green": 0.24313725490196078,
+        "blue": 0.3254901960784314,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "set-notes",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "text": "A lyric, a label and four fill variations."
+    },
+    {
+      "op": "set-slide-notes",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "action": "6F70F279-DC5F-52D7-A501-84B5201600B9",
+      "text": "Begin after the introduction."
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8AAA16CA-4FDC-5FBF-94EA-A4B074D2BFC3/actions/@6F70F279-DC5F-52D7-A501-84B5201600B9/ActionTypeData/slide/Slide/presentation/notes/attributes",
+      "value": {
+        "font": {
+          "name": "AvenirNext-Medium",
+          "family": "Avenir Next",
+          "face": "Medium",
+          "size": 22,
+          "italic": false,
+          "bold": false
+        },
+        "text_solid_fill": {
+          "red": 0.9294117647058824,
+          "green": 0.8117647058823529,
+          "blue": 0.6196078431372549,
+          "alpha": 1
+        }
+      }
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8AAA16CA-4FDC-5FBF-94EA-A4B074D2BFC3/actions/@6F70F279-DC5F-52D7-A501-84B5201600B9/ActionTypeData/slide/Slide/presentation/base_slide/elements/@27F514FF-20A4-5CFC-9F76-738023626834/element/name",
+      "value": "Chords"
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8AAA16CA-4FDC-5FBF-94EA-A4B074D2BFC3/actions/@6F70F279-DC5F-52D7-A501-84B5201600B9/ActionTypeData/slide/Slide/presentation/base_slide/elements/@27F514FF-20A4-5CFC-9F76-738023626834/element/opacity",
+      "value": 0.93
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8AAA16CA-4FDC-5FBF-94EA-A4B074D2BFC3/actions/@6F70F279-DC5F-52D7-A501-84B5201600B9/ActionTypeData/slide/Slide/presentation/base_slide/elements/@27F514FF-20A4-5CFC-9F76-738023626834/element/text/scale_behavior",
+      "value": 2
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8AAA16CA-4FDC-5FBF-94EA-A4B074D2BFC3/actions/@6F70F279-DC5F-52D7-A501-84B5201600B9/ActionTypeData/slide/Slide/presentation/base_slide/elements/@27F514FF-20A4-5CFC-9F76-738023626834/element/text/vertical_alignment",
+      "value": 2
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8AAA16CA-4FDC-5FBF-94EA-A4B074D2BFC3/actions/@6F70F279-DC5F-52D7-A501-84B5201600B9/ActionTypeData/slide/Slide/presentation/base_slide/elements/@27F514FF-20A4-5CFC-9F76-738023626834/element/text/transform",
+      "value": 4
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8AAA16CA-4FDC-5FBF-94EA-A4B074D2BFC3/actions/@6F70F279-DC5F-52D7-A501-84B5201600B9/ActionTypeData/slide/Slide/presentation/base_slide/elements/@27F514FF-20A4-5CFC-9F76-738023626834/element/text/transformDelimiter",
+      "value": "   /   "
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8AAA16CA-4FDC-5FBF-94EA-A4B074D2BFC3/actions/@6F70F279-DC5F-52D7-A501-84B5201600B9/ActionTypeData/slide/Slide/presentation/base_slide/elements/@27F514FF-20A4-5CFC-9F76-738023626834/element/text/chord_pro/enabled",
+      "value": true
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8AAA16CA-4FDC-5FBF-94EA-A4B074D2BFC3/actions/@6F70F279-DC5F-52D7-A501-84B5201600B9/ActionTypeData/slide/Slide/presentation/base_slide/elements/@27F514FF-20A4-5CFC-9F76-738023626834/element/text/chord_pro/notation",
+      "value": 2
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8AAA16CA-4FDC-5FBF-94EA-A4B074D2BFC3/actions/@6F70F279-DC5F-52D7-A501-84B5201600B9/ActionTypeData/slide/Slide/presentation/base_slide/elements/@27F514FF-20A4-5CFC-9F76-738023626834/element/text/chord_pro/color/red",
+      "value": 0.9333333333333333
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8AAA16CA-4FDC-5FBF-94EA-A4B074D2BFC3/actions/@6F70F279-DC5F-52D7-A501-84B5201600B9/ActionTypeData/slide/Slide/presentation/base_slide/elements/@27F514FF-20A4-5CFC-9F76-738023626834/element/text/chord_pro/color/green",
+      "value": 0.6078431372549019
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8AAA16CA-4FDC-5FBF-94EA-A4B074D2BFC3/actions/@6F70F279-DC5F-52D7-A501-84B5201600B9/ActionTypeData/slide/Slide/presentation/base_slide/elements/@27F514FF-20A4-5CFC-9F76-738023626834/element/text/chord_pro/color/blue",
+      "value": 0.2627450980392157
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8AAA16CA-4FDC-5FBF-94EA-A4B074D2BFC3/actions/@6F70F279-DC5F-52D7-A501-84B5201600B9/ActionTypeData/slide/Slide/presentation/base_slide/elements/@27F514FF-20A4-5CFC-9F76-738023626834/element/text/chord_pro/color/alpha",
+      "value": 0.95
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8AAA16CA-4FDC-5FBF-94EA-A4B074D2BFC3/actions/@6F70F279-DC5F-52D7-A501-84B5201600B9/ActionTypeData/slide/Slide/presentation/base_slide/elements/@27F514FF-20A4-5CFC-9F76-738023626834/element/Mask/text_line_mask/enabled",
+      "value": true
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8AAA16CA-4FDC-5FBF-94EA-A4B074D2BFC3/actions/@6F70F279-DC5F-52D7-A501-84B5201600B9/ActionTypeData/slide/Slide/presentation/base_slide/elements/@27F514FF-20A4-5CFC-9F76-738023626834/element/Mask/text_line_mask/width_offset",
+      "value": 23
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8AAA16CA-4FDC-5FBF-94EA-A4B074D2BFC3/actions/@6F70F279-DC5F-52D7-A501-84B5201600B9/ActionTypeData/slide/Slide/presentation/base_slide/elements/@27F514FF-20A4-5CFC-9F76-738023626834/element/Mask/text_line_mask/height_offset",
+      "value": 12
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8AAA16CA-4FDC-5FBF-94EA-A4B074D2BFC3/actions/@6F70F279-DC5F-52D7-A501-84B5201600B9/ActionTypeData/slide/Slide/presentation/base_slide/elements/@27F514FF-20A4-5CFC-9F76-738023626834/element/Mask/text_line_mask/horizontal_offset",
+      "value": 7
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8AAA16CA-4FDC-5FBF-94EA-A4B074D2BFC3/actions/@6F70F279-DC5F-52D7-A501-84B5201600B9/ActionTypeData/slide/Slide/presentation/base_slide/elements/@27F514FF-20A4-5CFC-9F76-738023626834/element/Mask/text_line_mask/vertical_offset",
+      "value": 8
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8AAA16CA-4FDC-5FBF-94EA-A4B074D2BFC3/actions/@6F70F279-DC5F-52D7-A501-84B5201600B9/ActionTypeData/slide/Slide/presentation/base_slide/elements/@27F514FF-20A4-5CFC-9F76-738023626834/element/Mask/text_line_mask/mask_style",
+      "value": 2
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8AAA16CA-4FDC-5FBF-94EA-A4B074D2BFC3/actions/@6F70F279-DC5F-52D7-A501-84B5201600B9/ActionTypeData/slide/Slide/presentation/base_slide/elements/@27F514FF-20A4-5CFC-9F76-738023626834/element/text/shadow/enable",
+      "value": true
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8AAA16CA-4FDC-5FBF-94EA-A4B074D2BFC3/actions/@6F70F279-DC5F-52D7-A501-84B5201600B9/ActionTypeData/slide/Slide/presentation/base_slide/elements/@27F514FF-20A4-5CFC-9F76-738023626834/element/text/shadow/angle",
+      "value": 298
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8AAA16CA-4FDC-5FBF-94EA-A4B074D2BFC3/actions/@6F70F279-DC5F-52D7-A501-84B5201600B9/ActionTypeData/slide/Slide/presentation/base_slide/elements/@27F514FF-20A4-5CFC-9F76-738023626834/element/text/shadow/offset",
+      "value": 4
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8AAA16CA-4FDC-5FBF-94EA-A4B074D2BFC3/actions/@6F70F279-DC5F-52D7-A501-84B5201600B9/ActionTypeData/slide/Slide/presentation/base_slide/elements/@27F514FF-20A4-5CFC-9F76-738023626834/element/text/shadow/radius",
+      "value": 7
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8AAA16CA-4FDC-5FBF-94EA-A4B074D2BFC3/actions/@6F70F279-DC5F-52D7-A501-84B5201600B9/ActionTypeData/slide/Slide/presentation/base_slide/elements/@27F514FF-20A4-5CFC-9F76-738023626834/element/text/shadow/opacity",
+      "value": 0.63
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8AAA16CA-4FDC-5FBF-94EA-A4B074D2BFC3/actions/@6F70F279-DC5F-52D7-A501-84B5201600B9/ActionTypeData/slide/Slide/presentation/base_slide/elements/@27F514FF-20A4-5CFC-9F76-738023626834/element/text/shadow/color/red",
+      "value": 0.6470588235294118
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8AAA16CA-4FDC-5FBF-94EA-A4B074D2BFC3/actions/@6F70F279-DC5F-52D7-A501-84B5201600B9/ActionTypeData/slide/Slide/presentation/base_slide/elements/@27F514FF-20A4-5CFC-9F76-738023626834/element/text/shadow/color/green",
+      "value": 0.2627450980392157
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8AAA16CA-4FDC-5FBF-94EA-A4B074D2BFC3/actions/@6F70F279-DC5F-52D7-A501-84B5201600B9/ActionTypeData/slide/Slide/presentation/base_slide/elements/@27F514FF-20A4-5CFC-9F76-738023626834/element/text/shadow/color/blue",
+      "value": 0.17254901960784313
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8AAA16CA-4FDC-5FBF-94EA-A4B074D2BFC3/actions/@6F70F279-DC5F-52D7-A501-84B5201600B9/ActionTypeData/slide/Slide/presentation/base_slide/elements/@27F514FF-20A4-5CFC-9F76-738023626834/element/text/shadow/color/alpha",
+      "value": 0.86
+    },
+    {
+      "op": "insert-entry",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8AAA16CA-4FDC-5FBF-94EA-A4B074D2BFC3/actions/@6F70F279-DC5F-52D7-A501-84B5201600B9/ActionTypeData/slide/Slide/presentation/base_slide/elements/@27F514FF-20A4-5CFC-9F76-738023626834/element/text/alternate_texts",
+      "value": {
+        "key": "fr",
+        "plain_text": "Sur la rivière\nUn chemin paisible\nEntre les sapins"
+      }
+    },
+    {
+      "op": "format-text",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8AAA16CA-4FDC-5FBF-94EA-A4B074D2BFC3/actions/@6F70F279-DC5F-52D7-A501-84B5201600B9/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "27F514FF-20A4-5CFC-9F76-738023626834",
+      "style": {
+        "font": {
+          "name": "AvenirNext-DemiBoldItalic",
+          "size": 59
+        },
+        "superscript": 1,
+        "ligature_style": 1,
+        "capitalization": 1,
+        "kerning": 1.75,
+        "stroke_color": {
+          "red": 0.1568627450980392,
+          "green": 0.25882352941176473,
+          "blue": 0.3254901960784314,
+          "alpha": 1
+        },
+        "stroke_width": -1.4,
+        "text_solid_fill": {
+          "red": 0.9568627450980393,
+          "green": 0.8862745098039215,
+          "blue": 0.807843137254902,
+          "alpha": 1
+        },
+        "background_color": {
+          "red": 0.12941176470588237,
+          "green": 0.18823529411764706,
+          "blue": 0.30196078431372547,
+          "alpha": 0.5
+        },
+        "underline_style": {
+          "style": 1,
+          "pattern": 1,
+          "by_word": true
+        },
+        "underline_color": {
+          "red": 0.9019607843137255,
+          "green": 0.5843137254901961,
+          "blue": 0.3411764705882353,
+          "alpha": 1
+        },
+        "strikethrough_style": {
+          "style": 2,
+          "pattern": 2,
+          "by_word": true
+        },
+        "strikethrough_color": {
+          "red": 0.7490196078431373,
+          "green": 0.8705882352941177,
+          "blue": 0.9215686274509803,
+          "alpha": 1
+        },
+        "paragraph_style": {
+          "alignment": 1,
+          "first_line_head_indent": 24,
+          "head_indent": 36,
+          "tail_indent": -18,
+          "line_height_multiple": 1.2,
+          "maximum_line_height": 98,
+          "minimum_line_height": 66,
+          "line_spacing": 12,
+          "paragraph_spacing": 8,
+          "paragraph_spacing_before": 4,
+          "tab_stops": [
+            {
+              "location": 105,
+              "alignment": 1
+            },
+            {
+              "location": 380,
+              "alignment": 2
+            }
+          ],
+          "default_tab_interval": 72,
+          "text_list": {
+            "number_type": 7,
+            "prefix": "(",
+            "postfix": ")",
+            "starting_number": 3,
+            "is_enabled": true
+          },
+          "text_lists": [
+            {
+              "number_type": 7,
+              "prefix": "(",
+              "postfix": ")",
+              "starting_number": 3,
+              "is_enabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "set-text-attribute",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8AAA16CA-4FDC-5FBF-94EA-A4B074D2BFC3/actions/@6F70F279-DC5F-52D7-A501-84B5201600B9/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "27F514FF-20A4-5CFC-9F76-738023626834",
+      "start": 0,
+      "end": 2,
+      "attribute": "original_font_size",
+      "value": 47
+    },
+    {
+      "op": "set-text-attribute",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8AAA16CA-4FDC-5FBF-94EA-A4B074D2BFC3/actions/@6F70F279-DC5F-52D7-A501-84B5201600B9/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "27F514FF-20A4-5CFC-9F76-738023626834",
+      "start": 3,
+      "end": 6,
+      "attribute": "font_scale_factor",
+      "value": 0.83
+    },
+    {
+      "op": "set-text-attribute",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8AAA16CA-4FDC-5FBF-94EA-A4B074D2BFC3/actions/@6F70F279-DC5F-52D7-A501-84B5201600B9/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "27F514FF-20A4-5CFC-9F76-738023626834",
+      "start": 3,
+      "end": 6,
+      "attribute": "original_font",
+      "value": {
+        "name": "AvenirNext-Bold",
+        "family": "Avenir Next",
+        "face": "Bold",
+        "size": 70,
+        "bold": true,
+        "italic": false
+      }
+    },
+    {
+      "op": "set-text-attribute",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8AAA16CA-4FDC-5FBF-94EA-A4B074D2BFC3/actions/@6F70F279-DC5F-52D7-A501-84B5201600B9/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "27F514FF-20A4-5CFC-9F76-738023626834",
+      "start": 7,
+      "end": 12,
+      "attribute": "should_preserve_foreground_color",
+      "value": true
+    },
+    {
+      "op": "set-text-attribute",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8AAA16CA-4FDC-5FBF-94EA-A4B074D2BFC3/actions/@6F70F279-DC5F-52D7-A501-84B5201600B9/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "27F514FF-20A4-5CFC-9F76-738023626834",
+      "start": 7,
+      "end": 12,
+      "attribute": "capitalization",
+      "value": 3
+    },
+    {
+      "op": "set-text-attribute",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8AAA16CA-4FDC-5FBF-94EA-A4B074D2BFC3/actions/@6F70F279-DC5F-52D7-A501-84B5201600B9/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "27F514FF-20A4-5CFC-9F76-738023626834",
+      "start": 13,
+      "end": 14,
+      "attribute": "chord",
+      "value": "Dm"
+    },
+    {
+      "op": "format-text",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@61CCDB2E-BCEF-501E-9EFE-1C4DC9E1FB21/actions/@E0454743-2D96-56EA-AFD6-5464AD30DEED/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "4B7B13FA-CA63-5E84-BBD1-E7DB971C7F04",
+      "style": {
+        "font": {
+          "name": "AvenirNext-Heavy",
+          "size": 121
+        },
+        "text_gradient_fill": {
+          "gradient": {
+            "type": 1,
+            "length": 0.84,
+            "angle": 56,
+            "stops": [
+              {
+                "color": {
+                  "red": 0.9803921568627451,
+                  "green": 0.9490196078431372,
+                  "blue": 0.8745098039215686,
+                  "alpha": 1
+                },
+                "position": 0,
+                "blend_point": 0.52
+              },
+              {
+                "color": {
+                  "red": 0.9529411764705882,
+                  "green": 0.8392156862745098,
+                  "blue": 0.6588235294117647,
+                  "alpha": 1
+                },
+                "position": 0.65,
+                "blend_point": 0.35
+              },
+              {
+                "color": {
+                  "red": 0.8156862745098039,
+                  "green": 0.7372549019607844,
+                  "blue": 0.6588235294117647,
+                  "alpha": 1
+                },
+                "position": 1,
+                "blend_point": 0.52
+              }
+            ]
+          },
+          "stretch_to_document_bounds": true
+        }
+      }
+    },
+    {
+      "op": "format-text",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@275E1622-B62A-5EA3-BDFE-CD2220A3453D/actions/@5A777225-E245-57AB-898C-C935935DDA0B/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "E61A139D-BB32-56E0-AADB-D380453EBFF3",
+      "style": {
+        "font": {
+          "name": "AvenirNext-Heavy",
+          "size": 121
+        },
+        "background_effect": {
+          "backgroundBlur": {
+            "saturation": 0.6,
+            "blur_amount": 8
+          }
+        }
+      }
+    },
+    {
+      "op": "format-text",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@E7DACCC4-BF42-5ACC-BD1C-CD0DBD64493D/actions/@DB868CF7-8E0C-56E5-80AB-2C3F9F2B14B3/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "C05DC70F-F070-5985-8ECC-B5F251E800B9",
+      "style": {
+        "font": {
+          "name": "AvenirNext-Heavy",
+          "size": 121
+        },
+        "cut_out_fill": {}
+      }
+    },
+    {
+      "op": "format-text",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@991F14D3-C3AD-544C-938A-388E368863C7/actions/@EE45271A-3D88-55C1-A61B-2FB4798B6924/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "6B45CA40-2C16-54A9-A800-BF24D259C88C",
+      "style": {
+        "font": {
+          "name": "AvenirNext-Heavy",
+          "size": 121
+        },
+        "background_effect": {
+          "backgroundInvert": {}
+        }
+      }
+    },
+    {
+      "op": "format-text",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@61CCDB2E-BCEF-501E-9EFE-1C4DC9E1FB21/actions/@E0454743-2D96-56EA-AFD6-5464AD30DEED/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "4B7B13FA-CA63-5E84-BBD1-E7DB971C7F04",
+      "start": 0,
+      "end": 4,
+      "style": {
+        "cut_out_fill": {}
+      }
+    },
+    {
+      "op": "format-text",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@61CCDB2E-BCEF-501E-9EFE-1C4DC9E1FB21/actions/@E0454743-2D96-56EA-AFD6-5464AD30DEED/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "4B7B13FA-CA63-5E84-BBD1-E7DB971C7F04",
+      "start": 5,
+      "end": 8,
+      "style": {
+        "background_effect": {
+          "backgroundBlur": {
+            "saturation": 0.6,
+            "blur_amount": 8
+          }
+        }
+      }
+    },
+    {
+      "op": "format-text",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@275E1622-B62A-5EA3-BDFE-CD2220A3453D/actions/@5A777225-E245-57AB-898C-C935935DDA0B/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "E61A139D-BB32-56E0-AADB-D380453EBFF3",
+      "start": 0,
+      "end": 6,
+      "style": {
+        "text_gradient_fill": {
+          "gradient": {
+            "type": 1,
+            "length": 0.84,
+            "angle": 56,
+            "stops": [
+              {
+                "color": {
+                  "red": 0.9803921568627451,
+                  "green": 0.9490196078431372,
+                  "blue": 0.8745098039215686,
+                  "alpha": 1
+                },
+                "position": 0,
+                "blend_point": 0.52
+              },
+              {
+                "color": {
+                  "red": 0.9529411764705882,
+                  "green": 0.8392156862745098,
+                  "blue": 0.6588235294117647,
+                  "alpha": 1
+                },
+                "position": 0.65,
+                "blend_point": 0.35
+              },
+              {
+                "color": {
+                  "red": 0.8156862745098039,
+                  "green": 0.7372549019607844,
+                  "blue": 0.6588235294117647,
+                  "alpha": 1
+                },
+                "position": 1,
+                "blend_point": 0.52
+              }
+            ]
+          },
+          "stretch_to_document_bounds": true
+        }
+      }
+    },
+    {
+      "op": "add-shape",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@61CCDB2E-BCEF-501E-9EFE-1C4DC9E1FB21/actions/@E0454743-2D96-56EA-AFD6-5464AD30DEED/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "357FE402-A17E-5BA3-A39C-D24A9DFE99F7",
+      "shape": "star",
+      "options": {
+        "count": 8,
+        "innerRadius": 0.7
+      },
+      "x": 710,
+      "y": 82,
+      "width": 176,
+      "height": 145,
+      "name": "Compass 2",
+      "color": {
+        "red": 0.9686274509803922,
+        "green": 0.7215686274509804,
+        "blue": 0.3568627450980392,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@61CCDB2E-BCEF-501E-9EFE-1C4DC9E1FB21/actions/@E0454743-2D96-56EA-AFD6-5464AD30DEED/ActionTypeData/slide/Slide/presentation/base_slide/elements/@357FE402-A17E-5BA3-A39C-D24A9DFE99F7/element/feather/enable",
+      "value": true
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@61CCDB2E-BCEF-501E-9EFE-1C4DC9E1FB21/actions/@E0454743-2D96-56EA-AFD6-5464AD30DEED/ActionTypeData/slide/Slide/presentation/base_slide/elements/@357FE402-A17E-5BA3-A39C-D24A9DFE99F7/element/feather/style",
+      "value": 2
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@61CCDB2E-BCEF-501E-9EFE-1C4DC9E1FB21/actions/@E0454743-2D96-56EA-AFD6-5464AD30DEED/ActionTypeData/slide/Slide/presentation/base_slide/elements/@357FE402-A17E-5BA3-A39C-D24A9DFE99F7/element/feather/radius",
+      "value": 12
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@61CCDB2E-BCEF-501E-9EFE-1C4DC9E1FB21/actions/@E0454743-2D96-56EA-AFD6-5464AD30DEED/ActionTypeData/slide/Slide/presentation/base_slide/elements/@357FE402-A17E-5BA3-A39C-D24A9DFE99F7/element/stroke/width",
+      "value": 8
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@61CCDB2E-BCEF-501E-9EFE-1C4DC9E1FB21/actions/@E0454743-2D96-56EA-AFD6-5464AD30DEED/ActionTypeData/slide/Slide/presentation/base_slide/elements/@357FE402-A17E-5BA3-A39C-D24A9DFE99F7/element/stroke/enable",
+      "value": true
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@61CCDB2E-BCEF-501E-9EFE-1C4DC9E1FB21/actions/@E0454743-2D96-56EA-AFD6-5464AD30DEED/ActionTypeData/slide/Slide/presentation/base_slide/elements/@357FE402-A17E-5BA3-A39C-D24A9DFE99F7/element/stroke/style",
+      "value": 1
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@61CCDB2E-BCEF-501E-9EFE-1C4DC9E1FB21/actions/@E0454743-2D96-56EA-AFD6-5464AD30DEED/ActionTypeData/slide/Slide/presentation/base_slide/elements/@357FE402-A17E-5BA3-A39C-D24A9DFE99F7/element/stroke/color/red",
+      "value": 0.9647058823529412
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@61CCDB2E-BCEF-501E-9EFE-1C4DC9E1FB21/actions/@E0454743-2D96-56EA-AFD6-5464AD30DEED/ActionTypeData/slide/Slide/presentation/base_slide/elements/@357FE402-A17E-5BA3-A39C-D24A9DFE99F7/element/stroke/color/green",
+      "value": 0.9176470588235294
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@61CCDB2E-BCEF-501E-9EFE-1C4DC9E1FB21/actions/@E0454743-2D96-56EA-AFD6-5464AD30DEED/ActionTypeData/slide/Slide/presentation/base_slide/elements/@357FE402-A17E-5BA3-A39C-D24A9DFE99F7/element/stroke/color/blue",
+      "value": 0.8588235294117647
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@61CCDB2E-BCEF-501E-9EFE-1C4DC9E1FB21/actions/@E0454743-2D96-56EA-AFD6-5464AD30DEED/ActionTypeData/slide/Slide/presentation/base_slide/elements/@357FE402-A17E-5BA3-A39C-D24A9DFE99F7/element/stroke/color/alpha",
+      "value": 0.88
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@61CCDB2E-BCEF-501E-9EFE-1C4DC9E1FB21/actions/@E0454743-2D96-56EA-AFD6-5464AD30DEED/ActionTypeData/slide/Slide/presentation/base_slide/elements/@357FE402-A17E-5BA3-A39C-D24A9DFE99F7/element/shadow/enable",
+      "value": true
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@61CCDB2E-BCEF-501E-9EFE-1C4DC9E1FB21/actions/@E0454743-2D96-56EA-AFD6-5464AD30DEED/ActionTypeData/slide/Slide/presentation/base_slide/elements/@357FE402-A17E-5BA3-A39C-D24A9DFE99F7/element/shadow/angle",
+      "value": 298
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@61CCDB2E-BCEF-501E-9EFE-1C4DC9E1FB21/actions/@E0454743-2D96-56EA-AFD6-5464AD30DEED/ActionTypeData/slide/Slide/presentation/base_slide/elements/@357FE402-A17E-5BA3-A39C-D24A9DFE99F7/element/shadow/offset",
+      "value": 4
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@61CCDB2E-BCEF-501E-9EFE-1C4DC9E1FB21/actions/@E0454743-2D96-56EA-AFD6-5464AD30DEED/ActionTypeData/slide/Slide/presentation/base_slide/elements/@357FE402-A17E-5BA3-A39C-D24A9DFE99F7/element/shadow/radius",
+      "value": 7
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@61CCDB2E-BCEF-501E-9EFE-1C4DC9E1FB21/actions/@E0454743-2D96-56EA-AFD6-5464AD30DEED/ActionTypeData/slide/Slide/presentation/base_slide/elements/@357FE402-A17E-5BA3-A39C-D24A9DFE99F7/element/shadow/opacity",
+      "value": 0.63
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@61CCDB2E-BCEF-501E-9EFE-1C4DC9E1FB21/actions/@E0454743-2D96-56EA-AFD6-5464AD30DEED/ActionTypeData/slide/Slide/presentation/base_slide/elements/@357FE402-A17E-5BA3-A39C-D24A9DFE99F7/element/shadow/color/red",
+      "value": 0.6470588235294118
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@61CCDB2E-BCEF-501E-9EFE-1C4DC9E1FB21/actions/@E0454743-2D96-56EA-AFD6-5464AD30DEED/ActionTypeData/slide/Slide/presentation/base_slide/elements/@357FE402-A17E-5BA3-A39C-D24A9DFE99F7/element/shadow/color/green",
+      "value": 0.2627450980392157
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@61CCDB2E-BCEF-501E-9EFE-1C4DC9E1FB21/actions/@E0454743-2D96-56EA-AFD6-5464AD30DEED/ActionTypeData/slide/Slide/presentation/base_slide/elements/@357FE402-A17E-5BA3-A39C-D24A9DFE99F7/element/shadow/color/blue",
+      "value": 0.17254901960784313
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@61CCDB2E-BCEF-501E-9EFE-1C4DC9E1FB21/actions/@E0454743-2D96-56EA-AFD6-5464AD30DEED/ActionTypeData/slide/Slide/presentation/base_slide/elements/@357FE402-A17E-5BA3-A39C-D24A9DFE99F7/element/shadow/color/alpha",
+      "value": 0.86
+    },
+    {
+      "op": "add-shape",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@275E1622-B62A-5EA3-BDFE-CD2220A3453D/actions/@5A777225-E245-57AB-898C-C935935DDA0B/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "DC10E6B4-1A55-5B80-800F-5B38B0956516",
+      "shape": "polygon",
+      "options": {
+        "count": 7
+      },
+      "x": 710,
+      "y": 82,
+      "width": 176,
+      "height": 145,
+      "name": "Compass 3",
+      "color": {
+        "red": 0.9686274509803922,
+        "green": 0.7215686274509804,
+        "blue": 0.3568627450980392,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@275E1622-B62A-5EA3-BDFE-CD2220A3453D/actions/@5A777225-E245-57AB-898C-C935935DDA0B/ActionTypeData/slide/Slide/presentation/base_slide/elements/@DC10E6B4-1A55-5B80-800F-5B38B0956516/element/fill/FillType",
+      "value": {
+        "backgroundEffect": {
+          "backgroundBlur": {
+            "saturation": 0.6,
+            "blur_amount": 8
+          }
+        }
+      }
+    },
+    {
+      "op": "add-shape",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@E7DACCC4-BF42-5ACC-BD1C-CD0DBD64493D/actions/@DB868CF7-8E0C-56E5-80AB-2C3F9F2B14B3/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "7F5E97A7-C53D-5D23-90DB-5F0F777405A4",
+      "shape": "arrow",
+      "options": {
+        "x": 0.64,
+        "y": 0.34
+      },
+      "x": 710,
+      "y": 82,
+      "width": 176,
+      "height": 145,
+      "name": "Compass 4",
+      "color": {
+        "red": 0.9686274509803922,
+        "green": 0.7215686274509804,
+        "blue": 0.3568627450980392,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@E7DACCC4-BF42-5ACC-BD1C-CD0DBD64493D/actions/@DB868CF7-8E0C-56E5-80AB-2C3F9F2B14B3/ActionTypeData/slide/Slide/presentation/base_slide/elements/@7F5E97A7-C53D-5D23-90DB-5F0F777405A4/element/fill/FillType",
+      "value": {
+        "backgroundEffect": {
+          "backgroundInvert": {}
+        }
+      }
+    },
+    {
+      "op": "add-shape",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@991F14D3-C3AD-544C-938A-388E368863C7/actions/@EE45271A-3D88-55C1-A61B-2FB4798B6924/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "C31D57FC-5D17-5BEE-BF0D-8212AA792BB9",
+      "shape": "doubleArrow",
+      "options": {
+        "x": 0.7,
+        "y": 0.22
+      },
+      "x": 710,
+      "y": 82,
+      "width": 176,
+      "height": 145,
+      "name": "Compass 5",
+      "color": {
+        "red": 0.9686274509803922,
+        "green": 0.7215686274509804,
+        "blue": 0.3568627450980392,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@991F14D3-C3AD-544C-938A-388E368863C7/actions/@EE45271A-3D88-55C1-A61B-2FB4798B6924/ActionTypeData/slide/Slide/presentation/base_slide/elements/@C31D57FC-5D17-5BEE-BF0D-8212AA792BB9/element/fill/FillType",
+      "value": {
+        "gradient": {
+          "type": 1,
+          "length": 0.84,
+          "angle": 56,
+          "stops": [
+            {
+              "color": {
+                "red": 0.1607843137254902,
+                "green": 0.23529411764705882,
+                "blue": 0.3254901960784314,
+                "alpha": 1
+              },
+              "position": 0,
+              "blend_point": 0.52
+            },
+            {
+              "color": {
+                "red": 0.12941176470588237,
+                "green": 0.34901960784313724,
+                "blue": 0.33725490196078434,
+                "alpha": 1
+              },
+              "position": 0.65,
+              "blend_point": 0.35
+            },
+            {
+              "color": {
+                "red": 0.803921568627451,
+                "green": 0.44313725490196076,
+                "blue": 0.26666666666666666,
+                "alpha": 1
+              },
+              "position": 1,
+              "blend_point": 0.52
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add-shape",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@5C36121D-1257-5766-B6C7-2C32D9E39299/actions/@B5F83891-0869-5CDE-9409-EB2C91459C7C/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "B1EA83E9-3BA5-52A9-A997-3446D668586D",
+      "shape": "roundedRectangle",
+      "options": {
+        "roundness": 0.32
+      },
+      "x": 710,
+      "y": 82,
+      "width": 176,
+      "height": 145,
+      "name": "Compass 6",
+      "color": {
+        "red": 0.9686274509803922,
+        "green": 0.7215686274509804,
+        "blue": 0.3568627450980392,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "format-text",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@5C36121D-1257-5766-B6C7-2C32D9E39299/actions/@B5F83891-0869-5CDE-9409-EB2C91459C7C/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "B0087C2A-1A28-58A2-8EBF-617E69FCEC1C",
+      "style": {
+        "font": {
+          "name": "AvenirNext-Heavy",
+          "size": 127
+        },
+        "text_solid_fill": {
+          "red": 1.0,
+          "green": 0.9176470588235294,
+          "blue": 0.7725490196078432,
+          "alpha": 1
+        }
+      }
+    },
+    {
+      "op": "set-text-media",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@5C36121D-1257-5766-B6C7-2C32D9E39299/actions/@B5F83891-0869-5CDE-9409-EB2C91459C7C/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "B0087C2A-1A28-58A2-8EBF-617E69FCEC1C",
+      "occurrence": "45E4F861-3B1C-588F-B568-89016885323B",
+      "file": "../../Interchange/MediaIdentity/Media/Assets/SharedRectangle.png",
+      "destination": "Media/Assets/Atlas.png",
+      "asset": "95371E0B-A5C7-544D-87C0-3EFA3EDAB690"
+    },
+    {
+      "op": "set-media",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@5C36121D-1257-5766-B6C7-2C32D9E39299/actions/@B5F83891-0869-5CDE-9409-EB2C91459C7C/ActionTypeData/slide/Slide/presentation/base_slide/elements/@B1EA83E9-3BA5-52A9-A997-3446D668586D/element/fill",
+      "occurrence": "7CA0F609-A23F-535B-AB21-77E7F19AF959",
+      "from": {
+        "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+        "path": "/root/cues/@5C36121D-1257-5766-B6C7-2C32D9E39299/actions/@B5F83891-0869-5CDE-9409-EB2C91459C7C/ActionTypeData/slide/Slide/presentation/base_slide/elements/@B0087C2A-1A28-58A2-8EBF-617E69FCEC1C/element/text/attributes/fill/media_fill/media"
+      }
+    },
+    {
+      "op": "set-text-media",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@5C36121D-1257-5766-B6C7-2C32D9E39299/actions/@B5F83891-0869-5CDE-9409-EB2C91459C7C/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "B0087C2A-1A28-58A2-8EBF-617E69FCEC1C",
+      "occurrence": "E9C35E2C-668C-5666-8DEB-A92827E4F866",
+      "start": 1,
+      "end": 12,
+      "from": {
+        "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+        "path": "/root/cues/@5C36121D-1257-5766-B6C7-2C32D9E39299/actions/@B5F83891-0869-5CDE-9409-EB2C91459C7C/ActionTypeData/slide/Slide/presentation/base_slide/elements/@B0087C2A-1A28-58A2-8EBF-617E69FCEC1C/element/text/attributes/fill/media_fill/media"
+      }
+    },
+    {
+      "op": "format-text",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@5C36121D-1257-5766-B6C7-2C32D9E39299/actions/@B5F83891-0869-5CDE-9409-EB2C91459C7C/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "B0087C2A-1A28-58A2-8EBF-617E69FCEC1C",
+      "start": 4,
+      "end": 7,
+      "style": {
+        "text_gradient_fill": {
+          "gradient": {
+            "type": 1,
+            "length": 0.84,
+            "angle": 56,
+            "stops": [
+              {
+                "color": {
+                  "red": 0.9803921568627451,
+                  "green": 0.9490196078431372,
+                  "blue": 0.8745098039215686,
+                  "alpha": 1
+                },
+                "position": 0,
+                "blend_point": 0.52
+              },
+              {
+                "color": {
+                  "red": 0.9529411764705882,
+                  "green": 0.8392156862745098,
+                  "blue": 0.6588235294117647,
+                  "alpha": 1
+                },
+                "position": 0.65,
+                "blend_point": 0.35
+              },
+              {
+                "color": {
+                  "red": 0.8156862745098039,
+                  "green": 0.7372549019607844,
+                  "blue": 0.6588235294117647,
+                  "alpha": 1
+                },
+                "position": 1,
+                "blend_point": 0.52
+              }
+            ]
+          },
+          "stretch_to_document_bounds": true
+        }
+      }
+    },
+    {
+      "op": "set-text-delivery",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8D953495-1F0E-518C-9716-78F674D549F5/actions/@8E43F0BD-E3ED-59B7-B303-4E86152C3C26/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "4A05BA63-A0FF-52D5-8E48-04C3550C9369",
+      "initiallyVisible": 1
+    },
+    {
+      "op": "set-build",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8D953495-1F0E-518C-9716-78F674D549F5/actions/@8E43F0BD-E3ED-59B7-B303-4E86152C3C26/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "4A05BA63-A0FF-52D5-8E48-04C3550C9369",
+      "side": "out",
+      "build": "293305C0-2947-5AA4-BA70-63913D31EBB3",
+      "start": "afterPrevious",
+      "delay": 0.75
+    }
+  ]
+}

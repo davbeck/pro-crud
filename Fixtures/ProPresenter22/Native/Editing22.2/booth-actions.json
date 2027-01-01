@@ -1,0 +1,819 @@
+{
+  "version": 1,
+  "batchID": "6DA5DA82-BEAC-52C2-8203-D6B7A717A724",
+  "operations": [
+    {
+      "op": "create-presentation",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "path": "Default/Studio Conductor",
+      "group": "56F2A04A-10F0-5155-8B01-BD32455C0CDB",
+      "text": "Doors",
+      "width": 1920,
+      "height": 1080,
+      "cue": "B3816CBE-BFFD-577E-8291-B65622639FC7",
+      "action": "3A421C2D-0D32-558B-9E49-B4390521AA55",
+      "slide": "17A1A068-8EF6-59EE-977F-573E7900997B",
+      "element": "8757398D-9003-5535-8BDC-A7EAA6F4E433"
+    },
+    {
+      "op": "set-field",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "path": "/root/cues/@B3816CBE-BFFD-577E-8291-B65622639FC7/isEnabled",
+      "value": false
+    },
+    {
+      "op": "add-action",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "kind": "prop",
+      "action": "84DD49EB-29A9-584C-B352-6A3B2DC59DBF",
+      "name": "Welcome",
+      "path": "/root/cues/@B3816CBE-BFFD-577E-8291-B65622639FC7/actions",
+      "enabled": false,
+      "label": {
+        "text": "Welcome",
+        "color": {
+          "red": 0.2235294117647059,
+          "green": 0.7098039215686275,
+          "blue": 0.5843137254901961,
+          "alpha": 1
+        }
+      },
+      "delay": 0.125,
+      "duration": 1.75,
+      "target": "B4E16653-56A9-51A1-B721-D8633CC0707C",
+      "payload": {
+        "trigger": {
+          "auto_clear_enabled": true,
+          "auto_clear_follows_prop_duration": false,
+          "auto_clear_duration": 4.5
+        }
+      }
+    },
+    {
+      "op": "add-action",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "kind": "prop",
+      "action": "2E66E625-D6B3-5B16-8042-D2978E9253A2",
+      "name": "Exit",
+      "path": "/root/cues/@B3816CBE-BFFD-577E-8291-B65622639FC7/actions",
+      "enabled": false,
+      "label": {
+        "text": "Exit",
+        "color": {
+          "red": 0.2235294117647059,
+          "green": 0.7098039215686275,
+          "blue": 0.5843137254901961,
+          "alpha": 1
+        }
+      },
+      "delay": 0.125,
+      "duration": 1.75,
+      "target": "B4E16653-56A9-51A1-B721-D8633CC0707C",
+      "payload": {
+        "clear": {}
+      }
+    },
+    {
+      "op": "add-action",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "kind": "stage",
+      "action": "C3DA5ACA-44AE-527C-B051-1D89C9AA3E4D",
+      "name": "Stage",
+      "path": "/root/cues/@B3816CBE-BFFD-577E-8291-B65622639FC7/actions",
+      "enabled": false,
+      "label": {
+        "text": "Stage",
+        "color": {
+          "red": 0.2235294117647059,
+          "green": 0.7098039215686275,
+          "blue": 0.5843137254901961,
+          "alpha": 1
+        }
+      },
+      "delay": 0.125,
+      "duration": 1.75,
+      "target": "C84060A2-1B67-5DE4-AD01-C27FD6E2EE88",
+      "screen": "44C2A812-395C-5403-806C-0196EDCA979C",
+      "payload": {
+        "slide_target": 1
+      }
+    },
+    {
+      "op": "add-action",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "kind": "timer",
+      "action": "3605A4FE-FE46-594A-82A1-71FEA62E5F73",
+      "name": "Timer",
+      "path": "/root/cues/@B3816CBE-BFFD-577E-8291-B65622639FC7/actions",
+      "enabled": false,
+      "label": {
+        "text": "Timer",
+        "color": {
+          "red": 0.2235294117647059,
+          "green": 0.7098039215686275,
+          "blue": 0.5843137254901961,
+          "alpha": 1
+        }
+      },
+      "delay": 0.125,
+      "duration": 1.75,
+      "target": "01A5F139-BD15-5604-84D6-E8684C0A6C55",
+      "payload": {
+        "increment_amount": 5.5,
+        "action_type": 5
+      }
+    },
+    {
+      "op": "add-action",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "kind": "timer",
+      "action": "56914283-E250-521F-8A23-6583F336BBC3",
+      "name": "Reset",
+      "path": "/root/cues/@B3816CBE-BFFD-577E-8291-B65622639FC7/actions",
+      "enabled": false,
+      "label": {
+        "text": "Reset",
+        "color": {
+          "red": 0.2235294117647059,
+          "green": 0.7098039215686275,
+          "blue": 0.5843137254901961,
+          "alpha": 1
+        }
+      },
+      "delay": 0.125,
+      "duration": 1.75,
+      "target": "A910270E-567F-5C49-A9D6-8B7701640A1D",
+      "payload": {
+        "action_type": 4,
+        "timer_configuration": {
+          "allows_overrun": true,
+          "elapsed_time": {
+            "start_time": 15,
+            "end_time": 240,
+            "has_end_time": true
+          }
+        }
+      }
+    },
+    {
+      "op": "add-action",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "kind": "capture",
+      "action": "A36AB497-64F5-53A6-BF70-4B1BA9B5534C",
+      "name": "Record",
+      "path": "/root/cues/@B3816CBE-BFFD-577E-8291-B65622639FC7/actions",
+      "enabled": false,
+      "label": {
+        "text": "Record",
+        "color": {
+          "red": 0.2235294117647059,
+          "green": 0.7098039215686275,
+          "blue": 0.5843137254901961,
+          "alpha": 1
+        }
+      },
+      "delay": 0.125,
+      "duration": 1.75,
+      "target": "4983F610-B996-5075-A326-64AB2A5F2D37"
+    },
+    {
+      "op": "add-action",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "kind": "capture",
+      "action": "FDD98228-1C83-59CE-9B9F-23CCC66CF501",
+      "name": "Cut",
+      "path": "/root/cues/@B3816CBE-BFFD-577E-8291-B65622639FC7/actions",
+      "enabled": false,
+      "label": {
+        "text": "Cut",
+        "color": {
+          "red": 0.2235294117647059,
+          "green": 0.7098039215686275,
+          "blue": 0.5843137254901961,
+          "alpha": 1
+        }
+      },
+      "delay": 0.125,
+      "duration": 1.75,
+      "payload": {
+        "stop": {
+          "shows_alert_before_stopping": false
+        }
+      }
+    },
+    {
+      "op": "add-action",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "kind": "clear",
+      "action": "04E06594-2104-5ACE-9AC9-2307D07770E4",
+      "name": "Clear",
+      "path": "/root/cues/@B3816CBE-BFFD-577E-8291-B65622639FC7/actions",
+      "enabled": false,
+      "label": {
+        "text": "Clear",
+        "color": {
+          "red": 0.2235294117647059,
+          "green": 0.7098039215686275,
+          "blue": 0.5843137254901961,
+          "alpha": 1
+        }
+      },
+      "delay": 0.125,
+      "duration": 1.75,
+      "payload": {
+        "target_layer": 7,
+        "content_destination": 1
+      }
+    },
+    {
+      "op": "add-action",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "kind": "message",
+      "action": "64428525-8498-5124-B5BA-3E74A88F3CBD",
+      "name": "Message",
+      "path": "/root/cues/@B3816CBE-BFFD-577E-8291-B65622639FC7/actions",
+      "enabled": false,
+      "label": {
+        "text": "Message",
+        "color": {
+          "red": 0.2235294117647059,
+          "green": 0.7098039215686275,
+          "blue": 0.5843137254901961,
+          "alpha": 1
+        }
+      },
+      "delay": 0.125,
+      "duration": 1.75,
+      "target": "8F575F21-F2E9-5B11-9159-59CD0C735041",
+      "values": {
+        "8C1E94A6-1B50-54D4-A108-AE7F5E7D00B8": {
+          "format": {
+            "date_type": 1,
+            "time_format": 2,
+            "military_time_enabled": true
+          }
+        },
+        "EC8BA5D1-3F37-52BC-AEEB-DFE360DB6369": "South Doors",
+        "EEE4F0DE-A69E-5153-AD97-7EF40ADBD4B0": {
+          "configuration": {
+            "allows_overrun": true,
+            "countdown_to_time": {
+              "period": 2,
+              "time_of_day": 69833
+            }
+          },
+          "format": {
+            "minute": 1,
+            "second": 1,
+            "hour": 1,
+            "millisecond": 0,
+            "is_wall_clock_time": true,
+            "is_24_hour_time": true
+          }
+        },
+        "695CCA70-9E50-5C4F-9382-DC12961CF04F": {
+          "configuration": {
+            "allows_overrun": true,
+            "elapsed_time": {
+              "start_time": 13,
+              "end_time": 154,
+              "has_end_time": true
+            }
+          },
+          "format": {
+            "minute": 2,
+            "second": 1,
+            "hour": 2,
+            "millisecond": 1,
+            "show_milliseconds_under_minute_only": true
+          }
+        }
+      }
+    },
+    {
+      "op": "add-action",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "kind": "audio-input",
+      "action": "1D57CD46-691D-5AFD-A12E-A672BC404D36",
+      "name": "Desk auto_on",
+      "path": "/root/cues/@B3816CBE-BFFD-577E-8291-B65622639FC7/actions",
+      "enabled": false,
+      "label": {
+        "text": "Desk auto_on",
+        "color": {
+          "red": 0.2235294117647059,
+          "green": 0.7098039215686275,
+          "blue": 0.5843137254901961,
+          "alpha": 1
+        }
+      },
+      "delay": 0.125,
+      "duration": 1.75,
+      "target": "81CE3945-E363-516E-90B2-8D811ED18020",
+      "payload": {
+        "override_mode": true,
+        "behavior_mode": {
+          "auto_on": {
+            "linked_video_inputs": [
+              1
+            ]
+          }
+        },
+        "override_volume": true,
+        "volume": 0.7
+      }
+    },
+    {
+      "op": "add-action",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "kind": "audio-input",
+      "action": "EA721FA0-0623-58BB-8A2F-4BACF20585BC",
+      "name": "Desk on",
+      "path": "/root/cues/@B3816CBE-BFFD-577E-8291-B65622639FC7/actions",
+      "enabled": false,
+      "label": {
+        "text": "Desk on",
+        "color": {
+          "red": 0.2235294117647059,
+          "green": 0.7098039215686275,
+          "blue": 0.5843137254901961,
+          "alpha": 1
+        }
+      },
+      "delay": 0.125,
+      "duration": 1.75,
+      "target": "81CE3945-E363-516E-90B2-8D811ED18020",
+      "payload": {
+        "override_mode": true,
+        "behavior_mode": {
+          "on": {}
+        },
+        "override_volume": true,
+        "volume": 0.7
+      }
+    },
+    {
+      "op": "add-action",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "kind": "audio-input",
+      "action": "2DAFECFC-B24F-5C9D-A26A-AC4B0CD94614",
+      "name": "Desk off",
+      "path": "/root/cues/@B3816CBE-BFFD-577E-8291-B65622639FC7/actions",
+      "enabled": false,
+      "label": {
+        "text": "Desk off",
+        "color": {
+          "red": 0.2235294117647059,
+          "green": 0.7098039215686275,
+          "blue": 0.5843137254901961,
+          "alpha": 1
+        }
+      },
+      "delay": 0.125,
+      "duration": 1.75,
+      "target": "81CE3945-E363-516E-90B2-8D811ED18020",
+      "payload": {
+        "override_mode": true,
+        "behavior_mode": {
+          "off": {}
+        },
+        "override_volume": true,
+        "volume": 0.7
+      }
+    },
+    {
+      "op": "add-action",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "kind": "audio-input",
+      "action": "CF5D626D-E1EE-53CA-BC28-D1BCC8FB7CDB",
+      "name": "Desk auto_off",
+      "path": "/root/cues/@B3816CBE-BFFD-577E-8291-B65622639FC7/actions",
+      "enabled": false,
+      "label": {
+        "text": "Desk auto_off",
+        "color": {
+          "red": 0.2235294117647059,
+          "green": 0.7098039215686275,
+          "blue": 0.5843137254901961,
+          "alpha": 1
+        }
+      },
+      "delay": 0.125,
+      "duration": 1.75,
+      "target": "81CE3945-E363-516E-90B2-8D811ED18020",
+      "payload": {
+        "override_mode": true,
+        "behavior_mode": {
+          "auto_off": {}
+        },
+        "override_volume": true,
+        "volume": 0.7
+      }
+    },
+    {
+      "op": "add-action",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "kind": "communication",
+      "action": "3EB0BC1F-56E1-5CEC-A6AF-A9EEB8352345",
+      "name": "Release",
+      "path": "/root/cues/@B3816CBE-BFFD-577E-8291-B65622639FC7/actions",
+      "enabled": false,
+      "label": {
+        "text": "Release",
+        "color": {
+          "red": 0.2235294117647059,
+          "green": 0.7098039215686275,
+          "blue": 0.5843137254901961,
+          "alpha": 1
+        }
+      },
+      "delay": 0.125,
+      "duration": 1.75,
+      "target": "6FC3C899-4787-5280-8870-D1063C1D1535",
+      "payload": {
+        "midi_command": {
+          "state": 1,
+          "channel": 3,
+          "note": 60,
+          "intensity": 0
+        }
+      }
+    },
+    {
+      "op": "add-action",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "kind": "communication",
+      "action": "E6DA54DC-849B-5DC8-98FF-81D0834F9AA2",
+      "name": "Camera",
+      "path": "/root/cues/@B3816CBE-BFFD-577E-8291-B65622639FC7/actions",
+      "enabled": false,
+      "label": {
+        "text": "Camera",
+        "color": {
+          "red": 0.2235294117647059,
+          "green": 0.7098039215686275,
+          "blue": 0.5843137254901961,
+          "alpha": 1
+        }
+      },
+      "delay": 0.125,
+      "duration": 1.75,
+      "target": "5601E103-A259-5199-80F6-C96329FEEB9A",
+      "payload": {
+        "description": "Camera 2",
+        "format": "CAM 2",
+        "commands": [
+          {
+            "name": "Camera",
+            "value": "2",
+            "possible_values": [
+              "1",
+              "2"
+            ],
+            "replacement_range": {
+              "start": 4,
+              "end": 5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "op": "add-action",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "kind": "presentation-document",
+      "action": "961B59C4-69AE-5805-86C4-DF9E2A0C6D94",
+      "name": "Presentation-Document",
+      "path": "/root/cues/@B3816CBE-BFFD-577E-8291-B65622639FC7/actions",
+      "enabled": false,
+      "label": {
+        "text": "Presentation-Document",
+        "color": {
+          "red": 0.2235294117647059,
+          "green": 0.7098039215686275,
+          "blue": 0.5843137254901961,
+          "alpha": 1
+        }
+      },
+      "delay": 0.125,
+      "duration": 1.75,
+      "payload": {
+        "content_destination": 1
+      }
+    },
+    {
+      "op": "add-action",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "kind": "external-presentation",
+      "action": "E91851C2-2D2D-58FF-89E7-A106525577C7",
+      "name": "External-Presentation",
+      "path": "/root/cues/@B3816CBE-BFFD-577E-8291-B65622639FC7/actions",
+      "enabled": false,
+      "label": {
+        "text": "External-Presentation",
+        "color": {
+          "red": 0.2235294117647059,
+          "green": 0.7098039215686275,
+          "blue": 0.5843137254901961,
+          "alpha": 1
+        }
+      },
+      "delay": 0.125,
+      "duration": 1.75,
+      "payload": {
+        "url": {
+          "platform": 1,
+          "external": {
+            "path": "Concert/Reel.pro",
+            "macos": {
+              "volume_name": "Studio Archive"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add-action",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "kind": "mask",
+      "action": "7DEFB717-81D0-5E6D-9F1D-4FA90717993E",
+      "name": "Mask",
+      "path": "/root/cues/@B3816CBE-BFFD-577E-8291-B65622639FC7/actions",
+      "enabled": false,
+      "label": {
+        "text": "Mask",
+        "color": {
+          "red": 0.2235294117647059,
+          "green": 0.7098039215686275,
+          "blue": 0.5843137254901961,
+          "alpha": 1
+        }
+      },
+      "delay": 0.125,
+      "duration": 1.75,
+      "target": "E5427F0B-59BF-5C3C-A88D-DBC64EC4986B"
+    },
+    {
+      "op": "add-action",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "kind": "multi-screen",
+      "action": "6805EE0B-7D68-56A7-B142-89044E185FC2",
+      "name": "Multi-Screen",
+      "path": "/root/cues/@B3816CBE-BFFD-577E-8291-B65622639FC7/actions",
+      "enabled": false,
+      "label": {
+        "text": "Multi-Screen",
+        "color": {
+          "red": 0.2235294117647059,
+          "green": 0.7098039215686275,
+          "blue": 0.5843137254901961,
+          "alpha": 1
+        }
+      },
+      "delay": 0.125,
+      "duration": 1.75,
+      "payload": {
+        "identification": {
+          "parameter_name": "Screen",
+          "parameter_uuid": "76DF51A3-11ED-5E71-ABB9-23DDFBD54B09"
+        }
+      }
+    },
+    {
+      "op": "add-action",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "kind": "slide-destination",
+      "action": "8C73F3E2-93C4-5C4A-868F-74A379670B87",
+      "name": "Slide-Destination",
+      "path": "/root/cues/@B3816CBE-BFFD-577E-8291-B65622639FC7/actions",
+      "enabled": false,
+      "label": {
+        "text": "Slide-Destination",
+        "color": {
+          "red": 0.2235294117647059,
+          "green": 0.7098039215686275,
+          "blue": 0.5843137254901961,
+          "alpha": 1
+        }
+      },
+      "delay": 0.125,
+      "duration": 1.75,
+      "payload": {
+        "slide_target": 2
+      }
+    },
+    {
+      "op": "add-action",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "kind": "audience-look",
+      "action": "653122FD-1307-569B-A0DF-DD6A7C762676",
+      "name": "Audience-Look",
+      "path": "/root/cues/@B3816CBE-BFFD-577E-8291-B65622639FC7/actions",
+      "enabled": false,
+      "label": {
+        "text": "Audience-Look",
+        "color": {
+          "red": 0.2235294117647059,
+          "green": 0.7098039215686275,
+          "blue": 0.5843137254901961,
+          "alpha": 1
+        }
+      },
+      "delay": 0.125,
+      "duration": 1.75,
+      "target": "84C7F50F-974B-5445-8A5A-999E21D72C00"
+    },
+    {
+      "op": "add-action",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "kind": "macro",
+      "action": "A51E71A1-74A5-57D7-9082-5BC69C0CC209",
+      "name": "Macro",
+      "path": "/root/cues/@B3816CBE-BFFD-577E-8291-B65622639FC7/actions",
+      "enabled": false,
+      "label": {
+        "text": "Macro",
+        "color": {
+          "red": 0.2235294117647059,
+          "green": 0.7098039215686275,
+          "blue": 0.5843137254901961,
+          "alpha": 1
+        }
+      },
+      "delay": 0.125,
+      "duration": 1.75,
+      "target": "DD0ADA9F-9B16-53C0-ABA9-5EE68186F915"
+    },
+    {
+      "op": "add-action",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "kind": "clear-group",
+      "action": "8FB6752B-8E86-5CBC-9C46-9E172F4F54E1",
+      "name": "Clear-Group",
+      "path": "/root/cues/@B3816CBE-BFFD-577E-8291-B65622639FC7/actions",
+      "enabled": false,
+      "label": {
+        "text": "Clear-Group",
+        "color": {
+          "red": 0.2235294117647059,
+          "green": 0.7098039215686275,
+          "blue": 0.5843137254901961,
+          "alpha": 1
+        }
+      },
+      "delay": 0.125,
+      "duration": 1.75,
+      "target": "E9C7AD3D-91A2-5E69-ADDD-0BC86CE925C5"
+    },
+    {
+      "op": "add-action",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "kind": "library-playlist",
+      "action": "BCD1DD25-F84A-5323-AB14-64A2383798D7",
+      "name": "Library-Playlist",
+      "path": "/root/cues/@B3816CBE-BFFD-577E-8291-B65622639FC7/actions",
+      "enabled": false,
+      "label": {
+        "text": "Library-Playlist",
+        "color": {
+          "red": 0.2235294117647059,
+          "green": 0.7098039215686275,
+          "blue": 0.5843137254901961,
+          "alpha": 1
+        }
+      },
+      "delay": 0.125,
+      "duration": 1.75,
+      "target": "F58C3A0F-2679-5ED7-9D5E-8E5CEE198657",
+      "item": "0DA9D7C7-C86B-54F5-AD8F-2EDE20DDD8B4",
+      "payload": {
+        "select_playlist": true,
+        "always_retrigger": true
+      }
+    },
+    {
+      "op": "add-action",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "kind": "media-playlist",
+      "action": "FF79F935-52F3-52E2-B10D-D6F807996ED6",
+      "name": "Media-Playlist",
+      "path": "/root/cues/@B3816CBE-BFFD-577E-8291-B65622639FC7/actions",
+      "enabled": false,
+      "label": {
+        "text": "Media-Playlist",
+        "color": {
+          "red": 0.2235294117647059,
+          "green": 0.7098039215686275,
+          "blue": 0.5843137254901961,
+          "alpha": 1
+        }
+      },
+      "delay": 0.125,
+      "duration": 1.75,
+      "target": "22D207DF-958D-59D3-86B5-52CC27D73B4A",
+      "item": "7A167502-1AA1-5814-8049-952BED89ED0B",
+      "payload": {
+        "select_playlist": true,
+        "always_retrigger": true
+      }
+    },
+    {
+      "op": "add-action",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "kind": "audio-playlist",
+      "action": "7A85339F-BCBA-5443-A889-00D56745F86C",
+      "name": "Audio-Playlist",
+      "path": "/root/cues/@B3816CBE-BFFD-577E-8291-B65622639FC7/actions",
+      "enabled": false,
+      "label": {
+        "text": "Audio-Playlist",
+        "color": {
+          "red": 0.2235294117647059,
+          "green": 0.7098039215686275,
+          "blue": 0.5843137254901961,
+          "alpha": 1
+        }
+      },
+      "delay": 0.125,
+      "duration": 1.75,
+      "target": "981BC983-5984-59E3-9AD1-5FBB65F080E1",
+      "item": "5EE1100E-7CBA-56B4-94A8-87AD67E45AF4",
+      "payload": {
+        "select_playlist": true,
+        "always_retrigger": true
+      }
+    },
+    {
+      "op": "copy-entry",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "source": "5FF6B679-445B-5BA8-A6E2-E4CDE809A7A2",
+      "path": "/root/prop_collections/@B999FE81-A3F4-5A37-B62D-9B9E89B027D7/cues/@B4E16653-56A9-51A1-B721-D8633CC0707C/actions/@34D81A84-FC50-5008-A275-CE8315AB9FFB",
+      "to": "/root/cues/@B3816CBE-BFFD-577E-8291-B65622639FC7/actions",
+      "id": "902564A8-8477-54E1-9587-0ADFA6C65E89"
+    },
+    {
+      "op": "set-field",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "path": "/root/cues/@B3816CBE-BFFD-577E-8291-B65622639FC7/actions/@902564A8-8477-54E1-9587-0ADFA6C65E89/isEnabled",
+      "value": false
+    },
+    {
+      "op": "add-text-element",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "path": "/root/cues/@B3816CBE-BFFD-577E-8291-B65622639FC7/actions/@3A421C2D-0D32-558B-9E49-B4390521AA55/ActionTypeData/slide/Slide/presentation/base_slide",
+      "x": 240,
+      "y": 130,
+      "width": 680,
+      "height": 195,
+      "text": "Capture",
+      "name": "Capture",
+      "element": "4B68CD07-25D4-5B4E-B2D2-F423D1B62392"
+    },
+    {
+      "op": "set-data-link",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "path": "/root/cues/@B3816CBE-BFFD-577E-8291-B65622639FC7/actions/@3A421C2D-0D32-558B-9E49-B4390521AA55/ActionTypeData/slide/Slide/presentation/base_slide",
+      "kind": "capture_status_text",
+      "element": "4B68CD07-25D4-5B4E-B2D2-F423D1B62392",
+      "payload": {
+        "status_text": {}
+      }
+    },
+    {
+      "op": "add-text-element",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "path": "/root/cues/@B3816CBE-BFFD-577E-8291-B65622639FC7/actions/@3A421C2D-0D32-558B-9E49-B4390521AA55/ActionTypeData/slide/Slide/presentation/base_slide",
+      "x": 1000,
+      "y": 130,
+      "width": 680,
+      "height": 195,
+      "text": "Marker",
+      "name": "Marker",
+      "element": "563A72B0-5F34-580D-B207-1B5210710D32"
+    },
+    {
+      "op": "set-data-link",
+      "stream": "C954DB78-7C9E-5473-86EA-92665C7DD3D8",
+      "path": "/root/cues/@B3816CBE-BFFD-577E-8291-B65622639FC7/actions/@3A421C2D-0D32-558B-9E49-B4390521AA55/ActionTypeData/slide/Slide/presentation/base_slide",
+      "kind": "playback_marker_text",
+      "element": "563A72B0-5F34-580D-B207-1B5210710D32",
+      "payload": {
+        "identifier": {
+          "destination": 2,
+          "type": 4,
+          "name": "Station Cue"
+        },
+        "time": {
+          "format": {
+            "minute": 2,
+            "second": 2,
+            "hour": 1,
+            "millisecond": 1,
+            "show_milliseconds_under_minute_only": true
+          }
+        },
+        "should_use_marker_color": true
+      }
+    }
+  ]
+}

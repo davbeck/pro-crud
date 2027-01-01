@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "batchID": "9FC6F2D1-4B89-5EDF-8DCC-8B5E5EB5E8C5",
+  "operations": [
+    {
+      "op": "bind-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "scope": "client",
+      "device": "D055980B-9A4E-5B00-9A6B-6A6DA782A0F7",
+      "hardware": {
+        "udp_network": {
+          "port": 36756,
+          "mode": 1,
+          "interface_id": "en3",
+          "name": "en3:36756"
+        }
+      },
+      "autoReconnect": false
+    },
+    {
+      "op": "add-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "name": "Studio Client en0",
+      "kind": "amp",
+      "device": "7AE82C23-0672-53AC-893D-F4EB4F31EAEA"
+    },
+    {
+      "op": "bind-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "scope": "client",
+      "device": "7AE82C23-0672-53AC-893D-F4EB4F31EAEA",
+      "hardware": {
+        "tcp_network": {
+          "port": 36760,
+          "mode": 1,
+          "interface_id": "en0",
+          "name": "en0:36760"
+        }
+      },
+      "autoReconnect": false
+    },
+    {
+      "op": "add-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "name": "Studio Client en3",
+      "kind": "amp",
+      "device": "FB3CA7FF-DCC1-5AFC-9F99-DF0DB384E41D"
+    },
+    {
+      "op": "bind-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "scope": "client",
+      "device": "FB3CA7FF-DCC1-5AFC-9F99-DF0DB384E41D",
+      "hardware": {
+        "tcp_network": {
+          "port": 36761,
+          "mode": 1,
+          "interface_id": "en3",
+          "name": "en3:36761"
+        }
+      },
+      "autoReconnect": false
+    },
+    {
+      "op": "bind-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "scope": "client",
+      "device": "12EA8228-85B1-59F3-A212-8236D0308D22",
+      "hardware": {
+        "udp_network": {
+          "port": 36750,
+          "mode": 1,
+          "interface_id": "en0",
+          "address": "en0",
+          "name": "en0:36750"
+        }
+      },
+      "autoReconnect": false
+    }
+  ]
+}

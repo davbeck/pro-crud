@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "operations": [
+    {
+      "op": "set-template-link",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "path": "/root/audience_looks/@51BE9B25-AD9E-59DB-AAF3-57EC13FBD538/screen_looks/@76DF51A3-11ED-5E71-ABB9-23DDFBD54B09",
+      "theme": "A0CBAB0C-03E9-5181-A86C-7EED97D728C1",
+      "template": "77FBDD03-BB04-5F82-8B91-2C65E8071EF7"
+    },
+    {
+      "op": "rename-template",
+      "stream": "A0CBAB0C-03E9-5181-A86C-7EED97D728C1",
+      "template": "77FBDD03-BB04-5F82-8B91-2C65E8071EF7",
+      "name": "Verses"
+    },
+    {
+      "op": "move-template",
+      "stream": "A0CBAB0C-03E9-5181-A86C-7EED97D728C1",
+      "template": "77FBDD03-BB04-5F82-8B91-2C65E8071EF7"
+    },
+    {
+      "op": "move-document",
+      "stream": "A0CBAB0C-03E9-5181-A86C-7EED97D728C1",
+      "path": "Studio Designs/Theme",
+      "references": "remap"
+    }
+  ]
+}

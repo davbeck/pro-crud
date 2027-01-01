@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "batchID": "92ABC2AD-A084-5998-B7C6-99C6ACACDD6F",
+  "operations": [
+    {
+      "stream": "A2C63259-C4FB-5887-81D0-01C1147479F1",
+      "scope": 0,
+      "op": "insert-entry",
+      "path": "/root/timers",
+      "value": {
+        "uuid": "FA5B887F-98D7-50BC-8FF9-77E5B1FBCB2A",
+        "name": "Parity Countdown"
+      }
+    },
+    {
+      "stream": "A2C63259-C4FB-5887-81D0-01C1147479F1",
+      "scope": 1,
+      "op": "insert-entry",
+      "path": "/root/timers",
+      "value": {
+        "uuid": "FA5B887F-98D7-50BC-8FF9-77E5B1FBCB2A",
+        "configuration": {
+          "allows_overrun": true,
+          "countdown": {
+            "duration": 190
+          }
+        }
+      }
+    },
+    {
+      "stream": "DEEDC043-67CD-5656-88C2-0060B6789D2A",
+      "scope": 0,
+      "op": "insert-entry",
+      "path": "/root/macro_collections/@32A493ED-E455-58BF-BB4C-80EFB872C528/macros/@AF6A230E-34D5-44B4-B297-F3E720C88CCC/actions",
+      "value": {
+        "uuid": "75E11FDC-F37B-54F9-9AD5-EC5EFB1735A1",
+        "type": 3,
+        "name": "Start Parity Countdown",
+        "isEnabled": true,
+        "delay_time": 0,
+        "duration": 0,
+        "label": {},
+        "timer": {
+          "action_type": 0,
+          "timer_identification": {
+            "parameter_uuid": "FA5B887F-98D7-50BC-8FF9-77E5B1FBCB2A",
+            "parameter_name": "Parity Countdown"
+          },
+          "increment_amount": 0
+        }
+      }
+    },
+    {
+      "stream": "DEEDC043-67CD-5656-88C2-0060B6789D2A",
+      "scope": 0,
+      "op": "duplicate-entry",
+      "path": "/root/macro_collections/@32A493ED-E455-58BF-BB4C-80EFB872C528/macros/@AF6A230E-34D5-44B4-B297-F3E720C88CCC",
+      "id": "2AEF2592-13F2-5D97-9A7B-45F3BB46A897",
+      "afterPath": "/root/macro_collections/@32A493ED-E455-58BF-BB4C-80EFB872C528/macros/@AF6A230E-34D5-44B4-B297-F3E720C88CCC"
+    },
+    {
+      "stream": "DEEDC043-67CD-5656-88C2-0060B6789D2A",
+      "scope": 0,
+      "op": "set-field",
+      "path": "/root/macro_collections/@32A493ED-E455-58BF-BB4C-80EFB872C528/macros/@2AEF2592-13F2-5D97-9A7B-45F3BB46A897/name",
+      "value": "Parity Countdown Copy"
+    },
+    {
+      "stream": "0CB602EE-A21F-4A64-9E8A-0DADB7303B1D",
+      "scope": 0,
+      "op": "set-field",
+      "path": "/root/cues/@121A45A9-4A02-4A40-8D1F-A9BCEF33B1B6/actions/@3C8F36BC-196E-4C4F-805D-635F6920E1A6/ActionTypeData/slide/Slide/presentation/base_slide/elements/@46E25770-94F7-45D2-8F80-EDAB53CB8BC2/element/bounds/origin/x",
+      "value": 193
+    },
+    {
+      "stream": "0CB602EE-A21F-4A64-9E8A-0DADB7303B1D",
+      "scope": 0,
+      "op": "set-field",
+      "path": "/root/cues/@121A45A9-4A02-4A40-8D1F-A9BCEF33B1B6/actions/@3C8F36BC-196E-4C4F-805D-635F6920E1A6/ActionTypeData/slide/Slide/presentation/base_slide/elements/@46E25770-94F7-45D2-8F80-EDAB53CB8BC2/element/name",
+      "value": "Parity Text"
+    },
+    {
+      "stream": "0CB602EE-A21F-4A64-9E8A-0DADB7303B1D",
+      "scope": 0,
+      "op": "set-text",
+      "action": "3C8F36BC-196E-4C4F-805D-635F6920E1A6",
+      "element": "46E25770-94F7-45D2-8F80-EDAB53CB8BC2",
+      "text": "Native workspace editing"
+    }
+  ]
+}

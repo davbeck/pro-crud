@@ -71,7 +71,7 @@ public struct NativeWorkspaceConfiguration: Encodable, Sendable {
 		let sharedRoot = try source.decodedValue().object(at: "/").required("root", at: "/").object(at: "/root")
 		let clientRoot = try clients.first?.decodedValue().object(at: "/").required("root", at: "/").object(at: "/root") ?? [:]
 		let resolver = try NativeWorkspaceReferenceResolver(streams: snapshot.streams)
-		var encoder = try NativeProtobufEncoder(schema: .bundled(version: .v22))
+		var encoder = try NativeProtobufEncoder(schema: .nativeWorkspace())
 		func look(_ value: NativeWorkspaceValue, scope: NativeWorkspaceStream.Scope, path: String, encoder: inout NativeProtobufEncoder) throws -> Look {
 			let bytes = try encoder.encode(value, message: "rv.data.ProAudienceLook", path: path)
 			let document = try Rv_Data_ProAudienceLook(serializedBytes: bytes)

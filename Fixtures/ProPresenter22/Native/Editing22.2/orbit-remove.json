@@ -1,0 +1,268 @@
+{
+  "version": 1,
+  "batchID": "2141C401-9FC6-59CC-9D91-6ED78F80EEA0",
+  "operations": [
+    {
+      "op": "clear-document-action-arrangement",
+      "stream": "B99C026B-C03F-5167-B5EB-02C60D0061C7",
+      "action": "A1780FB1-D2F8-5CE2-8490-6122DB81F5C8"
+    },
+    {
+      "op": "remove-arrangement",
+      "stream": "B99C026B-C03F-5167-B5EB-02C60D0061C7",
+      "arrangement": "3BC44AE1-79B0-565B-BDF1-211F1353309F"
+    },
+    {
+      "op": "remove-media-action",
+      "stream": "B99C026B-C03F-5167-B5EB-02C60D0061C7",
+      "action": "93A22481-5162-5F17-930D-91049A158C86"
+    },
+    {
+      "op": "remove-build",
+      "stream": "B99C026B-C03F-5167-B5EB-02C60D0061C7",
+      "path": "/root/cues/@672B913F-C283-5225-8A06-BA5DBB12324C/actions/@B3FE7DAA-5D38-512B-9747-3DE6BD026368/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "DE917F86-96D5-565F-8BF3-D5E0F4AAFDAE",
+      "side": "in"
+    },
+    {
+      "op": "remove-library",
+      "stream": "304CA2D5-41C6-505D-930D-74D5F4CC4E04",
+      "path": "Studio Collection/Studio Temporary"
+    },
+    {
+      "op": "remove-playlist-node",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "node": "61386B0C-4406-5531-B730-0C06D3DD732E"
+    },
+    {
+      "op": "remove-playlist-subtree",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "node": "F3937230-FC9E-59F1-9060-6B1C5EDF8CD1",
+      "removeExpansion": true
+    },
+    {
+      "op": "convert-playlist",
+      "stream": "F1D34FE9-54BC-5CCE-AA9B-975968DEAEAE",
+      "playlist": "B1C50BD0-9A0C-81A8-97E4-5845552FA8E4"
+    },
+    {
+      "op": "bind-input",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "kind": "video",
+      "input": "44F744FA-070E-4754-AE9C-648BE81C8372",
+      "source": null
+    },
+    {
+      "op": "set-audio-output",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "output": "main",
+      "enabled": false
+    },
+    {
+      "op": "set-screen-arrangement",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "screen": "56D12091-9E6A-5E67-B8E2-8420C2BFCF21",
+      "arrangement": {
+        "arrangement_single": {
+          "screens": [
+            {
+              "alpha_settings": {
+                "mode": 1
+              },
+              "aspect_ratio_locked": false,
+              "blend_compensation": {
+                "black_level": 0
+              },
+              "blended_edges": 0,
+              "bounds": {
+                "origin": {
+                  "x": 0,
+                  "y": 0
+                },
+                "size": {
+                  "height": 720,
+                  "width": 1280
+                }
+              },
+              "color": {
+                "alpha": 1,
+                "blue": 0.6667,
+                "green": 0.6667,
+                "red": 0.6667
+              },
+              "color_adjustment": {
+                "black_level": 0,
+                "blue_level": 0,
+                "gamma": 0,
+                "green_level": 0,
+                "red_level": 0
+              },
+              "corner_pinning_enabled": false,
+              "corner_values": {
+                "bottom_left": {
+                  "x": 0,
+                  "y": 0
+                },
+                "bottom_right": {
+                  "x": 0,
+                  "y": 0
+                },
+                "top_left": {
+                  "x": 0,
+                  "y": 0
+                },
+                "top_right": {
+                  "x": 0,
+                  "y": 0
+                }
+              },
+              "name": "",
+              "output_bounds_aspect_ratio_locked": false,
+              "output_display": {
+                "bounds": {
+                  "origin": {
+                    "x": 0,
+                    "y": 0
+                  },
+                  "size": {
+                    "height": 0,
+                    "width": 0
+                  }
+                },
+                "deviceName": "Studio Output A",
+                "hdr_max_nits_offset": 1000,
+                "mode": {
+                  "height": 720,
+                  "interlaced": false,
+                  "name": "720p60",
+                  "refresh_rate": 60,
+                  "width": 1280
+                },
+                "modeIndex": 0,
+                "model": "",
+                "name": "Studio Output A",
+                "render_format": 0,
+                "render_id": "placeholder:F2A3AADB-2A45-855D-A67D-83683F1FA900",
+                "serial": "",
+                "type": 5,
+                "vendor": "",
+                "video_delay": 0
+              },
+              "rotation": 0,
+              "subscreen_unit_rect": {
+                "origin": {
+                  "x": 0,
+                  "y": 0
+                },
+                "size": {
+                  "height": 1,
+                  "width": 1
+                }
+              },
+              "uuid": "BF29B4F9-B202-5E66-B14C-7001B84C2576"
+            },
+            {
+              "alpha_settings": {
+                "mode": 1
+              },
+              "aspect_ratio_locked": false,
+              "blend_compensation": {
+                "black_level": 0
+              },
+              "blended_edges": 0,
+              "bounds": {
+                "origin": {
+                  "x": 0,
+                  "y": 0
+                },
+                "size": {
+                  "height": 720,
+                  "width": 1280
+                }
+              },
+              "color": {
+                "alpha": 1,
+                "blue": 0.6667,
+                "green": 0.6667,
+                "red": 0.6667
+              },
+              "color_adjustment": {
+                "black_level": 0,
+                "blue_level": 0,
+                "gamma": 0,
+                "green_level": 0,
+                "red_level": 0
+              },
+              "corner_pinning_enabled": false,
+              "corner_values": {
+                "bottom_left": {
+                  "x": 0,
+                  "y": 0
+                },
+                "bottom_right": {
+                  "x": 0,
+                  "y": 0
+                },
+                "top_left": {
+                  "x": 0,
+                  "y": 0
+                },
+                "top_right": {
+                  "x": 0,
+                  "y": 0
+                }
+              },
+              "name": "Other side",
+              "output_bounds_aspect_ratio_locked": false,
+              "output_display": {
+                "bounds": {
+                  "origin": {
+                    "x": 0,
+                    "y": 0
+                  },
+                  "size": {
+                    "height": 0,
+                    "width": 0
+                  }
+                },
+                "deviceName": "Studio Output B",
+                "hdr_max_nits_offset": 1000,
+                "mode": {
+                  "height": 720,
+                  "interlaced": false,
+                  "name": "720p60",
+                  "refresh_rate": 60,
+                  "width": 1280
+                },
+                "modeIndex": 0,
+                "model": "",
+                "name": "Studio Output B",
+                "render_format": 0,
+                "render_id": "placeholder:3FCB63F9-CA30-585D-B5C2-BFCE31F0336A",
+                "serial": "",
+                "type": 5,
+                "vendor": "",
+                "video_delay": 0
+              },
+              "rotation": 0,
+              "subscreen_unit_rect": {
+                "origin": {
+                  "x": 0,
+                  "y": 0
+                },
+                "size": {
+                  "height": 1,
+                  "width": 1
+                }
+              },
+              "uuid": "549D49C0-049D-517A-9751-0930569A4727"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

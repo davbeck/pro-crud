@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "batchID": "383F2428-6798-5F6A-AC0A-D78289B3F18F",
+  "operations": [
+    {
+      "op": "add-message",
+      "stream": "E03F32FA-2768-57A0-B38D-F92F98CBE392",
+      "message": "476BF142-605A-4C90-8F8E-336C625511BD",
+      "title": "Studio Tokens",
+      "dismiss": "afterTime",
+      "seconds": 15,
+      "after": "9631CD07-1473-51A9-AC7A-13BE7EB8EF4E",
+      "parts": [
+        "Starting in ",
+        {
+          "id": "4D658BF1-1625-497B-AEF5-CA4E3752DE59",
+          "text": "Studio Countdown"
+        },
+        " at ",
+        {
+          "id": "E9F0FB6B-3408-4874-86E6-9F123CB8DAC6",
+          "text": "System Clock"
+        },
+        " in ",
+        {
+          "id": "4571005B-090F-4E2C-8D96-9EF220C43335",
+          "text": "Location"
+        },
+        " (",
+        {
+          "id": "58EDE23D-B688-43C4-8320-4144B9FD00A3",
+          "text": "Game Timer"
+        },
+        ")",
+        {
+          "id": "F2334FEB-0361-48FA-9F49-1C3115E051D9",
+          "timer": "134A0479-0A4B-5A42-86DE-126A1D578EA8"
+        },
+        {
+          "id": "C0641C86-2F60-47CC-BED3-01D9FACD1D34",
+          "clock": true
+        }
+      ]
+    },
+    {
+      "op": "set-message-values",
+      "stream": "E03F32FA-2768-57A0-B38D-F92F98CBE392",
+      "message": "476BF142-605A-4C90-8F8E-336C625511BD",
+      "scope": "client",
+      "values": {
+        "4571005B-090F-4E2C-8D96-9EF220C43335": "Chapel"
+      }
+    }
+  ]
+}

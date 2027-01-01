@@ -1,5 +1,10 @@
 # ProPresenter 22 fixtures
 
+[Native/release-fields.json](Native/release-fields.json) records the
+document field counts and fingerprints measured in the Mac archives for
+22, 22.0.1, 22.1 and 22.2. The [release comparison](../../Internal/Research/Format/ProPresenter22Compatibility.md)
+describes the source builds, normalization and scope. These are test data only.
+
 `Interchange/` contains native exports from macOS ProPresenter **22 beta,
 build 369098875**, on macOS **27.0.1**, collected October 14, 2026. These are
 independently authored test documents, not content from the private library.

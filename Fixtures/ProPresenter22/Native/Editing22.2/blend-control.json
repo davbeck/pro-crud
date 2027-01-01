@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "batchID": "78EC3C7F-E63C-543B-9086-35C9C578006C",
+  "operations": [
+    {
+      "op": "arrange-screen",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "screen": "488B3671-E7A7-4FA5-9507-00C06B707069",
+      "mode": "edgeBlend",
+      "parts": [
+        "642BF97B-34FB-42B8-88AF-CE756C959932",
+        "7AC62D99-10B9-4AF2-B452-88773B9991A4"
+      ],
+      "width": 1920,
+      "height": 1080
+    }
+  ]
+}

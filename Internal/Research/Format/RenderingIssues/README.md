@@ -123,17 +123,64 @@ occupied-pixel sets as the renderer, including the emoji. A regression test
 checks both independent exports. ProPresenter 21 rendering and 22 font-scaling
 paths retain their existing behavior.
 
-The full sRGB premultiplied-byte comparison improved from 55,935 differing
-bytes to 96 bytes at 32 letter-edge pixels. The remaining alpha differences
-are identical for top and middle alignment. Font normalization, graphics
-context color spaces/channel order, glyph batching, font smoothing and
-subpixel flags, paragraph normalization, and additional glyph passes did not
-eliminate them. None of those unsuccessful changes was retained. The original
-full-color comparison remains a known issue with precision and
-perceptualPrecision unchanged at 1; no reference images were changed.
+The initial placement correction reduced the sRGB premultiplied difference
+from 55,935 bytes to 96 bytes at 32 letter-edge pixels. The same pixels
+differed at both alignments.
 
-Two of the original nine known issues remain: video fill and native 22 rich
-text. The five feather comparisons are now ordinary passing tests.
+## Native 22 glyph coverage
+
+In the 22.2 editing trials, a two-line Avenir Next Demi Bold label
+provided a separate example with just 20 alpha differences, including
+one missing pixel. Changing font smoothing, quantization, color space,
+flatness, line batching and bitmap size did not resolve it. A full positive
+turn in the flipped local text context produced identical glyph coverage
+in that label and in both earlier 854×480 exports. The identity and reverse
+turn did not. The residual sine in the Core Graphics transform affects
+scan conversion. This reproduces the observed pixels without depending
+on a particular glyph coordinate. It does not establish which transform
+ProPresenter uses internally.
+
+A separate transparency layer eliminated the one-level RGB differences
+where text overlaps a colored panel. Starting the layer before the content
+clip avoids multiplying coverage at a fractional left edge. The remaining
+12 pixels on Studio slide two belonged to the gap under the “y” of Daybreak.
+Snapping the block origin for underlines while leaving the glyph positions
+unchanged resolved all 12. Rounding the entire text block moved other glyphs.
+
+Created Studio Typographic Proof (126 operations, 60 text elements) and
+Studio Line Heights (56 operations, 28 text elements) in a disposable
+local workspace. ProPresenter 22.2 (369229837), macOS 27.0.1 arm64, opened
+both presentations. Exported their eight slides with **File → Export →
+Slide Images**, PNG without slide background, Include Media Actions on.
+The first presentation's protobuf projection was unchanged on reopen.
+
+The same rich RTF at the beta fixture's bounds in the first quadrant of
+Line Heights slide one now spans rows 210–283 at alpha above 127, compared
+with 205–289 in the beta. Explicit and fallback Apple Color Emoji gave the
+same placement. In 22.2 the body uses TextKit's fractional fragment height
+minus paragraph spacing, or the cap height and descender extent if taller.
+A body taller than its fragment starts at that fragment's origin. The
+beta's negative first-line origin is still needed for the older controls.
+
+| Native 22.2 slide | Content | Differing alpha values |
+| --- | --- | ---: |
+| Typographic Proof 1 | Underlined Avenir Next Italic, 31–76 pt | 0 |
+| Typographic Proof 2 | Three lines with 5 pt spacing | 4 |
+| Typographic Proof 3 | Fractional element heights and positions | 0 |
+| Typographic Proof 4 | Underlined mixed text and emoji | 3 |
+| Typographic Proof 5 | Two underlined Helvetica Neue lines | 2 |
+| Line Heights 1 | Explicit and fallback fonts, plain and underlined | 0 |
+| Line Heights 2 | Mixed text and emoji, 28–53 pt | 0 |
+| Line Heights 3 | Three underlined Helvetica Neue lines | 7 |
+
+Each difference was one alpha level on an underline edge. No pixel changed
+between transparent and occupied. The four zero-difference slides also
+matched all color channels. Those PNGs and both input histories are
+[retained controls](../../../../Fixtures/ProPresenter22/Native/Editing22.2/README.md#text-geometry).
+Regressions compare exact full-color output using the existing precision.
+Studio and First Light also match from both the workspace histories and
+native presentation exports. Of the original nine issues, only video fill
+remains.
 
 ## Validation
 

@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "batchID": "987F6E03-53FB-5254-A853-336F946C959D",
+  "operations": [
+    {
+      "op": "add-message",
+      "stream": "E03F32FA-2768-57A0-B38D-F92F98CBE392",
+      "message": "8F575F21-F2E9-5B11-9159-59CD0C735041",
+      "title": "Relay Doors",
+      "network": true,
+      "dismiss": "afterTimers",
+      "parts": [
+        "Doors open at ",
+        {
+          "id": "8C1E94A6-1B50-54D4-A108-AE7F5E7D00B8",
+          "clock": true
+        },
+        ". ",
+        {
+          "id": "EC8BA5D1-3F37-52BC-AEEB-DFE360DB6369",
+          "text": "Locations"
+        },
+        "\nOpening ",
+        {
+          "id": "EEE4F0DE-A69E-5153-AD97-7EF40ADBD4B0",
+          "timer": "01A5F139-BD15-5604-84D6-E8684C0A6C55"
+        },
+        ". Remaining ",
+        {
+          "id": "695CCA70-9E50-5C4F-9382-DC12961CF04F",
+          "timer": "A910270E-567F-5C49-A9D6-8B7701640A1D"
+        },
+        "."
+      ]
+    },
+    {
+      "op": "set-message-values",
+      "stream": "E03F32FA-2768-57A0-B38D-F92F98CBE392",
+      "scope": "client",
+      "message": "8F575F21-F2E9-5B11-9159-59CD0C735041",
+      "values": {
+        "8C1E94A6-1B50-54D4-A108-AE7F5E7D00B8": {
+          "format": {
+            "date_type": 1,
+            "time_format": 2,
+            "military_time_enabled": true
+          }
+        },
+        "EC8BA5D1-3F37-52BC-AEEB-DFE360DB6369": "North Entrance",
+        "EEE4F0DE-A69E-5153-AD97-7EF40ADBD4B0": {
+          "configuration": {
+            "allows_overrun": true,
+            "countdown_to_time": {
+              "period": 2,
+              "time_of_day": 69833
+            }
+          },
+          "format": {
+            "minute": 1,
+            "second": 1,
+            "hour": 1,
+            "millisecond": 0,
+            "is_wall_clock_time": true,
+            "is_24_hour_time": true
+          }
+        },
+        "695CCA70-9E50-5C4F-9382-DC12961CF04F": {
+          "configuration": {
+            "allows_overrun": true,
+            "elapsed_time": {
+              "start_time": 13,
+              "end_time": 154,
+              "has_end_time": true
+            }
+          },
+          "format": {
+            "minute": 2,
+            "second": 1,
+            "hour": 2,
+            "millisecond": 1,
+            "show_milliseconds_under_minute_only": true
+          }
+        }
+      }
+    },
+    {
+      "op": "set-template-link",
+      "stream": "E03F32FA-2768-57A0-B38D-F92F98CBE392",
+      "path": "/root/messages/@8F575F21-F2E9-5B11-9159-59CD0C735041",
+      "theme": "CCED8208-3C70-58B6-A0D2-9B1C6AC6B669",
+      "template": "240602BD-25C8-5C29-885C-6948D4804C47"
+    }
+  ]
+}

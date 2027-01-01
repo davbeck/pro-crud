@@ -4,18 +4,18 @@ import ProCRUDCore
 
 struct WorkspaceCommand: ParsableCommand {
 	static let configuration = CommandConfiguration(
-		commandName: "workspace", abstract: "Inspect workspaces and edit native ProPresenter 22.x documents directly.",
+		commandName: "workspace", abstract: "Inspect workspaces and edit native ProPresenter 22.x documents and settings.",
 		discussion: """
-		Use workspace inspect ROOT to identify storage. For native storage, match ROOT and its local ID with workspace discover --registry PATH. Find shared document UUIDs with workspace inventory ROOT and edit targets with dump ROOT --native-stream UUID. Use workspace apply for batches. For legacy storage, use edit on individual document files.
+		Use workspace inspect ROOT to identify storage. For native storage, match ROOT and its local ID with workspace discover --registry PATH. Use workspace inventory ROOT for shared and client streams, workspace targets ROOT for selectors and workspace operations for the JSON contract. Preview with workspace preflight, then commit with workspace apply. See docs format --document native-editing for examples. For legacy storage, use edit on individual document files.
 
 		Keep ProPresenter closed during edits. Your background Workspaces service and its Snapshots child can stay running. The registry identifies Cloud workspaces automatically. Open the edited Cloud workspace in ProPresenter afterward to sync.
 		""",
 		subcommands: [
-			WorkspaceDiscover.self, WorkspaceInspect.self, WorkspaceInventory.self, WorkspaceContents.self,
+			WorkspaceDiscover.self, WorkspaceManage.self, WorkspaceDeviceMappings.self, WorkspaceRecover.self, WorkspaceInspect.self, WorkspaceInventory.self, WorkspaceContents.self,
 			WorkspaceDump.self, WorkspaceConfiguration.self, WorkspaceMedia.self, WorkspaceArrangementReferences.self,
-			WorkspaceApply.self, WorkspaceSetText.self, WorkspaceSetSlideNotes.self, WorkspaceSetCopyrightTitle.self,
+			WorkspaceTargets.self, WorkspaceReferences.self, WorkspaceOperations.self, WorkspaceCoverage.self, WorkspaceActions.self, WorkspaceDataLinks.self, WorkspaceEffects.self, WorkspaceTestPatterns.self, WorkspacePreflight.self, WorkspaceApply.self, WorkspaceSetText.self, WorkspaceSetSlideNotes.self, WorkspaceSetCopyrightTitle.self,
 			WorkspaceMoveCue.self, WorkspaceTransferCue.self, WorkspaceRenameCueGroup.self, WorkspaceSetArrangementGroups.self,
-			WorkspacePlanningCenterSequence.self, WorkspaceSyncStatus.self,
+			WorkspacePlanningCenterSequence.self, WorkspacePlaylistOverrides.self, WorkspaceSchedule.self, WorkspaceSyncStatus.self,
 			WorkspaceExport.self, WorkspaceExportPlaylist.self, WorkspaceExportDependencies.self,
 		],
 	)
@@ -213,15 +213,18 @@ private struct NativeInventory: Encodable {
 	var root: String
 	var workspaceID: UUID
 	var storage = WorkspaceStorage.nativeLoro
-	var schemaVersion = NativeWorkspaceSnapshot.schemaVersion
+	var schemaVersion: Int64
+	var store: NativeStoreLayout
 	var loroBindingVersion = NativeWorkspaceSnapshot.loroBindingVersion
 	var streams: [NativeWorkspaceStream.Identity]
 	var projections: [ProjectionStatus]?
-	var unresolvedCapabilities = ["non-menu-key-mapping-identities", "configuration-export-and-editing", "remaining-native-edit-families", "native-media-store-transactions", "cloud-merge"]
+	var unresolvedCapabilities = ["non-menu-key-mapping-identities", "native-media-store-transactions", "cloud-merge"]
 
 	init(_ snapshot: NativeWorkspaceSnapshot, includeProjections: Bool) throws {
 		root = snapshot.root.path
 		workspaceID = snapshot.workspaceID
+		store = snapshot.store
+		schemaVersion = store.version
 		streams = snapshot.streams.map(\.identity)
 		if includeProjections {
 			projections = try snapshot.streams.filter(\.supportsProtobufProjection).map { stream in
@@ -297,14 +300,17 @@ private struct NativeStreamContent: Encodable {
 struct WorkspaceDiscover: ParsableCommand {
 	static let configuration = CommandConfiguration(commandName: "discover", abstract: "Read registered workspace identities without selecting an active workspace.")
 	@Option(help: "Exact native registry-v1.sqlite3 path. Only workspace metadata is read.") var registry: String?
+	@Flag(help: "Include the active local UUID and revision of a version-1 registry.") var state = false
 	@Option(help: "Exact macOS ProPresenter preference plist path. Read legacy userWorkspaces hints; active/minimum-version hints do not establish current storage or source version.") var preferences: String?
 
 	func validate() throws {
-		guard (registry != nil) != (preferences != nil) else { throw ValidationError("Provide exactly one of --registry or --preferences.") }
+		guard !state || registry != nil, (registry != nil) != (preferences != nil) else { throw ValidationError("Provide exactly one of --registry or --preferences.") }
 	}
 
 	func run() throws {
-		if let registry {
+		if let registry, state {
+			try print(prettyJSON(NativeRegistryState.read(from: URL(fileURLWithPath: registry))))
+		} else if let registry {
 			try print(prettyJSON(WorkspaceRegistry.read(from: URL(fileURLWithPath: registry))))
 		} else if let preferences {
 			try print(prettyJSON(WorkspacePreferences.read(from: URL(fileURLWithPath: preferences))))

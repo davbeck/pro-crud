@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "batchID": "E5D0BBE0-E07B-5B05-BDB5-18820D746389",
+  "operations": [
+    {
+      "op": "add-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "name": "Relay MIDI",
+      "kind": "midi",
+      "device": "6FC3C899-4787-5280-8870-D1063C1D1535"
+    },
+    {
+      "op": "add-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "name": "Relay DMX",
+      "kind": "dmx",
+      "device": "9E961151-1714-5AE5-A003-3181BA1DF507"
+    },
+    {
+      "op": "add-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "name": "Relay AMP",
+      "kind": "amp",
+      "device": "3D2CA5C4-B651-5DA3-A9A9-367E2ADC8DB4"
+    },
+    {
+      "op": "add-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "name": "Relay Serial",
+      "kind": "sonyBVS",
+      "device": "E99759E1-13AE-5A04-A4CF-AE53763CC8D4"
+    },
+    {
+      "op": "add-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "name": "Relay Switcher",
+      "kind": "rossTalk",
+      "device": "5601E103-A259-5199-80F6-C96329FEEB9A"
+    },
+    {
+      "op": "bind-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "scope": "client",
+      "device": "6FC3C899-4787-5280-8870-D1063C1D1535",
+      "hardware": {
+        "midi": {
+          "sources": [
+            {
+              "name": "Stage Source",
+              "manufacturer_id": 42,
+              "product_id": 2049,
+              "driver_version": 12
+            }
+          ],
+          "destinations": [
+            {
+              "name": "Stage Monitor",
+              "manufacturer_id": 42,
+              "product_id": 2050,
+              "driver_version": 12
+            }
+          ]
+        }
+      },
+      "autoReconnect": false
+    },
+    {
+      "op": "bind-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "scope": "client",
+      "device": "3D2CA5C4-B651-5DA3-A9A9-367E2ADC8DB4",
+      "hardware": {
+        "udp_network": {
+          "address": "127.0.0.1",
+          "mode": 0,
+          "port": 36747,
+          "interface_id": "org.example.relay-net"
+        }
+      },
+      "autoReconnect": false
+    },
+    {
+      "op": "bind-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "scope": "client",
+      "device": "E99759E1-13AE-5A04-A4CF-AE53763CC8D4",
+      "hardware": {
+        "serial": {
+          "name": "Relay Offline",
+          "interface_id": "org.example.relay-serial",
+          "speed": 14,
+          "data_bits": 2,
+          "parity": 1,
+          "stop_bits": 1,
+          "hfci": 1,
+          "hfco": 2
+        }
+      },
+      "autoReconnect": false
+    },
+    {
+      "op": "bind-device",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "scope": "client",
+      "device": "5601E103-A259-5199-80F6-C96329FEEB9A",
+      "hardware": {
+        "tcp_network": {
+          "address": "127.0.0.1",
+          "mode": 0,
+          "port": 36749,
+          "interface_id": "org.example.relay-tcp"
+        }
+      },
+      "autoReconnect": false
+    },
+    {
+      "op": "insert-entry",
+      "stream": "60F5D89E-41ED-5F1B-AB60-B5BCF364DA65",
+      "scope": "client",
+      "path": "/root/devices/@3D2CA5C4-B651-5DA3-A9A9-367E2ADC8DB4/options",
+      "value": {
+        "oes_pro_mode": {
+          "enable": true
+        }
+      }
+    }
+  ]
+}

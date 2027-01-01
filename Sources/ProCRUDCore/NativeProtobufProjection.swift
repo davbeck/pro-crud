@@ -86,7 +86,7 @@ extension NativeProtobufProjection {
 			message = type
 			adapted = try message == "rv.data.ProPresenterWorkspace" ? NativeConfigurationAdapter.workspace(root) : root
 		}
-		var encoder = try NativeProtobufEncoder(schema: .bundled(version: .v22))
+		var encoder = try NativeProtobufEncoder(schema: .nativeWorkspace())
 		let data = try encoder.encode(adapted, message: message, path: "/root")
 		return .init(identity: identity, source: source, messageType: message, protobuf: data, issues: encoder.issues, retainedMetadataPaths: encoder.metadata)
 	}
@@ -175,7 +175,7 @@ struct NativeProtobufEncoder {
 					continue
 				} else if case let .map(entries) = value, let mapKey = descriptor.nativeMapKey {
 					if message == "rv.data.KeyMappingDocument", descriptor.protoName == "keymappings", mapKey == "TargetIdentifier" {
-						values = try NativeKeyMappingProjection.menuEntries(entries, path: fieldPath)
+						values = try NativeKeyMappingProjection.entries(entries, path: fieldPath)
 					} else {
 						values = try entries.keys.sorted().map { key in
 							guard let nested = descriptor.typeName, let keyDescriptor = try schema.message(named: nested).fieldsByName[mapKey] else { throw NativeSemanticError.unsupportedNode(path: fieldPath, kind: "native map key \(mapKey) requires a qualified identity adapter") }

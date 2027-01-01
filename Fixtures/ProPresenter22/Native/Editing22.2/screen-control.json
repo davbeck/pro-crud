@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "batchID": "5AF14E61-E193-5CDF-8A7D-84F87EBA974A",
+  "operations": [
+    {
+      "op": "add-screen",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "screen": "38391D9E-8628-4A49-A019-758B86CB7358",
+      "role": "stage",
+      "name": "Stage Screen 1",
+      "width": 1920,
+      "height": 1080,
+      "output": "placeholder",
+      "part": "3191DE35-8247-4F2D-9D92-8ABF4F1AA26A",
+      "device": "F0931991-0B29-41C9-8D89-152F24197010",
+      "outputName": "Placeholder - 1"
+    },
+    {
+      "op": "set-stage-layout",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "screen": "38391D9E-8628-4A49-A019-758B86CB7358",
+      "layout": "FE4FE752-797A-42BE-9426-B803B845F40D"
+    },
+    {
+      "op": "rename-screen",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "screen": "38391D9E-8628-4A49-A019-758B86CB7358",
+      "name": "Studio Stage"
+    },
+    {
+      "op": "add-screen",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "screen": "488B3671-E7A7-4FA5-9507-00C06B707069",
+      "role": "audience",
+      "name": "Studio Preview Screen",
+      "width": 1920,
+      "height": 1080,
+      "output": "placeholder",
+      "part": "642BF97B-34FB-42B8-88AF-CE756C959932",
+      "device": "CBBC6927-7DBD-4053-A536-7BA3E30609BC",
+      "outputName": "Studio Virtual"
+    },
+    {
+      "op": "set-field",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "path": "/root/pro_screens/@488B3671-E7A7-4FA5-9507-00C06B707069/background_color_enabled",
+      "value": true
+    },
+    {
+      "op": "set-field",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "path": "/root/pro_screens/@488B3671-E7A7-4FA5-9507-00C06B707069/Arrangement/arrangement_single/screens/@642BF97B-34FB-42B8-88AF-CE756C959932/corner_pinning_enabled",
+      "value": true
+    },
+    {
+      "op": "set-field",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "path": "/root/pro_screens/@488B3671-E7A7-4FA5-9507-00C06B707069/Arrangement/arrangement_single/screens/@642BF97B-34FB-42B8-88AF-CE756C959932/color_adjustment/red_level",
+      "value": 0.01
+    },
+    {
+      "op": "set-field",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "path": "/root/pro_screens/@488B3671-E7A7-4FA5-9507-00C06B707069/Arrangement/arrangement_single/screens/@642BF97B-34FB-42B8-88AF-CE756C959932/output_display/deviceName",
+      "value": ""
+    }
+  ]
+}

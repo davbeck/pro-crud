@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "batchID": "E67BC470-B202-51A0-9974-54DD5694AE71",
+  "operations": [
+    {
+      "op": "set-resource-url",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "path": "/root/state/user_logo_location",
+      "location": {
+        "relative_path": "Thumbnails/Camera.png"
+      }
+    },
+    {
+      "op": "set-resource-url",
+      "stream": "0C5AD4E6-7E01-5C81-B7C2-FBCE69E1B236",
+      "scope": "client",
+      "path": "/root/state/user_logo_location",
+      "location": {
+        "relative_path": "Thumbnails/Camera.png"
+      }
+    },
+    {
+      "op": "select-recording-preset",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "preset": "BF01D543-A45F-5073-9406-8EB9739BDEE1"
+    }
+  ]
+}

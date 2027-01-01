@@ -1,0 +1,299 @@
+{
+  "applicationVersion": "22.2",
+  "applicationBuild": "369229837",
+  "sourceBinary": "Contents/Frameworks/ProCore.framework/ProCore",
+  "sourceSHA256": "edb0a1a910896f73929a0ec5f5321b813f039147fcd7912803cd212a2a268055",
+  "descriptorSetSHA256": "6d15fe316ba4570d339e027834283cb40ddb3cc8f7f00aa879e45ee84c794f19",
+  "files": {
+    "action.proto": {
+      "offset": 399299696,
+      "length": 12191,
+      "sha256": "002a6f90b980e0577ea754cdfafcb57297eaf8c71ccbb11c931caf55d56d52ea"
+    },
+    "alignmentGuide.proto": {
+      "offset": 399280566,
+      "length": 365,
+      "sha256": "60c013776510b407f06324a896bcdf7a54795b4f5b71a2c6a3eec5c49b7380e0"
+    },
+    "alphaType.proto": {
+      "offset": 399195225,
+      "length": 180,
+      "sha256": "256f6c0feaba060da54428b9fd443a298f2e526c392ba7c1693e4de4f3c42f6e"
+    },
+    "applicationInfo.proto": {
+      "offset": 399275262,
+      "length": 624,
+      "sha256": "f7095786e9c2c155dc6d8660aa105a84e32a8651659ebded8ae7fb74070c7e68"
+    },
+    "audio.proto": {
+      "offset": 399480998,
+      "length": 1530,
+      "sha256": "ff1e9e38be616d576c0532c73c0fdfa6b6e7832fafe3fda07989f9e6b6764b8b"
+    },
+    "background.proto": {
+      "offset": 399267668,
+      "length": 274,
+      "sha256": "286e0527951971f89d81a4a91df0f0e959d5a39318d7f37686cd783b6ce79ad7"
+    },
+    "calendar.proto": {
+      "offset": 399482531,
+      "length": 1523,
+      "sha256": "33eb14e6f422913cda141e666ebc73358610b1b1e7eb0b57d855065e7f8d4ea1"
+    },
+    "ccli.proto": {
+      "offset": 399499279,
+      "length": 1018,
+      "sha256": "87d7f31c0c576b2232bdc2ac23918c25c55d3fd14912582ee48c51286be49bec"
+    },
+    "clearGroups.proto": {
+      "offset": 399500300,
+      "length": 1569,
+      "sha256": "f70cc4497da9155e3c4e20ca8d820d186e411b100bae1c2931114aaf57ab3a04"
+    },
+    "collectionElementType.proto": {
+      "offset": 399267945,
+      "length": 347,
+      "sha256": "81b4107f13e494126c1656799a4416d5ba15c7a7c0b2c3f64d6e39476311bb9f"
+    },
+    "color.proto": {
+      "offset": 399190535,
+      "length": 202,
+      "sha256": "b42cc4e5aeca11279446d2934e9abde08b4d4376a546533c344f8c80e6f4f005"
+    },
+    "communications.proto": {
+      "offset": 399501872,
+      "length": 5069,
+      "sha256": "4d21f60f285d9c9b796c9d28b05358887e8edd1e8d40556130da30ae1f75b891"
+    },
+    "contentProvider.proto": {
+      "offset": 399244957,
+      "length": 308,
+      "sha256": "9141e684da4b86c110b907b61910e673c7b56e75524509cf13a8020e113008c9"
+    },
+    "cue.proto": {
+      "offset": 399311890,
+      "length": 1344,
+      "sha256": "cb9ce80850117edd24eb32d8df7049f24ed93552833f931cd1d09a4181037c4c"
+    },
+    "customOptions.proto": {
+      "offset": 399190058,
+      "length": 474,
+      "sha256": "723f9162fcd5df6346e4887fa7245f3b2d9557323205f6d48aad19d42253af79"
+    },
+    "digitalAudio.proto": {
+      "offset": 399245268,
+      "length": 1564,
+      "sha256": "0d7b9f544a9df5730b2a1510f130ccd4c2e6badc53a7f2ddbbc789005e42f4a9"
+    },
+    "effects.proto": {
+      "offset": 399190885,
+      "length": 4337,
+      "sha256": "2514818643ac839fb2c62abc3dad454672925603746301a637406a08d540cf7a"
+    },
+    "fileProperties.proto": {
+      "offset": 399248176,
+      "length": 689,
+      "sha256": "5b071caea78812f55b9179bd4a2e7028d4971070ca0de3f48386a87c4facfe64"
+    },
+    "font.proto": {
+      "offset": 399248868,
+      "length": 289,
+      "sha256": "ce7f45e8a59a1a0a94d6c58e028e00a5171c43b0d6647b17746a52ab51b584ca"
+    },
+    "graphicsData.proto": {
+      "offset": 399249330,
+      "length": 18335,
+      "sha256": "d58d0bd8c248a14d13d38a3fd61dfc071d0cc9559cbd46b7ffc28f0959aa0979"
+    },
+    "groups.proto": {
+      "offset": 399313987,
+      "length": 503,
+      "sha256": "eef0c63cd6b923e418aa2411ab2cda771dcd07ca771f11584b6981410d993507"
+    },
+    "hotKey.proto": {
+      "offset": 399270157,
+      "length": 2923,
+      "sha256": "bc1901e0da2f044d9c4352b529149ef759e50a3c5f51f91da799f93c3a130823"
+    },
+    "input.proto": {
+      "offset": 399268295,
+      "length": 1859,
+      "sha256": "5389e7b8b21d3c2cbd068625c45b26d35ba45b0194b27bc759e0b3e81c594a9b"
+    },
+    "intRange.proto": {
+      "offset": 399249160,
+      "length": 166,
+      "sha256": "bf6b77089288decd90bea65f5ac6767e38a19168a4a2ce0aa4cd99252c2aa781"
+    },
+    "keymapping.proto": {
+      "offset": 399508155,
+      "length": 1787,
+      "sha256": "4873d20ec013c51a55a7ca8b654ce1c71f9e619723ea13b2b0c6afacb19aeb9b"
+    },
+    "labels.proto": {
+      "offset": 399509945,
+      "length": 167,
+      "sha256": "e4c34086e2ecadb47a5da297a383de007b728e42999840a901da11f10a3e8a02"
+    },
+    "layers.proto": {
+      "offset": 399273083,
+      "length": 2176,
+      "sha256": "1a64244404d958a0cea5c8b17f4d1fab6d08164fb2a990ae2ba33109937c88cb"
+    },
+    "library.proto": {
+      "offset": 399510115,
+      "length": 544,
+      "sha256": "3df96b6f9e80806d662950cebb79f5bff00d800d6b93986d9874fcb69d471cb4"
+    },
+    "macros.proto": {
+      "offset": 399510662,
+      "length": 2324,
+      "sha256": "9cbbe83195cca377baefa848794b76c48001493dc53696ece09942e658cf47ee"
+    },
+    "messages.proto": {
+      "offset": 399278569,
+      "length": 1994,
+      "sha256": "1affd9155e481a9d82623602cdc23273e587a42cb67070f757cb6ba044d543a7"
+    },
+    "musicKeyScale.proto": {
+      "offset": 399313237,
+      "length": 747,
+      "sha256": "4c678f6516c1b2e849c30d3fb9146dd7531e0f64e3e46d7738fcd9d2f3b2b4a2"
+    },
+    "planningCenter.proto": {
+      "offset": 399319201,
+      "length": 2042,
+      "sha256": "922a02799a54255d3ee3ce883800813ef6e9c27f62da7c1fadae9e98d7553a10"
+    },
+    "playlist.proto": {
+      "offset": 399321246,
+      "length": 4212,
+      "sha256": "76b364749317ad337ce39f56e7299872421f1757abf7b64dcb2ea03bcd2ae18a"
+    },
+    "playlistTemplate.proto": {
+      "offset": 399621978,
+      "length": 292,
+      "sha256": "a6753106a3b0e986dd534999f11c330629c54ec8a8f5bb3a59529542793602c4"
+    },
+    "preferences.proto": {
+      "offset": 399622590,
+      "length": 5441,
+      "sha256": "ba6bf5c59d35a6bd2f2167fed12ebdb54d8a58582493f5bf78767a4eaeef8d57"
+    },
+    "presentation.proto": {
+      "offset": 399314674,
+      "length": 4524,
+      "sha256": "6bde0339779482d3f076cfcc19e5538a42b16c105ed4e4d78abcdc2076a94d96"
+    },
+    "presentationSlide.proto": {
+      "offset": 399298415,
+      "length": 710,
+      "sha256": "33571d668452a2fc701b73ad82ecb040c6d4a1ed6940824c0a168437da1a2341"
+    },
+    "proAudienceLook.proto": {
+      "offset": 399628034,
+      "length": 1155,
+      "sha256": "a1ace35b603eca82c19370b8954c76ae74c7b325a1b59f3558786c26d54b13b1"
+    },
+    "proClockSource.proto": {
+      "offset": 399622273,
+      "length": 314,
+      "sha256": "bae4f71abab1eb8447bbc122b30dac6cb2cf8b78f4f4583877a48656ade47436"
+    },
+    "proMask.proto": {
+      "offset": 399637076,
+      "length": 245,
+      "sha256": "fb5f0b6f889b6e8e2eb6ad379e75c187d2075f6b40b0c2ddd6c823cbd3045145"
+    },
+    "propDocument.proto": {
+      "offset": 399630283,
+      "length": 745,
+      "sha256": "37dd0ded1a69d0e42a2424b4ae2c376299b3b61a9e7295556251cbe6945d7083"
+    },
+    "propSlide.proto": {
+      "offset": 399298061,
+      "length": 351,
+      "sha256": "e224455cbd36fff5c9653e0d96a3958ecfaae7ea5b57c473c62fcff4e1c6fce3"
+    },
+    "propresenter.proto": {
+      "offset": 399631031,
+      "length": 1168,
+      "sha256": "a0329b53ed5715b1bf1bd5f7ed61e25bbbff5a03deb314b37d7ab415a4cc6341"
+    },
+    "proscreen.proto": {
+      "offset": 399635559,
+      "length": 1514,
+      "sha256": "7e97b998a71b9b264cfa85d8e1f8efaf916d357116c966a044751b5fa64d3ab3"
+    },
+    "proworkspace.proto": {
+      "offset": 399637324,
+      "length": 2036,
+      "sha256": "0d7522344f0b7491990c1f63bedfc30966ed12ca402fad7b77a13c96fcc5a31d"
+    },
+    "recording.proto": {
+      "offset": 399632202,
+      "length": 3354,
+      "sha256": "50a8db5402a5df1150a7587d58331a641ebe17215cd4a73e9156b366e7d5afd8"
+    },
+    "rvtimestamp.proto": {
+      "offset": 399314493,
+      "length": 178,
+      "sha256": "7f1dd2520d1c732edafc5027cc64096132487e2d47bd06b1e996011b421ebced"
+    },
+    "screens.proto": {
+      "offset": 399484714,
+      "length": 4081,
+      "sha256": "5091bf2d02ad0f73a5e297d8426ec8eaafff90cfd7253fe72ccf71c531f9fda3"
+    },
+    "slide.proto": {
+      "offset": 399280935,
+      "length": 17123,
+      "sha256": "a735b77f10e0b5ade40dcd811d71a58efd50f8cf48f455efdb27f32879e9acd8"
+    },
+    "stage.proto": {
+      "offset": 399299128,
+      "length": 565,
+      "sha256": "b348331afaac5e92f78d10da92bb798c8b6734b49bd52cfa4cdf17446a695619"
+    },
+    "template.proto": {
+      "offset": 399498843,
+      "length": 433,
+      "sha256": "3176eb0ef5781f5859e6d8313cfef83c075bc7e8445cdd8199fe7c7eef240185"
+    },
+    "templateIdentification.proto": {
+      "offset": 399275889,
+      "length": 332,
+      "sha256": "a9dfa646fe47c6361bffd40f76318b11fdc22459adb0357ae3ec1436285cc347"
+    },
+    "testPattern.proto": {
+      "offset": 399488798,
+      "length": 6036,
+      "sha256": "424344f6d72e2a488b35aad65271a587ba0abc7a11b5e41c55a1ae3c9f32e11f"
+    },
+    "timedPlayback.proto": {
+      "offset": 399640276,
+      "length": 3304,
+      "sha256": "33144a33039c41255b84291bc329cd4b8b92d4431355056648ab783c803d9df8"
+    },
+    "timers.proto": {
+      "offset": 399276224,
+      "length": 2342,
+      "sha256": "a8a18ef9f4921f1846bb67f1fced0f0e6b1ab5503f38fd72c801045a1999d7b6"
+    },
+    "url.proto": {
+      "offset": 399246835,
+      "length": 1338,
+      "sha256": "1fa0d9a027f192810b9226a2e621fdd828456fcecdfe53e8c7c3be1191c45335"
+    },
+    "uuid.proto": {
+      "offset": 399190740,
+      "length": 142,
+      "sha256": "6b5d36257ed799109f9b90a4fa9584d533362f42a6ac6dae32d18b3ec4f0811e"
+    },
+    "version.proto": {
+      "offset": 399228891,
+      "length": 231,
+      "sha256": "e59a4a4ffd31be21cb3aa37b59a08afbde8f820761579fc3de80c145465fc29d"
+    }
+  }
+}
