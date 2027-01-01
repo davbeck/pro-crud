@@ -63,6 +63,23 @@ extension NativeWorkspaceDraft {
 			}
 			assigned = ["asset": media.asset, "occurrence": occurrence, "action": action]
 			mediaOccurrences.insert(occurrence)
+		case let .textMedia(path, element, range, source, occurrence, asset):
+			let media = try materialize(source, asset: asset, placement: .text)
+			guard media.kind != "audio" else { throw NativeEditIssue(.invalidTarget, "Audio cannot fill text.", path: path) }
+			var fields = try media.value(occurrence: occurrence).object(at: path)
+			fields["uuid"] = NativeContentFactory.id(occurrence)
+			fields["asset_id"] = NativeContentFactory.id(media.asset)
+			let value = NativeWorkspaceValue.map(fields)
+			var copies = Set<UUID>()
+			try mutate(key) { document in
+				let editor = NativeObjectEditor(document: document, identity: identity)
+				let slide = try NativeSlideEditor(editor: editor, path: path)
+				let text = try NativeRichText(owner: slide, id: element, range: range)
+				copies = try text.mediaFill(value)
+			}
+			assigned = ["asset": media.asset, "occurrence": occurrence]
+			mediaOccurrences.insert(occurrence)
+			mediaOccurrences.formUnion(copies)
 		case let .setMedia(path, source, occurrence, asset, keep):
 			let media = try materialize(source, asset: asset, placement: path.hasPrefix("/root/timeline/cues_v2/") ? .timeline : placement)
 			var selected: UUID?, oldOccurrence: UUID?, oldAsset: UUID?
@@ -119,7 +136,7 @@ extension NativeWorkspaceDraft {
 			if managed {
 				let name = destination ?? "Media/Assets/\(input.sha256.prefix(16))-\(input.url.lastPathComponent)"
 				let relative = try stageFile(input, path: name)
-				path = NativeContentFactory.url(relative, platform: placement == .timeline ? 1 : 0)
+				path = NativeContentFactory.url(relative, platform: placement == .timeline || placement == .text ? 1 : 0)
 				label = input.sha256 + "/" + relative
 			} else {
 				guard destination == nil else { throw NativeWriteError.invalidBatch }

@@ -6,7 +6,7 @@ extension NativeRichText {
 	/// Style names are the native Attributes field names. Only specified
 	/// fields are changed. Run-local fonts and paragraph settings are the
 	/// starting point, even when the selection spans several different runs.
-	func format(_ input: NativeEditValue) throws {
+	func format(_ input: NativeEditValue) throws -> Set<UUID> {
 		guard case let .object(style) = input, !style.isEmpty, all || selection.length > 0 else {
 			throw NativeSemanticError.invalidValue(path: path, expected: "a style and a nonempty selection or the entire text")
 		}
@@ -15,7 +15,10 @@ extension NativeRichText {
 			"underline_style": .underlineStyle, "underline_color": .underlineColor, "strikethrough_style": .strikethroughStyle,
 			"strikethrough_color": .strikethroughColor, "background_color": .backgroundColor, "text_solid_fill": .foregroundColor,
 		]
-		let allowed = Set(keys.keys).union(["font", "paragraph_style", "capitalization", "ligature_style"])
+		let fills = Self.textFills.subtracting(["media_fill"])
+		let allowed = Set(keys.keys).union(["font", "paragraph_style", "capitalization", "ligature_style"]).union(fills)
+		let requested = Set(style.keys).intersection(fills.union(["text_solid_fill"]))
+		guard requested.count <= 1 else { throw NativeSemanticError.invalidValue(path: path, expected: "at most one text fill") }
 		guard Set(style.keys).isSubset(of: allowed) else {
 			throw NativeSemanticError.invalidValue(path: path, expected: "style fields \(allowed.sorted())")
 		}
@@ -44,6 +47,15 @@ extension NativeRichText {
 						throw NativeSemanticError.unsupportedNode(path: path, kind: name)
 					}
 					fields[name] = try owner.builder.value(input, field: member, path: path + "/" + key + "/" + name)
+				}
+				if key == "paragraph_style" {
+					// ProPresenter stores both the active list and its hierarchy.
+					// Editing either representation must also update the other.
+					if options["text_lists"] != nil, case let .list(lists) = fields["text_lists"] {
+						fields["text_list"] = lists.last ?? .null
+					} else if options["text_list"] != nil, let list = fields["text_list"] {
+						fields["text_lists"] = .list(list == .null ? [] : [list])
+					}
 				}
 				item = .map(fields)
 			} else {
@@ -91,8 +103,8 @@ extension NativeRichText {
 		if style["ligature_style"] != nil {
 			updated.addAttribute(.ligature, value: record.ligatureStyle.rawValue == 1 ? 0 : 1, range: selection)
 		}
-		if style["text_solid_fill"] != nil {
-			clearing.formUnion(["text_gradient_fill", "cut_out_fill", "media_fill", "background_effect"])
+		if !requested.isEmpty {
+			clearing.formUnion(Self.textFills)
 		}
 		if let paragraphStyle = settings[.paragraphStyle] as? NSParagraphStyle {
 			let affected = (original.string as NSString).paragraphRange(for: selection)
@@ -109,15 +121,23 @@ extension NativeRichText {
 		if style["capitalization"] != nil {
 			clearing.insert("capitalization")
 		}
+		var copies = Set<UUID>()
 		if !clearing.isEmpty {
-			var custom = try ranges(removing: clearing, replacementLength: selection.length)
-			if !all, let capitalization = patch["capitalization"] {
-				custom.append(.map(["range": .map(["start": .integer(Int64(selection.location)), "end": .integer(Int64(NSMaxRange(selection)))]),
-				                    "Attribute": NativeContentFactory.union("capitalization", capitalization)]))
+			var custom = try ranges(removing: clearing, replacementLength: selection.length) { copies.insert($0) }
+			if selection.length > 0, let name = requested.first, fills.contains(name), let fill = patch["fill"] {
+				updated.removeAttribute(.foregroundColor, range: selection)
+				try custom.append(customRange(fill))
+			}
+			if selection.length > 0, let capitalization = patch["capitalization"], capitalization != .integer(0) {
+				try custom.append(customRange(NativeContentFactory.union("capitalization", capitalization)))
 			}
 			metadata["custom_attributes"] = .list(custom)
 		}
+		if paragraph["text_lists"] != nil || paragraph["text_list"] != nil {
+			try resetLists(updated, in: (original.string as NSString).paragraphRange(for: selection), metadata: &metadata)
+		}
 		try save(updated, metadata: metadata)
+		return copies
 	}
 
 	private func changeFont(_ input: NativeEditValue, from original: NSFont) throws -> NSFont {

@@ -750,6 +750,9 @@ private struct NativeEditArguments {
 			let properties = try NativeElementProperties(locked: fields["locked"].map { _ in try flag("locked") }, aspectRatioLocked: fields["aspectRatioLocked"].map { _ in try flag("aspectRatioLocked") }, hidden: fields["hidden"].map { _ in try flag("hidden") }, opacity: fields["opacity"]?.double, rotation: fields["rotation"]?.double, flip: fields["flip"]?.string.flatMap(NativeElementProperties.Axis.init(rawValue:)))
 			edit = try slide(.properties(elements: selection, properties))
 		case .arrangeElements: edit = try slide(.arrange(elements: ids("elements"), position: option("position")))
+		case .setTextMedia:
+			let range = try fields["start"] == nil && fields["end"] == nil ? nil : textRange()
+			edit = try .resource(.textMedia(path: string("path"), element: id("element"), range: range, source: mediaSource(), occurrence: id("occurrence"), asset: fields["asset"]?.uuid))
 		case .setField, .insertEntry:
 			guard let value = fields["value"] else { throw missing("value") }
 			let path = try string("path")

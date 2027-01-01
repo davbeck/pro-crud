@@ -1031,3 +1031,81 @@ Forward. Only the two lock flags, Rail's visibility and layer order
 changed. The final stack was Spire, Rail, Horizon, and slide two
 remained 1920 × 1080. `canvas-follow.json` recreates that final
 native edit. Both published batches replayed their original receipts.
+
+## Text fills and typography
+
+Replayed `design.json` and `style.json` in the new Studio Atlas workspace.
+The 94 operations of `atlas-layout.json` created a second Presentation
+with seven slides, text and shape fills, line masks, chord notation,
+alternate text, list, tab and paragraph settings, notes, custom attributes,
+shadows, feathering, lettering and delivery steps. The
+CLI applied two receipts and replayed them. Studio and Studio Atlas both
+opened. The editor showed Watercourse, the notes, 1600 × 900, Demi Bold
+Italic, Text down, Replace line returns, Stroke, Shadow and Max Line Width.
+
+The first writer changed only the typing default when selecting a fill
+or capitalization for a complete box. On reopening, the inspector still
+read Text Color and None. Selected All Caps on the first box, then Text
+Gradient, Background Blur, Text Cut Out and Background Invert on boxes
+two through five. Used Media Fill on slide seven with the same
+SharedRectangle image. Changed the title and quit. See `atlas-control.loro`.
+The selected graphic styles occur in both the typing attributes and
+a custom range over the full string. ProPresenter removed the foreground
+color from the affected RTF. The two media occurrences had independent
+IDs and shared one managed asset. A new image fill used the file source
+with Scale to Fill, zero initial dimensions and an empty format.
+
+The revised writer produces these ranges directly. `atlas-fills.json`
+added seven more slides in Samples and changed the title to Watercourse
+and Samples. One receipt replayed. The editor showed All Caps, Text
+Gradient, Background Blur, Text Cut Out, Background Invert and Media Fill.
+The last two boxes displayed Atlas.png. Changed alignment to Left on
+slide thirteen and returned to it after selecting another slide. Its
+fill and alignment stayed selected. `atlas-continued.loro` retains both
+IDs and the overlapping ranges on the final slide. On the visible ranges
+the helper populated the PNG format and 854 × 480 dimensions. The
+eleven Studio Atlas occurrence records all resolved to Ready with
+matching declared and materialized assets. The default Stage document
+added during initial setup had one unresolved timer link, unchanged
+by the second batch.
+
+The tests replay the second batch from the native control, compare
+the RTF and file-backed occurrence to the native picker result, and
+check the saved ranges, alignment, shared file and identities. The
+earlier 94-operation manifest now uses the same revised writer.
+
+## List markers and linked groups
+
+Continued from `atlas-continued.loro` in the same 22.2 workspace. Applied
+and replayed three batches in order. `atlas-type.json` replaced plain
+text with an inverted background and with a media fill. Appended the
+second text to the blur example without removing its source, then
+split its source at the newline. `atlas-verse.json` added two timers
+in both scopes, added two named group definitions with a link between
+them, assigned the groups, colors and W and S keys to the placements
+and set action duration and a Bible reference. The reference test
+covers saved metadata only. It did not fetch a passage.
+
+On the numbered control the default AppKit RTF reader returned 42
+UTF-16 units while ProPresenter's capitalization covered 51. The
+TextKit 1 option exposes a tab, number and tab for each of the three
+paragraphs. Replacing the last four characters through the native
+offsets now works. `atlas-boxes.json` also edited the start and delay
+of a child build and added three slides. The two lists started at nine
+and used parentheses and brackets, respectively. The chord on “High”
+moved from offset 17 to 28 after the first two markers were inserted.
+
+On reopening, the Timers module displayed Encore as Elapsed Time at
+00:00:09 and Overture as Countdown to Time at 19:44. The editor showed
+Watercourse and Samples, Background Invert on the replacement, and
+Media Fill with Atlas.png for both First chapter and Second chapter.
+Both lists showed their specified markers. The station Build inspector
+showed Dissolve, 1.25 seconds, With Slide and 0.55 delay. Changed
+alignment on the bracketed list to Right and returned after selecting
+the preceding slide. The alignment and list remained. After quitting,
+`atlas-next.loro` retained the definitions on both placements, codes
+23 and 19, action duration, Bible fields, all three authored marker
+strings, the child start and delay, the font annotations and the
+foreground preservation flag on the last box. The media inventory
+contained fourteen distinct Studio Atlas references, all matched
+and Ready. The same built-in Stage timer reference remained unresolved.

@@ -88,7 +88,8 @@ extension NativeWorkspaceDraft {
 			}
 			let target = try slot.richText(editor)
 			let inputs = try additional.map { try $0.richText(editor) }
-			try target.append(inputs, separator: separator)
+			let copies = try target.append(inputs, separator: separator, keepingSources:!remove)
+			mediaOccurrences.formUnion(copies)
 			if remove {
 				for item in additional {
 					var structure = try NativeCueEditing(document: document, identity: source.identity)
@@ -151,7 +152,8 @@ private extension NativeRichText {
 		try save(run, metadata: metadata)
 	}
 
-	func append(_ inputs: [NativeRichText], separator: String) throws {
+	func append(_ inputs: [NativeRichText], separator: String, keepingSources: Bool) throws -> Set<UUID> {
+		var copies = Set<UUID>()
 		let run = NSMutableAttributedString(attributedString: original)
 		var metadata = attributes
 		var custom = try fragments(offset: 0)
@@ -159,10 +161,19 @@ private extension NativeRichText {
 			let style = run.length == 0 ? TemplateResolver.appKitAttributes(from: owner.slide.elements[index].element.text.attributes) :
 				run.attributes(at: run.length - 1, effectiveRange: nil)
 			run.append(.init(string: separator, attributes: style))
-			try custom.append(contentsOf: input.fragments(offset: run.length))
+			for fragment in try input.fragments(offset: run.length) {
+				guard keepingSources, case var .map(fields) = fragment, case let .map(wrapper) = fields["Attribute"], wrapper["__tag"] == .string("media_fill") else {
+					custom.append(fragment)
+					continue
+				}
+				let destination = owner.slide.elements[index].element.uuid.string
+				fields["Attribute"] = try Self.mediaCopy(.map(wrapper), suffix: "join/\(destination)/\(run.length)") { copies.insert($0) }
+				custom.append(.map(fields))
+			}
 			run.append(input.original)
 		}
 		metadata["custom_attributes"] = .list(custom)
 		try save(run, metadata: metadata)
+		return copies
 	}
 }

@@ -34,12 +34,12 @@ struct NativeRichText {
 		selection = NSRange(bounds)
 	}
 
-	static func read(_ data: Data) throws -> NSAttributedString {
+	static func read(_ data: Data, includingMarkers: Bool = true) throws -> NSAttributedString {
 		if data.isEmpty {
 			return .init(string: "")
 		}
 		ProcessFontRegistry.registerFonts(referencedByRTF: data)
-		return try .init(data: data, options: [.documentType: NSAttributedString.DocumentType.rtf], documentAttributes: nil)
+		return try .init(data: data, options: [.documentType: NSAttributedString.DocumentType.rtf, .textKit1ListMarkerFormatDocumentOption: includingMarkers], documentAttributes: nil)
 	}
 
 	static func rtf(_ run: NSAttributedString) throws -> Data {
@@ -72,18 +72,18 @@ struct NativeRichText {
 	}
 
 	func save(_ result: NSAttributedString, metadata: [String: Value]) throws {
-		var changes: [String: Value] = ["attributes": .map(metadata)]
+		var changes: [String: Value] = [:]
+		var metadata = metadata
 		if !result.isEqual(to: original) {
 			let data = try Self.rtf(result)
-			guard try Self.read(data).string == result.string else {
-				throw NativeSemanticError.invalidValue(path: path, expected: "RTF that preserves all text")
-			}
+			try includeListMarkers(in: Self.read(data), source: result, metadata: &metadata)
 			if result.string != original.string || owner.slide.elements[index].revealType == .underline {
 				try NativeBuildEditing.validate(owner.slide, index: index)
 				try NativeBuildEditing.refresh(owner.slide, index: index, rtf: data, native: owner.native)
 			}
 			changes["rtf_data"] = .binary(data)
 		}
+		changes["attributes"] = .map(metadata)
 		try NativeSubgraph().update(changes, in: native, type: "rv.data.Graphics.Text")
 	}
 
@@ -98,14 +98,88 @@ struct NativeRichText {
 		return .map(fields)
 	}
 
-	func attribute(_ key: String, value: NativeEditValue) throws {
+	static let textFills: Set<String> = ["text_gradient_fill", "cut_out_fill", "media_fill", "background_effect"]
+
+	/// With a uniform fill the native inspector saves both the typing
+	/// attributes and a full-length range. The typing default and the
+	/// visible text share the asset, each with its own occurrence.
+	func mediaFill(_ media: Value) throws -> Set<UUID> {
+		guard all || selection.length > 0 else { throw NativeSemanticError.invalidValue(path: path, expected: "a nonempty text range or the entire text") }
+		var fill = NativeContentFactory.union("media_fill", .map(["media": media]))
+		var copies = Set<UUID>()
+		var custom = try ranges(removing: Self.textFills, replacementLength: selection.length) { copies.insert($0) }
+		var metadata = attributes
+		if all {
+			metadata["fill"] = fill
+		}
+		if selection.length > 0 {
+			if all {
+				fill = try Self.mediaCopy(fill, suffix: "range") { copies.insert($0) }
+			}
+			try custom.append(customRange(fill))
+		}
+		metadata["custom_attributes"] = .list(custom)
+		let output = NSMutableAttributedString(attributedString: original)
+		output.removeAttribute(.foregroundColor, range: selection)
+		try save(output, metadata: metadata)
+		return copies
+	}
+
+	/// The typing default still applies when plain words change. Keep
+	/// matching full-box appearance ranges, but retire cues tied to old
+	/// words (chords, per-word formatting and original font metrics).
+	static func uniformRanges(_ input: [Value], defaults: [String: Value], oldLength: Int, newLength: Int) throws -> (runs: [Value], hasFill: Bool) {
+		guard newLength > 0 else { return ([], false) }
+		var hasFill = false
+		let runs: [Value] = try input.compactMap { raw in
+			var fields = try raw.object(at: "/custom_attributes")
+			guard case let .map(range) = fields["range"], range["start"] == .integer(0), range["end"] == .integer(Int64(oldLength)),
+			      case let .map(run) = fields["Attribute"], case let .string(key) = run["__tag"] else { return nil }
+			if key == "capitalization" {
+				guard defaults[key] == run[key] else { return nil }
+			} else {
+				guard textFills.contains(key), case let .map(fill) = defaults["fill"], fill["__tag"] == run["__tag"] else { return nil }
+				hasFill = true
+			}
+			fields["range"] = .map(["start": .integer(0), "end": .integer(Int64(newLength))])
+			return .map(fields)
+		}
+		return (runs, hasFill)
+	}
+
+	static func mediaCopy(_ pattern: Value, suffix: String, created: (UUID) -> Void) throws -> Value {
+		guard case var .map(wrapper) = pattern, case var .map(fill) = wrapper["media_fill"],
+		      case var .map(media) = fill["media"], let original = Value.map(media).nativeID
+		else {
+			throw NativeSemanticError.invalidValue(path: "/media_fill", expected: "an existing media occurrence")
+		}
+		let id = NativeIdentityCopy.derived(original, "text/" + suffix)
+		media["uuid"] = NativeContentFactory.id(id)
+		fill["media"] = .map(media)
+		wrapper["media_fill"] = .map(fill)
+		created(id)
+		return .map(wrapper)
+	}
+
+	func customRange(_ value: Value) throws -> Value {
+		try .map(["range": rangeValue(selection.location, NSMaxRange(selection)), "Attribute": value])
+	}
+
+	func attribute(_ key: String, value: NativeEditValue) throws -> Set<UUID> {
 		let type = "rv.data.Graphics.Text.Attributes.CustomAttribute"
 		guard let field = try owner.builder.schema.message(named: type).fieldsByName[key],
 		      field.protoName == key, field.oneof != nil, !field.isExcludedFromNativeStorage, selection.length > 0
 		else {
 			throw NativeSemanticError.invalidValue(path: path, expected: "one active custom attribute and a nonempty text range")
 		}
-		var result = try ranges(removing: [key], replacementLength: selection.length)
+		if key == "media_fill", value != .null {
+			throw NativeSemanticError.invalidValue(path: path, expected: "set-text-media with a managed source or an existing occurrence")
+		}
+		var copies = Set<UUID>()
+		if value != .null, Self.textFills.contains(key) {
+			return try format(.object([key: value]))
+		}
+		var result = try ranges(removing: [key], replacementLength: selection.length) { copies.insert($0) }
 		if value != .null {
 			let run = try owner.builder.value(value, field: field, path: path + "/" + key)
 			try result.append(.map(["range": rangeValue(selection.location, NSMaxRange(selection)),
@@ -114,6 +188,7 @@ struct NativeRichText {
 		var metadata = attributes
 		metadata["custom_attributes"] = .list(result)
 		try save(original, metadata: metadata)
+		return copies
 	}
 
 	func rangeValue(_ start: Int, _ end: Int) throws -> Value {
@@ -125,7 +200,7 @@ struct NativeRichText {
 
 	/// Clip only overlapping runs. An insertion within a run inherits that
 	/// run. When changing one attribute, split only that attribute's ranges.
-	func ranges(removing keys: Set<String>?, replacementLength: Int) throws -> [Value] {
+	func ranges(removing keys: Set<String>?, replacementLength: Int, created: (UUID) -> Void = { _ in }) throws -> [Value] {
 		let input = try attributes.optional("custom_attributes")?.array(at: path) ?? []
 		let start = selection.location, end = NSMaxRange(selection)
 		let delta = replacementLength - selection.length
@@ -148,7 +223,9 @@ struct NativeRichText {
 				fields["range"] = try rangeValue(low, high)
 				result.append(.map(fields))
 			}
-			if b <= start {
+			if keys == nil, a == 0, b == original.length, case let .map(wrapper) = fields["Attribute"], case let .string(key) = wrapper["__tag"], Self.textFills.contains(key) || key == "capitalization" {
+				try append(0, b + delta)
+			} else if b <= start {
 				result.append(entry)
 			} else if a >= end {
 				try append(a + delta, b + delta)
@@ -156,6 +233,11 @@ struct NativeRichText {
 				try append(a, b + delta)
 			} else {
 				try append(a, start)
+				// The two surviving ranges have one source but need distinct
+				// occurrence identities for the helper's media references.
+				if a < start, b > end, case let .map(wrapper) = fields["Attribute"], wrapper["__tag"] == .string("media_fill") {
+					fields["Attribute"] = try Self.mediaCopy(.map(wrapper), suffix: "split/\(start)/\(end)", created: created)
+				}
 				try append(start + replacementLength, b + delta)
 			}
 		}

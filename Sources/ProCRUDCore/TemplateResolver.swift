@@ -785,7 +785,7 @@ public enum TemplateResolver {
 		case .UNRECOGNIZED: .disc
 		}
 		return NSTextList(
-			markerFormat: format,
+			markerFormat: .init(rawValue: value.prefix + format.rawValue + value.postfix),
 			options: [],
 			startingItemNumber: Int(value.startingNumber),
 		)

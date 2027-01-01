@@ -139,9 +139,9 @@ struct NativeSlideEditor {
 				try NativeSubgraph().update(["path": curve], in: graphics(i), type: "rv.data.Graphics.Element")
 			}
 		case let .text(id, content): try NativeTextEditing.replace(content, elementID: id, slide: slide, native: native)
-		case let .format(id, range, style): try NativeRichText(owner: self, id: id, range: range).format(style)
+		case let .format(id, range, style): result.media = try NativeRichText(owner: self, id: id, range: range).format(style)
 		case let .replaceText(id, range, content): try NativeRichText(owner: self, id: id, range: range).replace(content)
-		case let .attribute(id, range, key, value): try NativeRichText(owner: self, id: id, range: range).attribute(key, value: value)
+		case let .attribute(id, range, key, value): result.media = try NativeRichText(owner: self, id: id, range: range).attribute(key, value: value)
 		case let .background(input):
 			try NativeSubgraph().update(["draws_background_color": .boolean(input != nil), "background_color": input.map(color) ?? .null], in: native, type: "rv.data.Slide")
 		case let .resize(size, scale): try resize(size, scale: scale)

@@ -1,0 +1,171 @@
+{
+  "version": 1,
+  "batchID": "07E86EDC-F34E-5794-A4B2-796D91BB0B24",
+  "operations": [
+    {
+      "op": "insert-entry",
+      "stream": "A2C63259-C4FB-5887-81D0-01C1147479F1",
+      "path": "/root/timers",
+      "value": {
+        "uuid": "01A5F139-BD15-5604-84D6-E8684C0A6C55",
+        "name": "Overture"
+      }
+    },
+    {
+      "op": "insert-entry",
+      "stream": "A2C63259-C4FB-5887-81D0-01C1147479F1",
+      "scope": "client",
+      "path": "/root/timers",
+      "value": {
+        "uuid": "01A5F139-BD15-5604-84D6-E8684C0A6C55",
+        "configuration": {
+          "allows_overrun": true,
+          "countdown_to_time": {
+            "period": 2,
+            "time_of_day": 71040
+          }
+        }
+      }
+    },
+    {
+      "op": "insert-entry",
+      "stream": "A2C63259-C4FB-5887-81D0-01C1147479F1",
+      "path": "/root/timers",
+      "value": {
+        "uuid": "A910270E-567F-5C49-A9D6-8B7701640A1D",
+        "name": "Encore"
+      }
+    },
+    {
+      "op": "insert-entry",
+      "stream": "A2C63259-C4FB-5887-81D0-01C1147479F1",
+      "scope": "client",
+      "path": "/root/timers",
+      "value": {
+        "uuid": "A910270E-567F-5C49-A9D6-8B7701640A1D",
+        "configuration": {
+          "allows_overrun": true,
+          "elapsed_time": {
+            "has_end_time": true,
+            "start_time": 9,
+            "end_time": 372
+          }
+        }
+      }
+    },
+    {
+      "op": "insert-entry",
+      "stream": "4146CAF7-A192-5492-A9A0-7AA116105D19",
+      "path": "/root/groups",
+      "value": {
+        "uuid": "67E06E72-3820-59A3-AB2F-E89009EF048C",
+        "name": "Watercourse",
+        "color": {
+          "red": 0.8235294117647058,
+          "green": 0.39215686274509803,
+          "blue": 0.23137254901960785,
+          "alpha": 1
+        }
+      }
+    },
+    {
+      "op": "set-hot-key",
+      "stream": "4146CAF7-A192-5492-A9A0-7AA116105D19",
+      "path": "/root/groups/@67E06E72-3820-59A3-AB2F-E89009EF048C",
+      "letter": "W"
+    },
+    {
+      "op": "insert-entry",
+      "stream": "4146CAF7-A192-5492-A9A0-7AA116105D19",
+      "path": "/root/groups",
+      "value": {
+        "uuid": "90FE7F80-85D2-54D5-B445-7088A341BE1E",
+        "name": "Samples",
+        "color": {
+          "red": 0.12941176470588237,
+          "green": 0.39215686274509803,
+          "blue": 0.5058823529411764,
+          "alpha": 1
+        },
+        "application_group_identifier": "67E06E72-3820-59A3-AB2F-E89009EF048C"
+      }
+    },
+    {
+      "op": "set-hot-key",
+      "stream": "4146CAF7-A192-5492-A9A0-7AA116105D19",
+      "path": "/root/groups/@90FE7F80-85D2-54D5-B445-7088A341BE1E",
+      "letter": "S"
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cue_group_placements/@92976986-9DEB-539E-B003-30E3A3B96471/Kind/group/color",
+      "value": {
+        "red": 0.8235294117647058,
+        "green": 0.39215686274509803,
+        "blue": 0.23137254901960785,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cue_group_placements/@92976986-9DEB-539E-B003-30E3A3B96471/Kind/group/application_group_identifier",
+      "value": "67E06E72-3820-59A3-AB2F-E89009EF048C"
+    },
+    {
+      "op": "set-hot-key",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cue_group_placements/@92976986-9DEB-539E-B003-30E3A3B96471/Kind/group",
+      "letter": "W"
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cue_group_placements/@19C449CE-F844-5B04-B741-1F0CB497F608/Kind/group/color",
+      "value": {
+        "red": 0.12941176470588237,
+        "green": 0.39215686274509803,
+        "blue": 0.5058823529411764,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cue_group_placements/@19C449CE-F844-5B04-B741-1F0CB497F608/Kind/group/application_group_identifier",
+      "value": "90FE7F80-85D2-54D5-B445-7088A341BE1E"
+    },
+    {
+      "op": "set-hot-key",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cue_group_placements/@19C449CE-F844-5B04-B741-1F0CB497F608/Kind/group",
+      "letter": "S"
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/bible_reference",
+      "value": {
+        "book_index": 18,
+        "book_name": "Psalm",
+        "chapter_range": {
+          "start": 23,
+          "end": 23
+        },
+        "verse_range": {
+          "start": 1,
+          "end": 3
+        },
+        "translation_name": "King James Version",
+        "translation_internal_abbreviation": "KJV"
+      }
+    },
+    {
+      "op": "set-field",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@8AAA16CA-4FDC-5FBF-94EA-A4B074D2BFC3/actions/@6F70F279-DC5F-52D7-A501-84B5201600B9/duration",
+      "value": 14
+    }
+  ]
+}

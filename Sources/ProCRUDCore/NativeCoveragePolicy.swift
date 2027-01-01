@@ -109,6 +109,9 @@ extension NativeEditingCoverage {
 		case ("Graphics.Element", "bounds"): [.transformElements, .alignElements]
 		case ("Graphics.Element", "flipMode"), ("Graphics.Element", "rotation"), ("Graphics.Element", "opacity"), ("Graphics.Element", "hidden"), ("Graphics.Element", "locked"), ("Graphics.Element", "aspect_ratio_locked"): [.setElementProperties]
 		case ("Graphics.Element", "path"): [.setShape]
+		case ("Graphics.Text.Attributes", "media_fill"), ("Graphics.Text.Attributes.CustomAttribute", "media_fill"), ("Graphics.Text.MediaFill", "media"): [.setTextMedia]
+		case ("Graphics.Text.Attributes", _): [.formatText]
+		case ("Graphics.Text.Attributes.CustomAttribute", _): [.setTextAttribute]
 		case ("Graphics.Text", "rtf_data"): [.setElementText, .setText, .setTemplateText, .replaceTextRange, .formatText, .setTextAttribute]
 		case ("PresentationSlide.Notes", "rtf_data"): [.setSlideNotes, .setActionNotes]
 		case ("Cue", "actions"): [.addAction, .replaceAction, .addMediaAction, .removeMediaAction]
@@ -190,6 +193,7 @@ extension NativeEditCommand {
 		// These workflows have local controls or continued native editing
 		// trials. Keep entries without an observed control at implemented.
 		switch self {
+		case .setTextMedia: return evidence.section
 		case .setElementProperties, .arrangeElements: return evidence.section
 		case .resizePresentation, .setPresentationBackground, .setPresentationDestination, .setSongCredits: return evidence.section
 		case .setSlideShow, .setTimeline, .addTimelineCue, .setTimelineEvent, .addTimelineMedia: return evidence.section

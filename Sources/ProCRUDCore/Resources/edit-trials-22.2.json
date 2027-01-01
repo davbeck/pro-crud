@@ -112,17 +112,7 @@
       "Presentation": {
         "/root/chord_chart": ["platform"],
         "/root/cues/*": ["isEnabled"],
-        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*": ["info"],
-        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/build_in": ["transition"],
-        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element": ["feather"],
-        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/Mask": ["text_line_mask"],
-        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/feather": ["radius"],
-        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/shadow": ["color"],
-        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/stroke": ["color"],
-        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/text": ["chord_pro", "shadow", "transformDelimiter", "vertical_alignment"],
-        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/text/chord_pro": ["color"],
-        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/notes/attributes/paragraph_style": ["alignment", "default_tab_interval", "line_height_multiple"],
-        "/root/transition/effect": ["behavior_description", "category", "enabled", "name", "render_id"]
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*": ["info"]
       }
     },
     "section": "canvas-size-and-presentation-properties"
@@ -404,6 +394,33 @@
       }
     },
     "section": "linked-controls-shortcuts-and-recurring-events"
+  },
+  "list-markers-and-linked-groups": {
+    "edited": {
+      "Groups": {
+        "/root/groups/*": ["application_group_identifier", "hotKey"]
+      },
+      "Presentation": {
+        "/root": ["bible_reference"],
+        "/root/bible_reference": ["book_index", "book_name", "chapter_range", "translation_internal_abbreviation", "translation_name", "verse_range"],
+        "/root/cue_group_placements/*/Kind/group": ["application_group_identifier", "color", "hot_key"],
+        "/root/cues/*/actions/*": ["duration"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/build_in": ["transition"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/childBuilds/*": ["start"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/notes/attributes": ["background_color", "strikethrough_color", "stroke_color", "underline_color"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/notes/attributes/custom_attributes/*/Attribute": ["font_scale_factor", "original_font", "original_font_size", "should_preserve_foreground_color"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/notes/attributes/paragraph_style": ["tab_stops", "tail_indent", "text_list", "text_lists"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/notes/attributes/paragraph_style/text_list": ["postfix", "prefix"],
+        "/root/transition/effect": ["behavior_description", "category", "enabled", "name", "render_id"]
+      },
+      "Timers.client": {
+        "/root/timers/*/configuration/TimerType": ["countdown_to_time", "elapsed_time"],
+        "/root/timers/*/configuration/TimerType/countdown_to_time": ["period", "time_of_day"],
+        "/root/timers/*/configuration/TimerType/elapsed_time": ["end_time", "has_end_time", "start_time"]
+      }
+    },
+    "fixtures": ["atlas-type.json", "atlas-verse.json", "atlas-boxes.json"],
+    "section": "list-markers-and-linked-groups"
   },
   "media-settings-and-playback-markers": {
     "edited": {
@@ -827,6 +844,52 @@
     "fixtures": ["join.json", "link.json", "show.json"],
     "section": "template-application-linked-uses-and-reflow"
   },
+  "text-fills-and-typography": {
+    "edited": {
+      "Presentation": {
+        "/root/cues/*/actions/*/ActionTypeData/media/element/TypeProperties/image": ["source"],
+        "/root/cues/*/actions/*/ActionTypeData/media/element/TypeProperties/image/drawing/custom_image_bounds": ["origin", "size"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide": ["background_color", "draws_background_color"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*": ["build_out", "reveal_from_index", "reveal_type"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/build_in": ["start"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/childBuilds/*": ["delayTime", "index"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element": ["feather"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/Mask": ["text_line_mask"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/Mask/text_line_mask": ["enabled", "height_offset", "horizontal_offset", "mask_style", "vertical_offset", "width_offset"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/feather": ["enable", "radius", "style"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/fill/FillType": ["backgroundEffect", "media"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/path/shape/AdditionalData": ["arrow", "polygon", "star"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/path/shape/AdditionalData/arrow": ["corner"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/path/shape/AdditionalData/polygon": ["number_sides"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/path/shape/AdditionalData/star": ["inner_radius", "number_points"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/shadow": ["color"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/stroke": ["color"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/text": ["alternate_texts", "attributes", "chord_pro", "scale_behavior", "shadow", "transform", "transformDelimiter", "vertical_alignment"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/text/alternate_texts/*/ContentType": ["plain_text"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/text/chord_pro": ["color", "enabled", "notation"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/notes": ["attributes"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/notes/attributes": ["capitalization", "ligature_style", "strikethrough_style", "stroke_width", "superscript", "underline_style"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/notes/attributes/custom_attributes/*/Attribute": ["background_effect", "capitalization", "cut_out_fill", "media_fill", "text_gradient_fill"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/notes/attributes/fill": ["background_effect", "cut_out_fill", "media_fill", "text_gradient_fill"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/notes/attributes/fill/background_effect/EffectType": ["backgroundBlur", "backgroundInvert"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/notes/attributes/fill/background_effect/EffectType/backgroundBlur": ["blur_amount", "saturation"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/notes/attributes/fill/media_fill": ["media"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/notes/attributes/fill/text_gradient_fill": ["gradient", "stretch_to_document_bounds"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/notes/attributes/font": ["face", "italic"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/notes/attributes/paragraph_style": ["alignment", "default_tab_interval", "line_height_multiple", "maximum_line_height", "minimum_line_height", "paragraph_spacing_before"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/notes/attributes/paragraph_style/tab_stops/*": ["alignment", "location"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/notes/attributes/paragraph_style/text_list": ["is_enabled", "number_type", "starting_number"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/notes/attributes/underline_style": ["by_word", "pattern", "style"]
+      }
+    },
+    "fixtures": ["design.json", "style.json", "atlas-layout.json", "atlas-fills.json"],
+    "retained": {
+      "Presentation": {
+        "/root/cues/*/actions/*/ActionTypeData/media/element/TypeProperties/image/drawing": ["scale_behavior"]
+      }
+    },
+    "section": "text-fills-and-typography"
+  },
   "timeline-events-and-timecode": {
     "edited": {
       "Presentation": {
@@ -858,15 +921,11 @@
     "fixtures": ["timing.json", "reverse-time.json", "interval.json"],
     "retained": {
       "Presentation": {
-        "/root/cues/*/actions/*": ["duration"],
         "/root/cues/*/actions/*/ActionTypeData/media/element": ["identity_schema_version", "metadata"],
         "/root/cues/*/actions/*/ActionTypeData/media/element/TypeProperties/audio": ["audio", "transport"],
         "/root/cues/*/actions/*/ActionTypeData/media/element/TypeProperties/audio/audio": ["audio_channels", "volume"],
         "/root/cues/*/actions/*/ActionTypeData/media/element/TypeProperties/audio/transport": ["end_point", "out_point", "play_rate", "playback_behavior", "retrigger", "times_to_loop"],
-        "/root/cues/*/actions/*/ActionTypeData/media/element/TypeProperties/image/drawing/custom_image_bounds": ["origin", "size"],
-        "/root/cues/*/actions/*/ActionTypeData/media/element/metadata": ["artist", "color_format", "format", "manufacture_url"],
-        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/element/text": ["attributes"],
-        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/notes/attributes": ["ligature_style"]
+        "/root/cues/*/actions/*/ActionTypeData/media/element/metadata": ["artist", "color_format", "format", "manufacture_url"]
       }
     },
     "section": "timeline-events-and-timecode"

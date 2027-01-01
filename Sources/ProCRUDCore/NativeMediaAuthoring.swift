@@ -27,6 +27,7 @@ public enum NativeMediaRole: String, Codable, Sendable {
 public enum NativeResourceEdit: Equatable, Codable, Sendable {
 	case addMediaAction(path: String, action: UUID, occurrence: UUID, role: NativeMediaRole, name: String, source: NativeMediaSource, asset: UUID?, after: String?)
 	case timelineMedia(action: UUID, occurrence: UUID, at: Double, name: String, source: NativeMediaSource, asset: UUID?, after: String?)
+	case textMedia(path: String, element: UUID, range: Range<Int>?, source: NativeMediaSource, occurrence: UUID, asset: UUID?)
 	case setMedia(path: String, source: NativeMediaSource, occurrence: UUID?, asset: UUID?, keepSettings: Bool)
 	case register(file: NativeFileInput, path: String)
 	case link(path: String, file: NativeFileInput, destination: String?)
@@ -37,14 +38,14 @@ public enum NativeResourceEdit: Equatable, Codable, Sendable {
 
 	var input: NativeFileInput? {
 		switch self {
-		case let .timelineMedia(_, _, _, _, .file(file, _, _), _, _), let .register(file, _), let .link(_, file, _), let .addMediaAction(_, _, _, _, _, .file(file, _, _), _, _), let .setMedia(_, .file(file, _, _), _, _, _): file
+		case let .textMedia(_, _, _, .file(file, _, _), _, _), let .timelineMedia(_, _, _, _, .file(file, _, _), _, _), let .register(file, _), let .link(_, file, _), let .addMediaAction(_, _, _, _, _, .file(file, _, _), _, _), let .setMedia(_, .file(file, _, _), _, _, _): file
 		default: nil
 		}
 	}
 }
 
 struct NativeMediaAuthoring {
-	enum Placement { case inline, playlist, timeline }
+	enum Placement { case inline, playlist, timeline, text }
 	typealias Value = NativeWorkspaceValue
 	typealias Factory = NativeContentFactory
 
@@ -79,8 +80,12 @@ struct NativeMediaAuthoring {
 			format = media.metadata.format
 			if case .image = media.typeProperties {
 				type = "image"
-				width = media.image.drawing.naturalSize.width
-				height = media.image.drawing.naturalSize.height
+				if placement == .text {
+					format = ""
+				} else {
+					width = media.image.drawing.naturalSize.width
+					height = media.image.drawing.naturalSize.height
+				}
 			} else {
 				let video: Bool
 				if case .video = media.typeProperties {
@@ -122,7 +127,7 @@ struct NativeMediaAuthoring {
 		case .reuse: throw NativeWriteError.invalidBatch
 		}
 		if type != "audio" {
-			properties["drawing"] = Self.drawing(width: width, height: height, crop: fileSource || type != "image")
+			properties["drawing"] = Self.drawing(width: width, height: height, crop: fileSource || type != "image", text: placement == .text)
 		}
 		if type == "video" || type == "audio" || type == "live_video" {
 			let channels: [Value] = (0 ..< (type == "live_video" ? 16 : channelCount)).map {
@@ -166,9 +171,9 @@ struct NativeMediaAuthoring {
 		.map(["local_url": url, "remote_properties": .map(["procontent": .map(["download_identifier": .null])])])
 	}
 
-	private static func drawing(width: Double, height: Double, crop: Bool) -> Value {
+	private static func drawing(width: Double, height: Double, crop: Bool, text: Bool) -> Value {
 		var fields: [String: Value] = [
-			"scale_behavior": .integer(0), "scale_alignment": .integer(0), "is_blurred": .boolean(false), "crop_enable": .boolean(false),
+			"scale_behavior": .integer(text ? 1 : 0), "scale_alignment": .integer(0), "is_blurred": .boolean(false), "crop_enable": .boolean(false),
 			"flipped_horizontally": .boolean(false), "flipped_vertically": .boolean(false), "native_rotation": .integer(0),
 			"natural_size": .map(["width": .number(width), "height": .number(height)]), "custom_image_rotation": .number(0),
 			"custom_image_bounds": .map(["origin": .map(["x": .number(0), "y": .number(0)]), "size": .map(["width": .number(0), "height": .number(0)])]),

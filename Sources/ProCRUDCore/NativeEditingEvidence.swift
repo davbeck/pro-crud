@@ -29,6 +29,7 @@ extension NativeEditCommand {
 		case .resizePresentation: .init("CanvasScaling", "CanvasScaling", "canvas-size-and-presentation-properties")
 		case .setPresentationBackground, .setPresentationDestination, .setSongCredits: .init("PresentationSettings", "CanvasScaling", "canvas-size-and-presentation-properties")
 		case .setElementProperties, .arrangeElements:.init("ElementSelection", "CanvasScaling", "canvas-size-and-presentation-properties")
+		case .setTextMedia: .init("ResourceEditing", "TextFill", "text-fills-and-typography")
 		case .addLibrary, .addLibraryFolder, .moveLibrary, .reorderLibrary, .removeLibrary, .createPresentation, .createTheme, .duplicateDocument, .moveDocument, .reorderDocument, .removeDocument, .restoreDocument:
 			.init("CatalogEditing", "CatalogEditing", "catalog-and-placement-transaction")
 		case .addCueGroup, .addCue, .addSlide, .duplicateCue, .duplicateCueGroup, .placeCue, .moveCueGroup, .removeCue, .removeCueGroup:
@@ -151,6 +152,8 @@ extension NativeEditCommand {
 		case .addRecordingPreset, .setRecordingPreset, .duplicateRecordingPreset, .selectRecordingPreset, .setRecordingOutput: "record.json"
 		case .addDevice, .setDevice, .duplicateDevice, .bindDevice: "devices.json"
 		case .setAudioChannelCount, .setAudioBus, .setAudioRouting, .setAudioChannel: "routing.json"
+		case .setTextMedia: "atlas-fills.json"
+		case .setNotes, .setSlideNotes: "atlas-layout.json"
 		case .setElementProperties, .arrangeElements: "canvas-arrange.json"
 		case .setPresentationDestination, .setSongCredits: "canvas-control.json"
 		case .registerResource, .linkResource, .setResourceUrl: "charts.json"
@@ -166,7 +169,7 @@ extension NativeEditCommand {
 		case .clearTemplateLink, .clearPlaylistFolder, .setPlaylistPresentation, .renamePlaylistNode, .movePlaylistNode, .linkPlanningCenterItem, .unlinkPlanningCenterItem, .setTemplateText: "orbit-links.json"
 		case .removeLibrary, .removeBuild, .removePlaylistSubtree, .convertPlaylist, .setScreenArrangement, .setAudioOutput, .removePlaylistNode, .removeArrangement, .clearDocumentActionArrangement, .removeMediaAction: "orbit-remove.json"
 		case .endRecurrence, .replaceEntry, .bindScreen, .resetTestPattern, .bindInput, .moveEntry: "orbit-settings.json"
-		case .addLibraryFolder, .moveLibrary, .reorderLibrary, .reorderDocument, .setActionNotes, .resetField, .setPlaylistItemArrangement, .setPresentationName, .setNotes, .setSlideNotes, .moveCue, .transferCue, .splitCueGroup, .setArrangementGroups, .renameArrangement, .selectArrangement, .duplicateArrangement: "orbit.json"
+		case .addLibraryFolder, .moveLibrary, .reorderLibrary, .reorderDocument, .setActionNotes, .resetField, .setPlaylistItemArrangement, .setPresentationName, .moveCue, .transferCue, .splitCueGroup, .setArrangementGroups, .renameArrangement, .selectArrangement, .duplicateArrangement: "orbit.json"
 		case .reconcilePlaylist: "recall.json"
 		case .removeRecordingPreset: "record-remove.json"
 		case .setMediaProperties, .setPlaybackMarker, .removePlaybackMarker: "reel.json"

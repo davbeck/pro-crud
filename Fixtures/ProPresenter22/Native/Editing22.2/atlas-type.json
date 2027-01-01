@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "batchID": "F6717401-7741-53A4-8DE5-1FEC715C89D8",
+  "operations": [
+    {
+      "op": "set-element-text",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@53A3E85B-F92F-5454-8919-80772BAD92BE/actions/@8DFAFA5D-DD23-5DA5-A803-744E45286CD8/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "472F4980-B821-5E56-8D49-6F0B0CAD9BE5",
+      "text": "Over the green meadow"
+    },
+    {
+      "op": "set-element-text",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "path": "/root/cues/@580F7FCF-0217-5946-B5AD-6837FDE1F5EE/actions/@AC02EA4D-F410-5999-AC6B-260D5CB4E5C8/ActionTypeData/slide/Slide/presentation/base_slide",
+      "element": "0DAAB857-873F-5833-9CAB-EF94BCB23D3F",
+      "text": "First chapter\nSecond chapter"
+    },
+    {
+      "op": "join-slides",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "cue": "C3099AEF-CB46-5BCC-94EA-447978405A4F",
+      "action": "5EFBC4C8-C99C-5B31-B54D-F3D93E09F7DB",
+      "element": "1E8B7996-3D04-58AE-A9B3-2D2E9532A92C",
+      "additional": [
+        {
+          "cue": "580F7FCF-0217-5946-B5AD-6837FDE1F5EE",
+          "action": "AC02EA4D-F410-5999-AC6B-260D5CB4E5C8",
+          "element": "0DAAB857-873F-5833-9CAB-EF94BCB23D3F"
+        }
+      ],
+      "removeCues": false,
+      "separator": "\n",
+      "unlinkTimeline": false
+    },
+    {
+      "op": "reflow-slide",
+      "stream": "7FD86C65-8D12-5EBB-A846-CEE5F0317752",
+      "cue": "580F7FCF-0217-5946-B5AD-6837FDE1F5EE",
+      "action": "AC02EA4D-F410-5999-AC6B-260D5CB4E5C8",
+      "element": "0DAAB857-873F-5833-9CAB-EF94BCB23D3F",
+      "breaks": [
+        14
+      ],
+      "nextCues": [
+        "17553318-1B40-5D97-8888-5146E5D76B31"
+      ],
+      "trimBreaks": true,
+      "copyNotes": false,
+      "copyActions": false
+    }
+  ]
+}

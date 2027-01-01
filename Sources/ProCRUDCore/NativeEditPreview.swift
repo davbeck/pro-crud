@@ -128,7 +128,7 @@ extension NativeWorkspaceValue {
 			return .object(result)
 		case let .binary(bytes):
 			var result: [String: NativeEditValue] = ["bytes": .integer(Int64(bytes.count)), "sha256": .string(SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined())]
-			if path.hasSuffix("/rtf_data"), let text = try? NSAttributedString(data: bytes, options: [.documentType: NSAttributedString.DocumentType.rtf], documentAttributes: nil) {
+			if path.hasSuffix("/rtf_data"), let text = try? NativeRichText.read(bytes) {
 				result["text"] = .string(text.string)
 			}
 			return .object(result)

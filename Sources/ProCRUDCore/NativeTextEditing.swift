@@ -49,7 +49,7 @@ enum NativeTextEditing {
 		let oldText = original.element.text
 		switch content {
 		case let .text(text):
-			let existing = oldText.rtfData.isEmpty ? "" : try NSAttributedString(data: oldText.rtfData, options: [.documentType: NSAttributedString.DocumentType.rtf], documentAttributes: nil).string
+			let existing = try NativeRichText.read(oldText.rtfData, includingMarkers: false).string
 			if existing == text {
 				return
 			}
@@ -67,7 +67,7 @@ enum NativeTextEditing {
 		case let .text(text): try DocumentEditor.setText(in: &presentation, at: path, to: text)
 		case let .rtf(data): try DocumentEditor.setRTF(in: &presentation, at: path, data: data)
 		}
-		let replacement = presentation.cues[0].actions[0].slide.presentation.baseSlide.elements[elementIndex].element.text
+		var replacement = presentation.cues[0].actions[0].slide.presentation.baseSlide.elements[elementIndex].element.text
 		guard let elements = native.get(key: "elements")?.asLoroMovableList(), let element = elements.get(index: UInt32(elementIndex))?.asLoroMap() else {
 			throw NativeSemanticError.invalidValue(path: path.description, expected: "native movable element list")
 		}
@@ -86,7 +86,19 @@ enum NativeTextEditing {
 			try attributes.insert(key: "font", v: LoroValue.map(value: font))
 		}
 		if ranges.len() > 0 {
-			try ranges.delete(pos: 0, len: ranges.len())
+			var retained = [NativeWorkspaceValue]()
+			if case .text = content {
+				let previous = try NativeWorkspaceValue(ranges.getDeepValue()).array(at: path.description)
+				let defaults = try NativeWorkspaceValue(attributes.getDeepValue()).object(at: path.description)
+				let uniform = try NativeRichText.uniformRanges(previous, defaults: defaults, oldLength: NativeRichText.read(oldText.rtfData).length, newLength: NativeRichText.read(replacement.rtfData).length)
+				retained = uniform.runs
+				if uniform.hasFill {
+					let formatted = try NSMutableAttributedString(attributedString: NativeRichText.read(replacement.rtfData))
+					formatted.removeAttribute(.foregroundColor, range: NSRange(location: 0, length: formatted.length))
+					replacement.rtfData = try NativeRichText.rtf(formatted)
+				}
+			}
+			try NativeSubgraph().update(["custom_attributes": .list(retained)], in: attributes, type: "rv.data.Graphics.Text.Attributes")
 		}
 		try text.insert(key: "rtf_data", v: LoroValue.binary(value: replacement.rtfData))
 		try NativeBuildEditing.refresh(slide, index: elementIndex, rtf: replacement.rtfData, native: native)
