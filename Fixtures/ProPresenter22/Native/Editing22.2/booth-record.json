@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "batchID": "7421FE50-BEFA-5ABE-B569-EBFD9FEA6871",
+  "operations": [
+    {
+      "op": "add-recording-preset",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "preset": "4983F610-B996-5075-A326-64AB2A5F2D37",
+      "name": "Relay Log",
+      "streams": [
+        {
+          "id": "3A745C0E-FC6C-5FCE-A407-BFDD277F5736",
+          "encoder": {
+            "codec": 1,
+            "frameRate": 7,
+            "video_width": 1280,
+            "video_height": 720,
+            "video_bitrate": 16000000,
+            "audio_bitrate": 128000,
+            "is_interlaced": false
+          },
+          "screen": "76DF51A3-11ED-5E71-ABB9-23DDFBD54B09",
+          "destinations": [
+            {
+              "disk": {
+                "container": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "op": "set-recording-output",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "preset": "4983F610-B996-5075-A326-64AB2A5F2D37",
+      "recording": "3A745C0E-FC6C-5FCE-A407-BFDD277F5736",
+      "channels": [
+        [
+          1
+        ],
+        [
+          0
+        ]
+      ],
+      "folder": "Movies"
+    },
+    {
+      "op": "add-recording-preset",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "preset": "9D2EF60D-71B2-54AC-B6DD-BDFB8A3C8C53",
+      "name": "Relay Transmit",
+      "streams": [
+        {
+          "id": "8884B6B4-9437-53C2-8FA8-FD42CF757D84",
+          "encoder": {
+            "codec": 1,
+            "frameRate": 4,
+            "video_width": 1920,
+            "video_height": 1080,
+            "video_bitrate": 16000000,
+            "audio_bitrate": 128000,
+            "is_interlaced": true
+          },
+          "screen": "76DF51A3-11ED-5E71-ABB9-23DDFBD54B09",
+          "destinations": [
+            {
+              "rtmp": {
+                "address": "rtmps://example.invalid/control",
+                "key": "LOCAL-TEST"
+              }
+            },
+            {
+              "hls": {
+                "address": "https://example.invalid/preview.m3u8"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "op": "add-recording-preset",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "preset": "66ED3A44-E60A-56B8-AD84-BBDED68D6A89",
+      "name": "Relay Profile",
+      "streams": [
+        {
+          "id": "52A0B854-6A03-5B14-8CF1-41DA2FFAB4E1",
+          "encoder": {
+            "codec": 1,
+            "frameRate": 7,
+            "video_width": 1280,
+            "video_height": 720,
+            "video_bitrate": 16000000,
+            "audio_bitrate": 128000,
+            "is_interlaced": false
+          },
+          "screen": "76DF51A3-11ED-5E71-ABB9-23DDFBD54B09",
+          "destinations": [
+            {
+              "resi": {
+                "destination_group_id": "80D8CD03-FBA8-51AF-BB23-0958A6016452",
+                "encoder_profile_id": "C5A70CB7-EF51-5697-A2E4-B271EBAD4F56"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "op": "select-recording-preset",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "preset": "4983F610-B996-5075-A326-64AB2A5F2D37"
+    }
+  ]
+}

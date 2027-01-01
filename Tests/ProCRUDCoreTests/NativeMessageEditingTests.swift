@@ -28,6 +28,33 @@ struct NativeMessageEditingTests {
 		return try root.required("messages", at: "/").array(at: "/").map { try $0.object(at: "/messages") }
 	}
 
+	@Test func tokenMapEncodingKeepsReceiptsStableForActionsAndClientSettings() throws {
+		let a = try id(location), b = try id(clock), c = try id(timer)
+		let message = try id(tokens), document = try id(stream)
+		let action = UUID(), batchID = UUID()
+		let snapshot = try Fixture.snapshot(sources())
+		let values: [UUID: NativeEditValue] = [b: .integer(1), c: .integer(2), a: .integer(3)]
+		let encoder = JSONEncoder()
+		let encoded = try encoder.encode(NativeMessageTokenValues(values))
+		let order = try JSONDecoder().decode([NativeEditValue].self, from: encoded)
+		#expect(order == [.string(a.uuidString), .integer(3), .string(b.uuidString), .integer(1), .string(c.uuidString), .integer(2)])
+		#expect(try JSONDecoder().decode([UUID: NativeEditValue].self, from: encoded) == values)
+		func context(_ client: [UUID: NativeEditValue], _ invocation: [UUID: NativeEditValue]) throws -> Data {
+			let spec = NativeActionSpec(kind: .message, target: message, values: invocation)
+			let batch = NativeEditBatch(operations: [
+				.init(documentID: document, scope: .client, edit: .message(.values(message, client))),
+				.init(documentID: action, edit: .action(.add(path: "/actions", action: action, spec: spec, after: nil))),
+			], batchID: batchID)
+			let request = try #require(try NativeBatchRequest(batch, snapshot: snapshot, cloudID: nil))
+			return try request.context([])
+		}
+		let original = try context(values, values)
+		let reordered: [UUID: NativeEditValue] = [a: .integer(3), b: .integer(1), c: .integer(2)]
+		#expect(try context(reordered, reordered) == original)
+		#expect(try context(values, [a: .string("Changed")]) != original)
+		#expect(try context([b: .string("Changed")], values) != original)
+	}
+
 	@Test func composesNativeTextClockAndTimerTokensInBothScopes() throws {
 		let before = try Fixture.snapshot(sources("natives"))
 		let result = try NativeBatchPreparation(batch: Fixture.manifest("message-control"), snapshot: before, collectIssues: true)

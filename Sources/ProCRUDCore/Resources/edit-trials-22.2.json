@@ -101,11 +101,6 @@
       }
     },
     "fixtures": ["poster.json", "wide-studio.json", "canvas-arrange.json"],
-    "retained": {
-      "Presentation": {
-        "/root/cues/*": ["isEnabled"]
-      }
-    },
     "section": "canvas-size-and-presentation-properties"
   },
   "capture-settings": {
@@ -161,11 +156,6 @@
       }
     },
     "fixtures": ["devices.json", "device-remove.json"],
-    "retained": {
-      "CommunicationDevices.client": {
-        "/root/devices/*": ["bundle_identifier", "bundle_name"]
-      }
-    },
     "section": "disconnected-communication-devices"
   },
   "effect-and-transition-documents": {
@@ -1537,5 +1527,185 @@
       }
     },
     "section": "timeline-events-and-timecode"
+  },
+  "tour-media-and-booth-controls": {
+    "edited": {
+      "Calendar": {
+        "/root/events/*/date": ["nanos"],
+        "/root/events/*/recurrence_excluded_dates_v2/*": ["nanos"]
+      },
+      "Ccli": {
+        "/root/template/actions/*/ActionTypeData/media/element/TypeProperties/audio": ["source"],
+        "/root/template/actions/*/ActionTypeData/media/element/TypeProperties/web_content/url/RelativeFilePath": ["external"],
+        "/root/template/actions/*/ActionTypeData/media/element/TypeProperties/web_content/url/RelativeFilePath/external": ["macos", "path", "win32"],
+        "/root/template/actions/*/ActionTypeData/media/element/TypeProperties/web_content/url/RelativeFilePath/external/macos": ["volume_name"],
+        "/root/template/actions/*/ActionTypeData/media/element/TypeProperties/web_content/url/RelativeFilePath/external/win32": ["drive_letter", "network_share", "volume_name"],
+        "/root/template/actions/*/ActionTypeData/media/element/TypeProperties/web_content/url/Storage": ["relative_path"]
+      },
+      "ClearGroups": {
+        "/root/groups/*": ["clear_presentation_next_slide", "image_data", "is_hidden_in_preview", "timeline_targets"]
+      },
+      "CommunicationDevices.client": {
+        "/root/devices/*": ["bundle_identifier", "bundle_name", "options"],
+        "/root/devices/*/HardwareType": ["artnet", "serial", "udp_network"],
+        "/root/devices/*/HardwareType/midi": ["destinations", "sources"],
+        "/root/devices/*/HardwareType/midi/sources/*": ["driver_version", "manufacturer_id", "name", "product_id"],
+        "/root/devices/*/HardwareType/serial": ["data_bits", "hfci", "hfco", "interface_id", "name", "parity", "speed", "stop_bits"],
+        "/root/devices/*/HardwareType/tcp_network": ["interface_id"],
+        "/root/devices/*/HardwareType/udp_network": ["address", "mode", "name", "port"],
+        "/root/devices/*/options/*/OptionType": ["oes_pro_mode"],
+        "/root/devices/*/options/*/OptionType/oes_pro_mode": ["enable"]
+      },
+      "Macros": {
+        "/root/macro_collections/*/macros/*": ["image_data", "trigger_on_startup"]
+      },
+      "Messages": {
+        "/root/messages/*": ["visible_on_network"],
+        "/root/messages/*/template": ["slide_index"]
+      },
+      "Messages.client": {
+        "/root": ["messages"],
+        "/root/messages/*/token_values/*": ["token_name"],
+        "/root/messages/*/token_values/*/TokenValueType": ["clock", "text"],
+        "/root/messages/*/token_values/*/TokenValueType/clock": ["format"],
+        "/root/messages/*/token_values/*/TokenValueType/clock/format": ["date_type", "military_time_enabled", "time_format"],
+        "/root/messages/*/token_values/*/TokenValueType/text": ["value"],
+        "/root/messages/*/token_values/*/TokenValueType/timer/configuration": ["allows_overrun"],
+        "/root/messages/*/token_values/*/TokenValueType/timer/configuration/TimerType": ["countdown_to_time", "elapsed_time"],
+        "/root/messages/*/token_values/*/TokenValueType/timer/configuration/TimerType/countdown_to_time": ["period", "time_of_day"],
+        "/root/messages/*/token_values/*/TokenValueType/timer/configuration/TimerType/elapsed_time": ["end_time", "has_end_time", "start_time"],
+        "/root/messages/*/token_values/*/TokenValueType/timer/format": ["hour", "is_24_hour_time", "is_wall_clock_time", "millisecond", "second", "show_milliseconds_under_minute_only"]
+      },
+      "PlaylistAudio": {
+        "/root/playlists/*/Kind": ["item"],
+        "/root/playlists/*/Kind/item/ItemType": ["cue", "header"],
+        "/root/playlists/*/Kind/item/ItemType/cue": ["name"]
+      },
+      "PlaylistLibrary": {
+        "/root/playlists/*/Kind/item/ItemType": ["cue"],
+        "/root/playlists/*/Kind/item/ItemType/cue": ["name"]
+      },
+      "PlaylistMedia": {
+        "/root/playlists/*/Kind/item/ItemType": ["header"]
+      },
+      "Presentation": {
+        "/root/cues/*": ["isEnabled"],
+        "/root/cues/*/actions/*/ActionTypeData": ["external_presentation", "mask", "multi_screen", "stage"],
+        "/root/cues/*/actions/*/ActionTypeData/audio_input": ["index"],
+        "/root/cues/*/actions/*/ActionTypeData/audio_input/behavior_mode/Mode": ["auto_off", "off", "on"],
+        "/root/cues/*/actions/*/ActionTypeData/capture/CaptureAction": ["stop"],
+        "/root/cues/*/actions/*/ActionTypeData/capture/CaptureAction/stop": ["shows_alert_before_stopping"],
+        "/root/cues/*/actions/*/ActionTypeData/clear": ["target_layer"],
+        "/root/cues/*/actions/*/ActionTypeData/communication": ["commands", "description", "format"],
+        "/root/cues/*/actions/*/ActionTypeData/communication/commands/*": ["name", "possible_values", "replacement_range", "value"],
+        "/root/cues/*/actions/*/ActionTypeData/external_presentation": ["url"],
+        "/root/cues/*/actions/*/ActionTypeData/mask": ["identification"],
+        "/root/cues/*/actions/*/ActionTypeData/media/element/TypeProperties/web_content/url/RelativeFilePath": ["external"],
+        "/root/cues/*/actions/*/ActionTypeData/media/element/TypeProperties/web_content/url/RelativeFilePath/external": ["macos", "path", "win32"],
+        "/root/cues/*/actions/*/ActionTypeData/media/element/TypeProperties/web_content/url/RelativeFilePath/external/macos": ["volume_name"],
+        "/root/cues/*/actions/*/ActionTypeData/media/element/TypeProperties/web_content/url/RelativeFilePath/external/win32": ["drive_letter", "network_share", "volume_name"],
+        "/root/cues/*/actions/*/ActionTypeData/media/element/TypeProperties/web_content/url/Storage": ["relative_path"],
+        "/root/cues/*/actions/*/ActionTypeData/message": ["content"],
+        "/root/cues/*/actions/*/ActionTypeData/message/content/*": ["token_id", "token_name"],
+        "/root/cues/*/actions/*/ActionTypeData/message/content/*/TokenValueType": ["clock", "text", "timer"],
+        "/root/cues/*/actions/*/ActionTypeData/message/content/*/TokenValueType/clock": ["format"],
+        "/root/cues/*/actions/*/ActionTypeData/message/content/*/TokenValueType/text": ["value"],
+        "/root/cues/*/actions/*/ActionTypeData/message/content/*/TokenValueType/timer": ["configuration", "format"],
+        "/root/cues/*/actions/*/ActionTypeData/multi_screen": ["identification"],
+        "/root/cues/*/actions/*/ActionTypeData/playlist_item": ["always_retrigger", "item_name", "item_uuid", "select_playlist"],
+        "/root/cues/*/actions/*/ActionTypeData/presentation_document": ["content_destination"],
+        "/root/cues/*/actions/*/ActionTypeData/prop/TriggerType": ["clear"],
+        "/root/cues/*/actions/*/ActionTypeData/prop/TriggerType/trigger": ["auto_clear_duration"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide": ["prop"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/data_links/*/PropertyType/capture_status_text/TextType": ["status_text"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/data_links/*/PropertyType/playback_marker_text/TextType": ["time"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/presentation/base_slide/elements/*/data_links/*/PropertyType/playback_marker_text/TextType/time": ["format"],
+        "/root/cues/*/actions/*/ActionTypeData/slide/Slide/prop": ["auto_clear_duration", "auto_clear_enabled", "base_slide", "transition"],
+        "/root/cues/*/actions/*/ActionTypeData/stage": ["slide_target", "stage_screen_assignments"],
+        "/root/cues/*/actions/*/ActionTypeData/stage/stage_screen_assignments/*": ["layout", "screen"],
+        "/root/cues/*/actions/*/ActionTypeData/timer": ["increment_amount"],
+        "/root/cues/*/actions/*/ActionTypeData/timer/timer_configuration/TimerType": ["countdown_to_time", "elapsed_time"],
+        "/root/cues/*/actions/*/ActionTypeData/timer/timer_configuration/TimerType/countdown_to_time": ["period", "time_of_day"],
+        "/root/cues/*/actions/*/ActionTypeData/timer/timer_configuration/TimerType/elapsed_time": ["end_time", "has_end_time", "start_time"],
+        "/root/cues/*/actions/*/label": ["color"]
+      },
+      "Props": {
+        "/root/prop_collections/*/cues/*/actions/*/ActionTypeData/external_presentation/url/RelativeFilePath/external": ["macos"],
+        "/root/prop_collections/*/cues/*/actions/*/ActionTypeData/external_presentation/url/RelativeFilePath/external/macos": ["volume_name"],
+        "/root/prop_collections/*/cues/*/actions/*/ActionTypeData/media/element/TypeProperties": ["audio"],
+        "/root/prop_collections/*/cues/*/actions/*/ActionTypeData/media/element/TypeProperties/audio": ["audio", "source", "transport"],
+        "/root/prop_collections/*/cues/*/actions/*/ActionTypeData/media/element/TypeProperties/web_content/url/RelativeFilePath": ["external"],
+        "/root/prop_collections/*/cues/*/actions/*/ActionTypeData/media/element/TypeProperties/web_content/url/RelativeFilePath/external": ["macos", "path", "win32"],
+        "/root/prop_collections/*/cues/*/actions/*/ActionTypeData/media/element/TypeProperties/web_content/url/RelativeFilePath/external/macos": ["volume_name"],
+        "/root/prop_collections/*/cues/*/actions/*/ActionTypeData/media/element/TypeProperties/web_content/url/RelativeFilePath/external/win32": ["drive_letter", "network_share", "volume_name"],
+        "/root/prop_collections/*/cues/*/actions/*/ActionTypeData/media/element/TypeProperties/web_content/url/Storage": ["relative_path"],
+        "/root/prop_collections/*/cues/*/actions/*/ActionTypeData/media/element/metadata": ["artist"]
+      },
+      "Stage": {
+        "/root/layouts/*/slide/elements/*/data_links/*/PropertyType/rss_feed/url/RelativeFilePath/external": ["macos"],
+        "/root/layouts/*/slide/elements/*/data_links/*/PropertyType/rss_feed/url/RelativeFilePath/external/macos": ["volume_name"],
+        "/root/layouts/*/slide/elements/*/element/fill/FillType/media/TypeProperties": ["audio"],
+        "/root/layouts/*/slide/elements/*/element/fill/FillType/media/TypeProperties/audio": ["audio", "source", "transport"],
+        "/root/layouts/*/slide/elements/*/element/fill/FillType/media/TypeProperties/web_content/url/RelativeFilePath": ["external"],
+        "/root/layouts/*/slide/elements/*/element/fill/FillType/media/TypeProperties/web_content/url/RelativeFilePath/external": ["macos", "path", "win32"],
+        "/root/layouts/*/slide/elements/*/element/fill/FillType/media/TypeProperties/web_content/url/RelativeFilePath/external/macos": ["volume_name"],
+        "/root/layouts/*/slide/elements/*/element/fill/FillType/media/TypeProperties/web_content/url/RelativeFilePath/external/win32": ["drive_letter", "network_share", "volume_name"],
+        "/root/layouts/*/slide/elements/*/element/fill/FillType/media/TypeProperties/web_content/url/Storage": ["relative_path"],
+        "/root/layouts/*/slide/elements/*/element/fill/FillType/media/metadata": ["artist"]
+      },
+      "Theme": {
+        "/root/slides/*/actions/*/ActionTypeData/media/element/TypeProperties/audio": ["source"],
+        "/root/slides/*/actions/*/ActionTypeData/media/element/TypeProperties/web_content/url/RelativeFilePath": ["external"],
+        "/root/slides/*/actions/*/ActionTypeData/media/element/TypeProperties/web_content/url/RelativeFilePath/external": ["macos", "path", "win32"],
+        "/root/slides/*/actions/*/ActionTypeData/media/element/TypeProperties/web_content/url/RelativeFilePath/external/macos": ["volume_name"],
+        "/root/slides/*/actions/*/ActionTypeData/media/element/TypeProperties/web_content/url/RelativeFilePath/external/win32": ["drive_letter", "network_share", "volume_name"],
+        "/root/slides/*/actions/*/ActionTypeData/media/element/TypeProperties/web_content/url/Storage": ["relative_path"]
+      },
+      "Workspace": {
+        "/root/cloud_video_inputs/*/thumbnail_path/RelativeFilePath/external": ["macos"],
+        "/root/cloud_video_inputs/*/thumbnail_path/RelativeFilePath/external/macos": ["volume_name"],
+        "/root/masks/*/base_slide/elements/*/element/fill/FillType/media/TypeProperties": ["audio"],
+        "/root/masks/*/base_slide/elements/*/element/fill/FillType/media/TypeProperties/audio": ["audio", "source", "transport"],
+        "/root/masks/*/base_slide/elements/*/element/fill/FillType/media/TypeProperties/web_content/url/RelativeFilePath": ["external"],
+        "/root/masks/*/base_slide/elements/*/element/fill/FillType/media/TypeProperties/web_content/url/RelativeFilePath/external": ["macos", "path", "win32"],
+        "/root/masks/*/base_slide/elements/*/element/fill/FillType/media/TypeProperties/web_content/url/RelativeFilePath/external/macos": ["volume_name"],
+        "/root/masks/*/base_slide/elements/*/element/fill/FillType/media/TypeProperties/web_content/url/RelativeFilePath/external/win32": ["drive_letter", "network_share", "volume_name"],
+        "/root/masks/*/base_slide/elements/*/element/fill/FillType/media/TypeProperties/web_content/url/Storage": ["relative_path"],
+        "/root/masks/*/base_slide/elements/*/element/fill/FillType/media/metadata": ["artist"],
+        "/root/record_settings/presets/*/streams/*/destinations/*/Destination": ["disk", "hls", "resi", "rtmp"],
+        "/root/record_settings/presets/*/streams/*/destinations/*/Destination/disk": ["container"],
+        "/root/record_settings/presets/*/streams/*/destinations/*/Destination/hls": ["address"],
+        "/root/record_settings/presets/*/streams/*/destinations/*/Destination/resi": ["destination_group_id", "encoder_profile_id"],
+        "/root/record_settings/presets/*/streams/*/destinations/*/Destination/rtmp": ["address", "key"],
+        "/root/record_settings/presets/*/streams/*/encoder": ["is_interlaced"]
+      },
+      "Workspace.client": {
+        "/root": ["record_settings"],
+        "/root/audio_inputs/*/behavior_mode/Mode": ["auto_off", "on"],
+        "/root/record_settings": ["active_local_preset", "active_preset"],
+        "/root/record_settings/active_preset/streams/*/destinations/*/Destination": ["disk"],
+        "/root/record_settings/active_preset/streams/*/destinations/*/Destination/disk": ["container"],
+        "/root/record_settings/presets/*/streams/*/destinations/*/Destination": ["disk"],
+        "/root/record_settings/presets/*/streams/*/destinations/*/Destination/disk": ["location"],
+        "/root/record_settings/presets/*/streams/*/destinations/*/Destination/disk/location": ["platform"],
+        "/root/record_settings/presets/*/streams/*/destinations/*/Destination/disk/location/RelativeFilePath": ["local"],
+        "/root/record_settings/presets/*/streams/*/destinations/*/Destination/disk/location/RelativeFilePath/local": ["path", "root"],
+        "/root/stage_layout_mappings/*": ["layout", "screen"]
+      }
+    },
+    "fixtures": ["tour.json", "tour-shared.json", "booth-doors.json", "booth-desk.json", "booth-devices.json", "booth-stage.json", "booth-lists.json", "booth-record.json", "booth-actions.json"],
+    "retained": {
+      "PlaylistAudio": {
+        "/root/playlists/*/Kind/item/ItemType/header": ["color"],
+        "/root/playlists/*/Kind/item/ItemType/header/color": ["alpha"]
+      },
+      "PlaylistLibrary": {
+        "/root/playlists/*/Kind/item/ItemType/cue": ["completion_action_type", "isEnabled"]
+      },
+      "PlaylistMedia": {
+        "/root/playlists/*/Kind/item/ItemType/header": ["color"]
+      }
+    },
+    "section": "tour-media-and-booth-controls"
   }
 }

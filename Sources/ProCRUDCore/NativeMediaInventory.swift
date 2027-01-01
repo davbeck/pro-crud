@@ -158,6 +158,16 @@ public struct NativeMediaInventory: Encodable, Sendable {
 			} else {
 				throw NativeSemanticError.unsupportedNode(path: locator.field, kind: "relative root \(locator.localRoot.map(String.init) ?? "absent") needs its explicit resource/volume context")
 			}
+		} else if let volume = locator.external {
+			guard let name = volume.macOSVolumeName, !name.isEmpty else {
+				throw NativeSemanticError.unsupportedNode(path: locator.field, kind: "external Windows volume needs its original drive or network share")
+			}
+			let mounts = FileManager.default.mountedVolumeURLs(includingResourceValuesForKeys: [.volumeNameKey], options: []) ?? []
+			let matching = mounts.filter { (try? $0.resourceValues(forKeys: [.volumeNameKey]).volumeName) == name }
+			guard matching.count == 1, let mount = matching.first else {
+				throw NativeSemanticError.unsupportedNode(path: locator.field, kind: "external volume \(name) is offline or ambiguous")
+			}
+			candidate = try contained(volume.path, root: mount)
 		} else if let path = locator.relative {
 			candidate = try contained(path, root: workspaceRoot)
 		} else if let string = locator.absolute {

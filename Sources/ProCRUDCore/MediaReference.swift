@@ -9,6 +9,22 @@ public struct MediaReference: Codable, Sendable, Equatable {
 		case file, liveDevice = "live-device", remoteStream = "remote-stream", remoteResource = "remote-resource", webContent = "web-content", unknown
 	}
 
+	public struct ExternalLocation: Codable, Sendable, Equatable {
+		public let path: String
+		public let macOSVolumeName: String?
+		public let windowsVolumeName: String?
+		public let driveLetter: String?
+		public let networkShare: Bool?
+
+		init(_ location: Rv_Data_URL.ExternalRelativePath) {
+			path = location.path
+			macOSVolumeName = location.hasMacos ? location.macos.volumeName : nil
+			windowsVolumeName = location.hasWin32 ? location.win32.volumeName : nil
+			driveLetter = location.hasWin32 ? location.win32.driveLetter : nil
+			networkShare = location.hasWin32 ? location.win32.networkShare : nil
+		}
+	}
+
 	public struct Locator: Codable, Sendable, Equatable {
 		public let field: String
 		public let absolute: String?
@@ -16,6 +32,7 @@ public struct MediaReference: Codable, Sendable, Equatable {
 		public let localRoot: Int?
 		public let localPath: String?
 		public let remote: String?
+		public let external: ExternalLocation?
 
 		init(field: String, url: Rv_Data_URL) {
 			self.field = field
@@ -36,12 +53,18 @@ public struct MediaReference: Codable, Sendable, Equatable {
 				localRoot = nil
 				localPath = nil
 			}
+			if case let .external(volume)? = url.relativeFilePath {
+				external = ExternalLocation(volume)
+			} else {
+				external = nil
+			}
 			remote = nil
 		}
 
 		init(field: String, remote: String) {
 			self.field = field
 			self.remote = remote
+			external = nil
 			absolute = nil
 			relative = nil
 			localRoot = nil
@@ -134,7 +157,7 @@ public struct MediaReference: Codable, Sendable, Equatable {
 		} else if kind == "web_content" {
 			dependencyKind = .webContent
 		} else if activeLocators.contains(where: { locator in
-			guard locator.localPath == nil, locator.relative == nil,
+			guard locator.localPath == nil, locator.external == nil, locator.relative == nil,
 			      let string = locator.absolute, let url = URL(string: string), url.scheme != nil
 			else { return false }
 			return !url.isFileURL

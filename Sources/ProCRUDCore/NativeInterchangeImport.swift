@@ -48,8 +48,9 @@ extension NativeWorkspaceDraft {
 			if node.message == "rv.data.Media", !node.collection {
 				ancestors.append(node)
 			}
-			if node.message == "rv.data.URL", node.value?.localResource != nil {
-				urls.append((node, ancestors.last))
+			if node.message == "rv.data.URL", let value = node.value, value.localResource != nil || value.relativeResource != nil {
+				let owner = ancestors.last.flatMap { $0.ownsMediaSource(node, root: sourceRoot ?? current.root) ? $0 : nil }
+				urls.append((node, owner))
 			}
 		}
 		guard traversal.unknown.isEmpty else { throw NativeProjectionError(issues: traversal.unknown) }
@@ -58,7 +59,7 @@ extension NativeWorkspaceDraft {
 		var adopted: [String: (NativeFileInput, String)] = [:]
 		var assets: [UUID: UUID] = [:]
 		for (node, media) in urls {
-			guard let value = node.value, let resource = value.localResource, let field = node.field else { throw NativeWriteError.invalidBatch }
+			guard let value = node.value, let resource = value.localResource ?? value.relativeResource.map({ (root: Int64(10), path: $0) }), let field = node.field else { throw NativeWriteError.invalidBatch }
 			let replacement: NativeWorkspaceValue
 			if let catalog = value.catalogResource(kind: identity.kind) {
 				guard let location = locations[Path.Key(catalog.kind, catalog.path)] ?? current.streams.first(where: { $0.identity.corePath == catalog.path && $0.identity.kind == catalog.kind })?.identity.corePath else {
@@ -92,7 +93,7 @@ extension NativeWorkspaceDraft {
 					path = try stageFile(input, path: proposed, archive: archive)
 					adopted[resource.path] = (input, path)
 				}
-				replacement = NativeContentFactory.url(path, platform: 0)
+				replacement = try value.relativeResource != nil ? value.relocatingResource(to: path) : NativeContentFactory.url(path, platform: 0)
 				if let media, let map = try media.slot(in: document).map, let original = media.id {
 					let sourceID = existing ?? original
 					let reuse = existing != nil && (paths.isEmpty ? path == resource.path : paths == [path])

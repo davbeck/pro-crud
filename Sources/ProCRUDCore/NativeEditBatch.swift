@@ -369,6 +369,11 @@ private struct NativeEditArguments {
 				return try .file(input(), destination: fields["destination"]?.string, managed: managed)
 			}
 			guard fields["managed"] == nil, fields["destination"] == nil else { throw missing("file") }
+			if let locator = fields["locator"] {
+				guard case let .object(parts) = locator, parts.count == 2, let type = parts["kind"]?.string,
+				      let kind = NativeLocatedMediaKind(rawValue: type), let location = parts["location"], location != .null else { throw missing("locator") }
+				return .locator(kind: kind, location: location)
+			}
 			if let address = fields["hls"]?.string {
 				return .hls(address)
 			}

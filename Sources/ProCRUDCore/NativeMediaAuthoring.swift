@@ -4,7 +4,13 @@ import Loro
 import ProPresenterProto
 import Synchronization
 
+public enum NativeLocatedMediaKind: String, Codable, Sendable {
+	case image, audio, video, web
+}
+
 public enum NativeMediaSource: Equatable, Codable, Sendable {
+	/// Preserve an explicit locator without probing, downloading or copying the file.
+	case locator(kind: NativeLocatedMediaKind, location: NativeEditValue)
 	case file(NativeFileInput, destination: String? = nil, managed: Bool = true)
 	case reuse(stream: NativeStreamKey, path: String)
 	case liveVideo(Int)
@@ -120,6 +126,18 @@ struct NativeMediaAuthoring {
 			let source: Value = fileSource ? Factory.union("file", .map(["url": url])) : .map(["__tag": .null])
 			properties["source"] = .map(["SourceType": source])
 			properties["file"] = Self.file(fileSource ? Factory.url(platform: 0) : url)
+		case let .locator(kind, _):
+			guard let url else { throw NativeWriteError.invalidBatch }
+			if kind == .web {
+				type = "web_content"
+				properties["url"] = url
+			} else {
+				type = kind.rawValue
+				fileSource = true
+				playbackBehavior = 0
+				properties["source"] = .map(["SourceType": Factory.union("file", .map(["url": url]))])
+				properties["file"] = Self.file(Factory.url(platform: 0))
+			}
 		case let .hls(address):
 			type = "video"
 			let url = try Self.remote(address)

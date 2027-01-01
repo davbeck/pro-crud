@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "batchID": "E37F084B-D25E-5035-BB45-119B51B9F517",
+  "operations": [
+    {
+      "op": "add-stage-layout",
+      "stream": "2BE86066-5D58-543A-BD94-7230FD03F6AA",
+      "id": "5529D141-41B6-55EB-8809-BA1C15EDD071",
+      "name": "Relay on Tour",
+      "slide": "04885E4B-70FB-5DED-BCEB-6C40B3A84FCC",
+      "width": 3840,
+      "height": 2160
+    },
+    {
+      "op": "add-prop",
+      "stream": "5FF6B679-445B-5BA8-A6E2-E4CDE809A7A2",
+      "id": "EF58CFF3-8ABB-556E-96FF-8C16393AF6B9",
+      "name": "Relay on Tour",
+      "collection": "B999FE81-A3F4-5A37-B62D-9B9E89B027D7",
+      "slide": "89A5BAA6-688C-5A26-9DE2-DA19107555AE",
+      "action": "09A85750-DE3E-5CD6-8726-B9D415855117",
+      "width": 3840,
+      "height": 2160
+    },
+    {
+      "op": "add-mask",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "id": "19935A22-5977-5D9B-9249-091ACEA350AF",
+      "name": "Relay on Tour",
+      "width": 3840,
+      "height": 2160
+    },
+    {
+      "op": "template-from-slide",
+      "stream": "CCED8208-3C70-58B6-A0D2-9B1C6AC6B669",
+      "template": "D7FE9033-C22F-5AC4-8099-270FE0A32313",
+      "name": "Relay on Tour",
+      "replace": false,
+      "source": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "sourcePath": "/root/cues/@D2D423DB-07BE-56FE-9469-7C8133EC3FE1/actions/@09A65D24-AD0D-5C06-BF97-D592C288F87C/ActionTypeData/slide/Slide/presentation/base_slide",
+      "includeActions": false,
+      "after": "01563D03-7C97-59BF-BB79-D88321CB0EBB"
+    },
+    {
+      "op": "copy-elements",
+      "stream": "2BE86066-5D58-543A-BD94-7230FD03F6AA",
+      "path": "/root/layouts/@5529D141-41B6-55EB-8809-BA1C15EDD071/slide",
+      "source": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "sourcePath": "/root/cues/@D2D423DB-07BE-56FE-9469-7C8133EC3FE1/actions/@09A65D24-AD0D-5C06-BF97-D592C288F87C/ActionTypeData/slide/Slide/presentation/base_slide",
+      "namespace": "84300FB5-815B-52BB-BBC5-A97418C91F57",
+      "elements": [
+        "856DCE3A-023B-5BA9-86F4-416B934DC8D9",
+        "C0F1FBEB-1050-5442-A74C-6B5653E43B32",
+        "72691CAB-922E-52A3-AB14-348893738B6F",
+        "873B9373-385B-5172-80C6-A9205BEE3E58",
+        "26274E89-7733-53CF-A0B7-57A0D811F1F8",
+        "C99C2E5C-FAE2-573B-B022-ACE90037DAA5",
+        "164E6891-2D39-56E5-88CC-208C3EC89D83"
+      ]
+    },
+    {
+      "op": "set-background",
+      "stream": "2BE86066-5D58-543A-BD94-7230FD03F6AA",
+      "path": "/root/layouts/@5529D141-41B6-55EB-8809-BA1C15EDD071/slide",
+      "color": {
+        "red": 0.08627450980392157,
+        "green": 0.20392156862745098,
+        "blue": 0.27450980392156865,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "copy-elements",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "path": "/root/masks/@19935A22-5977-5D9B-9249-091ACEA350AF/base_slide",
+      "source": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "sourcePath": "/root/cues/@D2D423DB-07BE-56FE-9469-7C8133EC3FE1/actions/@09A65D24-AD0D-5C06-BF97-D592C288F87C/ActionTypeData/slide/Slide/presentation/base_slide",
+      "namespace": "16837E2D-1375-55E6-8880-70243AB2E8B0",
+      "elements": [
+        "856DCE3A-023B-5BA9-86F4-416B934DC8D9",
+        "C0F1FBEB-1050-5442-A74C-6B5653E43B32",
+        "72691CAB-922E-52A3-AB14-348893738B6F",
+        "873B9373-385B-5172-80C6-A9205BEE3E58",
+        "26274E89-7733-53CF-A0B7-57A0D811F1F8",
+        "C99C2E5C-FAE2-573B-B022-ACE90037DAA5",
+        "164E6891-2D39-56E5-88CC-208C3EC89D83"
+      ]
+    },
+    {
+      "op": "set-background",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "path": "/root/masks/@19935A22-5977-5D9B-9249-091ACEA350AF/base_slide",
+      "color": {
+        "red": 0.08627450980392157,
+        "green": 0.20392156862745098,
+        "blue": 0.27450980392156865,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "copy-elements",
+      "stream": "5FF6B679-445B-5BA8-A6E2-E4CDE809A7A2",
+      "path": "/root/prop_collections/@B999FE81-A3F4-5A37-B62D-9B9E89B027D7/cues/@EF58CFF3-8ABB-556E-96FF-8C16393AF6B9/actions/@09A85750-DE3E-5CD6-8726-B9D415855117/ActionTypeData/slide/Slide/prop/base_slide",
+      "source": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "sourcePath": "/root/cues/@D2D423DB-07BE-56FE-9469-7C8133EC3FE1/actions/@09A65D24-AD0D-5C06-BF97-D592C288F87C/ActionTypeData/slide/Slide/presentation/base_slide",
+      "namespace": "2C2A7619-00EB-5398-B984-5373130AB51A",
+      "elements": [
+        "856DCE3A-023B-5BA9-86F4-416B934DC8D9",
+        "C0F1FBEB-1050-5442-A74C-6B5653E43B32",
+        "72691CAB-922E-52A3-AB14-348893738B6F",
+        "873B9373-385B-5172-80C6-A9205BEE3E58",
+        "26274E89-7733-53CF-A0B7-57A0D811F1F8",
+        "C99C2E5C-FAE2-573B-B022-ACE90037DAA5",
+        "164E6891-2D39-56E5-88CC-208C3EC89D83"
+      ]
+    },
+    {
+      "op": "set-background",
+      "stream": "5FF6B679-445B-5BA8-A6E2-E4CDE809A7A2",
+      "path": "/root/prop_collections/@B999FE81-A3F4-5A37-B62D-9B9E89B027D7/cues/@EF58CFF3-8ABB-556E-96FF-8C16393AF6B9/actions/@09A85750-DE3E-5CD6-8726-B9D415855117/ActionTypeData/slide/Slide/prop/base_slide",
+      "color": {
+        "red": 0.08627450980392157,
+        "green": 0.20392156862745098,
+        "blue": 0.27450980392156865,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "copy-elements",
+      "stream": "AC633368-C2DD-5B08-97D8-AAB51A62275E",
+      "path": "/root/template/base_slide",
+      "source": "B6717343-14B4-5CE8-A277-423D4CA2406E",
+      "sourcePath": "/root/cues/@D2D423DB-07BE-56FE-9469-7C8133EC3FE1/actions/@09A65D24-AD0D-5C06-BF97-D592C288F87C/ActionTypeData/slide/Slide/presentation/base_slide",
+      "namespace": "C98D9D79-C232-5FF5-B56A-79BBA3B79034",
+      "elements": [
+        "856DCE3A-023B-5BA9-86F4-416B934DC8D9",
+        "C0F1FBEB-1050-5442-A74C-6B5653E43B32",
+        "72691CAB-922E-52A3-AB14-348893738B6F",
+        "873B9373-385B-5172-80C6-A9205BEE3E58",
+        "26274E89-7733-53CF-A0B7-57A0D811F1F8",
+        "C99C2E5C-FAE2-573B-B022-ACE90037DAA5",
+        "164E6891-2D39-56E5-88CC-208C3EC89D83"
+      ]
+    }
+  ]
+}

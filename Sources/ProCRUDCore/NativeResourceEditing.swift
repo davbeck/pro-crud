@@ -84,6 +84,7 @@ extension NativeWorkspaceDraft {
 			let shape = fill || path.hasSuffix("/FillType/media")
 			let location: NativeMediaAuthoring.Placement = shape ? .shape : path.hasPrefix("/root/timeline/cues_v2/") ? .timeline : placement
 			let media = try materialize(source, asset: asset, placement: location)
+			let root = current.root
 			var selected: UUID?, oldOccurrence: UUID?, oldAsset: UUID?
 			try mutate(key) { document in
 				let editor = NativeObjectEditor(document: document, identity: identity)
@@ -107,6 +108,9 @@ extension NativeWorkspaceDraft {
 					uppercaseIDs = false
 				}
 				let element = try media.value(occurrence: id, keeping: keep ? previous : nil, uppercaseIDs: uppercaseIDs)
+				if oldAsset == media.asset, let old = NativeMediaBinding(previous, root: root), let next = NativeMediaBinding(element, root: root), old.source != next.source {
+					throw NativeEditIssue(.conflict, "A new media source needs its own asset ID.", path: path)
+				}
 				try editor.assign(fill ? .map(["enable": .boolean(true), "FillType": NativeContentFactory.union("media", element)]) : element, to: node)
 			}
 			if let selected {
@@ -146,6 +150,13 @@ extension NativeWorkspaceDraft {
 				path = NativeMediaAuthoring.absolute(input.url.absoluteString)
 				label = input.sha256 + "/" + input.url.absoluteString
 			}
+		case let .locator(kind, location):
+			guard location != .null else { throw NativeEditIssue(.invalidTarget, "A media locator requires a location.") }
+			let url = try NativeResourceLocation.parse(location, path: "/locator/location")
+			let encoder = JSONEncoder()
+			encoder.outputFormatting = [.sortedKeys]
+			label = try "locator/" + kind.rawValue + "/" + encoder.encode(url).base64EncodedString()
+			path = url
 		case let .liveVideo(index): path = nil; label = "live_video/\(index)"
 		case let .hls(url): path = nil; label = "hls/" + url
 		case let .hlsStream(url): path = nil; label = "hls_stream/" + url
@@ -207,7 +218,7 @@ extension NativeWorkspaceDraft {
 			try mutate(key) { document in
 				for consumer in matches {
 					guard let value = consumer.node.value, let field = consumer.node.field else { throw NativeWriteError.invalidBatch }
-					let edited = try value.localResource == nil ? NativeContentFactory.url(destination, platform: 0) : value.replacingLocalPath(with: destination)
+					let edited = try value.relocatingResource(to: destination)
 					try NativeFieldEditing.assign(edited, field: field, slot: consumer.node.slot(in: document), path: consumer.node.path, schema: .nativeWorkspace())
 					if let media = consumer.media {
 						guard let old = consumer.asset, let asset = assignments[old], let id = media.id, let next = assignments[id],
@@ -232,15 +243,24 @@ extension NativeWorkspaceDraft {
 			}
 			try plan.checkRetirement(in: current.root, store: store)
 		}
-		for id in mediaOccurrences {
-			let matches = index.media.filter { $0.id == id }
+		let byID = Dictionary(grouping: index.media, by: \.id)
+		let sources = Dictionary(grouping: index.media, by: { $0.value?.mediaAssetID })
+		let localFiles = Dictionary(grouping: index.files, by: \.asset)
+		var checkedAssets = Set<UUID>()
+		for id in mediaOccurrences.sorted(by: { $0.uuidString < $1.uuidString }) {
+			let matches = byID[id] ?? []
 			guard matches.count <= 1 else { throw NativeSemanticError.duplicateIdentity(path: "/media", identity: id.uuidString) }
 			if let asset = matches.first?.value?.mediaAssetID {
-				let paths = Set(index.files.filter { $0.asset == asset }.map { NativeCatalogPath.key($0.path) })
-				guard paths.count <= 1 else { throw NativeEditIssue(.conflict, "One asset cannot name multiple files.", path: asset.uuidString) }
 				if let reference = store?.references.first(where: { $0.id == id }), reference.assetID != asset || reference.tombstoned {
 					throw NativeEditIssue(.conflict, "This occurrence is already registered to another source.", path: id.uuidString)
 				}
+				guard checkedAssets.insert(asset).inserted else { continue }
+				let bindings = (sources[asset] ?? []).compactMap { NativeMediaBinding($0.value, root: current.root)?.source }
+				guard bindings.dropFirst().allSatisfy({ $0 == bindings.first }) else {
+					throw NativeEditIssue(.conflict, "One asset cannot name multiple sources.", path: asset.uuidString)
+				}
+				let paths = Set((localFiles[asset] ?? []).map { NativeCatalogPath.key($0.path) })
+				guard paths.count <= 1 else { throw NativeEditIssue(.conflict, "One asset cannot name multiple files.", path: asset.uuidString) }
 				if let relative = paths.first, let existing = store?.assets.first(where: { $0.id == asset })?.storedPath,
 				   NativeCatalogPath.key(existing) != NativeCatalogPath.key(current.root.appendingPathComponent(relative).path)
 				{
@@ -289,17 +309,9 @@ struct NativeResourceConsumers {
 						media.append(node)
 					}
 					guard node.message == "rv.data.URL", let url = node.value else { return }
-					let relative: String
-					if let local = url.localResource, local.root == 10 || local.root == 12 {
-						relative = local.path
-					} else if case let .map(fields) = url, case let .map(storage) = fields["Storage"], case let .string(address) = storage["absolute_string"],
-					          let external = URL(string: address), external.isFileURL, external.path.hasPrefix(snapshot.root.path + "/")
-					{
-						relative = String(external.path.dropFirst(snapshot.root.path.count + 1))
-					} else {
-						return
-					}
-					files.append(.init(key: stream.identity.key, node: node, media: ancestors.last, path: relative))
+					guard let relative = url.workspacePath(relativeTo: snapshot.root) else { return }
+					let owner = ancestors.last.flatMap { $0.ownsMediaSource(node, root: snapshot.root) ? $0 : nil }
+					files.append(.init(key: stream.identity.key, node: node, media: owner, path: relative))
 				}
 				gaps += traversal.unknown
 			} catch {

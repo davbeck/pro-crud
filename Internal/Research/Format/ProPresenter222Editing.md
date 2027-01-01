@@ -1191,3 +1191,58 @@ and the audio subtype. Its 16 channels, source selection, label,
 transport, frame rate and identity casing are checked against CLI
 authorship with supplied duration and frame rate. The CLI does not
 probe URLs for these values.
+
+## Tour media and booth controls
+
+Used the same Studio Atlas workspace and 22.2 build 369229837.
+Starting after the Studio Stream save, applied tour and tour-shared
+to Studio Relay, its Theme, Stage, Props, masks and copyright slide.
+Replayed both. The fourth slide showed all seven objects. In the Shape
+inspector, Tour Screen showed Relay Station.mp4 from a relative path,
+Tour Festival showed Poster.png on the disconnected Studio Archive
+volume and Tour Recording showed Relay Recording.m4a from the local
+workspace. Moving Tour Screen right changed x from 2540 to 2541.
+The app filled in h264 for the relative file and added empty text
+defaults to media shapes. The artist, relative URL, volume names,
+Windows drive and share flag survived. Across the six owners, file
+inspection reported exactly twelve disconnected files, the poster
+and network audio in each. The kiosk is a web source. No external
+volume was mounted and no file was adopted for an offline locator.
+
+The booth manifests use these additional controls.
+
+- doors. Added Relay Doors with a Theme template, network visibility,
+  one clock, Locations and two different timers. Native Messages showed
+  System Clock, Locations, Overture and Encore in order, and North
+  Entrance. The save reordered the four local rows from reverse insertion
+  order to body order. Comparing by token ID gave identical names, tags,
+  text, clock options, timer configurations and all timer format fields.
+  The action kept its separate South Doors override. During preparation
+  a replay in another CLI process exposed unstable dictionary encoding
+  of UUID keys. Recreated just the test message with the stable encoding.
+  Reversing the input key order replayed both receipts. Changing the
+  text with the same batch ID was refused.
+- desk and lists. The control deck displayed On Air with Relay Scene,
+  Desk and Warmup. The startup macro is empty. Relay Program showed
+  both the header and cue. All three playlist trees, the future event
+  with fractional timestamps, clear group and macros matched after save.
+- devices and stage. Kept auto-reconnect off. MIDI ports with synthetic
+  IDs, Art-Net, serial framing, loopback addresses, parser configuration
+  and the serial and TCP interface IDs were retained. The app cleared
+  an unavailable UDP interface ID to the default interface. Added a
+  disabled placeholder Stage screen with a layout assignment. The
+  client kept both that assignment and the two audio input modes.
+- record. Reopened three saved capture presets, including an interlaced
+  encoder, test RTMP and HLS addresses and two synthetic Resi identifiers.
+  The active disk preset and its local destination kept Movies, separate
+  active stream identity and the crossed audio map. ProPresenter reordered
+  some other audio rows without changing the mapping by channel index.
+  No broadcast, connection, recording or provider operation was started.
+- actions. Studio Conductor opened in Edit with Doors, Capture and
+  Marker. Moved Capture down one point, from 130 to 131. The native
+  save (booth-conductor) kept all 28 actions in order, the disabled cue
+  and the 27 disabled additions including a copied Prop slide. The stop
+  action retained its explicit false alert flag. Other than the nudge
+  and a native default background the presentation matched. The snapshot
+  included the original timer reference in the built-in layout and no
+  new unresolved local links.

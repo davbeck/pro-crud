@@ -99,7 +99,7 @@ struct NativeIdentityCopy {
 			guard field.isMessage, let nested = field.typeName else { continue }
 			// A local copy owns a new occurrence. Its asset and provider
 			// association still refer to the same source.
-			if type == "rv.data.Media", key == "provider" {
+			if type == "rv.data.Recording.Stream.Destination.Resi" || (type == "rv.data.Media" && key == "provider") {
 				continue
 			}
 			if collecting, nested == "rv.data.UUID", ["id", "uuid"].contains(key),

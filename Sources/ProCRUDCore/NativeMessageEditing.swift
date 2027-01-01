@@ -56,12 +56,39 @@ public enum NativeMessagePart: Codable, Equatable, Sendable {
 	}
 }
 
+/// UUID-keyed dictionaries use alternating keys and values in Codable.
+/// JSONEncoder.sortedKeys cannot order such arrays. Keep the same layout
+/// with a stable order so a second CLI process can verify the receipt.
+public struct NativeMessageTokenValues: Codable, Equatable, Sendable {
+	public let entries: [UUID: NativeEditValue]
+
+	public init(_ entries: [UUID: NativeEditValue]) {
+		self.entries = entries
+	}
+
+	public init(from decoder: Decoder) throws {
+		entries = try [UUID: NativeEditValue](from: decoder)
+	}
+
+	public func encode(to encoder: Encoder) throws {
+		var values = encoder.unkeyedContainer()
+		for (id, value) in entries.sorted(by: { $0.key.uuidString < $1.key.uuidString }) {
+			try values.encode(id)
+			try values.encode(value)
+		}
+	}
+}
+
 public enum NativeMessageEdit: Codable, Equatable, Sendable {
 	case add(id: UUID, title: String, parts: [NativeMessagePart], options: NativeMessageOptions, after: UUID?)
 	case update(id: UUID, title: String?, parts: [NativeMessagePart]?, options: NativeMessageOptions)
 	case duplicate(source: UUID, id: UUID, title: String)
 	case remove(UUID)
-	case values(UUID, [UUID: NativeEditValue])
+	case values(UUID, NativeMessageTokenValues)
+
+	public static func values(_ message: UUID, _ entries: [UUID: NativeEditValue]) -> Self {
+		.values(message, NativeMessageTokenValues(entries))
+	}
 }
 
 enum NativeMessageBody {
@@ -173,7 +200,7 @@ extension NativeWorkspaceDraft {
 			return
 		case let .values(id, values):
 			fields = try definition(id)
-			destination = id; settings = values; parts = nil; title = nil; options = .init()
+			destination = id; settings = values.entries; parts = nil; title = nil; options = .init()
 			localFields = try existing(local, id: id)
 		case let .add(id, name, body, settings, anchor):
 			fields = ["uuid": NativeContentFactory.id(id), "clear_type": .integer(0), "time_to_remove": .number(0), "visible_on_network": .boolean(false)]

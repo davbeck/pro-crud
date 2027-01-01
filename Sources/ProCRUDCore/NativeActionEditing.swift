@@ -6,7 +6,7 @@ public struct NativeActionSpec: Codable, Equatable, Sendable {
 	public let target: UUID?
 	public let item: UUID?
 	public let screen: UUID?
-	public let values: [UUID: NativeEditValue]?
+	public let values: NativeMessageTokenValues?
 	public let payload: NativeEditValue
 	public let name: String?
 	public let label: NativeEditValue?
@@ -19,7 +19,7 @@ public struct NativeActionSpec: Codable, Equatable, Sendable {
 		self.target = target
 		self.item = item
 		self.screen = screen
-		self.values = values
+		self.values = values.map(NativeMessageTokenValues.init)
 		self.payload = payload
 		self.name = name
 		self.label = label
@@ -137,7 +137,7 @@ struct NativeActionAuthor {
 					name = target.name ?? ""
 				}
 				if kind == .message, fields["content"] == nil {
-					messageContent = try messageContentForAction(target, options: spec.values ?? [:])
+					messageContent = try messageContentForAction(target, options: spec.values?.entries ?? [:])
 				}
 				if kind == .timer, fields["timer_configuration"] == nil {
 					configuration = try timerConfiguration(id)

@@ -11,22 +11,25 @@ struct NativeRelayEditingTests {
 		try #require(UUID(uuidString: value))
 	}
 
-	func initial() throws -> NativeWorkspaceDraft {
+	func initial(extra: [NativeWorkspaceStream] = []) throws -> NativeWorkspaceDraft {
 		let catalog = try Fixture.catalog()
 		let workspace = try id("2301E198-02CB-567A-9B93-4473E97EF0C2")
 		let screen = try NativeScreenConfiguration(screen: id("76DF51A3-11ED-5E71-ABB9-23DDFBD54B09"), name: "Screen", role: .audience, size: .init(width: 1920, height: 1080))
 		let shared = try Fixture.intrinsic("Workspace", id: workspace, [
 			"cloud_output_screens": .list([screen.shared]), "audience_looks": .list([]), "masks": .list([]),
-			"cloud_video_inputs": .list([]), "cloud_audio_inputs": .list([]),
+			"cloud_video_inputs": .list([]), "cloud_audio_inputs": .list([]), "record_settings": .map(["presets": .list([])]),
 		])
-		let client = try Fixture.intrinsic("Workspace", id: workspace, scope: .client, ["video_inputs": .list([]), "audio_inputs": .list([])])
+		let client = try Fixture.intrinsic("Workspace", id: workspace, scope: .client, [
+			"video_inputs": .list([]), "audio_inputs": .list([]), "pro_screens": .list([]), "stage_layout_mappings": .list([]),
+			"record_settings": .map(["presets": .list([])]),
+		])
 		let stage = try Fixture.intrinsic("Stage", id: id("2BE86066-5D58-543A-BD94-7230FD03F6AA"), ["layouts": .list([])])
 		let props = try Fixture.intrinsic("Props", id: id("5FF6B679-445B-5BA8-A6E2-E4CDE809A7A2"), ["prop_collections": .list([])])
 		let ccli = try Fixture.history("copyright-before", kind: "Ccli", id: id("AC633368-C2DD-5B08-97D8-AAB51A62275E"))
 		let timerID = try id("A2C63259-C4FB-5887-81D0-01C1147479F1")
 		let timers = try Fixture.intrinsic("Timers", id: timerID, ["timers": .list([])])
 		let settings = try Fixture.intrinsic("Timers", id: timerID, scope: .client, ["timers": .list([])])
-		var draft = try NativeWorkspaceDraft(Fixture.snapshot([catalog, shared, client, stage, props, ccli, timers, settings, Fixture.presentation("atlas-next"), Fixture.presentation("relay-studio")]))
+		var draft = try NativeWorkspaceDraft(Fixture.snapshot([catalog, shared, client, stage, props, ccli, timers, settings, Fixture.presentation("atlas-next"), Fixture.presentation("relay-studio")] + extra))
 		try draft.apply(.init(documentID: catalog.identity.documentID, edit: .catalog(.addLibrary(path: "Default", folder: false, after: nil))))
 		for operation in try Fixture.manifest("atlas-verse").operations.prefix(4) {
 			try draft.apply(operation)
@@ -34,8 +37,8 @@ struct NativeRelayEditingTests {
 		return draft
 	}
 
-	@Test func copiedObjectsKeepAllLinkKindsAndRebindTheirMedia() throws {
-		var draft = try initial()
+	func relay(extra: [NativeWorkspaceStream] = []) throws -> NativeWorkspaceDraft {
+		var draft = try initial(extra: extra)
 		for name in ["inputs", "data", "graphics", "media", "stage", "theme", "props", "mask", "ccli"] {
 			let batch = try Fixture.manifest("relay-" + name)
 			try #require(batch.issues.isEmpty)
@@ -44,10 +47,15 @@ struct NativeRelayEditingTests {
 					try draft.apply(operation)
 				} catch {
 					Issue.record(error, "relay-\(name) operation \(index)")
-					return
+					throw error
 				}
 			}
 		}
+		return draft
+	}
+
+	@Test func copiedObjectsKeepAllLinkKindsAndRebindTheirMedia() throws {
+		let draft = try relay()
 		let control = try Fixture.presentation("relay-saved")
 		let target = try draft.stream(control.identity.key)
 		try compareNativeSave(target, control)

@@ -299,6 +299,11 @@ private struct NativeReferenceSlice {
 		if key == "asset_id" {
 			edge.role = .resource
 		}
+		if node.owner == "rv.data.Recording.Stream.Destination.Resi", ["destination_group_id", "encoder_profile_id"].contains(key) {
+			// The destination stores links to the provider's configuration.
+			edge.role = .resource
+			edge.type = key == "destination_group_id" ? "Resi.DestinationGroup" : "Resi.EncoderProfile"
+		}
 		if key == "slide_uuid" {
 			edge.document = themeID
 		}

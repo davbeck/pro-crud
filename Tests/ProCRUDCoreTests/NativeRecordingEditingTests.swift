@@ -119,6 +119,27 @@ struct NativeRecordingEditingTests {
 		#expect(try NativeLocalWorkspaceWriter.prepare([local(.select(nil, activeIDs: nil))], in: detached).isEmpty)
 	}
 
+	@Test func resiDestinationsAreProviderReferencesEvenWhenTheirIDsMatchLocalDefinitions() throws {
+		let snapshot = try Fixture.snapshot(sources())
+		let preset = UUID(), screen = try id(channel)
+		let destination = Input.object(["resi": .object(["encoder_profile_id": .string(preset.uuidString), "destination_group_id": .string(screen.uuidString)])])
+		let encoder = Input.object(["video_width": .integer(1920), "video_height": .integer(1080), "frameRate": .integer(4), "codec": .integer(1)])
+		let stream = NativeRecordingStream(id: UUID(), screen: screen, encoder: encoder, destinations: [destination])
+		let op = try Op(documentID: id(workspace), edit: .recording(.add(preset, name: "Relay", streams: [stream])))
+		let result = try NativeBatchPreparation(batch: .init(operations: [op]), snapshot: snapshot, collectIssues: true)
+		try #require(result.issues.isEmpty, "\(result.issues)")
+		let after = result.patches.reduce(snapshot) { $0.replacing($1) }
+		let links = try NativeWorkspaceReferences(snapshot: after).links
+		let remote = links.filter { $0.targetType?.hasPrefix("Resi.") == true }
+		#expect(Set(remote.compactMap(\.targetID)) == [preset, screen])
+		#expect(remote.allSatisfy { $0.resolution == .resource && $0.destinations.isEmpty })
+		#expect(links.contains { $0.relation == "screen_id" && $0.targetID == screen && $0.resolution == .resolved })
+		let value = try NativeValueBuilder(schema: .nativeWorkspace()).message(destination, type: "rv.data.Recording.Stream.Destination", path: "/stream")
+		var copy = try NativeIdentityCopy(namespace: UUID())
+		try copy.bind([preset.uuidString: UUID(), screen.uuidString: UUID()])
+		#expect(try copy.remap(value, type: "rv.data.Recording.Stream.Destination") == value)
+	}
+
 	@Test func discoveryAndSemanticDiffOmitDestinationSecrets() throws {
 		let snapshot = try Fixture.snapshot(sources())
 		let id = UUID()
