@@ -98,7 +98,8 @@ extension NativeEditCommand {
 		     .layerElements, .copyElements, .removeElements, .setTextDelivery, .setBuild, .removeBuild, .setBuildOrder, .formatText, .replaceTextRange, .setTextAttribute, .applyTemplate:
 			["rv.data.Slide"]
 		case .addMediaAction, .addAction, .replaceAction: ["rv.data.Action"]
-		case .setMedia: ["rv.data.Media"]
+		case .setMedia, .setMediaProperties: ["rv.data.Media"]
+		case .setPlaybackMarker, .removePlaybackMarker: ["rv.data.Action.MediaType"]
 		case .setResourceUrl, .linkResource: ["rv.data.URL"]
 		case .setActionNotes: ["rv.data.PresentationSlide"]
 		case .setCueCompletion: ["rv.data.Cue"]

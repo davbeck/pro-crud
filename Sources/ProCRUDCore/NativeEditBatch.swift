@@ -709,6 +709,9 @@ private struct NativeEditArguments {
 		case .reapplyPreset: edit = .preset(.reapply)
 		case .setTransition: edit = try .preset(.transition(path: string("path"), value: value("value")))
 		case .setMediaEffects: edit = try .preset(.effects(path: string("path"), value: value("effects")))
+		case .setMediaProperties: edit = try .playback(.settings(path: string("path"), changes: value("settings")))
+		case .setPlaybackMarker: edit = try .playback(.marker(path: string("path"), id: id("marker"), time: number("time"), color: value("color"), name: fields["name"]?.string))
+		case .removePlaybackMarker: edit = try .playback(.removeMarker(path: string("path"), id: id("marker")))
 		case .setField, .insertEntry:
 			guard let value = fields["value"] else { throw missing("value") }
 			let path = try string("path")

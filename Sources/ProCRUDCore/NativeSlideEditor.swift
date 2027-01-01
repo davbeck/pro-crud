@@ -98,13 +98,7 @@ struct NativeSlideEditor {
 	}
 
 	func color(_ input: NativeEditValue) throws -> Value {
-		guard case var .object(fields) = input, fields["red"] != nil, fields["green"] != nil, fields["blue"] != nil else {
-			throw NativeSemanticError.invalidValue(path: path, expected: "red, green, blue and optional alpha in 0...1")
-		}
-		if fields["alpha"] == nil {
-			fields["alpha"] = .integer(1)
-		}
-		return try builder.message(.object(fields), type: "rv.data.Color", path: path)
+		try builder.color(input, path: path)
 	}
 
 	func apply(_ change: NativeSlideEdit.Change, context: NativeWorkspaceSnapshot) throws -> Result {

@@ -79,6 +79,16 @@ struct NativeValueBuilder {
 		}
 	}
 
+	func color(_ input: NativeEditValue, path: String) throws -> Value {
+		guard case var .object(fields) = input, fields["red"] != nil, fields["green"] != nil, fields["blue"] != nil else {
+			throw NativeSemanticError.invalidValue(path: path, expected: "red, green, blue and optional alpha in 0...1")
+		}
+		if fields["alpha"] == nil {
+			fields["alpha"] = .integer(1)
+		}
+		return try message(.object(fields), type: "rv.data.Color", path: path)
+	}
+
 	func message(_ input: NativeEditValue, type: String, path: String) throws -> Value {
 		guard case let .object(fields) = input else { throw NativeSemanticError.invalidValue(path: path, expected: type) }
 		let descriptor = try schema.message(named: type)

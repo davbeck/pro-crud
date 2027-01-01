@@ -22,6 +22,7 @@ extension NativeEditCommand {
 		case .setActionNotes: .init("ActionEditing", "ActionEditing", "action-controls")
 		case .setDataLink, .removeDataLink:.init("DataLinkEditing", "DataLink", "slide-data-links-and-visibility")
 		case .createPreset, .savePreset, .applyPreset, .unlinkPreset, .reapplyPreset, .setTransition, .setMediaEffects: .init("PresetEditing", "PresetEditing", "effect-and-transition-documents")
+		case .setMediaProperties, .setPlaybackMarker, .removePlaybackMarker: .init("PlaybackEditing", "PlaybackEditing", "media-settings-and-playback-markers")
 		case .addLibrary, .addLibraryFolder, .moveLibrary, .reorderLibrary, .removeLibrary, .createPresentation, .createTheme, .duplicateDocument, .moveDocument, .reorderDocument, .removeDocument, .restoreDocument:
 			.init("CatalogEditing", "CatalogEditing", "catalog-and-placement-transaction")
 		case .addCueGroup, .addCue, .addSlide, .duplicateCue, .duplicateCueGroup, .placeCue, .moveCueGroup, .removeCue, .removeCueGroup:
@@ -159,6 +160,7 @@ extension NativeEditCommand {
 		case .addLibraryFolder, .moveLibrary, .reorderLibrary, .reorderDocument, .setActionNotes, .resetField, .setPlaylistItemArrangement, .setPresentationName, .setNotes, .setSlideNotes, .moveCue, .transferCue, .splitCueGroup, .setArrangementGroups, .renameArrangement, .selectArrangement, .duplicateArrangement: "orbit.json"
 		case .reconcilePlaylist: "recall.json"
 		case .removeRecordingPreset: "record-remove.json"
+		case .setMediaProperties, .setPlaybackMarker, .removePlaybackMarker: "reel.json"
 		case .unlinkPlaylistContent: "refresh.json"
 		case .removeDocument: "remove.json"
 		case .importDocument: "replace.json"

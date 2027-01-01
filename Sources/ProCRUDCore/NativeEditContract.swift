@@ -149,6 +149,9 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 	case reapplyPreset = "reapply-preset"
 	case setTransition = "set-transition"
 	case setMediaEffects = "set-media-effects"
+	case setMediaProperties = "set-media-properties"
+	case setPlaybackMarker = "set-playback-marker"
+	case removePlaybackMarker = "remove-playback-marker"
 	case setField = "set-field"
 	case resetField = "reset-field"
 	case insertEntry = "insert-entry"
@@ -472,6 +475,12 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 			return operation(NativeRoot.kinds, ["path": "string", "value": "value"], "Replace one Transition or Transition.TextAnimation, including duration, effect and optional text_animation. Pass null to reset an optional field.")
 		case .setMediaEffects:
 			return operation(NativeRoot.kinds, ["path": "string", "effects": "value"], "Replace the ordered effects on Media.DrawingProperties or an Effect.Preset root, retaining unrelated geometry. An inline replacement detaches the preset. See workspace effects for names, parameters and defaults.")
+		case .setMediaProperties:
+			return operation(NativeRoot.kinds, ["path": "string", "settings": "value"], scopes: both, "Patch an existing Media occurrence. Supply drawing, video, audio or transport settings using native field names. Flips and native_rotation remap the crop. Supply partial rectangles and crop insets in the final orientation. An audio_channels array replaces the channel selection.")
+		case .setPlaybackMarker:
+			return operation(NativeRoot.kinds, ["path": "string", "marker": "uuid", "time": "seconds", "color": "value"], optional: ["name": "string"], scopes: both, "Select an Action.MediaType and set a playback marker by UUID. Use seconds, red, green, blue and optional alpha. Omit name for an unnamed marker. Keeps existing actions and sorts by time.")
+		case .removePlaybackMarker:
+			return operation(NativeRoot.kinds, ["path": "string", "marker": "uuid"], scopes: both, "Remove one marker and its actions by UUID from an Action.MediaType.")
 		case .setField: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], scopes: both, "Set one editable property using its native type.")
 		case .resetField: return operation(NativeRoot.kinds, ["path": "string"], scopes: both, "Clear an optional property or selected union member.")
 		case .insertEntry: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], optional: anchor, scopes: both, "Insert into a collection. Supply a fresh identity when required. Omit afterPath for first position.")

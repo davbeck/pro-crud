@@ -866,3 +866,43 @@ Studio Wash left that Blur preset in place and created Studio Wash 2
 and the source stayed unchanged. Schema 9 indexes paths by kind, so a
 transition and an effect can share a name. The transfer test covers both
 the shared name and a case-insensitive collision in just one catalog.
+
+## Media settings and playback markers
+
+In Studio Reel, the app displayed the original Intro marker at 00:08;00.
+I added markers at the beginning and midpoint of the minute-long test
+video. `palette-PlaylistMedia.loro` shows a movable list in time order
+(0, 8, 30 seconds). The unnamed markers have null names, a UUID, a color
+and an empty ordered actions list.
+
+`reel.json` removed the zero marker, added a marker at 42, attached a
+disabled Clear action, moved that marker to 15.5, renamed it Bridge, and
+edited the other two. It changed the clip's video, transport, audio and
+drawing settings and the separate Studio Palette image transform.
+`replica.json` rebuilt the 38 inline effects by catalog name and saved
+Studio Recreated. The batches wrote one and two receipts respectively
+and replayed without further changes.
+
+The markers appeared as Warmup 00:06;08, Bridge 00:15;15 and an unnamed
+00:31;15. Properties showed Scale to Fill, Top Center, Flip Horizontally,
+crop 9/14/7/12 (top/right/bottom/left), 3 plays, Soft Loop 0.75, Fade to
+Clear, trim 2 to 48, duration 46, speed 75% and hardware decoding Disabled.
+The image inspector showed Flip Vertically. Its Effects menu included both
+Studio Controls and Studio Recreated, and Studio Blue retained its original
+name after restart. Selecting the matching preset from this menu produced
+no persisted change to the image's null preset reference.
+
+I changed Bridge to Bridge Native and flipped the video vertically in the
+inspector. `reel-native-PlaylistMedia.loro` differs from the CLI result
+only in that name, the flip and the exchanged top and bottom insets. The
+action, its disabled flag, the clip's audio gain, fade values and retrigger
+choice, and the image's complete transform and effects survived. This
+checks persistence only for settings without a visible inspector value.
+
+After relaunch the marker was still Bridge Native. Flipping horizontally
+exchanged left and right. With just the vertical flip active, rotating
+from 0 to 90 brought the right edge to the top. With neither flip it
+brought the left edge to the top. The inspector also offered 180 and 270.
+`rotate-native-PlaylistMedia.loro` is the final state with a horizontal
+flip and 180 degrees. The test reproduces each intermediate edge position
+and compares the complete decoded playlist to both native saves.

@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "batchID": "ED93327B-AAF8-5276-8C66-E3A2123B483A",
+  "operations": [
+    {
+      "op": "remove-playback-marker",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "path": "/root/playlists/@CE18AC3E-9024-58CF-B20B-C8B47F585F44/Kind/item/ItemType/cue/actions/@8015DA5B-6F39-5997-8378-F61BD4DEEF42/ActionTypeData/media",
+      "marker": "0746D0F8-4C36-4401-B708-A87B46CC11C4"
+    },
+    {
+      "op": "set-playback-marker",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "marker": "8BDF3E70-B97B-5FEF-8D30-61EAED099A03",
+      "path": "/root/playlists/@CE18AC3E-9024-58CF-B20B-C8B47F585F44/Kind/item/ItemType/cue/actions/@8015DA5B-6F39-5997-8378-F61BD4DEEF42/ActionTypeData/media",
+      "time": 42,
+      "color": {
+        "red": 0.96,
+        "green": 0.42,
+        "blue": 0.4,
+        "alpha": 1
+      },
+      "name": "Bridge draft"
+    },
+    {
+      "op": "add-action",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "path": "/root/playlists/@CE18AC3E-9024-58CF-B20B-C8B47F585F44/Kind/item/ItemType/cue/actions/@8015DA5B-6F39-5997-8378-F61BD4DEEF42/ActionTypeData/media/markers/@8BDF3E70-B97B-5FEF-8D30-61EAED099A03/actions",
+      "kind": "clear",
+      "action": "AB77D5AD-9F89-59C5-ACF1-EBAEF1355FEA",
+      "enabled": false,
+      "name": "Marker Clear",
+      "payload": {
+        "content_destination": 1
+      }
+    },
+    {
+      "op": "set-playback-marker",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "marker": "8BDF3E70-B97B-5FEF-8D30-61EAED099A03",
+      "path": "/root/playlists/@CE18AC3E-9024-58CF-B20B-C8B47F585F44/Kind/item/ItemType/cue/actions/@8015DA5B-6F39-5997-8378-F61BD4DEEF42/ActionTypeData/media",
+      "time": 15.5,
+      "color": {
+        "red": 0.2,
+        "green": 0.82,
+        "blue": 0.7,
+        "alpha": 1
+      },
+      "name": "Bridge"
+    },
+    {
+      "op": "set-playback-marker",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "marker": "7A8C77C8-7B16-5655-B13F-BED45B4CB1CE",
+      "path": "/root/playlists/@CE18AC3E-9024-58CF-B20B-C8B47F585F44/Kind/item/ItemType/cue/actions/@8015DA5B-6F39-5997-8378-F61BD4DEEF42/ActionTypeData/media",
+      "time": 6.25,
+      "color": {
+        "red": 0.82,
+        "green": 0.33,
+        "blue": 0.58,
+        "alpha": 1
+      },
+      "name": "Warmup"
+    },
+    {
+      "op": "set-playback-marker",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "marker": "C0C6B41B-B701-42C8-A69A-AD8B36B8A86E",
+      "path": "/root/playlists/@CE18AC3E-9024-58CF-B20B-C8B47F585F44/Kind/item/ItemType/cue/actions/@8015DA5B-6F39-5997-8378-F61BD4DEEF42/ActionTypeData/media",
+      "time": 31.5,
+      "color": {
+        "red": 0.15,
+        "green": 0.65,
+        "blue": 1,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "set-media-properties",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "path": "/root/playlists/@CE18AC3E-9024-58CF-B20B-C8B47F585F44/Kind/item/ItemType/cue/actions/@8015DA5B-6F39-5997-8378-F61BD4DEEF42/ActionTypeData/media/element",
+      "settings": {
+        "transport": {
+          "play_rate": 0.75,
+          "in_point": 2,
+          "out_point": 48,
+          "fade_in_duration": 1.25,
+          "fade_out_duration": 2.5,
+          "playback_behavior": "PLAYBACK_BEHAVIOR_LOOP_FOR_COUNT",
+          "times_to_loop": 3,
+          "retrigger": "RETRIGGER_SETTING_ALWAYS"
+        },
+        "video": {
+          "end_behavior": "END_BEHAVIOR_FADE_TO_CLEAR",
+          "thumbnail_position": 5,
+          "soft_loop": true,
+          "soft_loop_duration": 0.75,
+          "hardware_decoding": "HARDWARE_DECODING_TYPE_DISABLED"
+        },
+        "drawing": {
+          "scale_behavior": "SCALE_BEHAVIOR_FILL",
+          "scale_alignment": "SCALE_ALIGNMENT_TOP_CENTER",
+          "flipped_horizontally": true,
+          "crop_enable": true,
+          "crop_insets": {
+            "left": 12,
+            "right": 14,
+            "top": 9,
+            "bottom": 7
+          }
+        },
+        "audio": {
+          "volume": 0.65
+        }
+      }
+    },
+    {
+      "op": "set-media-properties",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "path": "/root/playlists/@BC753ED2-5A08-513B-B58E-36F9D02E2B6D/Kind/item/ItemType/cue/actions/@927D9F4E-0F21-53F8-98E0-D9B26A1EE236/ActionTypeData/media/element",
+      "settings": {
+        "drawing": {
+          "scale_behavior": "SCALE_BEHAVIOR_CUSTOM",
+          "custom_image_rotation": 10,
+          "custom_image_bounds": {
+            "origin": {
+              "x": 30,
+              "y": 50
+            },
+            "size": {
+              "width": 1080,
+              "height": 720
+            }
+          },
+          "custom_image_aspect_locked": true,
+          "flipped_vertically": true,
+          "alpha_inverted": true
+        }
+      }
+    }
+  ]
+}

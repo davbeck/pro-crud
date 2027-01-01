@@ -1,0 +1,211 @@
+{
+  "version": 1,
+  "batchID": "52D92F1E-C4EC-5109-B514-3A71C4B137AD",
+  "operations": [
+    {
+      "op": "set-media-effects",
+      "stream": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "path": "/root/playlists/@BC753ED2-5A08-513B-B58E-36F9D02E2B6D/Kind/item/ItemType/cue/actions/@927D9F4E-0F21-53F8-98E0-D9B26A1EE236/ActionTypeData/media/element/TypeProperties/image/drawing",
+      "effects": [
+        {
+          "uuid": "113E3343-BDE3-5569-9AB5-C6AFC1BEF300",
+          "effect": "Adjust Color",
+          "enabled": false
+        },
+        {
+          "uuid": "1DB36D21-0E5F-5AEA-95B3-2349687A0BB3",
+          "effect": "Alpha Adjust",
+          "enabled": false
+        },
+        {
+          "uuid": "1AD72272-A18F-5218-93DD-23549AE2757E",
+          "effect": "Blur",
+          "enabled": false
+        },
+        {
+          "uuid": "5596CD13-D824-556C-A420-9CAFBC0F5D03",
+          "effect": "CRT Monitor",
+          "enabled": false
+        },
+        {
+          "uuid": "2319528C-6D56-5416-9783-94C80ED8C711",
+          "effect": "Color Blobs",
+          "enabled": false
+        },
+        {
+          "uuid": "49F2511E-EA19-5FD6-A23C-E21B98E02F61",
+          "effect": "Color Filter",
+          "enabled": false
+        },
+        {
+          "uuid": "85AB0F5C-F15F-5F81-99C3-010A7B7660AB",
+          "effect": "Color Invert",
+          "enabled": false
+        },
+        {
+          "uuid": "D2970492-0C2D-5B42-90FD-44C67142F720",
+          "effect": "Color Key",
+          "enabled": false
+        },
+        {
+          "uuid": "1E5E557E-9E5F-5BBF-B694-CD2AFF62B16A",
+          "effect": "Color Posterize",
+          "enabled": false
+        },
+        {
+          "uuid": "92731075-8512-5867-A042-D2763DAFB483",
+          "effect": "Color Swap",
+          "enabled": false
+        },
+        {
+          "uuid": "DB35DA29-96AE-59EB-AB89-1E53CD0A0451",
+          "effect": "Dots",
+          "enabled": false
+        },
+        {
+          "uuid": "D56A2448-2C20-5E18-8BF8-0DEADE1E5268",
+          "effect": "Edge Blur",
+          "enabled": false
+        },
+        {
+          "uuid": "F493F6C9-BDA0-5E55-8534-98E8E49729E3",
+          "effect": "Edge Outline",
+          "enabled": false
+        },
+        {
+          "uuid": "2430C1F5-0372-598E-8CC5-8CAC13B1969C",
+          "effect": "Emboss",
+          "enabled": false
+        },
+        {
+          "uuid": "AE1F42D8-29DB-5771-8E26-69F1954F8423",
+          "effect": "Gray Invert",
+          "enabled": false
+        },
+        {
+          "uuid": "6777AD79-1A76-5511-9D68-83A4E343820A",
+          "effect": "Halftone",
+          "enabled": false
+        },
+        {
+          "uuid": "E00EB42B-D713-58D2-8915-AD218C19DDE1",
+          "effect": "Heat Signature",
+          "enabled": false
+        },
+        {
+          "uuid": "CF9B995D-E427-521B-B46E-0143CCCA54EE",
+          "effect": "Hexagon",
+          "enabled": false
+        },
+        {
+          "uuid": "8ED09FA8-5FBC-5DD3-9FC3-8728723E89AF",
+          "effect": "Image Distortion",
+          "enabled": false
+        },
+        {
+          "uuid": "CCB7B9BD-0246-52DB-86E5-EAA373982B8D",
+          "effect": "Kaleidoscope 1",
+          "enabled": false
+        },
+        {
+          "uuid": "D79890D8-07C8-5459-A527-1DE5C69F0F49",
+          "effect": "Kaleidoscope 2",
+          "enabled": false
+        },
+        {
+          "uuid": "388A2EDD-1C2E-5D75-AEC3-117F6FAE7F94",
+          "effect": "Lens Distortion",
+          "enabled": false
+        },
+        {
+          "uuid": "3F856B90-D264-509F-829A-33E556F470AC",
+          "effect": "Old Film",
+          "enabled": false
+        },
+        {
+          "uuid": "D6DB8803-D6EA-5287-997F-C170E562CF2F",
+          "effect": "Picasso",
+          "enabled": false
+        },
+        {
+          "uuid": "89E6127B-3846-518C-913F-F5369AF60438",
+          "effect": "Pixelize",
+          "enabled": false
+        },
+        {
+          "uuid": "60925BD0-C51D-5D70-8021-BECD468D5346",
+          "effect": "Plasma",
+          "enabled": false
+        },
+        {
+          "uuid": "5446CBFD-DEBC-5D15-A2A7-8E9556C90987",
+          "effect": "RGB Adjust",
+          "enabled": false
+        },
+        {
+          "uuid": "128F62A9-E6C5-5443-A25F-6F28FE79E906",
+          "effect": "Radial Blur",
+          "enabled": false
+        },
+        {
+          "uuid": "D82BD165-D774-5FA2-8D0B-2D24349EF19D",
+          "effect": "Ripple Center",
+          "enabled": false
+        },
+        {
+          "uuid": "E20D81E9-EC84-5A7D-9CD0-9B5F68871D23",
+          "effect": "Ripple Side",
+          "enabled": false
+        },
+        {
+          "uuid": "92C3C08B-0A84-5175-A83A-2E003855D5A9",
+          "effect": "Sepia",
+          "enabled": false
+        },
+        {
+          "uuid": "1EEF363B-C157-5D37-A846-1175B4ABF6F3",
+          "effect": "Shake",
+          "enabled": false
+        },
+        {
+          "uuid": "BEB77738-EA22-5773-B4AE-59C4CFF3F976",
+          "effect": "Stars",
+          "enabled": false
+        },
+        {
+          "uuid": "07CBAD02-EBF5-5068-AFC7-2CA80CFC09FA",
+          "effect": "Strobe",
+          "enabled": false
+        },
+        {
+          "uuid": "7C2F93C4-AF55-50CD-8207-16B9087BEB6A",
+          "effect": "Tile",
+          "enabled": false
+        },
+        {
+          "uuid": "FD38C701-A58D-5E08-AB3B-979DF5FF8DDA",
+          "effect": "Toon",
+          "enabled": false
+        },
+        {
+          "uuid": "A0B1FD3D-98BA-5CA3-8A94-E8E3895C66D3",
+          "effect": "Two Color",
+          "enabled": false
+        },
+        {
+          "uuid": "BD983859-18AE-57E0-BB7B-ACE7FD663CD0",
+          "effect": "Vignette",
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "op": "save-preset",
+      "stream": "1EE89288-0AF0-5E68-87E2-5B49BAB64C6D",
+      "source": "7AB0161C-0FA5-51EE-AA34-23FE0B2C3AAF",
+      "path": "/root/playlists/@BC753ED2-5A08-513B-B58E-36F9D02E2B6D/Kind/item/ItemType/cue/actions/@927D9F4E-0F21-53F8-98E0-D9B26A1EE236/ActionTypeData/media/element/TypeProperties/image/drawing",
+      "name": "Studio Recreated",
+      "preset": "DC14FB1C-4BE7-5A35-9EA6-ACC583D174BB"
+    }
+  ]
+}

@@ -106,6 +106,8 @@ extension NativeEditingCoverage {
 		case ("Cue", "actions"): [.addAction, .replaceAction, .addMediaAction, .removeMediaAction]
 		case ("Cue", _) where name.hasPrefix("completion_"): [.setCueCompletion]
 		case ("Action", _): [.addAction, .replaceAction, .addTimelineAction]
+		case ("Action.MediaType", "markers"), ("Action.MediaType.PlaybackMarker", "time"), ("Action.MediaType.PlaybackMarker", "color"), ("Action.MediaType.PlaybackMarker", "name"): [.setPlaybackMarker, .removePlaybackMarker]
+		case ("Media.DrawingProperties", _), ("Media.VideoProperties", _), ("Media.AudioProperties", _), ("Media.TransportProperties", _), ("Media.Audio.Channel", _), ("Media.Audio.Channel.Output", _): [.setMediaProperties]
 		case ("Media", _), ("FileProperties", _): [.setMedia, .addMediaAction]
 		case ("URL", _): [.linkResource, .setResourceUrl]
 		case ("Library", _), ("LibraryTreeDocument", _), ("LibraryItem", _): [.addLibrary, .addLibraryFolder, .removeLibrary, .moveLibrary, .moveDocument, .reorderLibrary, .reorderDocument]
@@ -180,6 +182,7 @@ extension NativeEditCommand {
 		// These workflows have local controls or continued native editing
 		// trials. Keep entries without an observed control at implemented.
 		switch self {
+		case .setMediaProperties, .setPlaybackMarker, .removePlaybackMarker: return evidence.section
 		case .createPreset, .savePreset, .applyPreset, .unlinkPreset, .reapplyPreset, .setTransition, .setMediaEffects: return evidence.section
 		case .setDataLink, .removeDataLink: return evidence.section
 		case .setActionNotes, .setResourceUrl, .addLibraryFolder, .moveLibrary, .reorderLibrary, .removeLibrary, .reorderDocument,
@@ -227,6 +230,20 @@ extension NativeEditingCoverage {
 		let type = String(node.owner.dropFirst("rv.data.".count))
 		let section: String?
 		switch (root.kind, type, key) {
+		case ("PlaylistMedia", "Action.MediaType", _) where ["markers"].contains(key):
+			section = "media-settings-and-playback-markers"
+		case ("PlaylistMedia", "Action.MediaType.PlaybackMarker", _) where ["name", "color", "time", "actions"].contains(key):
+			section = "media-settings-and-playback-markers"
+		case ("PlaylistMedia", "Media.TransportProperties", _) where ["in_point", "out_point", "play_rate", "playback_behavior", "times_to_loop", "retrigger", "fade_in_duration", "fade_out_duration"].contains(key):
+			section = "media-settings-and-playback-markers"
+		case ("PlaylistMedia", "Media.VideoProperties", _) where ["soft_loop", "soft_loop_duration", "hardware_decoding", "end_behavior", "thumbnail_position"].contains(key):
+			section = "media-settings-and-playback-markers"
+		case ("PlaylistMedia", "Media.DrawingProperties", _) where ["flipped_vertically", "flipped_horizontally", "scale_alignment", "scale_behavior", "crop_enable", "crop_insets", "native_rotation", "custom_image_rotation", "custom_image_bounds", "custom_image_aspect_locked", "alpha_inverted"].contains(key):
+			section = "media-settings-and-playback-markers"
+		case ("PlaylistMedia", "Media.AudioProperties", _) where ["volume"].contains(key):
+			section = "media-settings-and-playback-markers"
+		case ("PlaylistMedia", "Graphics.EdgeInsets", _) where ["left", "right", "top", "bottom"].contains(key):
+			section = "media-settings-and-playback-markers"
 		case ("Effect", "Effect.Preset", "name"), ("Effect", "Effect.Preset", "effects"),
 		     ("Transition", "Transition.Preset", "name"), ("Transition", "Transition.Preset", "transition"),
 		     ("Transition", "Transition", "duration"), ("Transition", "Transition", "favorite_uuid"), ("Transition", "Transition", "effect"),
