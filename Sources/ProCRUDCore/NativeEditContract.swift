@@ -89,6 +89,24 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 	case moveEntryTo = "move-entry-to"
 	case restoreEntry = "restore-entry"
 	case replaceEntry = "replace-entry"
+	case addScreen = "add-screen"
+	case duplicateScreen = "duplicate-screen"
+	case renameScreen = "rename-screen"
+	case resizeScreen = "resize-screen"
+	case removeScreen = "remove-screen"
+	case bindScreen = "bind-screen"
+	case setOutputDisplay = "set-output-display"
+	case setScreenRendering = "set-screen-rendering"
+	case setScreenArrangement = "set-screen-arrangement"
+	case setStageLayout = "set-stage-layout"
+	case addLook = "add-look"
+	case setLookLayers = "set-look-layers"
+	case addStageLayout = "add-stage-layout"
+	case addMask = "add-mask"
+	case addProp = "add-prop"
+	case setTestPattern = "set-test-pattern"
+	case resetTestPattern = "reset-test-pattern"
+	case arrangeScreen = "arrange-screen"
 	case setField = "set-field"
 	case resetField = "reset-field"
 	case insertEntry = "insert-entry"
@@ -297,6 +315,40 @@ public enum NativeEditCommand: String, CaseIterable, Codable, Sendable {
 			return operation(NativeRoot.kinds, ["path": "string", "checkpoint": "string"], optional: anchor, scopes: both, "Restore a removed native entry at a historical path from the matching stream checkpoint in workspace targets. Uses its original position unless afterPath is supplied.")
 		case .replaceEntry:
 			return operation(NativeRoot.kinds, ["path": "string", "value": "value"], scopes: both, "Replace one typed entry while keeping its native identity. Use set-field to edit individual properties.")
+		case .addScreen, .bindScreen, .setOutputDisplay:
+			var required = ["screen": "uuid", "output": "value"]
+			var extra = ["device": "uuid", "outputName": "string", "refreshRate": "number"]
+			if self == .addScreen {
+				required.merge(["name": "string", "role": "screenRole", "width": "positive", "height": "positive"]) { a, _ in a }
+			}
+			if self == .setOutputDisplay {
+				required["part"] = "uuid"
+			} else {
+				extra["enabled"] = "boolean"; extra["part"] = "uuid"
+			}
+			return operation(["Workspace"], required, optional: extra, scopes: self == .addScreen ? [.shared] : [.client], "Add an audience or stage screen with a local binding, bind a shared screen on this client, or route an existing part. Use output placeholder, syphon or ndi with outputName (defaults to name) and optional device UUID and refreshRate. A full OutputDisplay object selects a saved hardware route. Null leaves a part unassigned.")
+		case .duplicateScreen: return operation(["Workspace"], ["screen": "uuid", "id": "uuid", "name": "string"], "Copy a screen, its layers and stage assignment with fresh part IDs and rendering disabled. The copy has no device bindings.")
+		case .renameScreen: return operation(["Workspace"], ["screen": "uuid", "name": "string"], "Rename the shared screen and its binding on this client.")
+		case .resizeScreen: return operation(["Workspace"], ["screen": "uuid", "width": "positive", "height": "positive"], "Resize a shared screen and its single local canvas. The device format remains independent.")
+		case .removeScreen: return operation(["Workspace"], ["screen": "uuid", "references": "references"], "Remove the screen and local binding. Use remap to remove its Look memberships and local layout assignment. Unlink all other consumers explicitly.")
+		case .setScreenRendering: return operation(["Workspace"], ["screen": "uuid", "enabled": "boolean?"], scopes: [.client], "Set rendering on this client. Null resets the saved override.")
+		case .setScreenArrangement: return operation(["Workspace"], ["screen": "uuid", "arrangement": "value"], scopes: [.client], "Set one arrangement_single, arrangement_combined or arrangement_edge_blend with typed screens and edge_blends. Stage uses single.")
+		case .setStageLayout: return operation(["Workspace"], ["screen": "uuid", "layout": "uuid?"], scopes: [.client], "Assign a Stage layout by its layout UUID to a Stage screen on this client. Null clears the mapping.")
+		case .addLook: return operation(["Workspace"], ["look": "uuid", "name": "string"], optional: ["duration": "seconds"], "Create an audience Look with all layers enabled for each audience screen.")
+		case .setLookLayers: return operation(["Workspace"], ["look": "uuid", "screen": "uuid", "settings": "value"], "Set any layer switches or mask_uuid for one audience screen. Use set-template-link for Theme overrides.")
+		case .addStageLayout, .addMask, .addProp:
+			var required = ["id": "uuid", "name": "string"]
+			var extra = ["width": "positive", "height": "positive"]
+			if self != .addMask {
+				extra["slide"] = "uuid"
+			}
+			if self == .addProp {
+				required["collection"] = "uuid"; extra["action"] = "uuid"
+			}
+			return operation([self == .addStageLayout ? "Stage" : self == .addMask ? "Workspace" : "Props"], required, optional: extra, "Create an editable native canvas, default 1920 × 1080. Use the slide operations on its slide or base_slide.")
+		case .setTestPattern: return operation(["TestPatterns"], ["pattern": "testPattern"], optional: ["properties": "value", "screen": "uuid", "location": "testLocation", "logo": "logoType", "identify": "boolean"], scopes: [.client], "Save the built-in pattern and any overrides. See workspace test-patterns. Null resets one property. Use screen or location all, audience or stage. Logo choices are none, proPresenter and user. This does not show a pattern.")
+		case .resetTestPattern: return operation(["TestPatterns"], ["pattern": "testPattern"], scopes: [.client], "Remove this pattern’s overrides without changing the selected pattern or screen.")
+		case .arrangeScreen: return operation(["Workspace"], ["screen": "uuid", "mode": "screenArrangement", "parts": "uuid[]", "width": "positive", "height": "positive"], optional: ["rows": "positive", "overlap": "nonnegative"], "Arrange a single output, mirror, grouped grid or edgeBlend row. Supply ordered part UUIDs and per-output pixel dimensions. Grouped uses rows. Edge blend uses overlap in pixels. Retain the parts to keep. Fresh part UUIDs create unassigned devices. Updates the shared size and this client’s arrangement.")
 		case .setField: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], scopes: both, "Set one editable property using its native type.")
 		case .resetField: return operation(NativeRoot.kinds, ["path": "string"], scopes: both, "Clear an optional property or selected union member.")
 		case .insertEntry: return operation(NativeRoot.kinds, ["path": "string", "value": "value"], optional: anchor, scopes: both, "Insert into a collection. Supply a fresh identity when required. Omit afterPath for first position.")

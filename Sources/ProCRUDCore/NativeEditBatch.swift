@@ -253,6 +253,12 @@ private struct NativeEditArguments {
 				continue
 			}
 			switch (type, value) {
+			case let ("screenArrangement", .string(mode)) where NativeScreenArrangement(rawValue: mode) != nil: break
+			case let ("screenRole", .string(role)) where NativeScreenRole(rawValue: role) != nil: break
+			case ("boolean?", .null), ("boolean?", .boolean): break
+			case let ("testPattern", .string(name)) where NativeTestPattern(rawValue: name) != nil: break
+			case let ("testLocation", .string(name)) where ["all", "audience", "stage"].contains(name): break
+			case let ("logoType", .string(name)) where NativeTestPatternEdit.Logo(rawValue: name) != nil: break
 			case let ("completionDestination", .string(s)) where NativeCompletionDestination(rawValue: s) != nil: break
 			case let ("completionTrigger", .string(s)) where NativeCompletionTrigger(rawValue: s) != nil: break
 			case let ("actionKind", .string(name)) where NativeActionKind(rawValue: name) != nil: break
@@ -354,6 +360,19 @@ private struct NativeEditArguments {
 			      Set(from.keys).isSubset(of: ["stream", "scope", "path"]), from["scope"] == nil || from["scope"]?.scope != nil,
 			      fields["asset"] == nil else { throw missing("from") }
 			return .reuse(stream: .init(documentID: source, scope: from["scope"]?.scope ?? .shared), path: path)
+		}
+		func outputRoute(_ part: UUID) throws -> NativeOutputRoute {
+			guard let output = fields["output"] else { throw missing("output") }
+			if let kind = output.string.flatMap(NativeOutputRoute.Kind.init(rawValue:)) {
+				guard let name = fields["outputName"]?.string ?? fields["name"]?.string else { throw missing("outputName") }
+				return .virtual(kind, id: fields["device"]?.uuid ?? NativeIdentityCopy.derived(part, "output"), name: name, refreshRate: fields["refreshRate"]?.double ?? 60)
+			}
+			guard fields["device"] == nil, fields["outputName"] == nil, fields["refreshRate"] == nil else { throw missing("output") }
+			if output == .null {
+				return .unassigned
+			}
+			guard case .object = output else { throw missing("output") }
+			return .display(output)
 		}
 		func policy() throws -> NativeCatalogEdit.References {
 			guard let policy = try NativeCatalogEdit.References(rawValue: string("references")) else { throw missing("references") }
@@ -540,6 +559,49 @@ private struct NativeEditArguments {
 			guard let checkpoint = try Data(base64Encoded: string("checkpoint")),!checkpoint.isEmpty else { throw missing("checkpoint") }
 			edit = try .entry(.restore(path: string("path"), checkpoint: checkpoint, after: anchor))
 		case .replaceEntry: edit = try .entry(.replace(path: string("path"), value: value("value")))
+		case .addScreen, .bindScreen, .setOutputDisplay:
+			let screen = try id("screen")
+			let part = fields["part"]?.uuid ?? NativeIdentityCopy.derived(screen, "part")
+			let output = try outputRoute(part)
+			let enabled = try fields["enabled"] == nil ? true : flag("enabled")
+			if command == .addScreen {
+				edit = try .output(.add(screen: screen, name: string("name"), role: option("role"), size: .init(width: number("width"), height: number("height")), part: part, output: output, enabled: enabled))
+			} else if command == .bindScreen {
+				edit = .output(.bind(screen: screen, part: part, output: output, enabled: enabled))
+			} else {
+				edit = .output(.route(screen: screen, part: part, output: output))
+			}
+		case .duplicateScreen: edit = try .output(.duplicate(screen: id("screen"), id: id("id"), name: string("name")))
+		case .renameScreen: edit = try .output(.rename(screen: id("screen"), name: string("name")))
+		case .resizeScreen: edit = try .output(.resize(screen: id("screen"), size: .init(width: number("width"), height: number("height"))))
+		case .removeScreen: edit = try .output(.remove(screen: id("screen"), references: policy()))
+		case .setScreenRendering: edit = try .output(.rendering(screen: id("screen"), enabled: fields["enabled"] == .null ? nil : flag("enabled")))
+		case .setScreenArrangement: edit = try .output(.arrangement(screen: id("screen"), value: value("arrangement")))
+		case .setStageLayout: edit = try .output(.stage(screen: id("screen"), layout: fields["layout"]?.uuid))
+		case .addLook: edit = try .output(.look(id: id("look"), name: string("name"), duration: fields["duration"]?.double ?? 0))
+		case .setLookLayers: edit = try .output(.layers(look: id("look"), screen: id("screen"), settings: value("settings")))
+		case .addStageLayout, .addMask, .addProp:
+			let item = try id("id")
+			let size = CGSize(width: fields["width"]?.int ?? 1920, height: fields["height"]?.int ?? 1080)
+			let slide = fields["slide"]?.uuid ?? NativeIdentityCopy.derived(item, "slide")
+			let name = try string("name")
+			switch command {
+			case .addMask: edit = .output(.mask(id: item, name: name, size: size))
+			case .addProp: edit = try .output(.prop(id: item, collection: id("collection"), name: name, action: fields["action"]?.uuid ?? NativeIdentityCopy.derived(item, "action"), slide: slide, size: size))
+			default: edit = .output(.layout(id: item, name: name, slide: slide, size: size))
+			}
+		case .setTestPattern:
+			let location: NativeTestPatternEdit.Location?
+			if let id = fields["screen"]?.uuid {
+				guard fields["location"] == nil else { throw missing("location") }
+				location = .screen(id)
+			} else {
+				location = switch fields["location"]?.string { case "all":.all;case "audience":.audience;case "stage":.stage;default: nil }
+			}
+			guard case let .object(properties) = fields["properties"] ?? .object([:]) else { throw missing("properties") }
+			edit = try .output(.pattern(.configure(option("pattern"), properties: properties, location: location, logo: fields["logo"]?.string.flatMap(NativeTestPatternEdit.Logo.init(rawValue:)), identify: fields["identify"] == nil ? nil : flag("identify"))))
+		case .resetTestPattern: edit = try .output(.pattern(.reset(option("pattern"))))
+		case .arrangeScreen: edit = try .output(.arrange(screen: id("screen"), mode: option("mode"), parts: ids("parts"), size: .init(width: number("width"), height: number("height")), rows: fields["rows"]?.int, overlap: fields["overlap"]?.int))
 		case .setField, .insertEntry:
 			guard let value = fields["value"] else { throw missing("value") }
 			let path = try string("path")

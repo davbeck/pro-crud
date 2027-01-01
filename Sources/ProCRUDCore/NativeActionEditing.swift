@@ -147,7 +147,19 @@ struct NativeActionAuthor {
 			}
 		case .audioPlaylist, .mediaPlaylist, .libraryPlaylist: defaults = ["always_retrigger": .boolean(false), "select_playlist": .boolean(false)]
 		case .clear: defaults = ["target_layer": .integer(0), "content_destination": .integer(0)]
-		case .stage, .slideDestination: defaults = ["slide_target": .integer(0)]
+		case .stage:
+			name = "Stage"
+			defaults["slide_target"] = .integer(0)
+			if fields["stage_screen_assignments"] == nil {
+				let workspace = snapshot.streams.first { $0.identity.kind == "Workspace" && $0.identity.scope == .shared }
+				let screens = try workspace?.decodedValue().object(at: "/").required("root", at: "/").object(at: "/").optional("cloud_output_screens")?.array(at: "/screens") ?? []
+				defaults["stage_screen_assignments"] = try .array(screens.compactMap { screen -> Input? in
+					guard let id = screen.nativeID, try screen.object(at: "/screen")["screen_type"] == NativeScreenRole.stage.code else { return nil }
+					let target = try definition(id, type: "CloudProPresenterScreen", in: "Workspace")
+					return try .object(["screen": identification(target), "layout": .object([:])])
+				})
+			}
+		case .slideDestination: defaults = ["slide_target": .integer(0)]
 		case .presentationDocument: defaults = ["content_destination": .integer(0)]
 		default: break
 		}

@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "batchID": "7399833F-1801-5E1C-97A7-DCFD0D63D5B1",
+  "operations": [
+    {
+      "op": "arrange-screen",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "screen": "488B3671-E7A7-4FA5-9507-00C06B707069",
+      "mode": "edgeBlend",
+      "parts": [
+        "642BF97B-34FB-42B8-88AF-CE756C959932",
+        "7AC62D99-10B9-4AF2-B452-88773B9991A4"
+      ],
+      "width": 1920,
+      "height": 1080,
+      "overlap": 128
+    },
+    {
+      "op": "remove-screen",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "screen": "FA083C5B-8B38-5CB4-AC47-EA03EB58FD47",
+      "references": "remap"
+    },
+    {
+      "op": "remove-screen",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "screen": "B9B2C2F6-8560-538E-ADD5-AFA504DB8B18",
+      "references": "remap"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "batchID": "9FD747C6-F816-5915-A297-F8AD850258C6",
+  "operations": [
+    {
+      "op": "arrange-screen",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "screen": "488B3671-E7A7-4FA5-9507-00C06B707069",
+      "mode": "grouped",
+      "parts": [
+        "642BF97B-34FB-42B8-88AF-CE756C959932",
+        "7AC62D99-10B9-4AF2-B452-88773B9991A4",
+        "F1A76F90-479A-5F4B-A04B-B542125FF914",
+        "3FABD815-9FC9-51E9-A997-44471CFEBF4E"
+      ],
+      "width": 1920,
+      "height": 1080,
+      "rows": 2
+    },
+    {
+      "op": "add-screen",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "screen": "FA083C5B-8B38-5CB4-AC47-EA03EB58FD47",
+      "name": "Studio Mirror",
+      "role": "audience",
+      "width": 1280,
+      "height": 720,
+      "part": "30BAAFE2-99E6-53D8-9C43-17050537BA29",
+      "output": "placeholder",
+      "outputName": "Main Mirror"
+    },
+    {
+      "op": "arrange-screen",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "screen": "FA083C5B-8B38-5CB4-AC47-EA03EB58FD47",
+      "mode": "mirror",
+      "parts": [
+        "30BAAFE2-99E6-53D8-9C43-17050537BA29",
+        "674F478D-8A14-5F8E-998E-0B1F4767FFF3"
+      ],
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "op": "set-output-display",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "screen": "FA083C5B-8B38-5CB4-AC47-EA03EB58FD47",
+      "part": "674F478D-8A14-5F8E-998E-0B1F4767FFF3",
+      "output": "placeholder",
+      "outputName": "Side Mirror",
+      "refreshRate": 60
+    },
+    {
+      "op": "add-screen",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "screen": "B9B2C2F6-8560-538E-ADD5-AFA504DB8B18",
+      "name": "Studio Blend",
+      "role": "audience",
+      "width": 1280,
+      "height": 720,
+      "part": "CEE0C29A-1D02-56D2-8EA4-121A7E1BFEE1",
+      "output": "placeholder",
+      "outputName": "Left Projector"
+    },
+    {
+      "op": "arrange-screen",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "screen": "B9B2C2F6-8560-538E-ADD5-AFA504DB8B18",
+      "mode": "edgeBlend",
+      "parts": [
+        "CEE0C29A-1D02-56D2-8EA4-121A7E1BFEE1",
+        "EEEBE637-5AB0-5478-9E79-ED92E14441FE"
+      ],
+      "width": 1280,
+      "height": 720,
+      "overlap": 80
+    },
+    {
+      "op": "set-output-display",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "screen": "B9B2C2F6-8560-538E-ADD5-AFA504DB8B18",
+      "part": "EEEBE637-5AB0-5478-9E79-ED92E14441FE",
+      "output": "placeholder",
+      "outputName": "Right Projector",
+      "refreshRate": 60
+    }
+  ]
+}

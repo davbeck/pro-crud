@@ -21,7 +21,7 @@ public struct NativeWorkspaceReferences: Encodable, Sendable {
 
 	public struct Link: Encodable, Sendable {
 		public enum Resolution: String, Encodable, Sendable {
-			case resolved, unresolved, ambiguous, resource, clientState
+			case resolved, unresolved, ambiguous, resource, clientState, builtIn
 		}
 
 		public let source: Address
@@ -211,7 +211,8 @@ private struct NativeReferenceSlice {
 			if id != nil || name?.isEmpty == false {
 				let parent = try object.optional("parent_collection")?.object(at: path).optional("parameter_uuid")?.uuid(at: path)
 				let prop = path.hasSuffix("/prop/identification") || path.hasSuffix("/prop_identifier")
-				edges.append(.init(source: address(path), relation: "collection", id: id, name: name, type: Self.collectionType(path), kind: prop ? "Props" : nil, parent: parent))
+				let assignment = identity.kind == "Workspace" && path.hasPrefix("/root/stage_layout_mappings/") && path.hasSuffix("/layout")
+				edges.append(.init(source: address(path), relation: "collection", id: id, name: name, type: assignment ? "Slide" : Self.collectionType(path), kind: assignment ? "Stage" : prop ? "Props" : nil, parent: parent))
 			}
 		}
 		for (id, name, target) in Self.namedPairs[type] ?? [] where object.optional(id) == nil {
@@ -231,6 +232,13 @@ private struct NativeReferenceSlice {
 				edges.append(.init(source: address(path + "/uuid"), relation: "placement", id: id, type: "Cue", document: identity.documentID))
 				return
 			}
+		}
+		// A horizontal blend still saves empty top and bottom descriptors
+		// with fresh UUIDs. They have no hardware targets.
+		if type == "EdgeBlend.Screen", ["top_screen", "bottom_screen"].contains(node.field?.protoName),
+		   object["radius"] == .number(0), object["intensity"] == .number(0)
+		{
+			return
 		}
 		if let target = Self.mirrors[type] {
 			edges.append(.init(source: address(path), relation: type, id: id, type: target,
@@ -259,6 +267,9 @@ private struct NativeReferenceSlice {
 		}
 		if key == "token_id", let slash = parent.lastIndex(of: "/") {
 			edge.parent = tokenOwners[String(parent[..<slash])]
+		}
+		if key == "test_pattern_id", NativeTestPattern.catalog.contains(where: { $0.id == id.uuidString }) {
+			edge.role = .builtIn
 		}
 		if key == "asset_id" {
 			edge.role = .resource

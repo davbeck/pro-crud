@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "batchID": "07397F75-7A83-5797-A781-605D38146958",
+  "operations": [
+    {
+      "op": "set-screen-rendering",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "screen": "76DF51A3-11ED-5E71-ABB9-23DDFBD54B09",
+      "enabled": false
+    },
+    {
+      "op": "add-screen",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "screen": "BE207A07-FC62-5F9C-8EC4-A46A66CD919B",
+      "role": "audience",
+      "name": "Studio Program",
+      "width": 1920,
+      "height": 1080,
+      "part": "DFC864C5-697F-5842-9CB0-F4113236BE36",
+      "output": "syphon",
+      "outputName": "Studio Local Program",
+      "device": "E868F58B-D5F9-5CB0-A6E0-A1E22A817E57",
+      "refreshRate": 30
+    },
+    {
+      "op": "add-look",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "look": "DB6AD047-C3D6-5A47-A692-7C21CA80062E",
+      "name": "Studio Layers",
+      "duration": 1.375
+    },
+    {
+      "op": "add-mask",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "id": "AAEC9A57-0831-51AE-99F4-6809634419F9",
+      "name": "Studio Bar"
+    },
+    {
+      "op": "add-shape",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "path": "/root/masks/@AAEC9A57-0831-51AE-99F4-6809634419F9/base_slide",
+      "name": "Blanking bar",
+      "element": "92B7EAF5-D40D-5DF0-9493-F197D2CF7013",
+      "shape": "rectangle",
+      "x": 0,
+      "y": 940,
+      "width": 1920,
+      "height": 140,
+      "color": {
+        "red": 0,
+        "green": 0,
+        "blue": 0,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "set-look-layers",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "look": "DB6AD047-C3D6-5A47-A692-7C21CA80062E",
+      "screen": "488B3671-E7A7-4FA5-9507-00C06B707069",
+      "settings": {
+        "announcements_enabled": false,
+        "messages_layer_enabled": false,
+        "mask_uuid": "AAEC9A57-0831-51AE-99F4-6809634419F9"
+      }
+    },
+    {
+      "op": "add-stage-layout",
+      "stream": "2BE86066-5D58-543A-BD94-7230FD03F6AA",
+      "id": "FCE86ED4-7C61-5113-B633-5335B76400A7",
+      "slide": "FC067F21-ECF6-5E14-84C9-94F8DDBA76AB",
+      "name": "Studio Confidence"
+    },
+    {
+      "op": "set-background",
+      "stream": "2BE86066-5D58-543A-BD94-7230FD03F6AA",
+      "path": "/root/layouts/@FCE86ED4-7C61-5113-B633-5335B76400A7/slide",
+      "color": {
+        "red": 0.025,
+        "green": 0.05,
+        "blue": 0.075,
+        "alpha": 1
+      }
+    },
+    {
+      "op": "add-text-element",
+      "stream": "2BE86066-5D58-543A-BD94-7230FD03F6AA",
+      "path": "/root/layouts/@FCE86ED4-7C61-5113-B633-5335B76400A7/slide",
+      "name": "Current Line",
+      "element": "85DE1F38-EE88-58FA-B21E-479726FA702E",
+      "x": 140,
+      "y": 100,
+      "width": 1640,
+      "height": 410,
+      "text": "Current Line"
+    },
+    {
+      "op": "insert-entry",
+      "stream": "2BE86066-5D58-543A-BD94-7230FD03F6AA",
+      "path": "/root/layouts/@FCE86ED4-7C61-5113-B633-5335B76400A7/slide/elements/@85DE1F38-EE88-58FA-B21E-479726FA702E/data_links",
+      "value": {
+        "slide_text": {
+          "source_slide": 0,
+          "source_option": 0,
+          "name_to_match": "",
+          "preserve_notes_format": false
+        }
+      }
+    },
+    {
+      "op": "add-text-element",
+      "stream": "2BE86066-5D58-543A-BD94-7230FD03F6AA",
+      "path": "/root/layouts/@FCE86ED4-7C61-5113-B633-5335B76400A7/slide",
+      "name": "Next Note",
+      "element": "617AA1C6-CC61-56FE-A933-B16AFEBFE6C2",
+      "x": 140,
+      "y": 570,
+      "width": 1640,
+      "height": 410,
+      "text": "Next Note"
+    },
+    {
+      "op": "insert-entry",
+      "stream": "2BE86066-5D58-543A-BD94-7230FD03F6AA",
+      "path": "/root/layouts/@FCE86ED4-7C61-5113-B633-5335B76400A7/slide/elements/@617AA1C6-CC61-56FE-A933-B16AFEBFE6C2/data_links",
+      "value": {
+        "slide_text": {
+          "source_slide": 1,
+          "source_option": 1,
+          "name_to_match": "",
+          "preserve_notes_format": false
+        }
+      }
+    },
+    {
+      "op": "set-stage-layout",
+      "stream": "2301E198-02CB-567A-9B93-4473E97EF0C2",
+      "scope": "client",
+      "screen": "38391D9E-8628-4A49-A019-758B86CB7358",
+      "layout": "FCE86ED4-7C61-5113-B633-5335B76400A7"
+    },
+    {
+      "op": "add-prop",
+      "stream": "5FF6B679-445B-5BA8-A6E2-E4CDE809A7A2",
+      "id": "A885089D-C99A-5727-BB76-ED4741EEFBE0",
+      "collection": "4370B0B2-5639-5444-B008-CF1E88BE63DE",
+      "name": "Studio Break",
+      "slide": "76FB254F-FF53-500C-B20E-28DDD1C27793",
+      "action": "8638B454-0C80-5F51-938C-BF4CAE2D8382"
+    },
+    {
+      "op": "add-text-element",
+      "stream": "5FF6B679-445B-5BA8-A6E2-E4CDE809A7A2",
+      "path": "/root/prop_collections/@4370B0B2-5639-5444-B008-CF1E88BE63DE/cues/@A885089D-C99A-5727-BB76-ED4741EEFBE0/actions/@8638B454-0C80-5F51-938C-BF4CAE2D8382/ActionTypeData/slide/Slide/prop/base_slide",
+      "name": "Break Label",
+      "element": "3F89F043-DD0A-52EE-9CD2-85982E55954C",
+      "text": "Back in 10",
+      "x": 130,
+      "y": 840,
+      "width": 460,
+      "height": 105
+    },
+    {
+      "op": "set-field",
+      "stream": "5FF6B679-445B-5BA8-A6E2-E4CDE809A7A2",
+      "scope": "shared",
+      "path": "/root/prop_collections/@4370B0B2-5639-5444-B008-CF1E88BE63DE/cues/@A885089D-C99A-5727-BB76-ED4741EEFBE0/actions/@8638B454-0C80-5F51-938C-BF4CAE2D8382/ActionTypeData/slide/Slide/prop/auto_clear_duration",
+      "value": 15
+    },
+    {
+      "op": "set-field",
+      "stream": "5FF6B679-445B-5BA8-A6E2-E4CDE809A7A2",
+      "scope": "shared",
+      "path": "/root/prop_collections/@4370B0B2-5639-5444-B008-CF1E88BE63DE/cues/@A885089D-C99A-5727-BB76-ED4741EEFBE0/actions/@8638B454-0C80-5F51-938C-BF4CAE2D8382/ActionTypeData/slide/Slide/prop/auto_clear_enabled",
+      "value": true
+    }
+  ]
+}

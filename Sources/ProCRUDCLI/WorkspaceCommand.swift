@@ -13,7 +13,7 @@ struct WorkspaceCommand: ParsableCommand {
 		subcommands: [
 			WorkspaceDiscover.self, WorkspaceManage.self, WorkspaceRecover.self, WorkspaceInspect.self, WorkspaceInventory.self, WorkspaceContents.self,
 			WorkspaceDump.self, WorkspaceConfiguration.self, WorkspaceMedia.self, WorkspaceArrangementReferences.self,
-			WorkspaceTargets.self, WorkspaceReferences.self, WorkspaceOperations.self, WorkspaceActions.self, WorkspacePreflight.self, WorkspaceApply.self, WorkspaceSetText.self, WorkspaceSetSlideNotes.self, WorkspaceSetCopyrightTitle.self,
+			WorkspaceTargets.self, WorkspaceReferences.self, WorkspaceOperations.self, WorkspaceActions.self, WorkspaceTestPatterns.self, WorkspacePreflight.self, WorkspaceApply.self, WorkspaceSetText.self, WorkspaceSetSlideNotes.self, WorkspaceSetCopyrightTitle.self,
 			WorkspaceMoveCue.self, WorkspaceTransferCue.self, WorkspaceRenameCueGroup.self, WorkspaceSetArrangementGroups.self,
 			WorkspacePlanningCenterSequence.self, WorkspacePlaylistOverrides.self, WorkspaceSchedule.self, WorkspaceSyncStatus.self,
 			WorkspaceExport.self, WorkspaceExportPlaylist.self, WorkspaceExportDependencies.self,

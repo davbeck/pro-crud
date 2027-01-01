@@ -72,6 +72,7 @@ struct NativeWorkspaceDraft {
 		case let .field(.duplicate(path, id, after)):
 			guard let separator = path.lastIndex(of: "/") else { throw NativeSemanticError.invalidValue(path: path, expected: "list entry path") }
 			try entry(.transfer(.copy(id: id, bindings: [:]), source: nil, path: path, to: String(path[..<separator]), after: after), key: operation.key, duplicate: true)
+		case let .output(edit): try output(edit, key: operation.key)
 		case let .slide(edit):
 			let source = try stream(operation.key)
 			let context = current

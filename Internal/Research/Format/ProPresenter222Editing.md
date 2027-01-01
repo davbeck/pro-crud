@@ -447,3 +447,66 @@ On reopening, the Macros panel showed Studio Reset with all three
 action badges. Slide two showed 5.2 seconds and its Edit Action menu
 resolved Studio Clock Continued under Studio Operations. The next
 native save, after configuring outputs, retained the Macros history.
+
+## Output screens, stage assignments and reusable canvases
+
+On the same local copy, created a Stage screen and an Audience screen in
+Configure Screens. Renamed Stage Screen 1 to Studio Stage. Set a placeholder
+device on Studio Preview Screen, enabled the background and corner pinning,
+and incremented its red level. The screen-control manifest reproduces the
+shared entries, the two local rows and derived Look membership. The selected
+rows in screen-result exclude the Mac's display configuration.
+
+Duplicating Current + Next Text in the Stage Editor gave Studio Stage Native
+two different identities. The layout UUID starts FE4FE752 and its slide UUID
+starts 4F57C45B. The local mapping uses the **slide** UUID with a null layout
+name. Renaming the screen left the cached name Stage Screen 1 in the mapping.
+Adding Stage to the second Studio Verse cue recorded the screen UUID and
+name, with both layout parameters null until a layout is picked.
+
+The 17 operations in studio-output wrote four streams. Replaying the batch
+and the subsequent duplicate, resize, reset and remove batch produced no
+further edits. On reopening in ProPresenter the inspector exposed Current
+Line and Next Note in Studio Confidence and the Stage control selected it.
+The Looks editor showed Studio Layers with a 1.375-second transition and
+Messages and Announcements off on the second screen. Studio Break had
+15-second auto-clear. The Masks editor listed Studio Bar and its Blanking
+bar graphic. Renaming the mask to Studio Footer retained its UUID. The
+next save added native empty text defaults to the graphic. Changed the
+Studio Local Program Syphon delay from zero to two frames in the app.
+
+Discovered that new virtual source using snap-syphon. A stable frame at
+1920 × 1080 after 20 samples showed the Studio shape sheet. A 32-second
+recording at 30 fps captured the next slide's panel entering, then the
+third slide's initial blanks. These are diagnostic live observations.
+The reference slide images are from the separate slide export.
+
+### Output arrangements
+
+Created a two-part Edge Blend in the app. The screen-blend fixture is
+just that virtual screen. The equivalent blend-control operation produced
+no patch. Applied splits and reopened Configure Screens. The Grouped
+screen read two rows and two columns at 3840 × 2160. The mirror listed
+two outputs with Main Mirror at 1280 × 720, and the 80-pixel blend
+listed two devices with Left Projector and a 2480 × 720 canvas. The
+next save retained both shared definitions and local arrangements.
+Removed the two trial screens and set the preview blend to 128 pixels
+in finish-splits. Replaying each batch returned both prior receipts.
+
+### Test patterns
+
+Selected all ten built-ins in the Test Patterns panel. The pattern
+UUIDs appear in the patterns-client operation history. The shared
+document remained empty. Pattern-control recreates the client state
+from patterns-initial-client, including seven property overrides. The
+stored Solid Color key really contains PATTTERN. On a subsequent CLI
+edit the app displayed Studio Calibration in Avenir Next Bold 68 for
+Studio Program, and read the center line, circle and invert controls.
+The app canonicalized the font face and removed default overrides.
+
+The grid-client control records Focus after incrementing spacing from
+40 to 41 and hiding the grid. Spacing is an integer child of the Show
+Grid boolean even when off. The editor reproduces that row and preserves
+it across toggle changes. In the first reopens the panel showed 40 for
+externally supplied spacing, even with a nested integer. Storage equality
+alone does not establish that the panel restores this value.
