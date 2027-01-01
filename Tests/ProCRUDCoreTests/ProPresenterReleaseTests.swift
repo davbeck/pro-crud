@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import SwiftProtobuf
 import Testing
@@ -21,6 +22,45 @@ struct ProPresenterReleaseTests {
 	func invalidExplicitTargetsAreNeverSilentlyTreatedAsCurrent(release: String) {
 		#expect(ProPresenterTargetVersion(applicationVersion: release) == nil)
 		#expect(NativeEditingTarget(rawValue: release) == nil)
+	}
+
+	/// Check the entire field set, including storage options and oneof membership,
+	/// against independent measurements of each shipping editor. The measured
+	/// releases are fixtures and are never consulted to allow a workspace edit.
+	@Test func targetFieldsMatchMacReleaseDescriptors() throws {
+		struct Sample: Decodable {
+			let release: String
+			let fields: Int
+			let fieldSHA256: String
+		}
+		let data = try Data(contentsOf: Fixture.root.deletingLastPathComponent().appendingPathComponent("release-fields.json"))
+		let samples = try JSONDecoder().decode([Sample].self, from: data)
+		#expect(samples.map(\.release) == ["22", "22.0.1", "22.1", "22.2"])
+		let files = try ProtobufSchema.nativeWorkspace().descriptorSet.file
+		for sample in samples {
+			let target = try #require(NativeEditingTarget(rawValue: sample.release))
+			var rows = [String]()
+			func capture(_ message: Google_Protobuf_DescriptorProto, parent: String) throws {
+				let owner = parent + "." + message.name
+				for field in message.field where target.supports(owner, field.name) {
+					let index = field.hasOneofIndex ? field.oneofIndex : -1
+					let options = try field.options.serializedData().map { String(format: "%02x", $0) }.joined()
+					rows.append("\(owner).\(field.name) \(field.number) \(field.label.rawValue) \(field.type.rawValue) \(field.typeName) \(index) \(options)")
+				}
+				for child in message.nestedType {
+					try capture(child, parent: owner)
+				}
+			}
+			for file in files {
+				for message in file.messageType {
+					try capture(message, parent: file.package)
+				}
+			}
+			let bytes = Data(rows.sorted().joined(separator: "\n").utf8)
+			let digest = SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
+			#expect(rows.count == sample.fields, "ProPresenter \(sample.release)")
+			#expect(digest == sample.fieldSHA256, "ProPresenter \(sample.release)")
+		}
 	}
 
 	@Test func introducedFieldsMatchTheBundledDescriptor() throws {

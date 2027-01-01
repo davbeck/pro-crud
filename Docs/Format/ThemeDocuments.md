@@ -526,7 +526,7 @@ no explicit precedence policy. The current implicit behavior and
 support limits are documented in [TextBuilds.md](TextBuilds.md).
 
 
-## Native 22.2 Theme editing
+## Native 22.x Theme editing
 
 Use [native batches](NativeEditing.md#presentations-slides-and-themes)
 on a shared Theme stream. `create-theme` takes a fresh stream UUID and a

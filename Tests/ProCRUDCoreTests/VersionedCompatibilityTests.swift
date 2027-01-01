@@ -9,6 +9,11 @@ struct ProPresenter21CompatibilityTests {
 		try verifyCommonEdits(version: .v21)
 	}
 
+	@Test(arguments: [0, 1, 2, 3, 4, 17])
+	func pointReleasesKeepOpaqueData(minor: UInt32) throws {
+		try verifyCommonEdits(version: .v21, minor: minor)
+	}
+
 	@Test func nativePlaylistExportRetainsItsPayload() throws {
 		let source = fixtureRoot.appendingPathComponent("ProPresenter/ReferenceSlides.proPlaylist")
 		let loaded = try DocumentLoader.load(from: source)
@@ -24,6 +29,11 @@ struct ProPresenter22CompatibilityTests {
 		try verifyCommonEdits(version: .v22)
 	}
 
+	@Test(arguments: [0, 1, 2, 17])
+	func pointReleasesKeepOpaqueData(minor: UInt32) throws {
+		try verifyCommonEdits(version: .v22, minor: minor)
+	}
+
 	@Test func nativeSnapshotAndInterchangeKeepDistinctRootIdentities() throws {
 		let exported = try DocumentLoader.load(from: fixtureRoot.appendingPathComponent("ProPresenter22/Interchange/NativePresentation.pro"))
 		guard case let .presentation(presentation) = exported.payload else { Issue.record("Expected native presentation export"); return }
@@ -36,7 +46,7 @@ private var fixtureRoot: URL {
 	URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Fixtures")
 }
 
-private func verifyCommonEdits(version: ProPresenterTargetVersion) throws {
+private func verifyCommonEdits(version: ProPresenterTargetVersion, minor: UInt32? = nil) throws {
 	let source: PresentationDocument
 	switch version {
 	case .v21:
@@ -48,7 +58,18 @@ private func verifyCommonEdits(version: ProPresenterTargetVersion) throws {
 	try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
 	defer { try? FileManager.default.removeItem(at: root) }
 	let url = root.appendingPathComponent("Editable.pro")
-	let original = source.presentation
+	var original = source.presentation
+	if let minor {
+		original.applicationInfo.applicationVersion.majorVersion = version == .v21 ? 21 : 22
+		original.applicationInfo.applicationVersion.minorVersion = minor
+		original.applicationInfo.applicationVersion.patchVersion = 3
+		// Length-delimited field 50001 stands in for a later release's opaque data.
+		let future = Data([0x8A, 0xB5, 0x18, 3, 0, 0xFE, 0xFF])
+		let cue = try Rv_Data_Cue(serializedBytes: original.cues[0].serializedData() + future)
+		original.cues[0] = cue
+		original = try Rv_Data_Presentation(serializedBytes: original.serializedData() + future)
+		#expect(original.unknownFields.data.suffix(future.count) == future)
+	}
 	try original.serializedData().write(to: url)
 	let session = try DocumentEditSession.open(url)
 	guard case var .presentation(presentation) = session.document.payload else { Issue.record("Expected presentation"); return }
@@ -71,6 +92,7 @@ private func verifyCommonEdits(version: ProPresenterTargetVersion) throws {
 	#expect(result.applicationInfo == original.applicationInfo)
 	#expect(result.uuid == original.uuid)
 	#expect(result.unknownFields == original.unknownFields)
+	#expect(result.cues.first?.unknownFields == original.cues.first?.unknownFields)
 	#expect(result.cues.count == original.cues.count + 1)
 	#expect(result.selectedArrangement.string == arrangementID)
 	#expect(!DocumentValidator.structuralDiagnostics(in: loaded).contains { $0.severity == .error })

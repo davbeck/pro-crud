@@ -2,15 +2,15 @@ import Foundation
 import Testing
 @testable import ProCRUDCore
 
-@Suite("Native 22.2 editing coverage")
+@Suite("Native 22.x editing coverage")
 struct NativeEditingCoverageTests {
 	typealias Fixture = NativeEditingFixture
 	typealias Matrix = NativeEditingCoverage
 
 	@Test func everyRootOwnsAllItsDeclaredFieldsIncludingInactiveBranches() throws {
 		let matrix = try Matrix(fields: true)
-		#expect(matrix.version == "22.2")
-		#expect(matrix.build == "369229837")
+		#expect(matrix.referenceVersion == "22.2")
+		#expect(matrix.referenceBuild == "369229837")
 		#expect(matrix.schema == 9)
 		#expect(matrix.modes == ["local", "cloud"])
 		#expect(matrix.roots.filter { $0.scope == .shared }.map(\.kind) == NativeRoot.kinds)

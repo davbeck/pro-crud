@@ -159,7 +159,7 @@ local overlays across remote refreshes are not specified by this file-editing
 contract. Use ProPresenter for those service workflows.
 
 
-## Native 22.2 local workflows
+## Native 22.x local workflows
 
 In native 22 storage, inspect `workspace contents ROOT` and the shared
 PlaylistLibrary stream with `workspace dump ROOT --stream UUID`. Version-1

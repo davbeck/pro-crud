@@ -1,9 +1,10 @@
 # Native workspace editing
 
 Use `pro-crud workspace` to edit a registered local or downloaded Cloud
-workspace directly. This guide covers **ProPresenter 22.2 for macOS,
-build 369229837**, with `sqlite-v1` storage and document schema 9. The
-same operations work in both modes. ProPresenter handles synchronization.
+workspace directly in **ProPresenter 22.x for macOS**. The same operations
+work in both modes. ProPresenter handles synchronization. For a ProPresenter
+21.x file workspace, use the [file commands](TopLevelFileFormats.md) on
+the individual documents.
 
 You can build a library from scratch, edit slides and Themes, arrange a
 service, manage files, and save shared and per-computer settings. Keep
@@ -11,11 +12,33 @@ ProPresenter **closed** during writes. Your background Workspaces service
 and its Snapshots child can stay running. No UI scripting, HTTP control,
 database commands or round trip through an export is required.
 
-For other builds, check `workspace inspect` and `workspace coverage` first.
-The registry's schema string does not identify the editor build. Unknown
-storage, unrecognized content and unavailable dependencies can prevent an
-edit. A clean scan describes the data present in that workspace. It cannot
-qualify a different version of ProPresenter.
+## Choose the receiving release
+
+Native editing works across the 22.x family. The installed 22.x application
+at `/Applications/ProPresenter.app` supplies the default for local edits.
+The registry's schema string describes storage and cannot identify the
+receiving editor. Without a local 22.x app, the CLI offers all known 22.x
+fields. When preparing changes for another machine, select its release.
+
+Set the top-level manifest property `"targetVersion": "22.1"` or pass
+`--target-version 22.1` to both `workspace preflight` and `workspace apply`.
+If both are present they must match. A retry must use the same explicit
+target. Use the same option with `workspace targets` and `workspace coverage`
+to see the available fields. Coverage without a root or a target shows
+the full known set.
+
+For native edits, `22` means the initial 22.0 editor. Releases like
+`22.0.1` and `22.1` use the earlier playlist expansion layout. From
+22.2 onward the editor can also store playlist shell items and HLS
+recording destinations. This distinction is specific to recording.
+HLS playback uses a separate field. A later point release inherits the
+known controls. Preflight reports the path and required release if a
+change would add a field the selected editor lacks. Existing later
+fields can survive unrelated changes.
+
+For interchange commands such as `workspace export` and `bundle`, the
+[output profile](TopLevelFileFormats.md#output-compatibility-profiles)
+uses the major family. Both `22` and `22.1` select the 22 profile.
 
 ## Choose the workspace and stream
 
@@ -41,6 +64,23 @@ a client stream (1) with the same ID. `contents` resolves library, Master,
 arrangement and playlist order. Check `observedGaps` in `coverage` and
 any `nativeStoreError` before proceeding. For other storage types, follow
 [the file format guide](TopLevelFileFormats.md).
+
+### Check the store's capabilities
+
+`inspect` reports the actual SQLite `schemaVersion` and `nativeStore.access`.
+The CLI recognizes `sqlite-v1` schema 9 and compatible later layouts. A
+higher version number or an extra search table alone leaves edits available.
+
+| Access | What you can do |
+| --- | --- |
+| `readWrite` | Edit, create and remove documents, subject to preflight. |
+| `existingRows` | Edit in place. Additional stream columns prevent creating or deleting rows. |
+| `readOnly` | Inspect the documents. Check `nativeStore.restriction` to see why writes are unavailable. |
+
+`nativeStore.canDuplicate` describes whether a fresh store can carry the
+document and metadata rows. Registration and content checks still apply.
+The writer rechecks the layout under the transaction lock. It preserves
+the source schema and leaves migration to ProPresenter.
 
 ## Preview and apply a batch
 
@@ -155,8 +195,10 @@ pro-crud workspace references "$ROOT"
   repeated entries. Refresh them after a replacement. Indexes, preview
   positions and file-editor paths such as `/cues[index=0]` are unsuitable
   as native selectors.
-* `coverage` shows the build, available roots, ownership, restrictions,
-  enum choices and separate editing, rendering and interchange status.
+* `coverage` shows the supported series, selected target, reference build,
+  available roots, ownership, restrictions, enum choices and separate
+  editing, rendering and interchange status. The reference build identifies
+  where native behavior was verified.
   A `*` in a coverage path stands for an entry. Resolve it with `targets`.
   `fileIntents` maps the file-based `create` and `edit` commands to native
   operations. `compatibility.canWrite` describes an interchange file.

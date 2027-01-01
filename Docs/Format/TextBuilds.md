@@ -164,7 +164,7 @@ The binary layer decodes and losslessly round-trips all known fields,
 including unknown protobuf data. Graph copying regenerates element, Build, and
 child-build UUIDs, then remaps known order and `elementUUID` references.
 
-## Native workspace editing in 22.2
+## Native workspace editing in 22.x
 
 Use a [version-1 workspace batch](NativeEditing.md) on the owning stream.
 Select a base Slide with `workspace targets ROOT --message Slide`.

@@ -44,7 +44,9 @@ struct WorkspaceOperations: ParsableCommand {
 
 	struct Inventory: Encodable {
 		let version = NativeEditBatch.version
+		let supportedSeries = "22.x"
 		let schema = NativeWorkspaceSnapshot.schemaVersion
+		let targetVersion = "Optional 22.x receiving editor version, for example 22.1. Defaults to the installed editor when available."
 		let operations: [NativeEditCommand.Contract]
 		let deviceMappings: [String: [String]]
 		let management: [String: [String]]

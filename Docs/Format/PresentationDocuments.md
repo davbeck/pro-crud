@@ -519,7 +519,7 @@ Run `pro-crud validate OUTPUT.pro` and render the edited document. Font warnings
 include the component path, requested declaration, and decoded face list. Check
 those faces and verify the result in ProPresenter before delivery.
 
-For a registered native 22.2 workspace, use `workspace set-text ROOT
+For a registered native 22.x workspace, use `workspace set-text ROOT
 --stream PRESENTATION_UUID --action SLIDE_ACTION_UUID --element ELEMENT_UUID
 --registry PATH` with exactly one of `--text TEXT` or `--rtf FILE`. Select the
 slide action and element from `dump ROOT --native-stream PRESENTATION_UUID

@@ -18,6 +18,9 @@ unresolved hypotheses, experiment procedures, and progress history here.
 - [Full native workspace editing for 22.x](Plans/ProPresenter22EditingParity.md)
   defines coverage, implementation stages and acceptance criteria for local
   and Cloud workspaces, shared content and per-computer settings.
+- [Release compatibility](Research/Format/ProPresenter22Compatibility.md)
+  compares 21.x and 22.x document fields, point-release behavior and
+  compatible extensions to the native store.
 - [Cloud document sync](Research/Format/ProPresenter22CloudSync.md) traces
   the 22.1 protocol, closed-app edits, recovery from an older local copy and
   a divergent Presentation merge. It also records CLI sync acceptance.

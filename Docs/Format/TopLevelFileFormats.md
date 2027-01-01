@@ -1,7 +1,7 @@
 # Top-Level ProPresenter File Formats
 
 ProPresenter 22.x native workspaces use SQLite and Loro. `pro-crud`
-[edits native 22.2 documents directly](NativeEditing.md)
+[edits native 22.x documents directly](NativeEditing.md)
 in registered local and downloaded Cloud workspaces. No export or import is required.
 Legacy workspaces and interchange files use protobuf documents.
 
@@ -11,8 +11,8 @@ Choose the exact root before writing. Discovery does not select a workspace.
 
 - `native-loro-sqlite` identifies a native store even when legacy files remain.
   Inspection checks the database schema and stream records. A `nativeStoreError`
-  leaves only storage inspection available. `native-document-write-offline`
-  describes support for that storage format. Each write still checks the
+  leaves only storage inspection available. Check `nativeStore.access` and
+  `nativeStore.restriction` for limits on writing or creating rows. Each write still checks the
   registration, running processes, sync state and selected operation.
 - `legacy-protobuf` identifies the [file layout](#legacy-workspace-layout).
   An earlier version such as ProPresenter 21 may still use this workspace
@@ -124,8 +124,8 @@ representation remain explicit errors.
 
 ## Offline native edits
 
-See [Native workspace editing](NativeEditing.md) for ProPresenter 22.2
-build 369229837, schema 9. It covers local registrations, shared and
+See [Native workspace editing](NativeEditing.md) for ProPresenter 22.x
+and compatible `sqlite-v1` stores. It covers local registrations, shared and
 client edits, cross-workspace transfers, file recovery, saved settings
 and [synchronization](NativeEditing.md#verify-persistence-and-synchronization).
 The guide is available in the CLI with
@@ -334,14 +334,16 @@ does not identify the originating application version.
 ## Output Compatibility Profiles
 
 `create presentation`, `create theme`, `create playlist`, and `bundle` accept
-`--target-version 21|22`; creation and export default to 22. Both profiles use
-protobuf interchange containers. The 21 constructor retains the existing
-legacy construction encoding, including its version-7 application metadata;
-the 22 constructor declares the requested 22 target. Metadata is not itself
-proof of native application acceptance. Existing-source edits preserve their
-stored metadata and representation, including absent metadata. `edit --output`
-and edit batches do not request conversion: export the edited document with
-`bundle --target-version` for explicit target checking.
+the 21.x and 22.x families. You can specify a major, minor or patch release
+with `--target-version`. For example, `21.4.1` selects the same interchange
+profile as `21`, and `22.1` selects `22`. Creation and export default to 22.
+The requested version selects a profile without stamping an exact app build.
+
+Both profiles use protobuf interchange containers. The 21 constructor retains
+the legacy encoding, including version-7 application metadata. The 22
+constructor declares 22. Existing-source edits preserve stored metadata and
+representation, including absent metadata. Use `bundle --target-version` on
+the edited document for explicit target checking.
 
 Use `compatibility INPUT --target-version 21|22` to obtain a structured report.
 The core protobuf-root analyzer also handles configuration/runtime roots. It

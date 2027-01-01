@@ -3,14 +3,16 @@
 Investigation date: October 14, 2026, America/Los_Angeles. Target: macOS
 ProPresenter **22 beta, build 369098875**, running on macOS **27.0.1**. This is an
 implementation plan, not a claim that the current release supports the new
-workspace format. Windows and later beta builds need separate qualification.
+workspace format. Windows needs separate qualification. See the
+[current status](ProPresenter22ImplementationStatus.md) for the implementation.
 
 ## Decision
 
-Maintain **both 21 and 22 as supported read/write targets**. Treat 21 support
-as a release requirement, not a legacy import-only path. Start qualification
-with the exact macOS 21.4 build used for the existing fixtures and 22 beta build
-369098875; expand to earlier 21.x builds only with a declared tested range.
+Maintain **21.x and 22.x as read/write families**, including subsequent
+point releases. Keep 21 file workflows as a release requirement. Use the
+21.4 corpus and the dated 22 fixtures as reference evidence. Scope
+exceptions to the field, behavior or storage contract that changed. See
+[release compatibility](../Research/Format/ProPresenter22Compatibility.md).
 
 Support 22 in stages: first restore compatibility with its exported protobuf
 documents and explain the new workspace boundary; then add native workspace
@@ -126,14 +128,13 @@ Both compatibility suites must execute on every relevant PR and branch build,
 with distinguishable results and required checks for each. A single run may
 execute both matrices if it demonstrably runs every case; duplicate jobs are
 not themselves evidence of coverage. Keep app-independent fixture tests on
-ordinary CI. Add pinned native integration jobs to dedicated interactive Macs
-or isolated local environments and require their results before releasing
-compatibility changes. Do not silently skip a missing app/font/fixture and mark
-that version qualified. Report exact target builds and fixture-set revisions.
+ordinary CI. Use native integration runs to check new or changed behavior.
+Record the exact builds, fonts and fixture revisions behind those results.
+Retain earlier evidence for unchanged functionality across point releases.
 
 ### Native application acceptance
 
-For each app version, start from a disposable version-specific workspace; verify
+For native trials, start from a disposable local workspace. Verify
 the actual executable/build, helper ownership and workspace root. Import the
 corresponding CLI-generated bundle, reopen and edit it natively, trigger/capture
 where needed, export again, and compare structure, references and native output.
@@ -462,8 +463,8 @@ package. Cover every persistent edit available in the native 22.x editor,
 including document and resource lifecycle, shared configuration and saved
 client settings. Existing interchange commands establish a minimum. Track
 native-only operations independently. The
-[22.2 implementation status](ProPresenter22ImplementationStatus.md#native-editing-in-222)
-records the qualified build, offline writing conditions and editing matrix.
+[22.x implementation status](ProPresenter22ImplementationStatus.md#native-editing-in-22x)
+records the reference build, offline writing conditions and editing matrix.
 
 **Prerequisite:** packages 3–5 and controlled before/after native experiments.
 Native reads can ship before native writes. Retain the native import/export

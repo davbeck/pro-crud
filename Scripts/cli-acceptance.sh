@@ -24,6 +24,14 @@ theme_dir="$workspace/Theme"
 playlist_dir="$workspace/Playlist"
 design_theme="$repo_root/skills/pro-crud/assets/themes/ProCRUD Design System.proTheme"
 
+for release in 21.0 21.4.1 22.0.1 22.1 22.2 22.17.3; do
+  target_file="$workspace/Release-$release.pro"
+  run create presentation --output "$target_file" --name "Release $release" --target-version "$release"
+  run edit patch "$target_file" --path / --json '{"name":"Edited"}'
+  run compatibility "$target_file" --target-version "$release"
+  run dump "$target_file" --format json
+done
+
 run create presentation --output "$presentation" --name Acceptance
 expect_failure create presentation --output "$presentation" --name Duplicate
 run create presentation --output "$presentation" --name Acceptance --replace
@@ -191,6 +199,10 @@ cmp -s "$repo_root/Docs/Format/NativeEditing.md" "$workspace/native-editing.md"
 run workspace operations --operation create-presentation
 expect_failure workspace operations --operation unknown
 run workspace coverage --kind PlaylistLibrary --scope client --fields
+for release in 22.0.1 22.1 22.2 22.17.3; do
+  run workspace coverage --target-version "$release" --kind PlaylistLibrary --scope client --fields
+done
+expect_failure workspace coverage --target-version 21.4
 run workspace effects
 run workspace actions
 run workspace data-links

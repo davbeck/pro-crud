@@ -3,7 +3,7 @@ import Foundation
 import ProCRUDCore
 
 struct WorkspaceCoverage: ParsableCommand {
-	static let configuration = CommandConfiguration(commandName: "coverage", abstract: "Inspect native editing coverage by build, kind, scope, operation and property. Optionally scan a workspace for unknown or unavailable sources.", discussion: "Use --fields for descriptor paths, storage, ownership and evidence. Each * is a collection entry. Resolve concrete paths with workspace targets --fields.")
+	static let configuration = CommandConfiguration(commandName: "coverage", abstract: "Inspect native 22.x editing coverage by receiving release, kind, scope, operation and property. Optionally scan a workspace for unknown or unavailable sources.", discussion: "Use --fields for descriptor paths, storage, ownership and evidence. Each * is a collection entry. Resolve concrete paths with workspace targets --fields.")
 	@Argument(help: "Optional exact workspace root to check for coverage gaps.") var input: String?
 	@Option(help: "Filter by native kind, such as Presentation or Workspace.") var kind: String?
 	@Option(help: "Filter by shared or client scope.") var scope: WorkspaceDump.Scope?

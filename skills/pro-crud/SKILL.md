@@ -15,7 +15,7 @@ Run `pro-crud workspace inspect /exact/root` before using workspace paths.
 Choose the root the user intends to change. The installed app version, a
 display name, or an old preference alone cannot identify that workspace.
 
-- **`native-loro-sqlite`** — Edit supported ProPresenter 22.2 documents
+- **`native-loro-sqlite`** — Edit supported ProPresenter 22.x documents
   directly with `workspace` commands. No export or import is needed. Check
   for `nativeStoreError` before proceeding. Never edit leftover files inside
   a native root or substitute a similarly named legacy workspace.
@@ -38,9 +38,16 @@ For a standalone document or bundle, go to [Raw documents and archives](#raw-doc
 
 ## Edit a native workspace
 
-The native editing contract covers **ProPresenter 22.2 on macOS,
-build 369229837, schema 9**. Use the same commands for local and
-downloaded Cloud workspaces. Edit the chosen workspace directly.
+Use the same native commands for **ProPresenter 22.x on macOS** in local
+and downloaded Cloud workspaces. Check `nativeStore.access` and
+`nativeStore.restriction` in `workspace inspect`. A read-only store still
+supports inventory. With `existingRows`, edit documents in place.
+
+Native edits use the installed 22.x release when available. If the receiving
+editor differs or is on another machine, set `"targetVersion": "22.1"` in
+the manifest using the receiving release. Pass the same release to
+`workspace targets` and `workspace coverage` with `--target-version`.
+Keep unrecognized content intact and use preflight to check each edit.
 Use `pro-crud docs format --document native-editing` for examples,
 supported operation families, selectors, recovery and sync.
 
@@ -258,7 +265,9 @@ containing that Presentation and its media. For supported
 extracted presentations, `bundle DIRECTORY --output FILE.probundle` validates
 all root presentations before writing the archive.
 
-New creation and bundle exports default to target 22. Use `--target-version 21`
+Creation and bundle exports default to target 22. Dotted versions such as
+`21.4` and `22.1.3` select the corresponding interchange family.
+Use `--target-version 21`
 on `create presentation`, `create theme`, `create playlist`, or `bundle` for a
 21 compatibility profile. Inspect `compatibility INPUT --target-version 21`
 before a downgrade. Unknown features can block conversion; preserved bytes do

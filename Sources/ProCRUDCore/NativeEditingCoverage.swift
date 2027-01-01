@@ -78,8 +78,8 @@ public struct NativeEditingCoverage: Encodable, Sendable {
 
 	public let supportedSeries = "22.x"
 	public let targetVersion: NativeEditingTarget?
-	public let version = "22.2"
-	public let build = "369229837"
+	public let referenceVersion = "22.2"
+	public let referenceBuild = "369229837"
 	public let platform = "macOS"
 	public let schema: Int64
 	public let store: NativeStoreLayout?

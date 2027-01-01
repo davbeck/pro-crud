@@ -6,6 +6,13 @@ or launching another app version. Extend that coverage for changed adapters;
 use fresh native acceptance where a changed conversion or behavior needs an
 additional oracle. Record fixture tests and new native experiments separately.
 
+Use [the release comparison](../Research/Format/ProPresenter22Compatibility.md)
+for point releases. Run the compatibility fixtures on each change. Verify
+new or changed behavior against a real editor where necessary and retain
+the evidence for unaffected features. The contributor harness checks the
+exact build in its profile to label an experiment accurately. The product
+selects capabilities from the release family and the actual data.
+
 When actually switching between pinned 21.4 and 22 applications, use isolated
 macOS test accounts as described in `../Plans/ProPresenter22Support.md`. A renamed
 app alone does not isolate the per-user workspace helper. Cross-version helper

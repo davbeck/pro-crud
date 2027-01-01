@@ -39,6 +39,12 @@ The captured arm64 set includes JSON field names and native storage options.
 It omits source-location information. The native reader and editor use this
 set. The original beta descriptor remains the interchange baseline.
 
+The [release comparison](../../Internal/Research/Format/ProPresenter22Compatibility.md)
+tracks differences between the released 22.0, 22.0.1, 22.1 and 22.2
+descriptors. Reuse the same native descriptor for compatible point releases
+and check the receiving editor's fields before authoring. The reference
+build supplies provenance only.
+
 Compared with the beta, the document closure adds client playlist shell
 items, MIDI port descriptions, effect controls, transition text animations,
 an HLS recording destination and a direct trigger source. Some effect fields
